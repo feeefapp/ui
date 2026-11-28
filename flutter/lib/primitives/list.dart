@@ -832,18 +832,15 @@ class _ListRowState extends State<ListRow> {
           ),
         ),
         if (widget.trailing != null)
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: trailingCap),
-            child: IconTheme.merge(
-              data: IconThemeData(color: c.muted),
-              child: DefaultTextStyle.merge(
-                style: TextStyle(
-                  color: c.muted,
-                  fontSize: 14,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-                child: widget.trailing!,
+          IconTheme.merge(
+            data: IconThemeData(color: c.muted),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                color: c.muted,
+                fontSize: 14,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
+              child: widget.trailing!,
             ),
           ),
         if (widget.chevron)
