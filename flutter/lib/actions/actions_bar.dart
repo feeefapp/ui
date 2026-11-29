@@ -52,6 +52,7 @@ class ActionsBar extends StatefulWidget {
     required this.actions,
     required this.label,
     this.align = ActionsAlign.end,
+    this.axis = Axis.horizontal,
     this.size = ControlSize.regular,
     this.gap = 4,
     this.overflowLabel,
@@ -64,6 +65,9 @@ class ActionsBar extends StatefulWidget {
   /// Accessible name of the group.
   final String label;
   final ActionsAlign align;
+
+  /// [Axis.vertical] stacks the same controls and spills the rest into More by height.
+  final Axis axis;
 
   /// Control height: `regular` (36px, or the host's height in a dock or toolbar) or `small` 30px.
   final ControlSize size;
@@ -90,6 +94,7 @@ class ActionsBar extends StatefulWidget {
           defaultValue: ActionsAlign.end,
         ),
       )
+      ..add(EnumProperty<Axis>('axis', axis, defaultValue: Axis.horizontal))
       ..add(
         EnumProperty<ControlSize>(
           'size',
@@ -131,6 +136,15 @@ class _ActionsBarState extends State<ActionsBar> {
   bool _disposing = false;
 
   @override
+  void didUpdateWidget(ActionsBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.axis != widget.axis) {
+      _widths.clear();
+      _overflowWidth = 40;
+    }
+  }
+
+  @override
   void dispose() {
     _disposing = true;
     for (final m in _motion.values) {
@@ -142,9 +156,13 @@ class _ActionsBarState extends State<ActionsBar> {
     super.dispose();
   }
 
+  double _extent(Size size) =>
+      widget.axis == Axis.vertical ? size.height : size.width;
+
   void _measured(String id, Size size) {
-    if (_widths[id] == size.width) return;
-    setState(() => _widths[id] = size.width);
+    final extent = _extent(size);
+    if (_widths[id] == extent) return;
+    setState(() => _widths[id] = extent);
   }
 
   void _execute(Action action, [bool? checked]) {
@@ -281,9 +299,11 @@ class _ActionsBarState extends State<ActionsBar> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final available =
-            inherited ??
-            (constraints.maxWidth.isFinite ? constraints.maxWidth : 1e9);
+        final vertical = widget.axis == Axis.vertical;
+        final available = vertical
+            ? (constraints.maxHeight.isFinite ? constraints.maxHeight : 1e9)
+            : inherited ??
+                  (constraints.maxWidth.isFinite ? constraints.maxWidth : 1e9);
         final layout = measured
             ? computeActionsLayout<Action>(
                 actions: widget.actions,
@@ -327,26 +347,33 @@ class _ActionsBarState extends State<ActionsBar> {
           return KeyedSubtree(key: _keyFor(action.id), child: control);
         }
 
-        final row = Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: widget.gap,
-          children: [
-            for (final action in layout.visible) entry(action),
-            if (layout.overflow.isNotEmpty)
-              KeyedSubtree(
-                key: _moreKey,
-                child: _MenuAnchor(
-                  label: overflowLabel,
-                  actions: layout.overflow,
-                  pending: _pending,
-                  execute: _execute,
-                  enabled: true,
-                  builder: (open) =>
-                      _moreButton(widget.size, overflowLabel, open),
-                ),
+        final lineChildren = <Widget>[
+          for (final action in layout.visible) entry(action),
+          if (layout.overflow.isNotEmpty)
+            KeyedSubtree(
+              key: _moreKey,
+              child: _MenuAnchor(
+                label: overflowLabel,
+                actions: layout.overflow,
+                pending: _pending,
+                execute: _execute,
+                enabled: true,
+                builder: (open) =>
+                    _moreButton(widget.size, overflowLabel, open),
               ),
-          ],
-        );
+            ),
+        ];
+        final row = vertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: widget.gap,
+                children: lineChildren,
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: widget.gap,
+                children: lineChildren,
+              );
 
         // A checked toggle reads as a selected chip: soft surface, focus-coloured edge.
         return ControlOverrides.merge(
@@ -358,7 +385,9 @@ class _ActionsBarState extends State<ActionsBar> {
             explicitChildNodes: true,
             label: widget.label,
             child: SizedBox(
-              width: inherited == null ? null : layout.requiredWidth,
+              width: vertical || inherited == null
+                  ? null
+                  : layout.requiredWidth,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: widget.align == ActionsAlign.end
@@ -375,8 +404,8 @@ class _ActionsBarState extends State<ActionsBar> {
                         top: 0,
                         child: Offstage(
                           child: ExcludeSemantics(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                            child: _MeasureLine(
+                              vertical: vertical,
                               children: [
                                 // Keyed: an inserted action gets its own reporter even when
                                 // it is as wide as the one whose slot it takes.
@@ -393,10 +422,9 @@ class _ActionsBarState extends State<ActionsBar> {
                                   ),
                                 SizeReporter(
                                   onSize: (size) {
-                                    if (_overflowWidth != size.width) {
-                                      setState(
-                                        () => _overflowWidth = size.width,
-                                      );
+                                    final extent = _extent(size);
+                                    if (_overflowWidth != extent) {
+                                      setState(() => _overflowWidth = extent);
                                     }
                                   },
                                   child: _moreButton(
@@ -413,9 +441,12 @@ class _ActionsBarState extends State<ActionsBar> {
                       Visibility.maintain(
                         visible: measured,
                         child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: minHeight),
+                          constraints: vertical
+                              ? BoxConstraints(minWidth: minHeight)
+                              : BoxConstraints(minHeight: minHeight),
                           child: Align(
-                            widthFactor: 1,
+                            widthFactor: vertical ? null : 1,
+                            heightFactor: vertical ? 1 : null,
                             alignment: widget.align == ActionsAlign.end
                                 ? AlignmentDirectional.centerEnd
                                 : AlignmentDirectional.centerStart,
@@ -423,7 +454,9 @@ class _ActionsBarState extends State<ActionsBar> {
                             // frame before it is measured again and refitted: that frame clips
                             // instead of overflowing.
                             child: UnconstrainedBox(
-                              constrainedAxis: Axis.vertical,
+                              constrainedAxis: vertical
+                                  ? Axis.horizontal
+                                  : Axis.vertical,
                               clipBehavior: Clip.hardEdge,
                               alignment: widget.align == ActionsAlign.end
                                   ? AlignmentDirectional.centerEnd
@@ -478,6 +511,18 @@ class _ActionsBarState extends State<ActionsBar> {
       },
     );
   }
+}
+
+class _MeasureLine extends StatelessWidget {
+  const _MeasureLine({required this._vertical, required this._children});
+
+  final bool _vertical;
+  final List<Widget> _children;
+
+  @override
+  Widget build(BuildContext context) => _vertical
+      ? Column(mainAxisSize: MainAxisSize.min, children: _children)
+      : Row(mainAxisSize: MainAxisSize.min, children: _children);
 }
 
 class _Ghost {
