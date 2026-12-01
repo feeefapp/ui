@@ -230,6 +230,19 @@ class _ListSectionState extends State<ListSection> {
               ),
             ),
           card,
+          if (widget.footer != null)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: s.listInset),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: c.muted,
+                  fontSize: 13,
+                  height: 19 / 13,
+                  leadingDistribution: TextLeadingDistribution.even,
+                ),
+                child: widget.footer!,
+              ),
+            ),
         ],
       ),
     );
@@ -832,15 +845,18 @@ class _ListRowState extends State<ListRow> {
           ),
         ),
         if (widget.trailing != null)
-          IconTheme.merge(
-            data: IconThemeData(color: c.muted),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(
-                color: c.muted,
-                fontSize: 14,
-                fontFeatures: const [FontFeature.tabularFigures()],
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: trailingCap),
+            child: IconTheme.merge(
+              data: IconThemeData(color: c.muted),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: c.muted,
+                  fontSize: 14,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+                child: widget.trailing!,
               ),
-              child: widget.trailing!,
             ),
           ),
         if (widget.chevron)
