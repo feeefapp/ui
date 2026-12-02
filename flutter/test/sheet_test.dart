@@ -1255,6 +1255,50 @@ void main() {
       );
     });
 
+    for (final rtl in [false, true]) {
+      testWidgets(
+        'a card can float at the end instead, ${rtl ? 'right-to-left' : 'left-to-right'}',
+        (tester) async {
+          tester.view.physicalSize = const Size(1024, 768);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            host(
+              direction: rtl ? TextDirection.rtl : TextDirection.ltr,
+              SizedBox(
+                width: 1024,
+                height: 768,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Sheet(
+                        label: 'Hubs',
+                        container: true,
+                        modal: false,
+                        dismissible: false,
+                        regular: SheetRegular.card,
+                        cardSide: SheetPaneSide.end,
+                        detents: const [SheetDetent.medium, SheetDetent.large],
+                        child: const Text('Nearby'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          // The end is the right in LTR and the left in RTL, opposite the leading edge.
+          expect(
+            surface(tester),
+            rtl
+                ? const Rect.fromLTRB(8, 384, 388, 760)
+                : const Rect.fromLTRB(1024 - 388, 384, 1024 - 8, 760),
+          );
+        },
+      );
+    }
+
     /// A free sheet: peek … fit, with [rows] rows of 44 px.
     Widget free(
       StateSetter set, {

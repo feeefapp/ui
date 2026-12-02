@@ -133,10 +133,10 @@ float lensBend(float kind, float d, float gap, float halfMinor) {
 }
 
 vec4 sampleAt(vec2 frag) {
+  // No per-backend flip. A flip under IMPELLER_TARGET_OPENGLES mirrored the screen into bars near
+  // an edge on Android's GLES path (Android emulator, Flutter 3.50); upright there and on Metal.
+  // Vulkan is not checked on a device yet.
   vec2 uv = frag / uSize;
-#ifdef IMPELLER_TARGET_OPENGLES
-  uv.y = 1.0 - uv.y;
-#endif
   return texture(uTexture, clamp(uv, vec2(0.0), vec2(1.0)));
 }
 

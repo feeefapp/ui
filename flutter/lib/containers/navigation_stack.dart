@@ -1388,6 +1388,7 @@ class NavigationPage extends StatefulWidget {
     this.zoomSource,
     this.contentPadding,
     this.contentLabel,
+    this.background,
     this.child,
   });
 
@@ -1425,6 +1426,12 @@ class NavigationPage extends StatefulWidget {
 
   /// Accessible name of the scrolling content. Defaults to the title.
   final String? contentLabel;
+
+  /// Painted behind the content, over the page surface and under the bar: a photo or a wash that
+  /// fades into the surface. It sits at the top of the content and scrolls away with it (it
+  /// follows an overscroll too), takes the full width and its own height, and is never read by
+  /// assistive technology or hit by a tap. The glass bar and dock bend it like any backdrop.
+  final Widget? background;
   final Widget? child;
 
   @override
@@ -1453,7 +1460,15 @@ class NavigationPage extends StatefulWidget {
       ..add(
         DoubleProperty('contentPadding', contentPadding, defaultValue: null),
       )
-      ..add(StringProperty('contentLabel', contentLabel, defaultValue: null));
+      ..add(StringProperty('contentLabel', contentLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'background',
+          value: background != null,
+          ifTrue: 'has background',
+          defaultValue: false,
+        ),
+      );
   }
 
   @override
@@ -1679,20 +1694,73 @@ class _NavigationPageState extends State<NavigationPage> {
             ),
           )
         : null;
+    final area = ScrollArea(
+      label: widget.contentLabel ?? widget.title,
+      controller: _controller,
+      contentPadding: widget.contentPadding,
+      top: header == null
+          ? null
+          : SizedBox(key: _bar, width: double.infinity, child: header),
+      bottom: widget.bottom,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [?large, ?widget.child],
+      ),
+    );
+    final background = widget.background;
     return KeyedSubtree(
       key: _area,
-      child: ScrollArea(
-        label: widget.contentLabel ?? widget.title,
-        controller: _controller,
-        contentPadding: widget.contentPadding,
-        top: header == null
-            ? null
-            : SizedBox(key: _bar, width: double.infinity, child: header),
-        bottom: widget.bottom,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [?large, ?widget.child],
+      child: background == null
+          ? area
+          : Stack(
+              fit: StackFit.expand,
+              children: [
+                _PageBackground(controller: _controller, child: background),
+                area,
+              ],
+            ),
+    );
+  }
+}
+
+/// [NavigationPage.background]: at the top of the page, moving with the scroll offset.
+class _PageBackground extends StatelessWidget {
+  const _PageBackground({required this.controller, required this.child});
+
+  final ScrollController controller;
+  final Widget child;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<ScrollController>('controller', controller),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: ClipRect(
+          child: AnimatedBuilder(
+            animation: controller,
+            builder: (context, child) {
+              final offset =
+                  controller.hasClients && controller.position.hasPixels
+                  ? controller.position.pixels
+                  : 0.0;
+              return Transform.translate(
+                offset: Offset(0, -offset),
+                child: child,
+              );
+            },
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: child,
+            ),
+          ),
         ),
       ),
     );

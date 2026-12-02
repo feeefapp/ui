@@ -39,7 +39,8 @@ enum SheetRegular {
   /// Still a bottom sheet, kept a readable width.
   sheet,
 
-  /// A floating glass card at the leading edge with the same detents (iPad Maps).
+  /// A floating glass card with the same detents (iPad Maps), at the leading edge or, with
+  /// [Sheet.cardSide], at the end.
   card,
 
   /// An inspector beside the page: a full-height opaque panel sliding in from [Sheet.paneSide],
@@ -50,12 +51,13 @@ enum SheetRegular {
   pane,
 }
 
-/// The side a [SheetRegular.pane] slides in from.
+/// The side a [SheetRegular.pane] slides in from ([Sheet.paneSide]), or where a
+/// [SheetRegular.card] floats ([Sheet.cardSide]).
 enum SheetPaneSide {
-  /// The inline end: the right in LTR, the left in RTL (the default).
+  /// The inline end: the right in LTR, the left in RTL (the pane's default).
   end,
 
-  /// The inline start.
+  /// The inline start: the left in LTR, the right in RTL (the card's default).
   start,
 }
 
@@ -269,6 +271,7 @@ class Sheet extends StatelessWidget {
     this.regular = SheetRegular.dialog,
     this.regularBreakpoint = 720,
     this.cardWidth = 380,
+    this.cardSide = SheetPaneSide.start,
     this.paneWidth = 420,
     this.paneSide = SheetPaneSide.end,
     this.container = false,
@@ -388,6 +391,11 @@ class Sheet extends StatelessWidget {
 
   /// Width of the [SheetRegular.card] presentation in px. Default 380.
   final double cardWidth;
+
+  /// The side the [SheetRegular.card] presentation floats at. Default [SheetPaneSide.start], the
+  /// leading edge; [SheetPaneSide.end] is the opposite edge (the right in LTR), for a card that
+  /// stays clear of a sidebar at the start.
+  final SheetPaneSide cardSide;
 
   /// Width of the [SheetRegular.pane] presentation in px. Default 420, at most 60% of the window.
   final double paneWidth;
@@ -553,6 +561,13 @@ class Sheet extends StatelessWidget {
         ),
       )
       ..add(DoubleProperty('cardWidth', cardWidth, defaultValue: 380.0))
+      ..add(
+        EnumProperty<SheetPaneSide>(
+          'cardSide',
+          cardSide,
+          defaultValue: SheetPaneSide.start,
+        ),
+      )
       ..add(
         FlagProperty(
           'roundedBottom',
@@ -1806,12 +1821,14 @@ class _SheetState extends State<_BottomSheet> {
     final inset = _inset;
     final radius = _radius;
     final width = host?.width ?? 0;
-    // The panel's horizontal place: a card at the leading edge, a wide bottom sheet a readable
-    // width, a phone sheet edge to edge.
+    // The panel's horizontal place: a card at its side (the leading edge unless the sheet says
+    // the end), a wide bottom sheet a readable width, a phone sheet edge to edge.
     double left = 0, panelWidth = width;
     if (presentation == SheetPresentation.card) {
       panelWidth = math.min(width, widget.sheet.cardWidth + 2 * inset);
-      left = rtl ? width - panelWidth : 0;
+      // The leading edge is the left in LTR and the right in RTL; the end is the other one.
+      final atRight = (widget.sheet.cardSide == SheetPaneSide.end) != rtl;
+      left = atRight ? width - panelWidth : 0;
     } else if (width >= 720) {
       left = math.max(0.0, (width - 680) / 2);
       panelWidth = width - 2 * left;

@@ -1,5 +1,11 @@
 ## Unreleased
 
+* `NavigationPage.background`: a widget painted behind the page's content (a photo, a wash) that sits at
+  the top, scrolls away with the content and follows an overscroll. It is skipped by assistive
+  technology and taps, and the glass bar bends it like any backdrop.
+* Glass refraction on Android's OpenGLES Impeller path no longer samples the backdrop upside down:
+  bars near the bottom edge showed a mirrored copy of the top of the screen. The shader's GLES
+  flip is gone (`shaders/glass_refraction.frag`).
 * `Chip` (`primitives/chip.dart`): a small-control capsule for statuses, tags and compact actions
   in dense rows, `filled` / `tonal` / `outlined` around one accent, optional leading mark, square
   when icon-only, passive when `onPressed` is null.
