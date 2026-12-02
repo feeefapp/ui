@@ -785,7 +785,8 @@ class _ListRowState extends State<ListRow> {
         ? math.max(0.0, width - s.listInset - padEnd) * 0.45
         : double.infinity;
     final interactive = widget.onClick != null && !widget.disabled;
-    final card = mixSrgb(c.ink, 0.04, c.surface);
+    // Swipeable rows paint the section card under them (web: `--lab-list-card-bg`).
+    final card = listCardFill(theme);
     // Selected neighbours alternate two tints so each row stays distinct (DESIGN: selected runs).
     final fill = widget.selected
         ? mixSrgb(c.primary, scope?.alternate == true ? 0.09 : 0.14, c.surface)
