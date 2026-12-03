@@ -98,6 +98,7 @@ in Arabic, often in a hurry. Every rule here protects their speed and their trus
 | A decision that blocks the task ("Delete order?") | `Alert` (title, message, 2–3 actions; cancel + destructive) | a popover, or a Modal with hand-made buttons |
 | A short form that blocks the task (edit an address) | `Modal` (floating title + close, actions in a `PresentationDock`) | a full-width painted header and footer |
 | Details of the thing the page is about, with the page still in view | `Sheet` with `regular: 'pane'` (beside the page; a bottom sheet below 720 automatically) | a modal that hides the page |
+| An assistant or inspector the person keeps open next to the whole workspace (Flutter) | `Scaffold.endSide` (the sidebar's glass at the end; the page runs under it; drag its edge to resize; a `Sheet` on phones) | a hand-made `Row` beside the scaffold, or a `Sheet` pane that stops at the page |
 | A short task about the page on a phone (filters, contact, quick edit) | `Sheet` (detents, `fit` for short forms; dialog when wide; `source` to grow out of its button) | a new page that loses the person's place |
 | Results or tools that live over the page (a map's search and places) | `Sheet` with `peek`/`medium`/`large`, `dismissible={false}`, `backgroundInteraction`, `regular="card"` | a pane or a page that hides the map |
 | Going deeper and coming back | `NavigationStack` + `NavigationPage` | swapping content with no back or swipe |
@@ -148,6 +149,7 @@ Scaffold renderViewport
    └─ detail: NavigationPage (bar: back · title · actions, bottom: Dock) → deeper pages push
 Sheet over any of it                (filters, contact, quick edits; recedes the scaffold)
 Sheet regular=pane beside it        (an inspector; a bottom sheet on phones)
+Scaffold endSide                    (Flutter: an assistant at the end edge, resizable, under the same glass)
 ```
 
 Presentation surfaces share three parts (`@feeef.dev/ui/presentation`): `PresentationHeader`

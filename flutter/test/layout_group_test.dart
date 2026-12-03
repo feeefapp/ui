@@ -71,6 +71,19 @@ void main() {
     expect(tester.layers.whereType<OpacityLayer>(), isEmpty);
   });
 
+  testWidgets('an item that goes while it enters leaves nothing to repaint', (
+    tester,
+  ) async {
+    await tester.pumpWidget(list(['a']));
+    await tester.pump();
+    await tester.pumpWidget(list(['a', 'b']));
+    await run(tester, 48);
+    // Its enter spring is running; the item is removed before it settles.
+    await tester.pumpWidget(list(['a']));
+    await run(tester, 400);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a layoutKey that did not change skips the animation', (
     tester,
   ) async {

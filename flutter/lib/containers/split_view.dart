@@ -1,23 +1,18 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
-import '../physics/motion_value.dart';
-import '../physics/spring.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
-import '../theme/tokens.dart';
 import 'navigation_stack.dart';
+import 'resizer.dart';
 
-/// JavaScript's `Math.round`: halves round up (toward +∞), unlike Dart's `round()`.
-double jsRound(double value) => (value + 0.5).floorToDouble();
+export 'resizer.dart' show jsRound;
 
 /// The list width a split view commits: [next] clamped to [min]–[max] and rounded like the web
 /// kit (`Math.round`).
 double splitListWidth(double next, double min, double max) =>
-    jsRound(next.clamp(min, max < min ? min : max));
+    resizedSize(next, min, max);
 
 /// A list beside its detail, like Mail on iPad: two columns with a resizable divider on wide
 /// screens, collapsing into one [NavigationStack] (list → detail, swipe back) on narrow ones. The
@@ -132,90 +127,7 @@ class SplitView extends StatefulWidget {
 }
 
 class _SplitViewState extends State<SplitView> {
-  late double _local = widget.defaultListWidth;
-
-  /// The column width is a motion value: dragging tracks it, release springs it into bounds.
-  late final _motion = MotionValue(_width, 0.5);
-  late double _painted = _width;
-  late final void Function() _unsubscribe;
-  final _focus = FocusNode(debugLabel: 'Split divider');
-  bool _resizing = false, _hovered = false, _focused = false;
-  double _start = 0, _dragged = 0;
-
-  double get _width => widget.listWidth ?? _local;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('width', _width, unit: 'px'))
-      ..add(DoubleProperty('painted', _painted, unit: 'px'))
-      ..add(FlagProperty('resizing', value: _resizing, ifTrue: 'resizing'))
-      ..add(FlagProperty('hovered', value: _hovered, ifTrue: 'hovered'))
-      ..add(FlagProperty('focused', value: _focused, ifTrue: 'focused'));
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _unsubscribe = _motion.subscribe((value) {
-      if (mounted && jsRound(value) != _painted) {
-        setState(() => _painted = jsRound(value));
-      }
-    });
-  }
-
-  @override
-  void didUpdateWidget(SplitView old) {
-    super.didUpdateWidget(old);
-    if (!_motion.isAnimating && _motion.get() != _width) {
-      _motion.set(_width);
-      _painted = _width;
-    }
-  }
-
-  @override
-  void dispose() {
-    _unsubscribe();
-    _motion.stop();
-    _focus.dispose();
-    super.dispose();
-  }
-
-  double _commit(double next) {
-    final clamped = splitListWidth(
-      next,
-      widget.minListWidth,
-      widget.maxListWidth,
-    );
-    if (widget.listWidth == null) setState(() => _local = clamped);
-    widget.onListWidthChange?.call(clamped);
-    return clamped;
-  }
-
-  void _step(double delta) {
-    final target = _commit(_width + delta);
-    _motion.animateTo(target, spring: Springs.snappy);
-  }
-
   bool get _rtl => Directionality.of(context) == TextDirection.rtl;
-
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (!widget.resizable || event is KeyUpEvent) return KeyEventResult.ignored;
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowLeft ||
-        key == LogicalKeyboardKey.arrowRight) {
-      final toward = (key == LogicalKeyboardKey.arrowRight) != _rtl;
-      _step(toward ? 24 : -24);
-    } else if (key == LogicalKeyboardKey.home) {
-      _step(widget.minListWidth - _width);
-    } else if (key == LogicalKeyboardKey.end) {
-      _step(widget.maxListWidth - _width);
-    } else {
-      return KeyEventResult.ignored;
-    }
-    return KeyEventResult.handled;
-  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -238,20 +150,11 @@ class _SplitViewState extends State<SplitView> {
   );
 
   Widget _wide(BuildContext context) {
-    final theme = ThemeProvider.of(context);
-    final c = theme.colors;
+    final c = ThemeProvider.of(context).colors;
     // Under a scaffold that extends its body behind the sidebar, the start padding is the
     // sidebar: the list column grows by it (its pages pad past it) and the detail drops it.
     final media = MediaQuery.of(context);
     final inset = _rtl ? media.padding.right : media.padding.left;
-    final width = _painted + inset;
-    final strong = _resizing || _focused;
-    final lineWidth = strong || (_hovered && widget.resizable) ? 3.0 : 1.0;
-    final lineColor = strong
-        ? c.primary
-        : _hovered && widget.resizable
-        ? mixSrgb(c.primary, 0.55, c.line)
-        : c.line;
     final detail = widget.detail.isEmpty
         ? widget.placeholder ?? const SizedBox.shrink()
         : NavigationStack(
@@ -259,136 +162,61 @@ class _SplitViewState extends State<SplitView> {
             onBack: widget.onBack,
             children: widget.detail,
           );
-    Widget divider = Center(
-      child: AnimatedContainer(
-        duration: MotionTokens.durationFast,
-        curve: MotionTokens.ease,
-        width: lineWidth,
-        color: lineColor,
-      ),
-    );
-    if (widget.resizable) {
-      divider = Semantics(
-        label: widget.resizeLabel,
-        value: '${_painted.round()}',
-        increasedValue:
-            '${splitListWidth(_painted + 24, widget.minListWidth, widget.maxListWidth).round()}',
-        decreasedValue:
-            '${splitListWidth(_painted - 24, widget.minListWidth, widget.maxListWidth).round()}',
-        onIncrease: () => _step(24),
-        onDecrease: () => _step(-24),
-        child: Focus(
-          focusNode: _focus,
-          onKeyEvent: _onKey,
-          onFocusChange: (focused) => setState(
-            () => _focused =
-                focused &&
-                FocusManager.instance.highlightMode ==
-                    FocusHighlightMode.traditional,
-          ),
-          child: MouseRegion(
-            cursor: SystemMouseCursors.resizeColumn,
-            onEnter: (_) => setState(() => _hovered = true),
-            onExit: (_) => setState(() => _hovered = false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              dragStartBehavior: DragStartBehavior.down,
-              onDoubleTap: () => _step(widget.defaultListWidth - _width),
-              onHorizontalDragStart: (_) {
-                // A press focuses the divider, like the web kit's focusable separator.
-                _focus.requestFocus();
-                _motion.stop();
-                _start = _motion.get();
-                _dragged = 0;
-                setState(() => _resizing = true);
-              },
-              onHorizontalDragUpdate: (details) {
-                _dragged += details.delta.dx;
-                final raw = _start + (_rtl ? -_dragged : _dragged);
-                _motion.set(
-                  rubberBandClamp(
-                    raw,
-                    widget.minListWidth,
-                    widget.maxListWidth,
-                    240,
-                  ),
-                );
-              },
-              onHorizontalDragEnd: (details) {
-                setState(() => _resizing = false);
-                final raw = _start + (_rtl ? -_dragged : _dragged);
-                final inside =
-                    raw >= widget.minListWidth && raw <= widget.maxListWidth;
-                final v = (details.primaryVelocity ?? 0) * (_rtl ? -1 : 1);
-                final target = _commit(_motion.get());
-                _motion.animateTo(
-                  target,
-                  spring: Springs.release,
-                  velocity: inside ? v : 0,
-                );
-              },
-              onHorizontalDragCancel: () {
-                if (!_resizing) return;
-                setState(() => _resizing = false);
-                _motion.animateTo(
-                  _commit(_motion.get()),
-                  spring: Springs.release,
-                );
-              },
-              child: divider,
+    return Resizer(
+      size: widget.listWidth,
+      defaultSize: widget.defaultListWidth,
+      onSizeChange: widget.onListWidthChange,
+      min: widget.minListWidth,
+      max: widget.maxListWidth,
+      resizable: widget.resizable,
+      label: widget.resizeLabel,
+      builder: (context, painted, grip) {
+        final width = painted + inset;
+        return Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: widget.label,
+          child: ColoredBox(
+            color: c.surface,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: ClipRect(child: widget.list),
+                    ),
+                    Expanded(
+                      child: ClipRect(
+                        child: inset == 0
+                            ? detail
+                            : MediaQuery(
+                                data: media.copyWith(
+                                  padding: _rtl
+                                      ? media.padding.copyWith(right: 0)
+                                      : media.padding.copyWith(left: 0),
+                                ),
+                                child: detail,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+                // A 12px invisible grip around the hairline, above both columns.
+                PositionedDirectional(
+                  start: width - 6,
+                  top: 0,
+                  bottom: 0,
+                  width: 12,
+                  child: grip,
+                ),
+              ],
             ),
           ),
-        ),
-      );
-    } else {
-      divider = IgnorePointer(child: divider);
-    }
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: widget.label,
-      child: MouseRegion(
-        cursor: _resizing ? SystemMouseCursors.resizeColumn : MouseCursor.defer,
-        child: ColoredBox(
-          color: c.surface,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: width,
-                    child: ClipRect(child: widget.list),
-                  ),
-                  Expanded(
-                    child: ClipRect(
-                      child: inset == 0
-                          ? detail
-                          : MediaQuery(
-                              data: media.copyWith(
-                                padding: _rtl
-                                    ? media.padding.copyWith(right: 0)
-                                    : media.padding.copyWith(left: 0),
-                              ),
-                              child: detail,
-                            ),
-                    ),
-                  ),
-                ],
-              ),
-              // A 12px invisible grip around the hairline, above both columns.
-              PositionedDirectional(
-                start: width - 6,
-                top: 0,
-                bottom: 0,
-                width: 12,
-                child: divider,
-              ),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

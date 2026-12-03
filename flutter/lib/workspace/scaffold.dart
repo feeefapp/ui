@@ -9,6 +9,7 @@ import '../brand/geometry.dart';
 import '../brand/pixel_shader.dart';
 import '../brand/pixel_noise.dart' show TextureDensity, TextureVariant;
 import '../brand/pixel_texture.dart';
+import '../containers/resizer.dart';
 import '../glass/container.dart';
 import '../glass/member.dart' show GlassHidden, GlassMemberBox;
 import '../glass/material.dart' show GlassKind;
@@ -126,6 +127,16 @@ class Scaffold extends StatefulWidget {
     this.drawerLabel = 'Workspace navigation',
     this.drawerCloseLabel = 'Close',
     this.textDirection,
+    this.endSide,
+    this.endSideOpen = true,
+    this.endSideWidth,
+    this.defaultEndSideWidth = 420,
+    this.onEndSideWidthChange,
+    this.minEndSideWidth = 320,
+    this.maxEndSideWidth = 640,
+    this.endSideResizable = true,
+    this.endSideLabel = 'Panel',
+    this.endSideResizeLabel = 'Resize the panel',
   });
 
   /// Replaces the default content scroll area; [child] is then not rendered.
@@ -186,6 +197,48 @@ class Scaffold extends StatefulWidget {
 
   /// Text direction for the scaffold and its drawer. Inherited when omitted.
   final TextDirection? textDirection;
+
+  /// A panel at the end edge, on the same glass as the sidebar and as tall as the workspace: an
+  /// assistant, an inspector. Null: none. Opening and closing slide the room it takes, and the
+  /// person can drag its inner edge (or use the arrow keys on it) to resize it.
+  ///
+  /// With [extendBodyBehindSidebar] the viewport keeps filling the workspace and receives the
+  /// panel's occupied width as directional MediaQuery padding at the end, exactly like the
+  /// sidebar's at the start; otherwise the viewport sits beside it. It is not shown while
+  /// [ScaffoldState.compact]: give the same content a sheet there. Content that must keep its
+  /// state while the panel is closed has to live elsewhere: the panel is not built when [endSide]
+  /// is null, nor once it has closed.
+  final Widget? endSide;
+
+  /// Whether the [endSide] panel is open. Closed, it slides away with its content and the content
+  /// is dropped from the tree once it is gone; with [endSide] null it closes at once, empty.
+  final bool endSideOpen;
+
+  /// Controlled width of the [endSide] panel's glass, in px. Pair with [onEndSideWidthChange].
+  final double? endSideWidth;
+
+  /// Initial width of the [endSide] panel when uncontrolled; a double tap on its edge brings it
+  /// back.
+  final double defaultEndSideWidth;
+
+  /// Called with the new width (whole px, within [minEndSideWidth]–[maxEndSideWidth]) when the
+  /// [endSide] panel is resized; persist it if you like.
+  final ValueChanged<double>? onEndSideWidthChange;
+
+  /// Narrowest [endSide] panel.
+  final double minEndSideWidth;
+
+  /// Widest [endSide] panel.
+  final double maxEndSideWidth;
+
+  /// Lets the [endSide] panel be resized.
+  final bool endSideResizable;
+
+  /// Accessible name of the [endSide] panel.
+  final String endSideLabel;
+
+  /// Accessible name of the [endSide] panel's resize edge.
+  final String endSideResizeLabel;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -287,6 +340,58 @@ class Scaffold extends StatefulWidget {
           textDirection,
           defaultValue: null,
         ),
+      )
+      ..add(
+        FlagProperty(
+          'endSide',
+          value: endSide != null,
+          ifTrue: 'end side',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'endSideOpen',
+          value: endSideOpen,
+          ifFalse: 'end side closed',
+          defaultValue: true,
+        ),
+      )
+      ..add(DoubleProperty('endSideWidth', endSideWidth, defaultValue: null))
+      ..add(
+        DoubleProperty(
+          'defaultEndSideWidth',
+          defaultEndSideWidth,
+          defaultValue: 420,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>?>.has(
+          'onEndSideWidthChange',
+          onEndSideWidthChange,
+        ),
+      )
+      ..add(
+        DoubleProperty('minEndSideWidth', minEndSideWidth, defaultValue: 320),
+      )
+      ..add(
+        DoubleProperty('maxEndSideWidth', maxEndSideWidth, defaultValue: 640),
+      )
+      ..add(
+        FlagProperty(
+          'endSideResizable',
+          value: endSideResizable,
+          ifFalse: 'fixed end side',
+          defaultValue: true,
+        ),
+      )
+      ..add(StringProperty('endSideLabel', endSideLabel, defaultValue: 'Panel'))
+      ..add(
+        StringProperty(
+          'endSideResizeLabel',
+          endSideResizeLabel,
+          defaultValue: 'Resize the panel',
+        ),
       );
   }
 
@@ -335,14 +440,29 @@ class _ScaffoldWidgetState extends State<Scaffold> {
     skipTraversal: true,
     canRequestFocus: false,
   );
+  final _endFocus = FocusNode(
+    debugLabel: 'Workspace end side',
+    skipTraversal: true,
+    canRequestFocus: false,
+  );
 
   ScaffoldSideMode get _sideMode => widget.sideMode ?? _localMode;
+
+  @override
+  void didUpdateWidget(Scaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Keyboard focus must not stay in a panel that is about to go.
+    final wasOpen = oldWidget.endSide != null && oldWidget.endSideOpen;
+    final isOpen = widget.endSide != null && widget.endSideOpen;
+    if (wasOpen && !isOpen && _endFocus.hasFocus) _main.requestFocus();
+  }
 
   @override
   void dispose() {
     _main.dispose();
     _sideFocus.dispose();
     _topFocus.dispose();
+    _endFocus.dispose();
     super.dispose();
   }
 
@@ -427,11 +547,13 @@ class _ScaffoldWidgetState extends State<Scaffold> {
             bottom: widget.bottom,
             child: widget.child ?? const SizedBox.shrink(),
           );
+    final visibleEnd = widget.endSide != null && widget.endSideOpen && !compact;
     final main = _MainPanel(
       focusNode: _main,
       bare: widget.glassSidebar,
-      framed: widget.topSide != null || visibleSide,
+      framed: widget.topSide != null || visibleSide || visibleEnd,
       besideSide: visibleSide,
+      besideEnd: visibleEnd,
       child: viewport,
     );
     final gap = widget.glassSidebar ? theme.sizes.shellGap : 0.0;
@@ -439,6 +561,7 @@ class _ScaffoldWidgetState extends State<Scaffold> {
     final safe = MediaQuery.paddingOf(context);
     final rtl = direction == TextDirection.rtl;
     final start = overlay ? (rtl ? safe.right : safe.left) : 0.0;
+    final endEdge = overlay ? (rtl ? safe.left : safe.right) : 0.0;
     final topSide = widget.topSide == null
         ? null
         : Focus(
@@ -447,68 +570,163 @@ class _ScaffoldWidgetState extends State<Scaffold> {
             child: widget.topSide!,
           );
     final top = safe.top + (topSide == null ? 0 : _topHeight);
-    final workspace = _SideBoundary(
-      immediate: compact,
-      mode: visibleSide ? _sideMode : ScaffoldSideMode.hidden,
-      density: theme.config.density,
-      rtl: rtl,
-      layout: (context, width, side) {
-        if (!overlay) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              side,
-              Expanded(child: main),
-            ],
-          );
-        }
-        final media = MediaQuery.of(context);
-        final reserved = start + width;
-        final bottom = math.max(safe.bottom, media.viewInsets.bottom);
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            MediaQuery(
-              data: media.copyWith(
-                padding: rtl
-                    ? safe.copyWith(right: reserved, top: top, bottom: bottom)
-                    : safe.copyWith(left: reserved, top: top, bottom: bottom),
-              ),
-              child: main,
+    // The sidebar, the viewport and the end panel always sit at the same place in the tree, so a
+    // panel coming and going never rebuilds the page.
+    Widget workspace(double endExtent, Widget? endPanel, Widget endGrip) =>
+        _SideBoundary(
+          immediate: compact,
+          mode: visibleSide ? _sideMode : ScaffoldSideMode.hidden,
+          density: theme.config.density,
+          rtl: rtl,
+          layout: (context, width, side) {
+            if (!overlay) {
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      side,
+                      Expanded(child: main),
+                      endPanel ?? const SizedBox.shrink(),
+                    ],
+                  ),
+                  if (endPanel != null)
+                    PositionedDirectional(
+                      end: endExtent - _endGripWidth / 2,
+                      // As tall as the glass, not the window.
+                      top: gap,
+                      bottom: gap,
+                      width: _endGripWidth,
+                      child: endGrip,
+                    ),
+                ],
+              );
+            }
+            final media = MediaQuery.of(context);
+            final reserved = start + width;
+            final endReserved = endEdge + endExtent;
+            final bottom = math.max(safe.bottom, media.viewInsets.bottom);
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                MediaQuery(
+                  data: media.copyWith(
+                    padding: rtl
+                        ? safe.copyWith(
+                            right: reserved,
+                            left: endReserved,
+                            top: top,
+                            bottom: bottom,
+                          )
+                        : safe.copyWith(
+                            left: reserved,
+                            right: endReserved,
+                            top: top,
+                            bottom: bottom,
+                          ),
+                  ),
+                  child: main,
+                ),
+                PositionedDirectional(
+                  start: start,
+                  top: top,
+                  bottom: bottom,
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeLeft: true,
+                    removeRight: true,
+                    removeTop: true,
+                    removeBottom: true,
+                    child: side,
+                  ),
+                ),
+                if (endPanel != null) ...[
+                  PositionedDirectional(
+                    end: endEdge,
+                    top: top,
+                    bottom: bottom,
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeLeft: true,
+                      removeRight: true,
+                      removeTop: true,
+                      removeBottom: true,
+                      child: endPanel,
+                    ),
+                  ),
+                  PositionedDirectional(
+                    end: endEdge + endExtent - _endGripWidth / 2,
+                    // As tall as the glass, not the workspace.
+                    top: top + gap,
+                    bottom: bottom + gap,
+                    width: _endGripWidth,
+                    child: endGrip,
+                  ),
+                ],
+              ],
+            );
+          },
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(gap, gap, 0, gap),
+            child: Stack(
+              fit: StackFit.expand,
+              // The glass's shadow and rim paint outside the box, as on every other glass.
+              clipBehavior: Clip.none,
+              children: [
+                if (widget.glassSidebar && visibleSide) const _SidebarGlass(),
+                Focus(
+                  focusNode: _sideFocus,
+                  skipTraversal: true,
+                  child: !compact && !_drawerOpen
+                      ? widget.side ?? const SizedBox.shrink()
+                      : const SizedBox.shrink(),
+                ),
+              ],
             ),
-            PositionedDirectional(
-              start: start,
-              top: top,
-              bottom: bottom,
-              child: MediaQuery.removePadding(
-                context: context,
-                removeLeft: true,
-                removeRight: true,
-                removeTop: true,
-                removeBottom: true,
-                child: side,
-              ),
-            ),
-          ],
+          ),
         );
-      },
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(gap, gap, 0, gap),
-        child: Stack(
-          fit: StackFit.expand,
-          // The glass's shadow and rim paint outside the box, as on every other glass.
-          clipBehavior: Clip.none,
-          children: [
-            if (widget.glassSidebar && visibleSide) const _SidebarGlass(),
-            Focus(
-              focusNode: _sideFocus,
+    final endPanelContent = Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(0, gap, gap, gap),
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          if (widget.glassSidebar) const _SidebarGlass(),
+          Semantics(
+            container: true,
+            explicitChildNodes: true,
+            label: widget.endSideLabel,
+            child: Focus(
+              focusNode: _endFocus,
               skipTraversal: true,
-              child: !compact && !_drawerOpen
-                  ? widget.side ?? const SizedBox.shrink()
+              canRequestFocus: false,
+              child: widget.endSide != null && !compact
+                  ? widget.endSide!
                   : const SizedBox.shrink(),
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+    final withEnd = Resizer(
+      size: widget.endSideWidth,
+      defaultSize: widget.defaultEndSideWidth,
+      onSizeChange: widget.onEndSideWidthChange,
+      min: widget.minEndSideWidth,
+      max: widget.maxEndSideWidth,
+      resizable: widget.endSideResizable,
+      reverse: true,
+      restingLine: false,
+      label: widget.endSideResizeLabel,
+      builder: (context, size, grip) => _EndBoundary(
+        open: visibleEnd,
+        size: size,
+        gap: gap,
+        rtl: rtl,
+        immediate: compact,
+        layout: (context, extent, panel) => workspace(extent, panel, grip),
+        child: endPanelContent,
       ),
     );
     return ColoredBox(
@@ -534,7 +752,7 @@ class _ScaffoldWidgetState extends State<Scaffold> {
               ),
             ),
             if (overlay) ...[
-              workspace,
+              withEnd,
               if (topSide != null)
                 Positioned(
                   left: safe.left,
@@ -554,7 +772,7 @@ class _ScaffoldWidgetState extends State<Scaffold> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ?topSide,
-                  Expanded(child: workspace),
+                  Expanded(child: withEnd),
                 ],
               ),
             if (compact)
@@ -784,6 +1002,124 @@ class _SideBoundaryState extends State<_SideBoundary> {
   }
 }
 
+/// How wide the resize edge of the end panel is: a grip centred on the panel's inner edge.
+const _endGripWidth = 12.0;
+
+/// The end panel's column: the room it takes ([extent]: its glass plus the gap at the window's
+/// end) opens and closes in 220 ms (ease) while the content fades (150 ms) and slides 24 px toward
+/// the end. The content keeps the last open width while the column closes, clipped, so it never
+/// squeezes. A new [size] (the person dragging the edge) takes effect at once, never tweened.
+class _EndBoundary extends StatefulWidget {
+  const _EndBoundary({
+    required this.layout,
+    required this.open,
+    required this.size,
+    required this.gap,
+    required this.rtl,
+    required this.immediate,
+    required this.child,
+  });
+
+  /// Lays the page out around the column: the extent now and the column to place (none while it
+  /// is closed and gone).
+  final Widget Function(BuildContext, double, Widget?) layout;
+  final bool open;
+
+  /// The glass's width.
+  final double size;
+  final double gap;
+  final bool rtl;
+  final bool immediate;
+  final Widget child;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(ObjectFlagProperty.has('layout', layout))
+      ..add(FlagProperty('open', value: open, ifTrue: 'open'))
+      ..add(DoubleProperty('size', size))
+      ..add(DoubleProperty('gap', gap))
+      ..add(FlagProperty('rtl', value: rtl, ifTrue: 'rtl'))
+      ..add(FlagProperty('immediate', value: immediate, ifTrue: 'immediate'));
+  }
+
+  @override
+  State<_EndBoundary> createState() => _EndBoundaryState();
+}
+
+class _EndBoundaryState extends State<_EndBoundary> {
+  double? _lastOpenSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = reducedMotionOf(context);
+    final open = widget.open;
+    if (open) _lastOpenSize = widget.size;
+    // A window becoming compact must get its full viewport immediately.
+    final duration = reduced || widget.immediate
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: open ? 1.0 : 0.0),
+      duration: duration,
+      curve: MotionTokens.ease,
+      builder: (context, t, child) {
+        final full =
+            (open ? widget.size : _lastOpenSize ?? widget.size) + widget.gap;
+        final extent = math.max(0.0, full * t);
+        // An open column is mounted from its first frame (even at zero width), so a chat moving
+        // in from a card keeps its state; a closed one is gone once it has shrunk away.
+        if (!open && extent == 0) return widget.layout(context, 0, null);
+        return widget.layout(
+          context,
+          extent,
+          SizedBox(
+            width: extent,
+            // Clip only while the column opens or closes: at rest the glass paints its shadow and
+            // rim past the column's edge, like any glass box.
+            child: ClipRect(
+              clipBehavior: extent >= full ? Clip.none : Clip.hardEdge,
+              child: OverflowBox(
+                alignment: AlignmentDirectional.centerEnd,
+                minWidth: full,
+                maxWidth: full,
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
+      child: IgnorePointer(
+        ignoring: !open,
+        child: ExcludeFocus(
+          excluding: !open,
+          child: ExcludeSemantics(
+            excluding: !open,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: open ? 0.0 : 1.0),
+              duration: duration,
+              curve: const Cubic(0.25, 0.1, 0.25, 1),
+              builder: (context, away, child) => Transform.translate(
+                offset: Offset((widget.rtl ? -24 : 24) * away, 0),
+                child: child,
+              ),
+              child: AnimatedOpacity(
+                opacity: open ? 1 : 0,
+                duration: reduced
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
+                curve: const Cubic(0.25, 0.1, 0.25, 1),
+                child: widget.child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// `.lab-workspace-main`: 8px margin, 1px line border, panel radius, surface fill, programmatically
 /// focusable with the keyboard focus ring just inside its edge. Unframed
 /// (nothing beside or above it) it eases to the window's edges: no margin, border or radius.
@@ -793,6 +1129,7 @@ class _MainPanel extends StatefulWidget {
     required this.framed,
     required this.bare,
     this.besideSide = false,
+    this.besideEnd = false,
     required this.child,
   });
   final FocusNode focusNode;
@@ -801,6 +1138,9 @@ class _MainPanel extends StatefulWidget {
 
   /// A visible sidebar's own shell gap separates it: no start margin.
   final bool besideSide;
+
+  /// A visible end panel's own shell gap separates it: no end margin.
+  final bool besideEnd;
   final Widget child;
 
   @override
@@ -822,6 +1162,14 @@ class _MainPanel extends StatefulWidget {
           'besideSide',
           value: besideSide,
           ifTrue: 'beside side',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'besideEnd',
+          value: besideEnd,
+          ifTrue: 'beside end side',
           defaultValue: false,
         ),
       );
@@ -880,7 +1228,7 @@ class _MainPanelState extends State<_MainPanel> {
       padding: EdgeInsetsDirectional.fromSTEB(
         widget.besideSide ? 0 : margin,
         margin,
-        margin,
+        widget.besideEnd ? 0 : margin,
         margin,
       ),
       child: Focus(

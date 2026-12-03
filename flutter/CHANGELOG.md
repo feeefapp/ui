@@ -1,5 +1,20 @@
 ## Unreleased
 
+* `Scaffold.endSide`: a panel at the end edge on the same glass as the sidebar, as tall as the
+  workspace (an assistant, an inspector). With `extendBodyBehindSidebar` the viewport keeps filling
+  the window and gets the panel's width as directional `MediaQuery` padding at the end, exactly
+  like the sidebar's at the start; otherwise the page sits beside it. `endSideOpen` slides it in
+  and out in 220 ms (closing, it keeps its content until it is gone; with no `endSide` it closes
+  at once). The person resizes it by dragging its inner edge (or the arrow keys, Home and End; a
+  double tap resets); it is not shown while compact. Controlled with `endSideWidth` /
+  `onEndSideWidthChange`, limited by `minEndSideWidth` / `maxEndSideWidth`, named by
+  `endSideLabel` / `endSideResizeLabel`. Flutter only for now: the web twin has no end panel yet.
+* `Resizer` (`containers/resizer.dart`): the divider behind `SplitView`, extracted so any layout can
+  have a resizable side: spring size, rubber band past the limits, arrow-key steps, double-tap
+  reset, screen-reader increase and decrease. `SplitView` is now built on it with no change in
+  behavior.
+* `LayoutGroupItem` removed while its enter animation runs no longer repaints a disposed box (an
+  assertion in debug builds): stopping the spring settled its future with the item still entering.
 * `NavigationPage.background`: a widget painted behind the page's content (a photo, a wash) that sits at
   the top, scrolls away with the content and follows an overscroll. It is skipped by assistive
   technology and taps, and the glass bar bends it like any backdrop.

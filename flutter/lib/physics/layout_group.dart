@@ -302,6 +302,9 @@ class _RenderItem extends RenderProxyBox {
     _track?.stop();
     _enterUnsubscribe?.call();
     _enter?.stop();
+    // Stopping settles the enter's future; with `_enter` still set it would repaint a disposed box.
+    _enter = null;
+    _enterUnsubscribe = null;
     super.dispose();
   }
 
