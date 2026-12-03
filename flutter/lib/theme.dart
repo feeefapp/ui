@@ -277,14 +277,14 @@ List<({int depth, String creator, ThemeData data})> debugThemesInTree(
 /// The glass style to paint with: the app's [ThemeConfig.glass], or `solid` when the platform asks
 /// for more contrast (`MediaQuery.highContrast`, the web kit's `prefers-contrast: more`; the kit
 /// then also outlines glass in the ink colour, see [glassHighContrastOf]). On the light effects
-/// tier liquid glass is `transparent`: the same tint, rim and shadow with a fixed light and no
-/// press lens, and nothing filtered behind it ([PerformanceTier.backdrop]). Flutter exposes no
+/// tier liquid glass is `solid`: a filled surface, never a see-through veil over an unfiltered
+/// backdrop ([PerformanceTier.backdrop]). Flutter exposes no
 /// reduce-transparency setting: apps that read one from the platform pass `GlassStyle.solid`.
 GlassStyle glassStyleOf(BuildContext context) {
   if (glassHighContrastOf(context)) return GlassStyle.solid;
   final style = ThemeProvider.of(context).config.glass;
   return style == GlassStyle.liquid && !performanceOf(context).backdrop
-      ? GlassStyle.transparent
+      ? GlassStyle.solid
       : style;
 }
 
