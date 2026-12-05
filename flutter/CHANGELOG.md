@@ -1,5 +1,8 @@
 ## Unreleased
 
+* `showModal`, `showAlert` and `showSheet` keep the host's translations: only a theme or i18n
+  scope missing above the `Navigator` is carried into the pushed surface (`I18nProvider.carry`),
+  so strings no longer fall back to their keys and live theme or language changes still reach it.
 * `Scaffold.endSide`: a panel at the end edge on the same glass as the sidebar, as tall as the
   workspace (an assistant, an inspector). With `extendBodyBehindSidebar` the viewport keeps filling
   the window and gets the panel's width as directional `MediaQuery` padding at the end, exactly

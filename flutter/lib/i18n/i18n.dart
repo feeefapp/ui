@@ -79,6 +79,13 @@ class I18nProvider extends StatelessWidget {
   final ValueChanged<String>? onLocaleChange;
   final Widget child;
 
+  /// Gives [child] an [i18n] read elsewhere, as it is (locale, direction, host strings and
+  /// locale switching): for a subtree outside the provider that made it, such as a pushed route.
+  static Widget carry(I18n i18n, {required Widget child}) => _I18nScope(
+    i18n: i18n,
+    child: Directionality(textDirection: i18n.direction, child: child),
+  );
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);

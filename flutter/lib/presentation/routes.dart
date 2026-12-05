@@ -8,32 +8,32 @@ import 'alert.dart';
 import 'host.dart';
 import 'modal.dart';
 
-/// Snapshot of kit scopes to re-provide inside a [PresentationRoute].
+/// [builder] for a [PresentationRoute] opened from [context].
 ///
-/// A pushed route is a sibling of the page that opened it, so [ThemeProvider] /
-/// [I18nProvider] wrapped around that page (not above the [Navigator]) would
-/// otherwise be missing — and [ThemeProvider.of] in the overlay host asserts.
-typedef _PresentationScopes = ({ThemeData? theme, I18n i18n});
-
-_PresentationScopes _capturePresentationScopes(BuildContext context) => (
-  theme: ThemeProvider.maybeOf(context),
-  i18n: I18n.of(context),
-);
-
-Widget _wrapPresentationScopes(_PresentationScopes scopes, Widget child) {
-  final theme = scopes.theme;
-  if (theme == null) return child;
-  final i18n = scopes.i18n;
-  return ThemeProvider(
-    config: theme.config,
-    brightness: theme.brightness,
-    colors: theme.colors,
-    child: I18nProvider(
-      locale: i18n.locale,
-      direction: i18n.direction,
-      child: child,
-    ),
-  );
+/// A pushed route is a sibling of the page that opened it, so a [ThemeProvider] or
+/// [I18nProvider] wrapped around that page (not above the [Navigator]) would be missing there.
+/// Only a missing scope is carried over, as it was when opened; one above the [Navigator] stays
+/// in charge, so theme and language changes still reach the open surface.
+WidgetBuilder _carryScopes(BuildContext context, WidgetBuilder builder) {
+  final theme = ThemeProvider.maybeOf(context);
+  final i18n = I18n.of(context);
+  return (routeContext) {
+    // A new context under the carried scopes, so [builder] reads them too.
+    Widget child = Builder(builder: builder);
+    if (identical(I18n.of(routeContext), I18n.fallback) &&
+        !identical(i18n, I18n.fallback)) {
+      child = I18nProvider.carry(i18n, child: child);
+    }
+    if (theme != null && ThemeProvider.maybeOf(routeContext) == null) {
+      child = ThemeProvider(
+        config: theme.config,
+        brightness: theme.brightness,
+        colors: theme.colors,
+        child: child,
+      );
+    }
+    return child;
+  };
 }
 
 /// A route that hosts one presentation surface (the [Alert], [Modal] or [Sheet] its
@@ -151,16 +151,12 @@ Future<T?> showModal<T>(
   required Modal Function(BuildContext context) builder,
   bool useRootNavigator = false,
   RouteSettings? settings,
-}) {
-  final scopes = _capturePresentationScopes(context);
-  return Navigator.of(context, rootNavigator: useRootNavigator).push(
-    PresentationRoute<T>(
-      builder: (routeContext) =>
-          _wrapPresentationScopes(scopes, builder(routeContext)),
-      settings: settings,
-    ),
-  );
-}
+}) => Navigator.of(context, rootNavigator: useRootNavigator).push(
+  PresentationRoute<T>(
+    builder: _carryScopes(context, builder),
+    settings: settings,
+  ),
+);
 
 /// Shows an [Alert] in a route and completes with the chosen action's `value` (null when it has
 /// none). The alert's own `open` and `onOpenChange` are ignored: the route drives it.
@@ -169,16 +165,12 @@ Future<T?> showAlert<T>(
   required Alert Function(BuildContext context) builder,
   bool useRootNavigator = false,
   RouteSettings? settings,
-}) {
-  final scopes = _capturePresentationScopes(context);
-  return Navigator.of(context, rootNavigator: useRootNavigator).push(
-    PresentationRoute<T>(
-      builder: (routeContext) =>
-          _wrapPresentationScopes(scopes, builder(routeContext)),
-      settings: settings,
-    ),
-  );
-}
+}) => Navigator.of(context, rootNavigator: useRootNavigator).push(
+  PresentationRoute<T>(
+    builder: _carryScopes(context, builder),
+    settings: settings,
+  ),
+);
 
 /// Shows a [Sheet] in a route and completes with the value it is closed with (null when it is
 /// dragged down, the scrim is tapped or Escape is pressed).
@@ -187,13 +179,9 @@ Future<T?> showSheet<T>(
   required Sheet Function(BuildContext context) builder,
   bool useRootNavigator = false,
   RouteSettings? settings,
-}) {
-  final scopes = _capturePresentationScopes(context);
-  return Navigator.of(context, rootNavigator: useRootNavigator).push(
-    PresentationRoute<T>(
-      builder: (routeContext) =>
-          _wrapPresentationScopes(scopes, builder(routeContext)),
-      settings: settings,
-    ),
-  );
-}
+}) => Navigator.of(context, rootNavigator: useRootNavigator).push(
+  PresentationRoute<T>(
+    builder: _carryScopes(context, builder),
+    settings: settings,
+  ),
+);

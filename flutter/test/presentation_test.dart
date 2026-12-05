@@ -859,6 +859,54 @@ void main() {
       },
     );
 
+    for (final aboveNavigator in [true, false]) {
+      testWidgets('a presented surface keeps host strings, provider '
+          '${aboveNavigator ? 'above' : 'under'} the Navigator', (
+        tester,
+      ) async {
+        Widget provider(Widget child) => I18nProvider(
+          locale: 'en',
+          translations: const {'host.title': 'From the host'},
+          child: child,
+        );
+        Widget opener(BuildContext context) => Center(
+          child: Button(
+            onClick: () => showModal<void>(
+              context,
+              builder: (context) => Modal(
+                label: 'Strings',
+                child: Text(I18n.of(context).t('host.title')),
+              ),
+            ),
+            children: const [Text('Open')],
+          ),
+        );
+        _size(tester, const Size(1200, 800));
+        await tester.pumpWidget(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder:
+                <T>(RouteSettings settings, WidgetBuilder builder) =>
+                    PageRouteBuilder<T>(
+                      settings: settings,
+                      pageBuilder: (context, _, _) => builder(context),
+                    ),
+            builder: (context, child) => ThemeProvider(
+              config: ThemeConfig.defaults,
+              brightness: Brightness.light,
+              child: aboveNavigator ? provider(child!) : child!,
+            ),
+            home: aboveNavigator
+                ? Builder(builder: opener)
+                : provider(Builder(builder: opener)),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        expect(find.text('From the host'), findsOneWidget);
+      });
+    }
+
     testWidgets('showSheet returns the popped value', (tester) async {
       final results = <Object?>[];
       _size(tester, const Size(1200, 800));
