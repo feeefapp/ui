@@ -686,6 +686,9 @@ class _ScaffoldWidgetState extends State<Scaffold> {
             ),
           ),
         );
+    // Same radius as the glass: clip the chat so it cannot paint square over the rounded
+    // corners (otherwise only the glass rim at the header reads round; the bottom looks flat).
+    final endRadius = theme.sizes.radiusPanel;
     final endPanelContent = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(0, gap, gap, gap),
       child: Stack(
@@ -693,17 +696,22 @@ class _ScaffoldWidgetState extends State<Scaffold> {
         clipBehavior: Clip.none,
         children: [
           if (widget.glassSidebar) const _SidebarGlass(),
-          Semantics(
-            container: true,
-            explicitChildNodes: true,
-            label: widget.endSideLabel,
-            child: Focus(
-              focusNode: _endFocus,
-              skipTraversal: true,
-              canRequestFocus: false,
-              child: widget.endSide != null && !compact
-                  ? widget.endSide!
-                  : const SizedBox.shrink(),
+          ClipPath(
+            clipper: ShapeBorderClipper(
+              shape: SuperellipseBorder(radius: endRadius),
+            ),
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              label: widget.endSideLabel,
+              child: Focus(
+                focusNode: _endFocus,
+                skipTraversal: true,
+                canRequestFocus: false,
+                child: widget.endSide != null && !compact
+                    ? widget.endSide!
+                    : const SizedBox.shrink(),
+              ),
             ),
           ),
         ],
