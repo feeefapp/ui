@@ -80,7 +80,10 @@ Future<void> revealScrollChild(
 }) async {
   if (viewport == null || child == null || !viewport.hasClients) return;
   if (!child.mounted) return;
-  final position = viewport.position;
+  // positions.last: sheet handoff can briefly leave two views attached;
+  // ScrollController.position asserts in that window.
+  if (viewport.positions.isEmpty) return;
+  final position = viewport.positions.last;
   final scrollable = position.context.notificationContext;
   final viewportBox = scrollable?.findRenderObject();
   final childBox = child.findRenderObject();

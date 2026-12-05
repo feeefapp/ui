@@ -803,6 +803,62 @@ void main() {
       },
     );
 
+    testWidgets(
+      'showSheet carries ThemeProvider when the kit sits under the Navigator',
+      (tester) async {
+        // Merchant pattern: FeeefKit / ThemeProvider wrap the page, not WidgetsApp.
+        // Without carrying scopes into the route, ThemeProvider.of in the sheet
+        // overlay host asserts.
+        FlutterErrorDetails? caught;
+        final old = FlutterError.onError;
+        FlutterError.onError = (details) {
+          caught ??= details;
+          old?.call(details);
+        };
+        addTearDown(() => FlutterError.onError = old);
+
+        _size(tester, const Size(390, 800));
+        await tester.pumpWidget(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder:
+                <T>(RouteSettings settings, WidgetBuilder builder) =>
+                    PageRouteBuilder<T>(
+                      settings: settings,
+                      pageBuilder: (context, _, _) => builder(context),
+                    ),
+            home: ThemeProvider(
+              config: ThemeConfig.defaults,
+              brightness: Brightness.light,
+              child: Builder(
+                builder: (context) => Center(
+                  child: Button(
+                    onClick: () => showSheet<void>(
+                      context,
+                      builder: (_) => const Sheet(
+                        label: 'Carried',
+                        detents: [SheetDetent.fit],
+                        child: Text('Body'),
+                      ),
+                    ),
+                    children: const [Text('Open')],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        expect(find.text('Body'), findsOneWidget);
+        expect(caught, isNull);
+        expect(
+          ThemeProvider.of(tester.element(find.text('Body'))).brightness,
+          Brightness.light,
+        );
+      },
+    );
+
     testWidgets('showSheet returns the popped value', (tester) async {
       final results = <Object?>[];
       _size(tester, const Size(1200, 800));

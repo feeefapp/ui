@@ -134,10 +134,12 @@ class _WashPainter extends CustomPainter {
     if (p != null && p.hasContentDimensions) {
       opacity = scrollEdgeOpacities(p.pixels, p.maxScrollExtent, fadeZone);
     }
-    canvas.save();
-    canvas.clipPath(
-      superellipsePath(Offset.zero & size, [radius, radius, radius, radius]),
-    );
+    if (radius > 0) {
+      canvas.save();
+      canvas.clipPath(
+        superellipsePath(Offset.zero & size, [radius, radius, radius, radius]),
+      );
+    }
     _wash(canvas, size.width, math.min(top, size.height * 0.4), opacity.top);
     // The bottom wash is the top one turned around.
     canvas.save();
@@ -150,7 +152,7 @@ class _WashPainter extends CustomPainter {
       opacity.bottom,
     );
     canvas.restore();
-    canvas.restore();
+    if (radius > 0) canvas.restore();
   }
 
   void _wash(Canvas canvas, double width, double height, double opacity) {

@@ -277,6 +277,8 @@ class Sheet extends StatelessWidget {
     this.container = false,
     this.recede = true,
     this.contentPadding,
+    this.atmosphere,
+    this.flushToGlass = false,
     this.initialFocus,
     this.returnFocus,
   });
@@ -413,6 +415,18 @@ class Sheet extends StatelessWidget {
   /// Content padding (the shell gap G when null, 16 with [SheetRegular.pane]; list sections bring
   /// their own inset).
   final double? contentPadding;
+
+  /// Full-bleed decoration behind the content column, sized and clipped to the glass surface.
+  ///
+  /// The content column stays inset by the floating gap at every height (so nothing reflows), while
+  /// the surface closes that gap as the sheet rises. Put edge washes here (Ask Feeef's aurora) so
+  /// they reach the sheet chrome; they take no touches.
+  final Widget? atmosphere;
+
+  /// When true, the scrollable content tracks the glass gap (fills the surface, no side/bottom
+  /// margin). Default false keeps a fixed floating inset so content width does not reflow as the
+  /// sheet rises. Builder sheets that own sheet scroll (Ask Feeef) should set this.
+  final bool flushToGlass;
 
   /// Focused when the sheet opens. Default: the sheet itself.
   final FocusNode? initialFocus;
@@ -602,6 +616,21 @@ class Sheet extends StatelessWidget {
       )
       ..add(
         DoubleProperty('contentPadding', contentPadding, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<Widget?>(
+          'atmosphere',
+          atmosphere,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'flushToGlass',
+          value: flushToGlass,
+          ifTrue: 'flush to glass',
+          defaultValue: false,
+        ),
       )
       ..add(
         DiagnosticsProperty<FocusNode?>(
@@ -1582,7 +1611,12 @@ class _SheetState extends State<_BottomSheet> {
     }
     if (_isChrome(global)) return true;
     // Down: only when the content is scrolled to the top. Up: while the sheet can still grow.
-    if (direction == 1) return !(_scroll.hasClients && _scroll.offset > 1);
+    // Use positions.last: a keyed editor handoff can briefly leave two views attached
+    // (see scroll_gradient_handoff_test); .offset asserts on multi-client controllers.
+    if (direction == 1) {
+      final scroll = _scroll.hasClients ? _scroll.positions.last.pixels : 0.0;
+      return !(scroll > 1);
+    }
     return _visible.get() < _heights.reduce(math.max) - 1;
   }
 
@@ -1837,6 +1871,36 @@ class _SheetState extends State<_BottomSheet> {
         _frame ?? (expansion: 0.0, gap: 0.0, bottomRadius: radius, solid: 1.0);
     final column = _columnInset;
     final height = math.max(0.0, v);
+    final radii = [radius, radius, frame.bottomRadius, frame.bottomRadius];
+    final atmosphere = widget.sheet.atmosphere;
+    final flush = widget.sheet.flushToGlass;
+    // One glass box: surface + clipped children. Nothing (aurora, scroll washes, lists) paints
+    // past the rounded sheet — the ClipPath is the sheet's bounds.
+    Widget glass = PointerShield(
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          SheetSurface(radii: radii, solid: frame.solid),
+          ClipPath(
+            clipper: _SuperellipseClipper(radii),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (atmosphere != null)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: SizedBox.expand(child: atmosphere),
+                    ),
+                  ),
+                // [flushToGlass]: scrollable fills the clipped glass (no column margin).
+                if (flush) Positioned.fill(child: content),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
     Widget panel = Stack(
       fit: StackFit.expand,
       children: [
@@ -1847,20 +1911,18 @@ class _SheetState extends State<_BottomSheet> {
           bottom: frame.gap,
           // Over an embedded web page the sheet keeps the pointer; the gaps around it stay the
           // page's.
-          child: PointerShield(
-            child: SheetSurface(
-              radii: [radius, radius, frame.bottomRadius, frame.bottomRadius],
-              solid: frame.solid,
-            ),
+          child: glass,
+        ),
+        // Default: fixed floating inset so content width does not reflow as the surface expands.
+        // Still clipped by [_panel]'s own path; not used when [flushToGlass].
+        if (!flush)
+          Positioned(
+            left: column,
+            right: column,
+            top: 0,
+            bottom: column,
+            child: PointerShield(child: content),
           ),
-        ),
-        Positioned(
-          left: column,
-          right: column,
-          top: 0,
-          bottom: column,
-          child: PointerShield(child: content),
-        ),
       ],
     );
     final m = _morphing;

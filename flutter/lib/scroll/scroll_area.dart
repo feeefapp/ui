@@ -67,7 +67,9 @@ class ScrollArea extends StatefulWidget {
   /// Wash colour: the surface the area sits on (default: the theme surface).
   final Color? surface;
 
-  /// Corner radius of the enclosing panel, which the washes follow (default: the panel radius).
+  /// Corner radius the edge washes are clipped to. Default 0 (full-bleed in the viewport): a
+  /// panel radius here cuts the flat top/bottom washes short of the side edges. Pass the panel
+  /// radius only when the wash must follow a rounded hole the parent does not already clip.
   final double? radius;
   final ScrollController? controller;
 
@@ -506,48 +508,57 @@ class _ScrollAreaState extends State<ScrollArea> {
         ),
       );
     }
-    return Stack(
-      fit: StackFit.expand,
-      clipBehavior: Clip.hardEdge,
-      children: [
-        viewport,
-        if (widget.gradient)
-          ScrollGradientOverlay(
-            controller: _controller,
-            metrics: _metrics,
-            topHeight:
-                widget.topFadeHeight ??
-                (_top + gap * 2).clamp(100, double.infinity),
-            bottomHeight:
-                widget.bottomFadeHeight ??
-                (_bottom + gap * 2).clamp(140, double.infinity),
-            color: widget.surface ?? theme.colors.surface,
-            radius: widget.radius ?? theme.sizes.radiusPanel,
-          ),
-        // Over the washes, under the floats.
-        if (refreshable)
-          Positioned(
-            left: 0,
-            right: 0,
-            top: topReserve + safe.top,
-            child: IgnorePointer(
-              child: Align(
-                alignment: Alignment.topCenter,
-                heightFactor: 1,
-                child: ValueListenableBuilder<double>(
-                  valueListenable: _pullDistance,
-                  builder: (context, distance, _) => PullRefreshIndicator(
-                    distance: distance,
-                    refreshing: _refreshing,
+    // This area already owns [_controller] on its viewport. A sheet also
+    // publishes the same controller as PrimaryScrollController — without
+    // clearing it here, floats / nested lists would dual-attach and assert.
+    return PrimaryScrollController.none(
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.hardEdge,
+        children: [
+          viewport,
+          if (widget.gradient)
+            ScrollGradientOverlay(
+              controller: _controller,
+              metrics: _metrics,
+              topHeight:
+                  widget.topFadeHeight ??
+                  (_top + gap * 2).clamp(100, double.infinity),
+              bottomHeight:
+                  widget.bottomFadeHeight ??
+                  (_bottom + gap * 2).clamp(140, double.infinity),
+              color: widget.surface ?? theme.colors.surface,
+              // 0 by default: a panel-radius clip shortens the flat top/bottom washes
+              // (rounded corners eat the left/right ends). The enclosing panel already
+              // clips the viewport; pass [radius] only when the wash must follow a
+              // rounded hole that the parent does not clip.
+              radius: widget.radius ?? 0,
+            ),
+          // Over the washes, under the floats.
+          if (refreshable)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: topReserve + safe.top,
+              child: IgnorePointer(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: 1,
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _pullDistance,
+                    builder: (context, distance, _) => PullRefreshIndicator(
+                      distance: distance,
+                      refreshing: _refreshing,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        if (widget.top != null) float(GlassBar(child: widget.top!), true),
-        if (widget.bottom != null)
-          float(GlassBar(child: widget.bottom!), false),
-      ],
+          if (widget.top != null) float(GlassBar(child: widget.top!), true),
+          if (widget.bottom != null)
+            float(GlassBar(child: widget.bottom!), false),
+        ],
+      ),
     );
   }
 }

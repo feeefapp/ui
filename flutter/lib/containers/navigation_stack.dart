@@ -1747,10 +1747,13 @@ class _PageBackground extends StatelessWidget {
           child: AnimatedBuilder(
             animation: controller,
             builder: (context, child) {
+              // positions.last: tolerate brief dual-attach (sheet / tab handoff).
+              final position = controller.hasClients &&
+                      controller.positions.isNotEmpty
+                  ? controller.positions.last
+                  : null;
               final offset =
-                  controller.hasClients && controller.position.hasPixels
-                  ? controller.position.pixels
-                  : 0.0;
+                  position != null && position.hasPixels ? position.pixels : 0.0;
               return Transform.translate(
                 offset: Offset(0, -offset),
                 child: child,
