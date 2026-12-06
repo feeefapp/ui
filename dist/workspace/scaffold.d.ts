@@ -69,13 +69,38 @@ export type ScaffoldProps = {
     style?: React.CSSProperties;
     /** Text direction for the scaffold and its drawer. Inherited when omitted. */
     dir?: 'ltr' | 'rtl';
+    /**
+     * End-edge panel (assistant / inspector), same glass as the sidebar. Hidden while compact —
+     * give the same content a Sheet there. Null: none.
+     */
+    endSide?: React.ReactNode;
+    /** Whether the end panel is open. Closed, it slides away then unmounts its content. */
+    endSideOpen?: boolean;
+    /** Controlled width of the end panel in px. Pair with `onEndSideWidthChange`. */
+    endSideWidth?: number;
+    /** Initial width when uncontrolled; double-click on the grip restores it. */
+    defaultEndSideWidth?: number;
+    /** Called with the new whole-px width when the end panel is resized. */
+    onEndSideWidthChange?: (width: number) => void;
+    minEndSideWidth?: number;
+    maxEndSideWidth?: number;
+    endSideResizable?: boolean;
+    /** Accessible name of the end panel. */
+    endSideLabel?: string;
+    /** Accessible name of the end panel resize edge. */
+    endSideResizeLabel?: string;
+    /**
+     * Viewport fills under the sidebars; reserved widths become inline padding (CSS logical).
+     * Off: the page sits beside the side and end panels in the row.
+     */
+    extendBodyBehindSidebar?: boolean;
 };
 /**
  * Workspace layout: optional top row, a sidebar (expanded, rail or hidden) and a content viewport
  * (edge to edge by default) with floating app bar and bottom slots. Fills its parent's height. Below the compact
  * breakpoint the sidebar moves into a modal drawer. Provider owns theme, services and portals.
  */
-export declare function Scaffold({ children, renderViewport, contentSurface, glassSidebar, side, topSide, appBar, bottom, contentLabel, contentViewportRef, sideMode: controlledMode, defaultSideMode, onSideModeChange, compact: compactOverride, compactBreakpoint, drawerLabel, drawerReturnFocusRef, className, style, dir, }: ScaffoldProps): React.JSX.Element;
+export declare function Scaffold({ children, renderViewport, contentSurface, glassSidebar, side, topSide, appBar, bottom, contentLabel, contentViewportRef, sideMode: controlledMode, defaultSideMode, onSideModeChange, compact: compactOverride, compactBreakpoint, drawerLabel, drawerReturnFocusRef, className, style, dir, endSide, endSideOpen, endSideWidth: controlledEndWidth, defaultEndSideWidth, onEndSideWidthChange, minEndSideWidth, maxEndSideWidth, endSideResizable, endSideLabel, endSideResizeLabel, extendBodyBehindSidebar, }: ScaffoldProps): React.JSX.Element;
 type ThreeSlots = {
     /** Start content: a brand, back button or toggle. Pinned at the top in a sidebar. */
     leading?: React.ReactNode;

@@ -9,6 +9,7 @@
   background: color-mix(in srgb, var(--lab-primary) 3%, var(--lab-ground));
   color: var(--lab-ink);
   --lab-workspace-side-width: var(--lab-sidebar-width);
+  --lab-workspace-end-width: 0px;
 }
 .lab-workspace-scaffold[data-side-mode='rail'] {
   --lab-workspace-side-width: var(--lab-navigation-rail-width);
@@ -30,10 +31,69 @@
 }
 .lab-workspace-scaffold-row {
   display: grid;
-  grid-template-columns: var(--lab-workspace-side-width) minmax(0, 1fr);
+  grid-template-columns: var(--lab-workspace-side-width) minmax(0, 1fr) var(--lab-workspace-end-width);
   flex: 1;
   min-height: 0;
   transition: grid-template-columns 220ms var(--lab-ease);
+  position: relative;
+}
+/* Overlay mode: viewport spans the row; side/end sit on top with reserved padding on main. */
+.lab-workspace-scaffold[data-extend-body] .lab-workspace-scaffold-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lab-workspace-scaffold[data-extend-body] .lab-workspace-side-boundary {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--lab-workspace-side-width);
+  z-index: 2;
+}
+.lab-workspace-scaffold[data-extend-body] .lab-workspace-end-boundary {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--lab-workspace-end-width);
+  z-index: 2;
+}
+.lab-workspace-end-boundary {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    opacity 150ms,
+    translate 220ms var(--lab-ease);
+}
+.lab-workspace-scaffold:not([data-end-open]) .lab-workspace-end-boundary {
+  opacity: 0;
+  translate: 24px 0;
+  pointer-events: none;
+}
+.lab-workspace-scaffold:dir(rtl):not([data-end-open]) .lab-workspace-end-boundary {
+  translate: -24px 0;
+}
+.lab-workspace-end-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-height: 0;
+  /* Same shell gap G as the start sidebar. */
+  padding-block: var(--lab-shell-gap);
+  padding-inline-end: var(--lab-shell-gap);
+  box-sizing: border-box;
+  border-radius: var(--lab-radius-panel);
+  overflow: hidden;
+}
+.lab-workspace-end-divider {
+  position: absolute;
+  inset-block: var(--lab-shell-gap);
+  inset-inline-start: 0;
+  width: 12px;
+  margin-inline-start: -6px;
+  z-index: 3;
+  touch-action: none;
+  cursor: ew-resize;
 }
 .lab-workspace-side-boundary {
   min-width: 0;
@@ -86,6 +146,13 @@
     margin 220ms var(--lab-ease),
     border-color 220ms var(--lab-ease),
     border-radius 220ms var(--lab-ease);
+}
+/* After the base `.lab-workspace-main` rule so contract tests match that block first. */
+.lab-workspace-scaffold[data-extend-body] > .lab-workspace-scaffold-row > .lab-workspace-main {
+  grid-column: 1;
+  padding-inline-start: var(--lab-workspace-side-width);
+  padding-inline-end: var(--lab-workspace-end-width);
+  box-sizing: border-box;
 }
 .lab-workspace-scaffold:not([data-side-mode='hidden']) .lab-workspace-main {
   margin-inline-start: 0;

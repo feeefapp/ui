@@ -11,7 +11,8 @@
   at once). The person resizes it by dragging its inner edge (or the arrow keys, Home and End; a
   double tap resets); it is not shown while compact. Controlled with `endSideWidth` /
   `onEndSideWidthChange`, limited by `minEndSideWidth` / `maxEndSideWidth`, named by
-  `endSideLabel` / `endSideResizeLabel`. Flutter only for now: the web twin has no end panel yet.
+  `endSideLabel` / `endSideResizeLabel`. Web twin: same props on React `Scaffold`
+  (`src/workspace/scaffold.tsx`).
 * `Resizer` (`containers/resizer.dart`): the divider behind `SplitView`, extracted so any layout can
   have a resizable side: spring size, rubber band past the limits, arrow-key steps, double-tap
   reset, screen-reader increase and decrease. `SplitView` is now built on it with no change in

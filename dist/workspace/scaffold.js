@@ -13,6 +13,8 @@ import './scaffold.css';
 import { GlassContainer, GlassScope } from '../glass/container.js';
 import { ToolbarOrientationContext } from '../toolbar.js';
 import { LayoutGroup } from '../physics/layout-group.js';
+import { ResizeDivider } from '../containers/resize-divider.js';
+import { createResizeDrag } from '../containers/resize-drag.js';
 const WorkspaceScaffoldContext = React.createContext(null);
 /** Reads the nearest Scaffold's state. Throws outside a scaffold. */
 export function useScaffold() {
@@ -26,15 +28,20 @@ export function useScaffold() {
  * (edge to edge by default) with floating app bar and bottom slots. Fills its parent's height. Below the compact
  * breakpoint the sidebar moves into a modal drawer. Provider owns theme, services and portals.
  */
-export function Scaffold({ children, renderViewport, contentSurface = 'card', glassSidebar = true, side, topSide, appBar, bottom, contentLabel = 'Workspace content', contentViewportRef, sideMode: controlledMode, defaultSideMode = 'expanded', onSideModeChange, compact: compactOverride, compactBreakpoint = 720, drawerLabel = 'Workspace navigation', drawerReturnFocusRef, className, style, dir, }) {
+export function Scaffold({ children, renderViewport, contentSurface = 'card', glassSidebar = true, side, topSide, appBar, bottom, contentLabel = 'Workspace content', contentViewportRef, sideMode: controlledMode, defaultSideMode = 'expanded', onSideModeChange, compact: compactOverride, compactBreakpoint = 720, drawerLabel = 'Workspace navigation', drawerReturnFocusRef, className, style, dir, endSide, endSideOpen = true, endSideWidth: controlledEndWidth, defaultEndSideWidth = 420, onEndSideWidthChange, minEndSideWidth = 320, maxEndSideWidth = 640, endSideResizable = true, endSideLabel = 'Panel', endSideResizeLabel = 'Resize the panel', extendBodyBehindSidebar = false, }) {
     const host = React.useRef(null);
     const main = React.useRef(null);
+    const endDrag = React.useRef(null);
     const [localMode, setLocalMode] = React.useState(defaultSideMode);
+    const [localEndWidth, setLocalEndWidth] = React.useState(defaultEndSideWidth);
     const [measuredCompact, setMeasuredCompact] = React.useState(false);
     const [drawerOpen, setDrawerOpen] = React.useState(false);
+    /** Keep end content mounted while the close slide finishes (220ms). */
+    const [endMounted, setEndMounted] = React.useState(Boolean(endSide) && endSideOpen);
     const sideId = React.useId();
     const compact = compactOverride ?? measuredCompact;
     const sideMode = controlledMode ?? localMode;
+    const endWidth = controlledEndWidth ?? localEndWidth;
     const setSideMode = React.useCallback((mode) => {
         if (typeof document !== 'undefined') {
             const sidebar = host.current?.querySelector('.lab-workspace-side-boundary');
@@ -60,19 +67,78 @@ export function Scaffold({ children, renderViewport, contentSurface = 'card', gl
         if (!compact)
             setDrawerOpen(false);
     }, [compact]);
+    React.useEffect(() => {
+        if (endSide == null) {
+            setEndMounted(false);
+            return;
+        }
+        if (endSideOpen && !compact) {
+            setEndMounted(true);
+            return;
+        }
+        // animation_level: 1 — match Flutter 220ms close before dropping content
+        const id = window.setTimeout(() => setEndMounted(false), 220);
+        return () => window.clearTimeout(id);
+    }, [endSide, endSideOpen, compact]);
     const cycleSide = React.useCallback(() => {
         // Move keyboard focus before the sidebar containing the toggle becomes inert.
         if (sideMode === 'rail')
             main.current?.focus({ preventScroll: true });
         setSideMode(sideMode === 'expanded' ? 'rail' : sideMode === 'rail' ? 'hidden' : 'expanded');
     }, [sideMode, setSideMode]);
+    const clampEnd = React.useCallback((next) => Math.round(Math.max(minEndSideWidth, Math.min(maxEndSideWidth, next))), [minEndSideWidth, maxEndSideWidth]);
+    const commitEndWidth = React.useCallback((next) => {
+        const value = clampEnd(next);
+        if (controlledEndWidth === undefined)
+            setLocalEndWidth(value);
+        onEndSideWidthChange?.(value);
+    }, [clampEnd, controlledEndWidth, onEndSideWidthChange]);
     const state = React.useMemo(() => ({ compact, sideMode, setSideMode, cycleSide, drawerOpen, setDrawerOpen, sideId }), [compact, sideMode, setSideMode, cycleSide, drawerOpen, sideId]);
     const render = (slot) => (typeof slot === 'function' ? slot(state) : slot);
     const visibleSide = Boolean(side) && !compact && !drawerOpen && sideMode !== 'hidden';
+    const visibleEnd = Boolean(endSide) && endSideOpen && !compact;
+    const showEndChrome = endMounted && !compact;
     // The default card is inset only when something frames it (a top row or visible sidebar).
     // Surface-free viewports retain shell spacing so independent Panels sit clear of the window.
-    const framed = Boolean(topSide) || visibleSide;
-    return (_jsx(WorkspaceScaffoldContext.Provider, { value: state, children: _jsxs("div", { ref: host, className: cn('lab-workspace-scaffold', className), style: style, dir: dir, "data-side-mode": visibleSide ? sideMode : 'hidden', "data-glass-sidebar": glassSidebar || undefined, "data-framed": framed, "data-compact": compact, "data-lab-sheet-backdrop": "", children: [_jsx(PixelShader, { className: "lab-workspace-scaffold-pixels", density: 0.8, speed: 0.18 }), topSide && _jsx("div", { className: "lab-workspace-top-side", children: render(topSide) }), _jsxs("div", { className: "lab-workspace-scaffold-row", children: [_jsxs("div", { className: "lab-workspace-side-boundary", inert: !visibleSide || undefined, "aria-hidden": !visibleSide || undefined, children: [glassSidebar && visibleSide && _jsx(SidebarGlass, {}), _jsx("div", { id: sideId, className: "lab-workspace-side-content", children: !compact && !drawerOpen && render(side) })] }), _jsx("div", { ref: main, className: "lab-workspace-main", "data-content-surface": glassSidebar ? 'none' : contentSurface, tabIndex: -1, children: renderViewport ? (renderViewport({ appBar: render(appBar), bottom: render(bottom) })) : (_jsx(ScrollArea, { ref: contentViewportRef, className: "lab-workspace-route", label: contentLabel, contentPadding: glassSidebar ? 0 : undefined, top: appBar ? render(appBar) : undefined, bottom: bottom ? render(bottom) : undefined, children: render(children) })) })] }), compact && (_jsx(WorkspaceDrawer, { glassSidebar: glassSidebar, open: drawerOpen, label: drawerLabel, returnFocusRef: drawerReturnFocusRef, onClose: () => setDrawerOpen(false), children: _jsx("div", { dir: dir, className: "lab-workspace-drawer-side", children: render(side) }) }))] }) }));
+    const framed = Boolean(topSide) || visibleSide || visibleEnd;
+    const overlay = extendBodyBehindSidebar && glassSidebar;
+    return (_jsx(WorkspaceScaffoldContext.Provider, { value: state, children: _jsxs("div", { ref: host, className: cn('lab-workspace-scaffold', className), style: {
+                ...style,
+                '--lab-workspace-end-width': showEndChrome ? `${Math.round(endWidth)}px` : '0px',
+            }, dir: dir, "data-side-mode": visibleSide ? sideMode : 'hidden', "data-end-open": visibleEnd || undefined, "data-end-mounted": showEndChrome || undefined, "data-extend-body": overlay || undefined, "data-glass-sidebar": glassSidebar || undefined, "data-framed": framed, "data-compact": compact, "data-lab-sheet-backdrop": "", children: [_jsx(PixelShader, { className: "lab-workspace-scaffold-pixels", density: 0.8, speed: 0.18 }), topSide && _jsx("div", { className: "lab-workspace-top-side", children: render(topSide) }), _jsxs("div", { className: "lab-workspace-scaffold-row", children: [_jsxs("div", { className: "lab-workspace-side-boundary", inert: !visibleSide || undefined, "aria-hidden": !visibleSide || undefined, children: [glassSidebar && visibleSide && _jsx(SidebarGlass, {}), _jsx("div", { id: sideId, className: "lab-workspace-side-content", children: !compact && !drawerOpen && render(side) })] }), _jsx("div", { ref: main, className: "lab-workspace-main", "data-content-surface": glassSidebar ? 'none' : contentSurface, tabIndex: -1, children: renderViewport ? (renderViewport({ appBar: render(appBar), bottom: render(bottom) })) : (_jsx(ScrollArea, { ref: contentViewportRef, className: "lab-workspace-route", label: contentLabel, contentPadding: glassSidebar ? 0 : undefined, top: appBar ? render(appBar) : undefined, bottom: bottom ? render(bottom) : undefined, children: render(children) })) }), showEndChrome && (_jsxs("div", { className: "lab-workspace-end-boundary", "data-open": visibleEnd || undefined, "aria-hidden": !visibleEnd || undefined, inert: !visibleEnd || undefined, children: [glassSidebar && _jsx(SidebarGlass, {}), _jsx("div", { className: "lab-workspace-end-content", role: "complementary", "aria-label": endSideLabel, children: endSide }), _jsx(ResizeDivider, { className: "lab-workspace-end-divider", label: endSideResizeLabel, value: Math.round(endWidth), min: minEndSideWidth, max: maxEndSideWidth, reset: defaultEndSideWidth, enabled: endSideResizable && visibleEnd, onChange: commitEndWidth, onDragStart: () => {
+                                        endDrag.current?.finish(true);
+                                        const shell = host.current;
+                                        const divider = shell.querySelector('.lab-workspace-end-divider');
+                                        const aria = divider.getAttribute('aria-valuenow');
+                                        shell.setAttribute('data-end-resizing', '');
+                                        endDrag.current = createResizeDrag({
+                                            paint: (raw) => {
+                                                // Reverse: drag toward start grows the end panel.
+                                                const rtl = getComputedStyle(shell).direction === 'rtl';
+                                                const value = clampEnd(raw);
+                                                void rtl;
+                                                shell.style.setProperty('--lab-workspace-end-width', `${value}px`);
+                                                divider.setAttribute('aria-valuenow', String(value));
+                                            },
+                                            restore: () => {
+                                                shell.style.setProperty('--lab-workspace-end-width', `${Math.round(endWidth)}px`);
+                                                shell.removeAttribute('data-end-resizing');
+                                                divider.setAttribute('aria-valuenow', divider.getAttribute('data-resize-value') ?? aria);
+                                            },
+                                            commit: commitEndWidth,
+                                        });
+                                        // Invert dx for reverse resize via starting offset in onDragMove.
+                                        return endWidth;
+                                    }, onDragMove: (raw, point) => {
+                                        // ResizeDivider already applied LTR dx; reverse by reflecting around start.
+                                        const start = endWidth;
+                                        const reflected = start - (raw - start);
+                                        endDrag.current?.move(reflected);
+                                        void point;
+                                    }, onDragEnd: ({ cancelled }) => {
+                                        endDrag.current?.finish(cancelled);
+                                        endDrag.current = null;
+                                    } })] }))] }), compact && (_jsx(WorkspaceDrawer, { glassSidebar: glassSidebar, open: drawerOpen, label: drawerLabel, returnFocusRef: drawerReturnFocusRef, onClose: () => setDrawerOpen(false), children: _jsx("div", { dir: dir, className: "lab-workspace-drawer-side", children: render(side) }) }))] }) }));
 }
 /** Sidebar body: a scroll area with `leading` floating at the top and `trailing` at the bottom. */
 export function ScaffoldSide({ leading, children, trailing, className }) {

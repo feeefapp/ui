@@ -13,6 +13,8 @@ import './scaffold.css'
 import { GlassContainer, GlassScope } from '../glass/container'
 import { ToolbarOrientationContext } from '../toolbar'
 import { LayoutGroup } from '../physics/layout-group'
+import { ResizeDivider } from '../containers/resize-divider'
+import { createResizeDrag } from '../containers/resize-drag'
 
 /** Sidebar width: `expanded` (304px), `rail` (64px icons) or `hidden` (0). */
 export type ScaffoldSideMode = 'expanded' | 'rail' | 'hidden'
@@ -85,6 +87,31 @@ export type ScaffoldProps = {
   style?: React.CSSProperties
   /** Text direction for the scaffold and its drawer. Inherited when omitted. */
   dir?: 'ltr' | 'rtl'
+  /**
+   * End-edge panel (assistant / inspector), same glass as the sidebar. Hidden while compact —
+   * give the same content a Sheet there. Null: none.
+   */
+  endSide?: React.ReactNode
+  /** Whether the end panel is open. Closed, it slides away then unmounts its content. */
+  endSideOpen?: boolean
+  /** Controlled width of the end panel in px. Pair with `onEndSideWidthChange`. */
+  endSideWidth?: number
+  /** Initial width when uncontrolled; double-click on the grip restores it. */
+  defaultEndSideWidth?: number
+  /** Called with the new whole-px width when the end panel is resized. */
+  onEndSideWidthChange?: (width: number) => void
+  minEndSideWidth?: number
+  maxEndSideWidth?: number
+  endSideResizable?: boolean
+  /** Accessible name of the end panel. */
+  endSideLabel?: string
+  /** Accessible name of the end panel resize edge. */
+  endSideResizeLabel?: string
+  /**
+   * Viewport fills under the sidebars; reserved widths become inline padding (CSS logical).
+   * Off: the page sits beside the side and end panels in the row.
+   */
+  extendBodyBehindSidebar?: boolean
 }
 
 /**
@@ -113,15 +140,31 @@ export function Scaffold({
   className,
   style,
   dir,
+  endSide,
+  endSideOpen = true,
+  endSideWidth: controlledEndWidth,
+  defaultEndSideWidth = 420,
+  onEndSideWidthChange,
+  minEndSideWidth = 320,
+  maxEndSideWidth = 640,
+  endSideResizable = true,
+  endSideLabel = 'Panel',
+  endSideResizeLabel = 'Resize the panel',
+  extendBodyBehindSidebar = false,
 }: ScaffoldProps) {
   const host = React.useRef<HTMLDivElement>(null)
   const main = React.useRef<HTMLDivElement>(null)
+  const endDrag = React.useRef<ReturnType<typeof createResizeDrag> | null>(null)
   const [localMode, setLocalMode] = React.useState(defaultSideMode)
+  const [localEndWidth, setLocalEndWidth] = React.useState(defaultEndSideWidth)
   const [measuredCompact, setMeasuredCompact] = React.useState(false)
   const [drawerOpen, setDrawerOpen] = React.useState(false)
+  /** Keep end content mounted while the close slide finishes (220ms). */
+  const [endMounted, setEndMounted] = React.useState(Boolean(endSide) && endSideOpen)
   const sideId = React.useId()
   const compact = compactOverride ?? measuredCompact
   const sideMode = controlledMode ?? localMode
+  const endWidth = controlledEndWidth ?? localEndWidth
   const setSideMode = React.useCallback(
     (mode: ScaffoldSideMode) => {
       if (typeof document !== 'undefined') {
@@ -150,28 +193,64 @@ export function Scaffold({
   React.useEffect(() => {
     if (!compact) setDrawerOpen(false)
   }, [compact])
+  React.useEffect(() => {
+    if (endSide == null) {
+      setEndMounted(false)
+      return
+    }
+    if (endSideOpen && !compact) {
+      setEndMounted(true)
+      return
+    }
+    // animation_level: 1 — match Flutter 220ms close before dropping content
+    const id = window.setTimeout(() => setEndMounted(false), 220)
+    return () => window.clearTimeout(id)
+  }, [endSide, endSideOpen, compact])
   const cycleSide = React.useCallback(() => {
     // Move keyboard focus before the sidebar containing the toggle becomes inert.
     if (sideMode === 'rail') main.current?.focus({ preventScroll: true })
     setSideMode(sideMode === 'expanded' ? 'rail' : sideMode === 'rail' ? 'hidden' : 'expanded')
   }, [sideMode, setSideMode])
+  const clampEnd = React.useCallback(
+    (next: number) => Math.round(Math.max(minEndSideWidth, Math.min(maxEndSideWidth, next))),
+    [minEndSideWidth, maxEndSideWidth],
+  )
+  const commitEndWidth = React.useCallback(
+    (next: number) => {
+      const value = clampEnd(next)
+      if (controlledEndWidth === undefined) setLocalEndWidth(value)
+      onEndSideWidthChange?.(value)
+    },
+    [clampEnd, controlledEndWidth, onEndSideWidthChange],
+  )
   const state = React.useMemo<ScaffoldState>(
     () => ({ compact, sideMode, setSideMode, cycleSide, drawerOpen, setDrawerOpen, sideId }),
     [compact, sideMode, setSideMode, cycleSide, drawerOpen, sideId]
   )
   const render = (slot: ScaffoldSlot) => (typeof slot === 'function' ? slot(state) : slot)
   const visibleSide = Boolean(side) && !compact && !drawerOpen && sideMode !== 'hidden'
+  const visibleEnd = Boolean(endSide) && endSideOpen && !compact
+  const showEndChrome = endMounted && !compact
   // The default card is inset only when something frames it (a top row or visible sidebar).
   // Surface-free viewports retain shell spacing so independent Panels sit clear of the window.
-  const framed = Boolean(topSide) || visibleSide
+  const framed = Boolean(topSide) || visibleSide || visibleEnd
+  const overlay = extendBodyBehindSidebar && glassSidebar
   return (
     <WorkspaceScaffoldContext.Provider value={state}>
       <div
         ref={host}
         className={cn('lab-workspace-scaffold', className)}
-        style={style}
+        style={
+          {
+            ...style,
+            '--lab-workspace-end-width': showEndChrome ? `${Math.round(endWidth)}px` : '0px',
+          } as React.CSSProperties
+        }
         dir={dir}
         data-side-mode={visibleSide ? sideMode : 'hidden'}
+        data-end-open={visibleEnd || undefined}
+        data-end-mounted={showEndChrome || undefined}
+        data-extend-body={overlay || undefined}
         data-glass-sidebar={glassSidebar || undefined}
         data-framed={framed}
         data-compact={compact}
@@ -191,7 +270,12 @@ export function Scaffold({
               {!compact && !drawerOpen && render(side)}
             </div>
           </div>
-          <div ref={main} className="lab-workspace-main" data-content-surface={glassSidebar ? 'none' : contentSurface} tabIndex={-1}>
+          <div
+            ref={main}
+            className="lab-workspace-main"
+            data-content-surface={glassSidebar ? 'none' : contentSurface}
+            tabIndex={-1}
+          >
             {renderViewport ? (
               renderViewport({ appBar: render(appBar), bottom: render(bottom) })
             ) : (
@@ -207,6 +291,65 @@ export function Scaffold({
               </ScrollArea>
             )}
           </div>
+          {showEndChrome && (
+            <div
+              className="lab-workspace-end-boundary"
+              data-open={visibleEnd || undefined}
+              aria-hidden={!visibleEnd || undefined}
+              inert={!visibleEnd || undefined}
+            >
+              {glassSidebar && <SidebarGlass />}
+              <div className="lab-workspace-end-content" role="complementary" aria-label={endSideLabel}>
+                {endSide}
+              </div>
+              <ResizeDivider
+                className="lab-workspace-end-divider"
+                label={endSideResizeLabel}
+                value={Math.round(endWidth)}
+                min={minEndSideWidth}
+                max={maxEndSideWidth}
+                reset={defaultEndSideWidth}
+                enabled={endSideResizable && visibleEnd}
+                onChange={commitEndWidth}
+                onDragStart={() => {
+                  endDrag.current?.finish(true)
+                  const shell = host.current!
+                  const divider = shell.querySelector<HTMLElement>('.lab-workspace-end-divider')!
+                  const aria = divider.getAttribute('aria-valuenow')!
+                  shell.setAttribute('data-end-resizing', '')
+                  endDrag.current = createResizeDrag({
+                    paint: (raw) => {
+                      // Reverse: drag toward start grows the end panel.
+                      const rtl = getComputedStyle(shell).direction === 'rtl'
+                      const value = clampEnd(raw)
+                      void rtl
+                      shell.style.setProperty('--lab-workspace-end-width', `${value}px`)
+                      divider.setAttribute('aria-valuenow', String(value))
+                    },
+                    restore: () => {
+                      shell.style.setProperty('--lab-workspace-end-width', `${Math.round(endWidth)}px`)
+                      shell.removeAttribute('data-end-resizing')
+                      divider.setAttribute('aria-valuenow', divider.getAttribute('data-resize-value') ?? aria)
+                    },
+                    commit: commitEndWidth,
+                  })
+                  // Invert dx for reverse resize via starting offset in onDragMove.
+                  return endWidth
+                }}
+                onDragMove={(raw, point) => {
+                  // ResizeDivider already applied LTR dx; reverse by reflecting around start.
+                  const start = endWidth
+                  const reflected = start - (raw - start)
+                  endDrag.current?.move(reflected)
+                  void point
+                }}
+                onDragEnd={({ cancelled }) => {
+                  endDrag.current?.finish(cancelled)
+                  endDrag.current = null
+                }}
+              />
+            </div>
+          )}
         </div>
         {compact && (
           <WorkspaceDrawer
