@@ -219,10 +219,15 @@ class ThemeProvider extends StatelessWidget {
         return _ThemeScope(
           data: data,
           child: FocusVisibility(
+            // Explicit fontFamily + decoration:none: a PresentationRoute only carries
+            // ThemeProvider, so without these MaterialApp's _errorTextStyle (monospace +
+            // yellow double underline) would leak into Modals/Sheets/Alerts.
             child: DefaultTextStyle.merge(
               style: TextStyle(
                 color: data.colors.ink,
+                fontFamily: kitFontFamily,
                 fontFamilyFallback: const [kitFontFamily],
+                decoration: TextDecoration.none,
               ),
               child: content!,
             ),

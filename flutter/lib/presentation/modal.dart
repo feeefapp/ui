@@ -290,6 +290,7 @@ class _ModalState extends State<Modal> with PresentationStateMixin<Modal> {
                   height: 23 / 15,
                   leadingDistribution: TextLeadingDistribution.even,
                   color: c.ink,
+                  decoration: TextDecoration.none,
                 ),
                 // The dialog sits away from the screen edges and above the keyboard: no
                 // safe-area or keyboard insets inside it.

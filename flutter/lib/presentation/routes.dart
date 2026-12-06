@@ -14,9 +14,13 @@ import 'modal.dart';
 /// [I18nProvider] wrapped around that page (not above the [Navigator]) would be missing there.
 /// Only a missing scope is carried over, as it was when opened; one above the [Navigator] stays
 /// in charge, so theme and language changes still reach the open surface.
+///
+/// Also carries [DefaultTextStyle]: without it, MaterialApp's fallback style
+/// (monospace + yellow double underline) would show until [ThemeProvider] paints.
 WidgetBuilder _carryScopes(BuildContext context, WidgetBuilder builder) {
   final theme = ThemeProvider.maybeOf(context);
   final i18n = I18n.of(context);
+  final textStyle = DefaultTextStyle.of(context).style;
   return (routeContext) {
     // A new context under the carried scopes, so [builder] reads them too.
     Widget child = Builder(builder: builder);
@@ -32,6 +36,9 @@ WidgetBuilder _carryScopes(BuildContext context, WidgetBuilder builder) {
         child: child,
       );
     }
+    // Replace (not merge) so a route that still sits under MaterialApp's error
+    // DefaultTextStyle does not keep its underline / monospace.
+    child = DefaultTextStyle(style: textStyle, child: child);
     return child;
   };
 }
