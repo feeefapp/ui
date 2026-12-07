@@ -2,13 +2,14 @@ import { type GlassRect } from './geometry.js';
 /**
  * How bubbles change when the layout changes, following Apple's glass rules: inside one container
  * the glass is one material, so a bubble is never born or lost on its own while another is there.
- * - a new bubble within `spacing` of a bubble that just left grows out of it (one bubble splitting
- *   into several, or a replacement);
+ * - a new bubble overlapping a bubble that just left grows out of it (one bubble splitting into
+ *   several, or a replacement in its place);
  * - otherwise a new bubble is born out of its nearest neighbour, preferring one in the same row: a
  *   droplet at the neighbour's facing edge (`glassSeed`) that stretches out to its place;
- * - a leaving bubble is absorbed into the new bubble it overlaps (several merging into one), else
- *   into its nearest neighbour, preferring the same row, shrinking into that neighbour's facing edge;
- * - only a bubble with no other bubble in the container materializes in place or dematerializes;
+ * - a leaving bubble is absorbed into the new bubble it overlaps (several merging into one, or one
+ *   splitting into several); any other leaves with its element, on the same frame: its glass never
+ *   travels into a neighbour after its content is gone;
+ * - only a bubble with no other bubble in the container materializes in place;
  * - a bubble with an origin (a menu and the button that opened it) is born out of its origin and
  *   returns into it, whatever else is in the container (`GLASS_ORIGIN`).
  */
@@ -34,10 +35,10 @@ export type GlassDeath =
     target: string;
     into: GlassRect;
 }
-/** Shrink to a point and drop it. */
+/** Drop it now, with its element. */
  | {
     id: string;
-    kind: 'dematerialize';
+    kind: 'vanish';
 };
 export type GlassPlan = {
     births: GlassBirth[];
@@ -83,10 +84,10 @@ export declare function glassOrigin(origin: GlassRect, glass: GlassRect | null):
 /** True when `a` and `b` share some height: bubbles of one row. */
 export declare function sameGlassRow(a: GlassRect, b: GlassRect): boolean;
 /**
- * The droplet a bubble is born from, or absorbed into, at `anchor`'s end facing `toward`: a round
+ * The droplet a bubble is born from at `anchor`'s end facing `toward`: a round
  * drop as tall (stacked: as wide) as the smaller of the two, tucked inside that end so it is hidden
  * in the anchor's glass. A new bubble stretches out of its neighbour from there instead of sliding
- * out from under it, and a leaving one shrinks back into it without a trace.
+ * out from under it.
  */
 export declare function glassSeed(anchor: GlassRect, toward: GlassRect): GlassRect;
 /**
@@ -96,7 +97,7 @@ export declare function glassSeed(anchor: GlassRect, toward: GlassRect): GlassRe
  * @param origins the `glassOrigin` rect of bubbles with an origin: they are born out of it and
  *   return into it
  */
-export declare function planGlassTransition(previous: ReadonlyMap<string, GlassRect>, next: ReadonlyMap<string, GlassRect>, spacing: number, origins?: ReadonlyMap<string, GlassRect>): GlassPlan;
+export declare function planGlassTransition(previous: ReadonlyMap<string, GlassRect>, next: ReadonlyMap<string, GlassRect>, origins?: ReadonlyMap<string, GlassRect>): GlassPlan;
 /** True when `a` and `b` describe the same rect within half a pixel. */
 export declare function sameRect(a: GlassRect, b: GlassRect): boolean;
 /**

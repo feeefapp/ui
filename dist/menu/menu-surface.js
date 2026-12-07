@@ -146,7 +146,9 @@ function isToolbarTrigger(trigger) {
  */
 function runMenu(content, bubble, body, cover, placed, start) {
     const motion = motionOf();
-    const reduced = motion !== 'full';
+    const lightTier = document.documentElement.getAttribute('data-lab-performance') === 'light';
+    // The light tier's glass takes every change at once and can't fly back into the button: no morph.
+    const reduced = motion !== 'full' || lightTier;
     let trigger = findTrigger(content);
     const savedOpacity = trigger?.style.opacity ?? '';
     const savedTransition = trigger?.style.transition ?? '';
@@ -166,7 +168,8 @@ function runMenu(content, bubble, body, cover, placed, start) {
     const paint = (frame) => {
         shown = frame;
         body.style.opacity = frame.opacity >= 1 ? '' : String(frame.opacity);
-        body.style.filter = frame.blur > 0.05 ? `blur(${frame.blur.toFixed(2)}px)` : '';
+        // The light effects tier only fades the rows: a blur draws them offscreen on every frame.
+        body.style.filter = frame.blur > 0.05 && !lightTier ? `blur(${frame.blur.toFixed(2)}px)` : '';
     };
     // Invisible (but focusable) until Radix has placed it.
     paint(shown);

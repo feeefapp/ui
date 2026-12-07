@@ -39,8 +39,8 @@ export function useGlassOptions() {
  * light, press response, the bend), `transparent` (fixed light, no press, unbent) or `solid` (opaque); `glassTint`,
  * `glassBlur` and `glassRefraction` set the material. Bubbles that come within `spacing` bend toward each other and
  * merge; a bubble that splits into several grows them out of itself; a new bubble is born out of
- * its nearest neighbour (same row first) and a removed one is absorbed into it, so only a lone
- * bubble materializes. Bubbles keep their layout, focus and semantics; only the paint moves here. Without
+ * its nearest neighbour (same row first), so only a lone bubble materializes; a removed one leaves
+ * with its element (absorbed only into a new bubble it overlaps). Bubbles keep their layout, focus and semantics; only the paint moves here. Without
  * JavaScript, or in forced colors, every bubble paints its own glass as before.
  */
 export const GlassContainer = React.forwardRef(function GlassContainer({ as = 'div', spacing = 8, cornerShape = 'superellipse', light = 'pointer', interactive = true, adaptive = true, highlightWidth = 1, highlightProfile = 'rim', highlightStrength = 1, refractionStrength = 1, refractionProfile = 'regular', tint, backdropSource, material = 'regular', solo, className, children, ...props }, ref) {
@@ -117,9 +117,10 @@ export const GlassContainer = React.forwardRef(function GlassContainer({ as = 'd
             return;
         current.cornerShape = cornerShape;
         current.spacing = lightTier ? 0 : Math.max(0, spacing);
-        current.reduceMotion = reduced;
+        // The light tier takes every change at once: no spring rebuilds the outline on every frame.
+        current.reduceMotion = reduced || lightTier;
         current.followPointer = light === 'pointer' && liquid;
-        current.interactive = interactive && liquid;
+        current.interactive = interactive && liquid && !lightTier;
         current.adaptive = adaptive;
         current.material = material;
         current.tint = tint === undefined ? options.tint : clampGlassTint(tint);

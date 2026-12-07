@@ -60,6 +60,27 @@
   }
 }
 
+/* The light effects tier (performance.ts): the swap fades and turns without the blur, which draws
+the icon offscreen again on every frame. */
+html[data-lab-performance='light'] .lab-swap > .lab-swap-item[data-state='in'] {
+  animation-name: lab-swap-in-flat;
+}
+html[data-lab-performance='light'] .lab-swap > .lab-swap-item[data-state='out'] {
+  animation-name: lab-swap-out-flat;
+}
+@keyframes lab-swap-in-flat {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-25deg);
+  }
+}
+@keyframes lab-swap-out-flat {
+  to {
+    opacity: 0;
+    transform: scale(0.55) rotate(25deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lab-expression-suggestions[data-state],
   .lab-swap > .lab-swap-item {

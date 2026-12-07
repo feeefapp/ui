@@ -41,13 +41,13 @@ export function ThemeProvider({ children, initialMode = 'system', enableCornerFa
     // Metrics are an object, often written inline: compare them by value, not identity.
     const metricsKey = JSON.stringify(metrics ?? {});
     const tier = usePerformanceTier(performance ?? 'auto');
-    // The light tier keeps the glass look (tint, rim, shadow) as transparent glass: a fixed light,
-    // no press lens, no bend, and nothing filtered behind it (theme.css).
+    // The light tier paints liquid glass filled (`solid`), never a see-through veil over an
+    // unfiltered backdrop (theme.css): the Flutter twin's `glassStyleOf`.
     const light = tier === 'light';
     layoutEffect(() => {
         applyThemeConfig(document.documentElement, {
             palette, density, radius, primary, glassTint, motion,
-            glass: light && glass !== 'solid' ? 'transparent' : glass,
+            glass: light && (glass ?? 'liquid') === 'liquid' ? 'solid' : glass,
             glassBlur: light ? false : glassBlur,
             glassRefraction: light ? false : glassRefraction,
             metrics: JSON.parse(metricsKey),

@@ -640,7 +640,7 @@ export class GlassScene {
         }
         // A surface opening out of its button always grows, even in a container that just appeared.
         const atOnce = this.reduceMotion || this.host.closest(`[${GLASS_INSTANT_ATTRIBUTE}]`) !== null;
-        const plan = planGlassTransition(previous, next, this.spacing, origins);
+        const plan = planGlassTransition(previous, next, origins);
         for (const birth of plan.births) {
             const target = targets.get(birth.id);
             const origin = originOf.get(birth.id) ?? null;
@@ -679,15 +679,15 @@ export class GlassScene {
                 }
                 this.scheduleDraw();
             };
-            if (shape.origin ? atOnce : instant) {
+            // A bubble that merges into nothing leaves with its element, on this frame.
+            if (death.kind === 'vanish' || (shape.origin ? atOnce : instant)) {
+                for (const value of shape.values())
+                    value.stop();
                 this.shapes.delete(death.id);
                 this.clearOriginClip(death.id);
             }
             else {
-                if (death.kind === 'absorb')
-                    void shape.animate(death.into, false, shape.origin ? GLASS_ORIGIN_SPRINGS.absorb : SPRING).then(done);
-                else
-                    void shape.scale.animateTo(0, { spring: SPRING }).then(done);
+                void shape.animate(death.into, false, shape.origin ? GLASS_ORIGIN_SPRINGS.absorb : SPRING).then(done);
                 // Springs only advance on animation frames, which a hidden or background tab pauses:
                 // never leave a departed bubble's glass behind for longer than this.
                 setTimeout(done, 900);
