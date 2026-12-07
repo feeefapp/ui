@@ -10,6 +10,7 @@ import '../glass/container.dart';
 import '../glass/material.dart';
 import '../glass/member.dart';
 import '../glass/transitions.dart' show glassOriginSprings;
+import '../performance.dart';
 import '../theme.dart';
 import '../theme/css_text.dart';
 import 'anchored_panel.dart';
@@ -235,7 +236,10 @@ class _MenuSurfaceState extends State<MenuSurface>
       ..add(DoubleProperty('contentBlur', _content.value.blur));
   }
 
-  bool get _reduced => _motion != Motion.full;
+  /// No morph: reduced motion, or the light effects tier, where the glass takes every change at
+  /// once ([PerformanceTier.glassMotion]) and so can't fly back into the button.
+  bool get _reduced =>
+      _motion != Motion.full || !performanceOf(context).glassMotion;
 
   @override
   void didChangeDependencies() {
@@ -393,7 +397,10 @@ class _MenuSurfaceState extends State<MenuSurface>
               valueListenable: _content,
               builder: (context, frame, child) {
                 final opacity = frame.opacity.clamp(0.0, 1.0);
-                if (frame.blur <= 0.05 || opacity <= 0.001) {
+                // The light effects tier only fades the rows ([PerformanceTier.motionBlur]).
+                if (frame.blur <= 0.05 ||
+                    opacity <= 0.001 ||
+                    !performanceOf(context).motionBlur) {
                   return Opacity(opacity: opacity, child: child);
                 }
                 // Blur and fade in one offscreen pass: the opacity rides on the blur's filter as

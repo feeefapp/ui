@@ -25,6 +25,17 @@ void main() {
   ) as Map<String, dynamic>;
   double n(Object? v) => (v as num).toDouble();
 
+  test('clusters that did not move are reused, with their outline', () {
+    const a = GlassShape(x: 0, y: 0, width: 80, height: 38, radius: 19);
+    const b = GlassShape(x: 200, y: 0, width: 80, height: 38, radius: 19);
+    const moved = GlassShape(x: 210, y: 0, width: 80, height: 38, radius: 19);
+    final first = clippedGlassPaths([a, b], [null, null], 8);
+    final next = clippedGlassPaths([a, moved], [null, null], 8, 2, first);
+    expect(identical(next.first, first.first), isTrue);
+    expect(identical(next.last, first.last), isFalse);
+    expect(next.last.shapes.single, moved);
+  });
+
   test('shape distance matches the web kit', () {
     for (final entry in fixture['distance'] as List) {
       final s = shape(entry['shape']);

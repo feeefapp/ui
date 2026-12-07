@@ -35,8 +35,9 @@ const _spring = Springs.snappy;
 /// Draws ONE glass material for every bubble inside it (GlassGroup, ToolbarGroup, Dock, …), like
 /// Apple's GlassEffectContainer: the twin of `GlassContainer` in `@feeef.dev/ui/glass`. Bubbles
 /// that come within [spacing] bend toward each other and merge; a bubble that splits grows its
-/// parts out of itself; a new bubble is born out of its nearest neighbour (same row first) and a
-/// removed one is absorbed into it, so only a lone bubble materializes. Bubbles keep their layout, focus and
+/// parts out of itself; a new bubble is born out of its nearest neighbour (same row first), so only
+/// a lone bubble materializes; a removed one leaves with its element (absorbed only into a new
+/// bubble it overlaps). Bubbles keep their layout, focus and
 /// semantics; only the paint moves here. The theme's `glass` sets the style; `glassTint`,
 /// `glassBlur` and `glassRefraction` set the material. More contrast (MediaQuery) makes it solid.
 class GlassContainer extends StatefulWidget {
@@ -278,9 +279,10 @@ class GlassBackdrop extends InheritedWidget {
 
 /// What a bubble registers: how to find its box, and its options.
 class GlassMemberHandle {
-  GlassMemberHandle._(this._scene, this.id);
+  GlassMemberHandle._(this._scene, this.id, this._member);
   final _GlassScene _scene;
   final String id;
+  final _Member _member;
 
   /// Translation and scale the bubble's content takes to ride with its glass.
   ValueListenable<(Offset, double)> get content => _scene._contentFor(id);
@@ -289,7 +291,9 @@ class GlassMemberHandle {
   /// outline in the bubble's own pixels then, null at rest.
   ValueListenable<Path?> get clip => _scene._clipFor(id);
 
-  void unregister() => _scene._unregister(id);
+  /// Leaves the container, unless another bubble has taken [id] since (an element handed from one
+  /// bubble to the next: the one taking the id registers before the old owner lets go).
+  void unregister() => _scene._unregister(id, _member);
 }
 
 /// The nearest container, for bubbles: `GlassMember.of(context)` returns null outside one.
@@ -330,16 +334,10 @@ class GlassMemberRegistry {
     bool singleRim = false,
     GlassOrigin? origin,
   }) {
-    _scene._members[id] = _Member(
-      key,
-      radius,
-      union,
-      motion,
-      singleRim,
-      origin,
-    );
+    final member = _Member(key, radius, union, motion, singleRim, origin);
+    _scene._members[id] = member;
     _scene._requestMeasure();
-    return GlassMemberHandle._(_scene, id);
+    return GlassMemberHandle._(_scene, id, member);
   }
 
   /// Re-measures every bubble after this frame's layout: call it on each frame a host moves its
@@ -552,12 +550,12 @@ class _GlassContainerState extends State<GlassContainer> {
     final tier = performanceOf(context);
     _scene
       ..spacing = tier.merge ? math.max(0, widget.spacing) : 0
-      ..reduceMotion = reduced
+      ..reduceMotion = reduced || !tier.glassMotion
       ..instant = GlassInstant.of(context)
       ..viewport = MediaQuery.maybeSizeOf(context) ?? Size.zero
       ..followPointer =
           widget.light == GlassLightMode.pointer && liquid && tier.pointerLight
-      ..interactive = widget.interactive && liquid;
+      ..interactive = widget.interactive && liquid && tier.glassMotion;
     _scene._requestMeasure();
     final menu = widget.material == GlassKind.menu;
     final material = _GlassMaterial(
@@ -928,7 +926,9 @@ class _GlassBackdropsState extends State<_GlassBackdrops> {
           ? liquidFrost(_smallestSide(path), material.tint, dpr)
           : 0.0;
       // Frosted glass keeps its bend but never drops below the frosted blur.
-      final blur = material.frosted ? math.max(liquid, glassFrostedBlur(side)) : liquid;
+      final blur = material.frosted
+          ? math.max(liquid, glassFrostedBlur(side))
+          : liquid;
       return GlassRefraction(
         path: path,
         spacing: scene.spacing,
@@ -1576,7 +1576,8 @@ class _GlassScene extends ChangeNotifier {
     return glassOrigin(control, read(origin.glass?.call()));
   }
 
-  void _unregister(String id) {
+  void _unregister(String id, _Member member) {
+    if (!identical(_members[id], member)) return;
     _members.remove(id);
     _requestMeasure();
   }
@@ -1774,7 +1775,7 @@ class _GlassScene extends ChangeNotifier {
     }
     // A surface opening out of its button always grows, even in a container that just appeared.
     final atOnce = reduceMotion || this.instant;
-    final plan = planGlassTransition(previous, next, spacing, origins);
+    final plan = planGlassTransition(previous, next, origins);
     for (final birth in plan.births) {
       final target = targets[birth.id]!;
       final origin = origins.containsKey(birth.id) ? target.$3?.origin : null;
@@ -1817,22 +1818,18 @@ class _GlassScene extends ChangeNotifier {
         }
       }
 
-      if (shape.origin != null ? atOnce : instant) {
+      // A bubble that merges into nothing leaves with its element, on this frame.
+      if (death is GlassVanish || (shape.origin != null ? atOnce : instant)) {
         _drop(death.id);
-      } else {
-        switch (death) {
-          case GlassAbsorb(:final into):
-            shape
-                .animate(
-                  into,
-                  spring: shape.origin != null
-                      ? glassOriginSprings.absorb
-                      : _spring,
-                )
-                .then(done);
-          case GlassDematerialize():
-            shape.scale.animateTo(0, spring: _spring).then(done);
-        }
+      } else if (death is GlassAbsorb) {
+        shape
+            .animate(
+              death.into,
+              spring: shape.origin != null
+                  ? glassOriginSprings.absorb
+                  : _spring,
+            )
+            .then(done);
         // Never leave a departed bubble's glass behind for long, even when frames stop.
         fallback = Timer(const Duration(milliseconds: 900), done);
         _timers.add(fallback);
@@ -1939,12 +1936,21 @@ class _GlassScene extends ChangeNotifier {
     if (same) return;
     _geometryKey = key;
     _generation++;
-    _singleRims = {
-      for (var i = 0; i < shapes.length; i++) visuals[i]: shapes[i].singleRim,
-    };
+    // Keyed by value (a reused cluster holds last frame's equal shapes): two bubbles drawn at the
+    // same rect are single-rim only if both are.
+    final rims = <GlassShape, bool>{};
+    for (var i = 0; i < shapes.length; i++) {
+      rims[visuals[i]] = (rims[visuals[i]] ?? true) && shapes[i].singleRim;
+    }
+    _singleRims = rims;
+    // Clusters that didn't move keep their outline and hairline (same spacing only: the key's
+    // first entry).
+    final reuse = last != null && last[0] == spacing
+        ? _paths
+        : const <GlassPath>[];
     _paths = kitTimeline(
       'glass outlines',
-      () => clippedGlassPaths(visuals, clips, spacing),
+      () => clippedGlassPaths(visuals, clips, spacing, 2, reuse),
       arguments: {'shapes': visuals.length},
     );
   }

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import '../brand/geometry.dart';
 
 /// Glass geometry: the outline that one glass material takes around a set of bubbles. Shapes far
@@ -32,6 +34,18 @@ class GlassShape {
   final double radius;
 
   Rect get rect => Rect.fromLTWH(x, y, width, height);
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlassShape &&
+      other.x == x &&
+      other.y == y &&
+      other.width == width &&
+      other.height == height &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(x, y, width, height, radius);
 
   GlassShape shift(double dx, double dy) => GlassShape(
     x: x + dx,
@@ -65,34 +79,67 @@ double shapeExponent(GlassShape shape) =>
 
 /// Signed distance from a point to a rounded box with the kit's clamped continuous corners
 /// ([shapeExponent]): negative inside, zero on the outline.
-double shapeDistance(double px, double py, GlassShape shape) {
-  final r = clampRadius(shape);
-  final exponent = shapeExponent(shape);
-  final hx = shape.width / 2;
-  final hy = shape.height / 2;
-  final qx = (px - (shape.x + hx)).abs() - hx + r;
-  final qy = (py - (shape.y + hy)).abs() - hy + r;
-  final ox = math.max(qx, 0.0);
-  final oy = math.max(qy, 0.0);
-  double outside;
-  if (ox == 0 || oy == 0) {
-    outside = ox + oy;
-  } else if (exponent == 2) {
-    outside = math.sqrt(ox * ox + oy * oy);
-  } else if (exponent != cornerExponent) {
-    outside = math
-        .pow(math.pow(ox, exponent) + math.pow(oy, exponent), 1 / exponent)
-        .toDouble();
-  } else {
-    // (a^n + b^n)^(1/n) = max · (1 + (min/max)^n)^(1/n), read from a table: this runs per pixel.
-    final high = math.max(ox, oy);
-    final t = (math.min(ox, oy) / high) * _normSteps;
-    final index = math.min(_normSteps - 1, t.floor());
-    outside =
-        high * (_norm[index] + (_norm[index + 1] - _norm[index]) * (t - index));
+double shapeDistance(double px, double py, GlassShape shape) =>
+    _Field(shape).distance(px, py);
+
+/// What [shapeDistance] needs of a shape, worked out once: the field reads it for every grid
+/// point, and the corner exponent alone is a `pow`.
+final class _Field {
+  _Field(GlassShape shape)
+    : r = clampRadius(shape),
+      exponent = shapeExponent(shape),
+      hx = shape.width / 2,
+      hy = shape.height / 2,
+      cx = shape.x + shape.width / 2,
+      cy = shape.y + shape.height / 2;
+
+  final double r, exponent, hx, hy, cx, cy;
+
+  /// A lower bound of [distance] (the box's Chebyshev distance): no corner rounding with an
+  /// exponent of 1 or more ever brings the outline closer than the box's sides.
+  double floor(double px, double py) =>
+      math.max((px - cx).abs() - hx, (py - cy).abs() - hy);
+
+  double distance(double px, double py) {
+    final r = this.r;
+    final exponent = this.exponent;
+    final qx = (px - cx).abs() - hx + r;
+    final qy = (py - cy).abs() - hy + r;
+    final ox = math.max(qx, 0.0);
+    final oy = math.max(qy, 0.0);
+    double outside;
+    if (ox == 0 || oy == 0) {
+      outside = ox + oy;
+    } else if (exponent == 2) {
+      outside = math.sqrt(ox * ox + oy * oy);
+    } else if (exponent != cornerExponent) {
+      outside = math
+          .pow(math.pow(ox, exponent) + math.pow(oy, exponent), 1 / exponent)
+          .toDouble();
+    } else {
+      // (a^n + b^n)^(1/n) = max · (1 + (min/max)^n)^(1/n), read from a table: this runs per pixel.
+      final high = math.max(ox, oy);
+      final t = (math.min(ox, oy) / high) * _normSteps;
+      final index = math.min(_normSteps - 1, t.floor());
+      outside =
+          high *
+          (_norm[index] + (_norm[index + 1] - _norm[index]) * (t - index));
+    }
+    return outside + math.min(math.max(qx, qy), 0.0) - r;
   }
-  return outside + math.min(math.max(qx, qy), 0.0) - r;
 }
+
+/// Each shape's [_Field], cached per list (the outline and the hairline read the same list).
+final _fields = Expando<List<_Field>>();
+
+List<_Field> _fieldsOf(List<GlassShape> shapes) {
+  final cached = _fields[shapes];
+  if (cached != null && cached.length == shapes.length) return cached;
+  return _fields[shapes] = [for (final shape in shapes) _Field(shape)];
+}
+
+/// Margin (px) the bounds keep over rounding before a shape is skipped.
+const double _skipMargin = 1e-6;
 
 /// Smooth minimum (quadratic). Outlines start to bend toward each other when the gap between
 /// shapes drops below [k] and join below `k / 2`. `k <= 0` is the plain union.
@@ -146,18 +193,70 @@ List<double> _blendWidths(List<GlassShape> shapes, double spacing) {
 }
 
 /// Distance to the union of [shapes], blended by [spacing] (see [mergeWidth]).
+///
+/// The blend runs in list order, `d = smoothMin(d, s_i, k_i)`, and a shape that is at least `k_i`
+/// past `d` leaves it exactly as it is. So only the shapes near the point are measured: each
+/// shape's box bound ([_Field.floor]) says when it can't reach, and shapes before the first one
+/// measured are skipped only when their bounds prove they would have yielded to it. Anything
+/// unproven is measured, so the result is the same number as measuring every shape.
 double unionDistance(
   double px,
   double py,
   List<GlassShape> shapes,
   double spacing,
 ) {
-  final k = shapes.length > 1
-      ? _blendWidths(shapes, spacing)
-      : const <double>[];
+  final n = shapes.length;
+  if (n == 0) return double.infinity;
+  final fields = _fieldsOf(shapes);
+  if (n == 1) return fields[0].distance(px, py);
+  final k = _blendWidths(shapes, spacing);
+  // The nearest box and the widest blend: shapes past both can't change the result.
+  var nearest = double.infinity;
+  var widest = 0.0;
+  for (var i = 0; i < n; i++) {
+    nearest = math.min(nearest, fields[i].floor(px, py));
+    if (k[i] > widest) widest = k[i];
+  }
+  final far = nearest + 2 * widest + _skipMargin;
+  var d = 0.0;
+  var measured = false;
+  // A lower bound of what the skipped prefix would have blended to (smoothMin never goes more
+  // than k / 4 below the smaller of its two values).
+  var prefix = double.infinity;
+  for (var i = 0; i < n; i++) {
+    final field = fields[i];
+    final ki = i == 0 ? 0.0 : k[i];
+    if (measured) {
+      if (field.floor(px, py) >= d + ki + _skipMargin) continue;
+      d = smoothMin(d, field.distance(px, py), ki);
+      continue;
+    }
+    final bound = field.floor(px, py);
+    if (bound > far) {
+      prefix = math.min(prefix, bound) - (ki > 0 ? ki / 4 : 0);
+      continue;
+    }
+    final s = field.distance(px, py);
+    if (i > 0 && prefix - _skipMargin < s + ki) {
+      return _unionDistanceAll(px, py, fields, k);
+    }
+    // The prefix yields to this shape whole: the blend continues from it.
+    d = s;
+    measured = true;
+  }
+  return measured ? d : _unionDistanceAll(px, py, fields, k);
+}
+
+/// [unionDistance] measuring every shape.
+double _unionDistanceAll(
+  double px,
+  double py,
+  List<_Field> fields,
+  List<double> k,
+) {
   var d = double.infinity;
-  for (var i = 0; i < shapes.length; i++) {
-    final s = shapeDistance(px, py, shapes[i]);
+  for (var i = 0; i < fields.length; i++) {
+    final s = fields[i].distance(px, py);
     d = d == double.infinity ? s : smoothMin(d, s, k[i]);
   }
   return d;
@@ -257,16 +356,10 @@ List<List<Offset>> unionLoops(
       field[j * (nx + 1) + i] = value == 0 ? 1e-9 : value;
     }
   }
-  final points = <String, Offset>{};
-  String point(
-    String key,
-    int ax,
-    int ay,
-    double av,
-    int bx,
-    int by,
-    double bv,
-  ) {
+  // Crossings are keyed by their grid edge: 2 · vertex for the horizontal edge to its right,
+  // + 1 for the vertical edge below it. Maps keep insertion order, so the loops come out as before.
+  final points = <int, Offset>{};
+  int point(int key, int ax, int ay, double av, int bx, int by, double bv) {
     points.putIfAbsent(key, () {
       final t = av / (av - bv);
       return Offset(
@@ -277,34 +370,42 @@ List<List<Offset>> unionLoops(
     return key;
   }
 
-  final links = <String, List<String>>{};
-  void link(String a, String b) {
-    links.putIfAbsent(a, () => []);
-    links.putIfAbsent(b, () => []);
-    links[a]!.add(b);
-    links[b]!.add(a);
+  final links = <int, List<int>>{};
+  void link(int a, int b) {
+    (links[a] ??= []).add(b);
+    (links[b] ??= []).add(a);
   }
+
+  final row = nx + 1;
+  int h(int i, int j) => (j * row + i) * 2;
+  int v(int i, int j) => (j * row + i) * 2 + 1;
 
   for (var j = 0; j < ny; j++) {
     for (var i = 0; i < nx; i++) {
       final tl = at(i, j), tr = at(i + 1, j);
       final br = at(i + 1, j + 1), bl = at(i, j + 1);
       final top = (tl < 0) != (tr < 0)
-          ? point('h$i,$j', i, j, tl, i + 1, j, tr)
+          ? point(h(i, j), i, j, tl, i + 1, j, tr)
           : null;
       final bottom = (bl < 0) != (br < 0)
-          ? point('h$i,${j + 1}', i, j + 1, bl, i + 1, j + 1, br)
+          ? point(h(i, j + 1), i, j + 1, bl, i + 1, j + 1, br)
           : null;
       final left = (tl < 0) != (bl < 0)
-          ? point('v$i,$j', i, j, tl, i, j + 1, bl)
+          ? point(v(i, j), i, j, tl, i, j + 1, bl)
           : null;
       final right = (tr < 0) != (br < 0)
-          ? point('v${i + 1},$j', i + 1, j, tr, i + 1, j + 1, br)
+          ? point(v(i + 1, j), i + 1, j, tr, i + 1, j + 1, br)
           : null;
-      final edges = [top, right, bottom, left].whereType<String>().toList();
-      if (edges.length == 2) {
-        link(edges[0], edges[1]);
-      } else if (edges.length == 4) {
+      final count =
+          (top == null ? 0 : 1) +
+          (right == null ? 0 : 1) +
+          (bottom == null ? 0 : 1) +
+          (left == null ? 0 : 1);
+      if (count == 2) {
+        final first = top ?? right ?? bottom!;
+        final second = left ?? bottom ?? right!;
+        link(first, second);
+      } else if (count == 4) {
         // Saddle: decide by the centre whether the inside corners connect through it.
         final centre =
             unionDistance(
@@ -325,16 +426,16 @@ List<List<Offset>> unionLoops(
     }
   }
   final loops = <List<Offset>>[];
-  final seen = <String>{};
+  final seen = <int>{};
   for (final start in links.keys) {
     if (seen.contains(start)) continue;
     final loop = <Offset>[];
-    var previous = '';
+    var previous = -1;
     var current = start;
     while (!seen.contains(current)) {
       seen.add(current);
       loop.add(points[current]!);
-      String? next;
+      int? next;
       for (final key in links[current]!) {
         if (key != previous && !seen.contains(key)) {
           next = key;
@@ -510,11 +611,16 @@ Rect? intersectClips(Iterable<Rect> clips) {
 /// view never merges with glass outside it); each cluster is cut straight at its clip, and a
 /// cluster wholly outside its clip draws nothing. A clipped-out bubble stays in its cluster while
 /// it is within [spacing] of the visible part, so the neck toward it is cut, not dropped.
+///
+/// A cluster whose shapes and clip match one of [reuse] (the last frame's paths at the same
+/// [spacing] and [cell]) is that path again: while one bubble springs, the others keep their
+/// outline and the hairline built from it.
 List<GlassPath> clippedGlassPaths(
   List<GlassShape> shapes,
   List<Rect?> clips,
   double spacing, [
   double cell = 2,
+  List<GlassPath> reuse = const [],
 ]) {
   final groups = <String, (Rect?, List<GlassShape>)>{};
   for (var i = 0; i < shapes.length; i++) {
@@ -531,15 +637,26 @@ List<GlassPath> clippedGlassPaths(
           ].map((v) => v.toStringAsFixed(2)).join(',');
     groups.putIfAbsent(key, () => (clip, <GlassShape>[])).$2.add(shape);
   }
+  GlassPath? reused(List<GlassShape> cluster, Rect? clip) {
+    for (final path in reuse) {
+      if (path.clip == clip && listEquals(path.shapes, cluster)) return path;
+    }
+    return null;
+  }
+
   return [
     for (final (clip, members) in groups.values)
-      for (final path in glassPaths(members, spacing, cell))
-        if (clip == null)
-          path
-        else if (clip.overlaps(path.bounds))
-          GlassPath(path.shapes, path.bounds, path.path, clip, path.loops),
+      for (final cluster in _clusters(members, spacing))
+        if (clip == null || clip.overlaps(boundsOf(cluster)))
+          reused(cluster, clip) ?? _glassPath(cluster, spacing, cell, clip),
   ];
 }
+
+List<List<GlassShape>> _clusters(List<GlassShape> shapes, double spacing) =>
+    glassClusters(
+      shapes.where((s) => s.width > 0.5 && s.height > 0.5).toList(),
+      spacing,
+    );
 
 bool _covers(Rect outer, Rect inner) =>
     outer.left <= inner.left &&
@@ -553,20 +670,22 @@ List<GlassPath> glassPaths(
   double spacing, [
   double cell = 2,
 ]) => [
-  for (final cluster in glassClusters(
-    shapes.where((s) => s.width > 0.5 && s.height > 0.5).toList(),
-    spacing,
-  ))
+  for (final cluster in _clusters(shapes, spacing))
     _glassPath(cluster, spacing, cell),
 ];
 
-GlassPath _glassPath(List<GlassShape> cluster, double spacing, double cell) {
+GlassPath _glassPath(
+  List<GlassShape> cluster,
+  double spacing,
+  double cell, [
+  Rect? clip,
+]) {
   final outline = clusterOutline(cluster, spacing, cell);
   return GlassPath(
     cluster,
     boundsOf(cluster),
     outline.path,
-    null,
+    clip,
     outline.loops,
   );
 }

@@ -146,7 +146,6 @@ void main() {
       final born = planGlassTransition(
         {'other': button.translate(94, 0)},
         {'other': button.translate(94, 0), 'menu': menu},
-        8,
         {'menu': button},
       );
       final birth = born.births.single as GlassGrow;
@@ -154,7 +153,7 @@ void main() {
       expect(birth.id, expected['id']);
       expect(birth.source, expected['source']);
       expectRect(birth.from, expected['from']);
-      final gone = planGlassTransition({'menu': menu}, {}, 8, {'menu': button});
+      final gone = planGlassTransition({'menu': menu}, {}, {'menu': button});
       final death = gone.deaths.single as GlassAbsorb;
       expect(death.target, glassOriginId);
       expectRect(

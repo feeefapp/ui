@@ -92,7 +92,6 @@ void main() {
             for (final e in (c['next'] as Map).entries)
               e.key as String: rect(e.value),
           },
-          n(c['spacing']),
         );
         final births = c['births'] as List;
         expect(plan.births.length, births.length, reason: name);
@@ -117,7 +116,7 @@ void main() {
           final death = plan.deaths[i];
           expect(death.id, d['id'], reason: name);
           expect(
-            death is GlassAbsorb ? 'absorb' : 'dematerialize',
+            death is GlassAbsorb ? 'absorb' : 'vanish',
             d['kind'],
             reason: name,
           );

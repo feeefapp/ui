@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'theme/tokens.dart';
+import 'performance.dart';
 import 'theme.dart';
 
 /// Whether presence content is shown (`open`) or animating out (`closed`).
@@ -801,7 +802,8 @@ class _SwapState extends State<Swap> with TickerProviderStateMixin {
             ..scaleByDouble(1 - 0.45 * t, 1 - 0.45 * t, 1, 1),
           child: child,
         );
-        final blur = 2 * t;
+        // The light effects tier turns and fades without the blur ([PerformanceTier.motionBlur]).
+        final blur = performanceOf(context).motionBlur ? 2 * t : 0.0;
         if (blur > 0.01) {
           result = ImageFiltered(
             imageFilter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),

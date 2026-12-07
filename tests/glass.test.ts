@@ -150,7 +150,7 @@ test('clusterPath of one shape is its exact outline', () => {
 const map = (entries: [string, GlassShape][]) => new Map(entries)
 
 test('splitting: new bubbles grow out of the bubble that left', () => {
-  const plan = planGlassTransition(map([['pair', pill(0, 172)]]), map([['a', pill(0)], ['b', pill(92)]]), 8)
+  const plan = planGlassTransition(map([['pair', pill(0, 172)]]), map([['a', pill(0)], ['b', pill(92)]]))
   assert.deepEqual(
     plan.births.map((b) => [b.id, b.kind, b.kind === 'grow' ? b.source : null]),
     [
@@ -162,7 +162,7 @@ test('splitting: new bubbles grow out of the bubble that left', () => {
 })
 
 test('merging: leaving bubbles are absorbed into the new one', () => {
-  const plan = planGlassTransition(map([['a', pill(0)], ['b', pill(92)]]), map([['pair', pill(0, 172)]]), 8)
+  const plan = planGlassTransition(map([['a', pill(0)], ['b', pill(92)]]), map([['pair', pill(0, 172)]]))
   assert.deepEqual(plan.births.map((b) => b.kind), ['grow'])
   assert.deepEqual(
     plan.deaths.map((d) => [d.id, d.kind, d.kind === 'absorb' ? d.target : null]),
@@ -173,45 +173,51 @@ test('merging: leaving bubbles are absorbed into the new one', () => {
   )
 })
 
-test('a lone bubble materializes and dematerializes: nothing else is in the container', () => {
-  const born = planGlassTransition(map([]), map([['new', pill(400)]]), 8)
+test('a lone bubble materializes, and leaves with its element: nothing else is in the container', () => {
+  const born = planGlassTransition(map([]), map([['new', pill(400)]]))
   assert.deepEqual(born.births, [{ id: 'new', kind: 'materialize' }])
-  const gone = planGlassTransition(map([['old', pill(0)]]), map([]), 8)
-  assert.deepEqual(gone.deaths, [{ id: 'old', kind: 'dematerialize' }])
+  const gone = planGlassTransition(map([['old', pill(0)]]), map([]))
+  assert.deepEqual(gone.deaths, [{ id: 'old', kind: 'vanish' }])
 })
 
-test('a far bubble is born out of its nearest neighbour and absorbed back into it', () => {
+test('a far bubble is born out of its nearest neighbour and leaves with its element', () => {
   // A title bubble appearing 120px right of the brand bubble: a drop tucked in the brand's right end.
   const brand = pill(0, 120)
-  const plan = planGlassTransition(map([['brand', brand]]), map([['brand', brand], ['title', pill(240, 100)]]), 8)
+  const plan = planGlassTransition(map([['brand', brand]]), map([['brand', brand], ['title', pill(240, 100)]]))
   assert.equal(plan.births.length, 1)
   const birth = plan.births[0]
   assert.equal(birth.kind, 'grow')
   if (birth.kind !== 'grow') return
   assert.equal(birth.source, 'brand')
   assert.deepEqual(birth.from, { x: 120 - 46, y: 0, width: 46, height: 46 })
-  const back = planGlassTransition(map([['brand', brand], ['title', pill(240, 100)]]), map([['brand', brand]]), 8)
-  assert.deepEqual(back.deaths, [{ id: 'title', kind: 'absorb', target: 'brand', into: birth.from }])
+  const back = planGlassTransition(map([['brand', brand], ['title', pill(240, 100)]]), map([['brand', brand]]))
+  // Never regroups into the brand once its content is gone.
+  assert.deepEqual(back.deaths, [{ id: 'title', kind: 'vanish' }])
 })
 
-test('a far replacement grows out of the bubble that left', () => {
-  const plan = planGlassTransition(map([['old', pill(0)]]), map([['new', pill(400)]]), 8)
-  assert.deepEqual(plan.births.map((b) => [b.id, b.kind, b.kind === 'grow' ? b.source : null]), [['new', 'grow', 'old']])
-  assert.deepEqual(plan.deaths.map((d) => [d.id, d.kind, d.kind === 'absorb' ? d.target : null]), [['old', 'absorb', 'new']])
+test('a far replacement never grows out of glass that is already gone', () => {
+  const plan = planGlassTransition(map([['old', pill(0)]]), map([['new', pill(400)]]))
+  assert.deepEqual(plan.births, [{ id: 'new', kind: 'materialize' }])
+  assert.deepEqual(plan.deaths.map((d) => [d.id, d.kind]), [['old', 'vanish']])
 })
 
-test('births and deaths prefer a neighbour in the same row over a closer one in another', () => {
+test('births prefer a neighbour in the same row over a closer one in another', () => {
   // `below` is 4px under the new bubble; `side` is 200px away in its row.
   const previous = map([['side', pill(0)], ['below', pill(300, 80, 50)]])
   const next = map([...previous, ['new', pill(300)]])
-  const plan = planGlassTransition(previous, next, 2)
+  const plan = planGlassTransition(previous, next)
   assert.deepEqual(plan.births.map((b) => (b.kind === 'grow' ? b.source : b.kind)), ['side'])
-  const back = planGlassTransition(next, previous, 2)
-  assert.deepEqual(back.deaths.map((d) => (d.kind === 'absorb' ? d.target : d.kind)), ['side'])
+  const back = planGlassTransition(next, previous)
+  assert.deepEqual(back.deaths.map((d) => (d.kind === 'absorb' ? d.target : d.kind)), ['vanish'])
+})
+
+test('a neighbour sliding into the place of a leaving bubble is not a merge', () => {
+  const plan = planGlassTransition(map([['a', pill(0)], ['b', pill(92)], ['c', pill(184)]]), map([['a', pill(0)], ['c', pill(92)]]))
+  assert.deepEqual(plan.deaths, [{ id: 'b', kind: 'vanish' }])
 })
 
 test('a new bubble prefers a living neighbour over one that is leaving far away', () => {
-  const plan = planGlassTransition(map([['stay', pill(500)], ['gone', pill(0)]]), map([['stay', pill(500)], ['new', pill(200)]]), 8)
+  const plan = planGlassTransition(map([['stay', pill(500)], ['gone', pill(0)]]), map([['stay', pill(500)], ['new', pill(200)]]))
   assert.deepEqual(plan.births.map((b) => (b.kind === 'grow' ? b.source : b.kind)), ['stay'])
 })
 
@@ -219,9 +225,9 @@ test('a bubble with an origin is born out of it and returns into it, whatever el
   const menu = { x: 0, y: 0, width: 250, height: 209 }
   const button = { x: 206, y: 0, width: 44, height: 44 }
   // A neighbour right next to it would otherwise be its source.
-  const born = planGlassTransition(map([['other', pill(260)]]), map([['other', pill(260)], ['menu', { ...menu, radius: 32 }]]), 8, new Map([['menu', button]]))
+  const born = planGlassTransition(map([['other', pill(260)]]), map([['other', pill(260)], ['menu', { ...menu, radius: 32 }]]), new Map([['menu', button]]))
   assert.deepEqual(born.births, [{ id: 'menu', kind: 'grow', source: GLASS_ORIGIN, from: button }])
-  const gone = planGlassTransition(map([['menu', { ...menu, radius: 32 }]]), map([]), 8, new Map([['menu', button]]))
+  const gone = planGlassTransition(map([['menu', { ...menu, radius: 32 }]]), map([]), new Map([['menu', button]]))
   assert.deepEqual(gone.deaths, [{ id: 'menu', kind: 'absorb', target: GLASS_ORIGIN, into: button }])
 })
 

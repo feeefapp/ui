@@ -399,6 +399,121 @@ void main() {
     expect(settled.every((t) => t.transform.getTranslation().x == 0), isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+  testWidgets(
+    'a removed bubble leaves with its element, never into a neighbour',
+    (tester) async {
+      var show = true;
+      late StateSetter set;
+      await tester.pumpWidget(
+        host(
+          GlassContainer(
+            child: SizedBox(
+              width: 400,
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  set = setState;
+                  return Row(
+                    spacing: 10,
+                    children: [bubble('a'), if (show) bubble('b')],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      final container = find.byType(GlassContainer).evaluate().first;
+      expect(
+        GlassContainer.debugPathsOf(container).expand((p) => p.shapes),
+        hasLength(2),
+      );
+      set(() => show = false);
+      await tester.pump();
+      // Gone on the same frame as its content: no glass springs into `a`.
+      final shapes = GlassContainer.debugPathsOf(container)
+          .expand((p) => p.shapes)
+          .toList();
+      expect(shapes, hasLength(1));
+      final origin = tester.getTopLeft(find.byType(GlassContainer));
+      expect(
+        shapes.single.rect.shift(origin),
+        tester.getRect(find.byType(GlassGroup)),
+      );
+      expect(GlassContainer.debugMovingOf(container), isFalse);
+    },
+  );
+
+  testWidgets(
+    'a bubble handed an id another bubble still holds keeps its glass',
+    (tester) async {
+      // Unkeyed children: removing `b` hands its element to `c`, which registers `c` before the
+      // old `c` element lets go of it.
+      var show = true;
+      late StateSetter set;
+      await tester.pumpWidget(
+        host(
+          GlassContainer(
+            child: StatefulBuilder(
+              builder: (context, setState) {
+                set = setState;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 40,
+                  children: [bubble('a'), if (show) bubble('b'), bubble('c')],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      set(() => show = false);
+      await tester.pumpAndSettle();
+      final container = find.byType(GlassContainer).evaluate().first;
+      expect(
+        GlassContainer.debugPathsOf(container).expand((p) => p.shapes),
+        hasLength(2),
+      );
+    },
+  );
+
+  testWidgets('on the light tier glass takes a layout change at once', (
+    tester,
+  ) async {
+    var gap = 10.0;
+    late StateSetter set;
+    await tester.pumpWidget(
+      host(
+        config: const ThemeConfig(performance: Performance.light),
+        GlassContainer(
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              set = setState;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: gap,
+                children: [bubble('a'), bubble('b')],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    set(() => gap = 60);
+    await tester.pump();
+    final container = find.byType(GlassContainer).evaluate().first;
+    expect(GlassContainer.debugMovingOf(container), isFalse);
+    final b = tester.getRect(find.byType(GlassGroup).last);
+    final origin = tester.getTopLeft(find.byType(GlassContainer));
+    final glass = GlassContainer.debugPathsOf(container)
+        .expand((p) => p.shapes)
+        .map((s) => s.rect.shift(origin))
+        .toList();
+    expect(glass, contains(b));
+  });
+
   testWidgets('toolbar groups size their controls and name themselves', (
     tester,
   ) async {

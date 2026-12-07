@@ -1,4 +1,25 @@
-## Unreleased
+## 0.17.0
+
+* Glass leaves with its element: a bubble removed from a container drops its glass on the same
+  frame instead of springing into its nearest neighbour after its content is gone (`GlassVanish`
+  replaces `GlassDematerialize`). Only a bubble that overlaps a new one (a merge, a split or a
+  replacement in its place) is still absorbed into it, and a menu still returns into its button. A
+  new bubble grows only out of a leaving bubble it overlaps, else out of a staying neighbour, else
+  materializes: never out of glass that is already gone. `planGlassTransition` drops its unused
+  `spacing` parameter. Web twin: `kind: 'vanish'` (`src/glass/transitions.ts`).
+* A bubble handed an id that another one is still letting go of (unkeyed children shifting up after
+  a removal) keeps its glass (`GlassMemberHandle.unregister` only removes its own registration, as
+  on the web).
+* The light effects tier (`Performance.light`, and `auto` on weak devices) is economic throughout:
+  glass takes every layout change at once with no press response (`PerformanceTier.glassMotion`),
+  menus open and close without the morph, and icon swaps and menu rows fade without the animated
+  blur (`PerformanceTier.motionBlur`). Web twin: the same on `data-lab-performance='light'`, which
+  now also paints liquid glass filled (`solid`) like Flutter instead of as a transparent veil.
+* Faster blended glass: the outline's distance field measures only the shapes that can change each
+  point (exact: the same numbers as before), its contour walk uses integer keys, and clusters that
+  did not move keep their outline and hairline between frames (`clippedGlassPaths(…, reuse)`;
+  `GlassShape` compares by value). A merged row of six toolbar groups rebuilds its outline about
+  2.4× faster and its hairline 2.2× faster.
 
 * `showModal`, `showAlert` and `showSheet` keep the host's translations: only a theme or i18n
   scope missing above the `Navigator` is carried into the pushed surface (`I18nProvider.carry`),

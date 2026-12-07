@@ -51,11 +51,21 @@ enum PerformanceTier {
   /// on its own. Merging traces outlines every frame, which the web pays for on the main thread.
   balanced,
 
-  /// For weak devices: no merging, a fixed light, and the ambient pixel field holds still.
+  /// For weak devices: no merging, a fixed light, no blur, glass that takes every change at once,
+  /// and the ambient pixel field holds still.
   light;
 
   /// Bubbles within a container's spacing blend into one shape.
   bool get merge => this == full;
+
+  /// Glass springs between layouts, grows out of its neighbours and answers presses. Below that it
+  /// takes every change at once: a moving bubble rebuilds its outline, clip and backdrop on every
+  /// frame of the spring.
+  bool get glassMotion => this != light;
+
+  /// Content blurs while it morphs (icon swaps, menu rows). Below that it only fades: a blur draws
+  /// the content offscreen again on every frame.
+  bool get motionBlur => this != light;
 
   /// The glass light turns toward a mouse or pen.
   bool get pointerLight => this != light;

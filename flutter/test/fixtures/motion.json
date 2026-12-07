@@ -428,7 +428,6 @@
      "height": 44
     }
    },
-   "spacing": 12,
    "births": [
     {
      "id": "left",
@@ -454,14 +453,7 @@
     },
     {
      "id": "new",
-     "kind": "grow",
-     "source": "far",
-     "from": {
-      "x": 400,
-      "y": 0,
-      "width": 44,
-      "height": 44
-     }
+     "kind": "materialize"
     }
    ],
    "deaths": [
@@ -478,14 +470,7 @@
     },
     {
      "id": "far",
-     "kind": "absorb",
-     "target": "new",
-     "into": {
-      "x": 250,
-      "y": 0,
-      "width": 44,
-      "height": 44
-     }
+     "kind": "vanish"
     }
    ]
   },
@@ -525,7 +510,6 @@
      "height": 44
     }
    },
-   "spacing": 8,
    "births": [
     {
      "id": "title",
@@ -565,19 +549,11 @@
      "height": 44
     }
    },
-   "spacing": 8,
    "births": [],
    "deaths": [
     {
      "id": "title",
-     "kind": "absorb",
-     "target": "brand",
-     "into": {
-      "x": 114,
-      "y": 8,
-      "width": 44,
-      "height": 44
-     }
+     "kind": "vanish"
     }
    ]
   },
@@ -617,7 +593,6 @@
      "height": 46
     }
    },
-   "spacing": 2,
    "births": [
     {
      "id": "new",
@@ -657,7 +632,6 @@
      "height": 40
     }
    },
-   "spacing": 8,
    "births": [
     {
      "id": "under",
@@ -684,7 +658,6 @@
      "height": 44
     }
    },
-   "spacing": 8,
    "births": [
     {
      "id": "only",
@@ -692,6 +665,50 @@
     }
    ],
    "deaths": []
+  },
+  {
+   "name": "neighbour slides in",
+   "previous": {
+    "a": {
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 44
+    },
+    "b": {
+     "x": 130,
+     "y": 0,
+     "width": 120,
+     "height": 44
+    },
+    "c": {
+     "x": 260,
+     "y": 0,
+     "width": 120,
+     "height": 44
+    }
+   },
+   "next": {
+    "a": {
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 44
+    },
+    "c": {
+     "x": 130,
+     "y": 0,
+     "width": 120,
+     "height": 44
+    }
+   },
+   "births": [],
+   "deaths": [
+    {
+     "id": "b",
+     "kind": "vanish"
+    }
+   ]
   }
  ]
 }

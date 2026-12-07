@@ -37,8 +37,8 @@ const fixture = {
     { origin: { x: 10, y: 10, width: 4, height: 30 }, glass: null },
   ].map((c) => ({ ...c, rect: glassOrigin(c.origin, c.glass) })),
   plan: {
-    birth: planGlassTransition(new Map([['other', { ...button, x: 300 }]]), new Map([['other', { ...button, x: 300 }], ['menu', menu]]), 8, new Map([['menu', button]])),
-    death: planGlassTransition(new Map([['menu', menu]]), new Map(), 8, new Map([['menu', button]])),
+    birth: planGlassTransition(new Map([['other', { ...button, x: 300 }]]), new Map([['other', { ...button, x: 300 }], ['menu', menu]]), new Map([['menu', button]])),
+    death: planGlassTransition(new Map([['menu', menu]]), new Map(), new Map([['menu', button]])),
   },
   material: {
     menu: GLASS_MENU,

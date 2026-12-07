@@ -4,13 +4,14 @@ import { SPRINGS } from '../physics/spring'
 /**
  * How bubbles change when the layout changes, following Apple's glass rules: inside one container
  * the glass is one material, so a bubble is never born or lost on its own while another is there.
- * - a new bubble within `spacing` of a bubble that just left grows out of it (one bubble splitting
- *   into several, or a replacement);
+ * - a new bubble overlapping a bubble that just left grows out of it (one bubble splitting into
+ *   several, or a replacement in its place);
  * - otherwise a new bubble is born out of its nearest neighbour, preferring one in the same row: a
  *   droplet at the neighbour's facing edge (`glassSeed`) that stretches out to its place;
- * - a leaving bubble is absorbed into the new bubble it overlaps (several merging into one), else
- *   into its nearest neighbour, preferring the same row, shrinking into that neighbour's facing edge;
- * - only a bubble with no other bubble in the container materializes in place or dematerializes;
+ * - a leaving bubble is absorbed into the new bubble it overlaps (several merging into one, or one
+ *   splitting into several); any other leaves with its element, on the same frame: its glass never
+ *   travels into a neighbour after its content is gone;
+ * - only a bubble with no other bubble in the container materializes in place;
  * - a bubble with an origin (a menu and the button that opened it) is born out of its origin and
  *   returns into it, whatever else is in the container (`GLASS_ORIGIN`).
  */
@@ -24,8 +25,8 @@ export type GlassDeath =
   /** Keep drawing the leaving bubble while it springs into `into` (the bubble it merges into, or a
    * droplet at that bubble's facing edge), then drop it. */
   | { id: string; kind: 'absorb'; target: string; into: GlassRect }
-  /** Shrink to a point and drop it. */
-  | { id: string; kind: 'dematerialize' }
+  /** Drop it now, with its element. */
+  | { id: string; kind: 'vanish' }
 
 export type GlassPlan = { births: GlassBirth[]; deaths: GlassDeath[] }
 
@@ -84,15 +85,12 @@ export function sameGlassRow(a: GlassRect, b: GlassRect) {
   return Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0
 }
 
-/** Closest candidate within `spacing`, preferring the largest overlap, then the smallest gap. */
-function nearest(rect: GlassRect, candidates: ReadonlyMap<string, GlassRect>, spacing: number) {
-  let best: { id: string; rect: GlassRect; overlap: number; gap: number } | null = null
+/** The candidate `rect` overlaps most, if any. */
+function covering(rect: GlassRect, candidates: ReadonlyMap<string, GlassRect>) {
+  let best: { id: string; rect: GlassRect; overlap: number } | null = null
   for (const [id, other] of candidates) {
-    const gap = rectGap(rect, other)
-    if (gap > spacing) continue
     const shared = overlap(rect, other)
-    if (!best || shared > best.overlap || (shared === best.overlap && gap < best.gap))
-      best = { id, rect: other, overlap: shared, gap }
+    if (shared > 0 && (!best || shared > best.overlap)) best = { id, rect: other, overlap: shared }
   }
   return best
 }
@@ -109,10 +107,10 @@ function neighbour(rect: GlassRect, candidates: ReadonlyMap<string, GlassRect>) 
 }
 
 /**
- * The droplet a bubble is born from, or absorbed into, at `anchor`'s end facing `toward`: a round
+ * The droplet a bubble is born from at `anchor`'s end facing `toward`: a round
  * drop as tall (stacked: as wide) as the smaller of the two, tucked inside that end so it is hidden
  * in the anchor's glass. A new bubble stretches out of its neighbour from there instead of sliding
- * out from under it, and a leaving one shrinks back into it without a trace.
+ * out from under it.
  */
 export function glassSeed(anchor: GlassRect, toward: GlassRect): GlassRect {
   const ax = anchor.x + anchor.width / 2
@@ -146,7 +144,6 @@ export function glassSeed(anchor: GlassRect, toward: GlassRect): GlassRect {
 export function planGlassTransition(
   previous: ReadonlyMap<string, GlassRect>,
   next: ReadonlyMap<string, GlassRect>,
-  spacing: number,
   origins: ReadonlyMap<string, GlassRect> = new Map()
 ): GlassPlan {
   const leaving = new Map([...previous].filter(([id]) => !next.has(id)))
@@ -159,9 +156,9 @@ export function planGlassTransition(
       births.push({ id, kind: 'grow', source: GLASS_ORIGIN, from: origin })
       continue
     }
-    // A bubble that just left right here (a split or a replacement), else the nearest neighbour
-    // that stays, else the nearest one leaving.
-    const source = nearest(rect, leaving, spacing) ?? neighbour(rect, staying) ?? neighbour(rect, leaving)
+    // A bubble that just left right here (a split or a replacement in its place), else the nearest
+    // neighbour that stays. Never a leaving one elsewhere: its glass is gone on this frame.
+    const source = covering(rect, leaving) ?? neighbour(rect, staying)
     if (!source) births.push({ id, kind: 'materialize' })
     else
       births.push({
@@ -171,6 +168,7 @@ export function planGlassTransition(
         from: overlap(source.rect, rect) > 0 ? source.rect : glassSeed(source.rect, rect),
       })
   }
+  const born = new Map([...next].filter(([id]) => !previous.has(id)))
   const deaths: GlassDeath[] = []
   for (const [id, rect] of leaving) {
     const origin = origins.get(id)
@@ -178,17 +176,11 @@ export function planGlassTransition(
       deaths.push({ id, kind: 'absorb', target: GLASS_ORIGIN, into: origin })
       continue
     }
-    // In a split the parent is absorbed into the child it overlaps most while the children grow
-    // out of it, so the glass never has a gap; otherwise into its nearest neighbour.
-    const target = nearest(rect, next, spacing) ?? neighbour(rect, next)
-    if (!target) deaths.push({ id, kind: 'dematerialize' })
-    else
-      deaths.push({
-        id,
-        kind: 'absorb',
-        target: target.id,
-        into: overlap(target.rect, rect) > 0 ? target.rect : glassSeed(target.rect, rect),
-      })
+    // In a merge or a split the bubble is absorbed into the new one it overlaps most, so the glass
+    // never has a gap; anything else leaves with its element (a neighbour sliding into its place
+    // is not a merge).
+    const target = covering(rect, born)
+    deaths.push(target ? { id, kind: 'absorb', target: target.id, into: target.rect } : { id, kind: 'vanish' })
   }
   return { births, deaths }
 }

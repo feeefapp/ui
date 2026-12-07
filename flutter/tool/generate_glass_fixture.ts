@@ -116,23 +116,23 @@ const motion = {
   stretch: [[0, 0], [20, -8], [-300, 120]].map(([dx, dy]) => [dx, dy, glassStretch(dx, dy)]),
   pressed: pressedShape({ x: 10, y: 10, width: 100, height: 40, radius: 20 }, 1.06, 6, -3),
   // Births and deaths: a split next to a far newcomer, a title bubble born out of the brand and
-  // absorbed back, a same-row neighbour beating a closer one below, and a lone bubble.
+  // leaving with its element, a same-row neighbour beating a closer one below, and a lone bubble.
   plans: (() => {
     const r = (x: number, y: number, width: number, height: number) => ({ x, y, width, height })
-    const cases: [string, [string, ReturnType<typeof r>][], [string, ReturnType<typeof r>][], number][] = [
-      ['split', [['pair', r(0, 0, 120, 44)], ['far', r(400, 0, 44, 44)]], [['left', r(0, 0, 56, 44)], ['right', r(64, 0, 56, 44)], ['new', r(250, 0, 44, 44)]], 12],
-      ['title appears', [['brand', r(8, 8, 150, 44)], ['tools', r(900, 8, 44, 44)]], [['brand', r(8, 8, 150, 44)], ['tools', r(900, 8, 44, 44)], ['title', r(166, 8, 120, 44)]], 8],
-      ['title leaves', [['brand', r(8, 8, 150, 44)], ['title', r(166, 8, 120, 44)]], [['brand', r(8, 8, 150, 44)]], 8],
-      ['same row first', [['side', r(0, 0, 80, 46)], ['below', r(300, 50, 80, 46)]], [['side', r(0, 0, 80, 46)], ['below', r(300, 50, 80, 46)], ['new', r(300, 0, 80, 46)]], 2],
-      ['stacked', [['top', r(0, 0, 200, 44)]], [['top', r(0, 0, 200, 44)], ['under', r(40, 200, 60, 40)]], 8],
-      ['lone', [], [['only', r(10, 10, 44, 44)]], 8],
+    const cases: [string, [string, ReturnType<typeof r>][], [string, ReturnType<typeof r>][]][] = [
+      ['split', [['pair', r(0, 0, 120, 44)], ['far', r(400, 0, 44, 44)]], [['left', r(0, 0, 56, 44)], ['right', r(64, 0, 56, 44)], ['new', r(250, 0, 44, 44)]]],
+      ['title appears', [['brand', r(8, 8, 150, 44)], ['tools', r(900, 8, 44, 44)]], [['brand', r(8, 8, 150, 44)], ['tools', r(900, 8, 44, 44)], ['title', r(166, 8, 120, 44)]]],
+      ['title leaves', [['brand', r(8, 8, 150, 44)], ['title', r(166, 8, 120, 44)]], [['brand', r(8, 8, 150, 44)]]],
+      ['same row first', [['side', r(0, 0, 80, 46)], ['below', r(300, 50, 80, 46)]], [['side', r(0, 0, 80, 46)], ['below', r(300, 50, 80, 46)], ['new', r(300, 0, 80, 46)]]],
+      ['stacked', [['top', r(0, 0, 200, 44)]], [['top', r(0, 0, 200, 44)], ['under', r(40, 200, 60, 40)]]],
+      ['lone', [], [['only', r(10, 10, 44, 44)]]],
+      ['neighbour slides in', [['a', r(0, 0, 120, 44)], ['b', r(130, 0, 120, 44)], ['c', r(260, 0, 120, 44)]], [['a', r(0, 0, 120, 44)], ['c', r(130, 0, 120, 44)]]],
     ]
-    return cases.map(([name, previous, next, spacing]) => ({
+    return cases.map(([name, previous, next]) => ({
       name,
       previous: Object.fromEntries(previous),
       next: Object.fromEntries(next),
-      spacing,
-      ...planGlassTransition(new Map(previous), new Map(next), spacing),
+      ...planGlassTransition(new Map(previous), new Map(next)),
     }))
   })(),
 }

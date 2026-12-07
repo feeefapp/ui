@@ -7,13 +7,14 @@ import 'geometry.dart';
 /// How bubbles change when the layout changes, following Apple's glass rules: the twin of
 /// `@feeef.dev/ui/glass/transitions`. Inside one container the glass is one material, so a bubble
 /// is never born or lost on its own while another is there.
-/// - a new bubble within `spacing` of a bubble that just left grows out of it (a split or a
-///   replacement);
+/// - a new bubble overlapping a bubble that just left grows out of it (a split or a replacement
+///   in its place);
 /// - otherwise a new bubble is born out of its nearest neighbour, preferring one in the same row: a
 ///   droplet at the neighbour's facing edge ([glassSeed]) that stretches out to its place;
-/// - a leaving bubble is absorbed into the new bubble it overlaps (a merge), else into its nearest
-///   neighbour, preferring the same row, shrinking into that neighbour's facing edge;
-/// - only a bubble with no other bubble in the container materializes or dematerializes;
+/// - a leaving bubble is absorbed into the new bubble it overlaps (a merge or a split); any other
+///   leaves with its element, on the same frame: its glass never travels into a neighbour after
+///   its content is gone;
+/// - only a bubble with no other bubble in the container materializes;
 /// - a bubble with an origin (a menu and the button that opened it) is born out of its origin and
 ///   returns into it, whatever else is in the container ([glassOriginId]).
 sealed class GlassBirth {
@@ -47,9 +48,9 @@ final class GlassAbsorb extends GlassDeath {
   final Rect into;
 }
 
-/// Shrink to a point and drop it.
-final class GlassDematerialize extends GlassDeath {
-  const GlassDematerialize(super.id);
+/// Drop it now, with its element.
+final class GlassVanish extends GlassDeath {
+  const GlassVanish(super.id);
 }
 
 /// The `source` of a birth and `target` of a death that come from or go to the bubble's origin:
@@ -91,21 +92,13 @@ double _overlap(Rect a, Rect b) =>
     math.max(0.0, math.min(a.right, b.right) - math.max(a.left, b.left)) *
     math.max(0.0, math.min(a.bottom, b.bottom) - math.max(a.top, b.top));
 
-/// Closest candidate within [spacing], preferring the largest overlap, then the smallest gap.
-(String, Rect)? _nearest(
-  Rect rect,
-  Map<String, Rect> candidates,
-  double spacing,
-) {
-  (String, Rect, double, double)? best;
+/// The candidate [rect] overlaps most, if any.
+(String, Rect)? _covering(Rect rect, Map<String, Rect> candidates) {
+  (String, Rect, double)? best;
   for (final MapEntry(key: id, value: other) in candidates.entries) {
-    final gap = _gap(rect, other);
-    if (gap > spacing) continue;
     final shared = _overlap(rect, other);
-    if (best == null ||
-        shared > best.$3 ||
-        (shared == best.$3 && gap < best.$4)) {
-      best = (id, other, shared, gap);
+    if (shared > 0 && (best == null || shared > best.$3)) {
+      best = (id, other, shared);
     }
   }
   return best == null ? null : (best.$1, best.$2);
@@ -130,10 +123,10 @@ bool sameGlassRow(Rect a, Rect b) =>
   return best == null ? null : (best.$1, best.$2);
 }
 
-/// The droplet a bubble is born from, or absorbed into, at [anchor]'s end facing [toward]: a round
-/// drop as tall (stacked: as wide) as the smaller of the two, tucked inside that end so it is
-/// hidden in the anchor's glass. A new bubble stretches out of its neighbour from there instead of
-/// sliding out from under it, and a leaving one shrinks back into it without a trace.
+/// The droplet a bubble is born from at [anchor]'s end facing [toward]: a round drop as tall
+/// (stacked: as wide) as the smaller of the two, tucked inside that end so it is hidden in the
+/// anchor's glass. A new bubble stretches out of its neighbour from there instead of sliding out
+/// from under it.
 Rect glassSeed(Rect anchor, Rect toward) {
   final a = anchor.center;
   final t = toward.center;
@@ -161,8 +154,7 @@ Rect glassSeed(Rect anchor, Rect toward) {
 /// the [glassOrigin] rect of bubbles with an origin, born out of it and returning into it.
 ({List<GlassBirth> births, List<GlassDeath> deaths}) planGlassTransition(
   Map<String, Rect> previous,
-  Map<String, Rect> next,
-  double spacing, [
+  Map<String, Rect> next, [
   Map<String, Rect> origins = const {},
 ]) {
   final leaving = {
@@ -181,12 +173,9 @@ Rect glassSeed(Rect anchor, Rect toward) {
       births.add(GlassGrow(id, glassOriginId, origin));
       continue;
     }
-    // A bubble that just left right here (a split or a replacement), else the nearest neighbour
-    // that stays, else the nearest one leaving.
-    final source =
-        _nearest(rect, leaving, spacing) ??
-        _neighbour(rect, staying) ??
-        _neighbour(rect, leaving);
+    // A bubble that just left right here (a split or a replacement in its place), else the nearest
+    // neighbour that stays. Never a leaving one elsewhere: its glass is gone on this frame.
+    final source = _covering(rect, leaving) ?? _neighbour(rect, staying);
     births.add(
       source == null
           ? GlassMaterialize(id)
@@ -199,6 +188,10 @@ Rect glassSeed(Rect anchor, Rect toward) {
             ),
     );
   }
+  final born = {
+    for (final e in next.entries)
+      if (!previous.containsKey(e.key)) e.key: e.value,
+  };
   final deaths = <GlassDeath>[];
   for (final MapEntry(key: id, value: rect) in leaving.entries) {
     final origin = origins[id];
@@ -206,19 +199,12 @@ Rect glassSeed(Rect anchor, Rect toward) {
       deaths.add(GlassAbsorb(id, glassOriginId, origin));
       continue;
     }
-    // In a split the parent is absorbed into the child it overlaps most while the children grow
-    // out of it, so the glass never has a gap; otherwise into its nearest neighbour.
-    final target = _nearest(rect, next, spacing) ?? _neighbour(rect, next);
+    // In a merge or a split the bubble is absorbed into the new one it overlaps most, so the glass
+    // never has a gap; anything else leaves with its element (a neighbour sliding into its place
+    // is not a merge).
+    final target = _covering(rect, born);
     deaths.add(
-      target == null
-          ? GlassDematerialize(id)
-          : GlassAbsorb(
-              id,
-              target.$1,
-              _overlap(target.$2, rect) > 0
-                  ? target.$2
-                  : glassSeed(target.$2, rect),
-            ),
+      target == null ? GlassVanish(id) : GlassAbsorb(id, target.$1, target.$2),
     );
   }
   return (births: births, deaths: deaths);

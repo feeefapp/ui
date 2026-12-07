@@ -130,7 +130,7 @@ void main() {
   });
 
   testWidgets(
-    'light glass keeps its look, filters nothing, and follows a slow device',
+    'light glass is filled, filters nothing, and follows a slow device',
     (tester) async {
       addTearDown(MeasuredPerformance.forget);
       late BuildContext inner;
@@ -145,7 +145,7 @@ void main() {
           ),
         ),
       );
-      expect(glassStyleOf(inner), GlassStyle.transparent);
+      expect(glassStyleOf(inner), GlassStyle.solid);
       expect(glassFiltersBackdropOf(inner), isFalse);
 
       late BuildContext autoContext;
@@ -172,7 +172,7 @@ void main() {
       await tester.pump();
       expect(before, isNot(PerformanceTier.light));
       expect(performanceOf(autoContext), PerformanceTier.light);
-      expect(glassStyleOf(autoContext), GlassStyle.transparent);
+      expect(glassStyleOf(autoContext), GlassStyle.solid);
       expect(glassFiltersBackdropOf(autoContext), isFalse);
     },
   );
