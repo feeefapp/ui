@@ -154,13 +154,17 @@ class PanelHost extends StatefulWidget {
 
   /// Always-mounted root surface, usually a resource list.
   final Panel root;
+
   /// Ordered branch of open records, first child first, with unique IDs.
   final List<PanelEntry> panels;
+
   /// Echo the next branch after a scoped push or permitted dismissal.
   /// Direct owner updates are authoritative and bypass dismissal guards.
   final ValueChanged<List<PanelEntry>> onPanelsChange;
+
   /// Minimum root column width in logical pixels.
   final double rootMinWidth;
+
   /// Local width below which the branch presents as stacked sheets.
   final double breakpoint;
 

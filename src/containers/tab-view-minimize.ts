@@ -1,8 +1,9 @@
 /**
  * The tab bar's minimize morph as pure geometry (twin: flutter/lib/containers/tab_view_minimize.dart).
  * One progress value runs from 0 (the full bar, the accessory above it) to 1 (the selected tab as a
- * round bubble at the leading edge, the accessory filling the rest of the row). Scrolling moves the
- * progress; every frame places the pieces between the boxes measured at rest.
+ * round bubble at the leading edge, the search bubble, if any, a round bubble at the trailing edge,
+ * the accessory filling the row between them). Scrolling moves the progress; every frame places the
+ * pieces between the boxes measured at rest.
  */
 
 export type MinimizeBox = { x: number; y: number; width: number; height: number }
@@ -18,6 +19,8 @@ export type MinimizeBoxes = {
   /** How far the selected tab's icon is from the tab's centre (it moves there as the label goes). */
   icon: { dx: number; dy: number }
   accessory: MinimizeBox | null
+  /** The search bubble (a tab with the search role, beside the bar). */
+  search: MinimizeBox | null
   /** Space between the accessory and the bar. */
   gap: number
   rtl: boolean
@@ -26,6 +29,8 @@ export type MinimizeBoxes = {
 export type MinimizeFrame = {
   bar: { x: number; y: number; width: number; height: number }
   accessory: { x: number; y: number; width: number } | null
+  /** The search bubble: it shrinks to a circle as small as the bar's, at the trailing edge. */
+  search: { x: number; y: number; width: number; height: number } | null
   /** Moves the tabs so the selected one ends centred in the round bubble. */
   trackShift: { x: number; y: number }
   /** Moves the selected icon to the centre of its tab. */
@@ -72,22 +77,41 @@ export function minimizeGeometry(at: MinimizeBoxes, t: number): MinimizeFrame {
     width: lerp(at.bar.width, round, shrink),
     height,
   }
+  let search: MinimizeFrame['search'] = null
+  if (at.search) {
+    const s = at.search
+    const size = lerp(s.height, round, shrink)
+    search = {
+      x: lerp(s.x, at.rtl ? 0 : at.chrome.width - round, shrink),
+      y: at.bar.y + (at.bar.height - size) / 2,
+      width: lerp(s.width, round, shrink),
+      height: size,
+    }
+  }
+  // Room the trailing circle keeps once minimized.
+  const trailing = at.search ? round + at.gap : 0
   let accessory: MinimizeFrame['accessory'] = null
   if (at.accessory) {
     const a = at.accessory
     const y = lerp(a.y, at.bar.y + (at.bar.height - a.height) / 2, descend(p))
-    // Its outer edge glides to the chrome's edge; its inner edge never crosses the shrinking bar
-    // once the two share a row, so the accessory makes room as the bar gives it.
+    // Its edges glide to the circles' sides; once it shares their row it never crosses them, so the
+    // accessory makes room as the bar and the search bubble give it.
     const sharesRow = y + a.height > at.bar.y
     if (at.rtl) {
-      const left = lerp(a.x, 0, shrink)
+      let left = lerp(a.x, trailing, shrink)
       let right = lerp(a.x + a.width, at.chrome.width - round - at.gap, shrink)
-      if (sharesRow) right = Math.min(right, bar.x - at.gap)
+      if (sharesRow) {
+        right = Math.min(right, bar.x - at.gap)
+        if (search) left = Math.max(left, search.x + search.width + at.gap)
+      }
       accessory = { x: left, y, width: Math.max(0, right - left) }
     } else {
-      const right = lerp(a.x + a.width, at.chrome.width, shrink)
+      let right = lerp(a.x + a.width, at.chrome.width - trailing, shrink)
       let left = lerp(a.x, round + at.gap, shrink)
-      if (sharesRow) left = Math.max(left, bar.x + bar.width + at.gap)
+      if (sharesRow) {
+        left = Math.max(left, bar.x + bar.width + at.gap)
+        if (search) right = Math.min(right, search.x - at.gap)
+      }
       accessory = { x: left, y, width: Math.max(0, right - left) }
     }
   }
@@ -96,6 +120,7 @@ export function minimizeGeometry(at: MinimizeBoxes, t: number): MinimizeFrame {
   return {
     bar,
     accessory,
+    search,
     trackShift: { x: (round / 2 - optionCentre) * shrink, y: (round / 2 - optionMiddle) * shrink },
     icon: { dx: at.icon.dx * p, dy: at.icon.dy * p },
   }

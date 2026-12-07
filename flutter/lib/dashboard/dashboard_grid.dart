@@ -396,40 +396,43 @@ class _DashboardGridState extends State<DashboardGrid> {
     return {
       // Touch, outside editing: a long press enters editing and picks the tile up. Quick swipes
       // still scroll the page and taps reach the tile's content.
-      _IdleHoldRecognizer: GestureRecognizerFactoryWithHandlers<_IdleHoldRecognizer>(
-        () => _IdleHoldRecognizer(debugOwner: this),
-        (r) => r
-          ..onLongPressStart = canHold ? holdStart : null
-          ..onLongPressMoveUpdate = canHold ? holdMove : null
-          ..onLongPressEnd = canHold ? holdEnd : null
-          ..onLongPressCancel = canHold ? holdCancel : null,
-      ),
+      _IdleHoldRecognizer:
+          GestureRecognizerFactoryWithHandlers<_IdleHoldRecognizer>(
+            () => _IdleHoldRecognizer(debugOwner: this),
+            (r) => r
+              ..onLongPressStart = canHold ? holdStart : null
+              ..onLongPressMoveUpdate = canHold ? holdMove : null
+              ..onLongPressEnd = canHold ? holdEnd : null
+              ..onLongPressCancel = canHold ? holdCancel : null,
+          ),
       // Touch, editing: a short hold picks the tile up; a quick swipe scrolls the board.
-      _EditHoldRecognizer: GestureRecognizerFactoryWithHandlers<_EditHoldRecognizer>(
-        () => _EditHoldRecognizer(debugOwner: this),
-        (r) => r
-          ..onLongPressStart = editing ? holdStart : null
-          ..onLongPressMoveUpdate = editing ? holdMove : null
-          ..onLongPressEnd = editing ? holdEnd : null
-          ..onLongPressCancel = editing ? holdCancel : null,
-      ),
+      _EditHoldRecognizer:
+          GestureRecognizerFactoryWithHandlers<_EditHoldRecognizer>(
+            () => _EditHoldRecognizer(debugOwner: this),
+            (r) => r
+              ..onLongPressStart = editing ? holdStart : null
+              ..onLongPressMoveUpdate = editing ? holdMove : null
+              ..onLongPressEnd = editing ? holdEnd : null
+              ..onLongPressCancel = editing ? holdCancel : null,
+          ),
       // Mouse, editing: drag right away (a mouse never scrolls the page by dragging).
-      PanGestureRecognizer: GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
-        () => PanGestureRecognizer(
-          debugOwner: this,
-          supportedDevices: const {PointerDeviceKind.mouse},
-        ),
-        (r) => r
-          ..onStart = editing
-              ? (d) {
-                  _lastGlobal = d.globalPosition;
-                  _pickUp(id);
-                }
-              : null
-          ..onUpdate = editing ? (d) => _drag(id, d.globalPosition) : null
-          ..onEnd = editing ? (_) => _drop(id) : null
-          ..onCancel = editing ? () => _drop(id) : null,
-      ),
+      PanGestureRecognizer:
+          GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
+            () => PanGestureRecognizer(
+              debugOwner: this,
+              supportedDevices: const {PointerDeviceKind.mouse},
+            ),
+            (r) => r
+              ..onStart = editing
+                  ? (d) {
+                      _lastGlobal = d.globalPosition;
+                      _pickUp(id);
+                    }
+                  : null
+              ..onUpdate = editing ? (d) => _drag(id, d.globalPosition) : null
+              ..onEnd = editing ? (_) => _drop(id) : null
+              ..onCancel = editing ? () => _drop(id) : null,
+          ),
     };
   }
 

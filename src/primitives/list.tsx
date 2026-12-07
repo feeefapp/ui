@@ -245,6 +245,8 @@ export type ListRowProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, '
   leading?: React.ReactNode
   /** Value, badge or control at the end. */
   trailing?: React.ReactNode
+  /** Lets [trailing] take the width it needs (a table's value columns) instead of at most 45% of the row. */
+  wideTrailing?: boolean
   /** Shows a disclosure chevron: the row opens another page. */
   chevron?: boolean
   /** Marks the row as the current selection (a split view's open item). */
@@ -278,6 +280,7 @@ export const ListRow = React.forwardRef<HTMLButtonElement, ListRowProps>(functio
     subtitle,
     leading,
     trailing,
+    wideTrailing,
     chevron,
     selected,
     asChild,
@@ -404,7 +407,11 @@ export const ListRow = React.forwardRef<HTMLButtonElement, ListRowProps>(functio
         <span className="lab-list-row-title">{title}</span>
         {subtitle && <span className="lab-list-row-subtitle">{subtitle}</span>}
       </span>
-      {trailing && <span className="lab-list-row-trailing">{trailing}</span>}
+      {trailing && (
+        <span className="lab-list-row-trailing" data-wide={wideTrailing || undefined}>
+          {trailing}
+        </span>
+      )}
       {chevron && <ChevronRight className="lab-list-row-chevron lab-dir-flip" aria-hidden="true" />}
     </>
   )

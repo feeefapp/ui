@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { minimizeGeometry, minimizeProgress, MINIMIZE_DISTANCE } from '../src/containers/tab-view-minimize'
+import { tabMinimizeFixture } from '../flutter/tool/tab_minimize_fixture'
 
 const at = {
   chrome: { x: 0, y: 0, width: 374, height: 120 },
@@ -9,6 +11,7 @@ const at = {
   option: { x: 51, y: 64, width: 72, height: 52 },
   icon: { dx: 0, dy: 8 },
   accessory: { x: 0, y: 0, width: 374, height: 52 },
+  search: null,
   gap: 8,
   rtl: false,
 }
@@ -48,4 +51,24 @@ test('right to left mirrors the ends', () => {
   const min = minimizeGeometry({ ...at, rtl: true }, 1)
   assert.deepEqual(min.bar, { x: 326, y: 66, width: 48, height: 48 })
   assert.deepEqual(min.accessory, { x: 0, y: 64, width: 318 })
+})
+
+test('the search bubble shrinks to a circle at the trailing edge, the accessory between', () => {
+  const withSearch = { ...at, bar: { ...at.bar, x: 0, width: 304 }, search: { x: 312, y: 60, width: 60, height: 60 } }
+  const min = minimizeGeometry(withSearch, 1)
+  assert.deepEqual(min.search, { x: 326, y: 66, width: 48, height: 48 })
+  assert.deepEqual(min.accessory, { x: 56, y: 64, width: 262 })
+  for (let i = 0; i <= 20; i++) {
+    const f = minimizeGeometry(withSearch, i / 20)
+    const a = f.accessory!
+    if (a.y + at.accessory.height > at.bar.y) assert.ok(a.x + a.width <= f.search!.x - at.gap + 1e-9, `t=${i / 20}`)
+  }
+  const rtl = minimizeGeometry({ ...withSearch, rtl: true, search: { ...withSearch.search, x: 0 } }, 1)
+  assert.deepEqual(rtl.search, { x: 0, y: 66, width: 48, height: 48 })
+  assert.deepEqual(rtl.accessory, { x: 56, y: 64, width: 262 })
+})
+
+test('the shared fixture is current', () => {
+  const file = JSON.parse(readFileSync(new URL('../flutter/test/fixtures/tab_minimize.json', import.meta.url), 'utf8'))
+  assert.deepEqual(file, JSON.parse(JSON.stringify(tabMinimizeFixture())), 'run npx tsx flutter/tool/generate_tab_minimize_fixture.ts')
 })

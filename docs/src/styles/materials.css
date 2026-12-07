@@ -34,6 +34,9 @@
   overscroll-behavior-y: auto;
 }
 .docs-code-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lab-toolbar-item);
   padding-inline: 10px;
   color: var(--lab-muted);
   font: 500 12px/1 var(--lab-font);
@@ -75,14 +78,8 @@ html[data-lab-theme='dark'] .docs-code .shiki span {
 .docs-code[data-layout='inline'] .docs-code-body pre {
   padding: 8px 0;
 }
-.docs-code-inline-tools {
+.docs-code[data-layout='inline'] > .lab-control {
   flex-shrink: 0;
-}
-/* A single row holding glass bubbles (a GlassScope around one ToolbarGroup). */
-.docs-glass-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* ---------- Example card ---------- */

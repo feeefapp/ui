@@ -45,8 +45,8 @@ function Overview() {
       <Section title="Badges and dragging">
         <p>
           The tab bar is a <Link to="/components/segmented-control">segmented control</Link> with tab
-          semantics: the same selection (the switch’s thumb: a light capsule with ink text), glass lens
-          and physics. A tap opens a tab. Press the selected tab and it turns into the switch’s lens:
+          semantics: the same selection, glass lens and physics, with iOS’s quiet pill (the ground a
+          shade darker in light, lighter in dark) under accent ink. A tap opens a tab. Press the selected tab and it turns into the switch’s lens:
           with <C>liquid</C> glass a clear drop 8px taller than the pill on each side that sticks out
           of the bar, and the tab under it grows 1.2× (its icon and label, not the glass). Drag it across the
           bar (or press another tab and drag, and the lens comes to you) and the tab under it when you
@@ -71,8 +71,22 @@ function Overview() {
         />
         <p>
           The bar’s height is reserved in every scroll area inside the tabs, so the last row and any
-          page dock sit above it. <C>{'minimize="never"'}</C> keeps it full. <C>accessory</C> holds one
-          persistent control, such as a call in progress.
+          page dock sit above it. <C>{'minimize="never"'}</C> keeps it full.
+        </p>
+      </Section>
+
+      <Section title="Search and the accessory">
+        <p>
+          <C>search</C> is a tab with the search role, as on iOS 26: its own 62pt glass circle 8pt
+          after the bar, with a magnifying glass unless you give it an icon. Selecting it shows its
+          content like any tab, takes the bar’s quiet pill and accent, and keeps the bar full while
+          it shows.
+        </p>
+        <p>
+          <C>accessory</C> holds one persistent control, such as a mini player or a call in
+          progress: a 48pt capsule as wide as the bar and the search together, 8pt above them. When
+          the bar minimizes, the current tab becomes a 48pt circle at the leading edge, search a
+          48pt circle at the trailing edge, and the accessory slides into the row between them.
         </p>
         <DoDont
           doItems={['Use one-word labels with a clear icon each.', 'Show counts that need action as a badge.']}
@@ -106,7 +120,7 @@ export default definePage({
   importLine: "import { TabView } from '@feeef.dev/ui/containers'",
   source: 'src/containers/tab-view.tsx',
   api: ['TabView'],
-  keywords: ['tabs', 'tab bar', 'bottom navigation', 'ios', 'minimize', 'accessory', 'badge', 'drag', 'lens'],
+  keywords: ['tabs', 'tab bar', 'bottom navigation', 'ios', 'minimize', 'accessory', 'mini player', 'search', 'badge', 'drag', 'lens'],
   Overview,
   examples: examplesFrom(
     import.meta.glob('./examples/*.tsx', { eager: true }),

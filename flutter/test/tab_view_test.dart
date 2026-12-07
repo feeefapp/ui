@@ -58,6 +58,7 @@ Widget app({
   ValueChanged<double>? extra,
   List<String>? changes,
   Widget? accessory,
+  bool search = false,
   double width = 390,
   TextDirection direction = TextDirection.ltr,
   String ordersLabel = 'Orders',
@@ -76,6 +77,13 @@ Widget app({
           },
           onReselect: onReselect,
           accessory: accessory,
+          search: search
+              ? SearchTab(
+                  id: 'search',
+                  label: 'Search',
+                  content: Feed(name: 'Search', extra: extra ?? (_) {}),
+                )
+              : null,
           tabs: [
             Tab(
               id: 'home',
@@ -301,26 +309,26 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('iOS 27 bar: a 62pt capsule of equal tabs overlapping by 8', (
+  testWidgets('iOS 26 bar: a 62pt capsule of equal tabs overlapping by 20/3', (
     tester,
   ) async {
     double? reserved;
     await tester.pumpWidget(app(extra: (v) => reserved = v));
     await tester.pumpAndSettle();
-    // The bar's measured height + the toolbar inset (G, 8): 54pt tabs in a 4pt inset, + the 1px
-    // border.
-    expect(reserved, 64 + 8);
+    // The bar's measured height + the toolbar inset (G, 8): 54pt tabs 4pt from the glass edge
+    // (a 3pt inset inside the 1px border).
+    expect(reserved, 62 + 8);
     // 3 tabs: min(chrome 374, 3 × 90 + 16) wide, centred.
-    expect(tester.getSize(bar), const Size(286, 64));
+    expect(tester.getSize(bar), const Size(286, 62));
     expect(rect(tester, bar).center.dx, 195);
     final home = tester.getRect(button('home'));
     final orders = tester.getRect(button('orders'));
     final more = tester.getRect(button('more'));
-    expect(home.width, closeTo((286 - 2 - 8 + 16) / 3, 1e-6));
+    expect(home.width, closeTo((286 - 2 - 6 + 40 / 3) / 3, 1e-6));
     expect(orders.width, home.width);
     expect(home.height, 54);
-    expect(orders.left, closeTo(home.right - 8, 1e-6));
-    expect(more.right, closeTo(tester.getRect(bar).right - 5, 1e-6));
+    expect(orders.left, closeTo(home.right - 20 / 3, 1e-6));
+    expect(more.right, closeTo(tester.getRect(bar).right - 4, 1e-6));
   });
 
   testWidgets('scrolling moves the bar continuously and it settles on an end', (
@@ -351,9 +359,12 @@ void main() {
       (tester.getCenter(find.byType(LucideIcon).first) - small.center).distance,
       lessThan(1),
     );
-    expect(tester.getRect(button('home')).width, closeTo(97.33, 0.01));
+    expect(
+      tester.getRect(button('home')).width,
+      closeTo((286 - 2 - 6 + 40 / 3) / 3, 0.01),
+    );
     // The reserve keeps the full bar's height.
-    expect(reserved, 72);
+    expect(reserved, 70);
     // Scrolling up 40px restores it.
     await scrollTo(tester, 260);
     expect(tester.getRect(bar), full);
@@ -604,6 +615,90 @@ void main() {
         await tester.pumpAndSettle();
         expect(changes, ['more']);
         expect(tester.takeException(), isNull);
+      },
+    );
+  });
+
+  group('search role', () {
+    final search = find.byWidgetPredicate(
+      (w) => w is GlassGroup && w.glassId == 'search',
+    );
+    final accessory = find.byWidgetPredicate(
+      (w) => w is GlassGroup && w.glassId == 'accessory',
+    );
+
+    testWidgets(
+      'search is a 62pt circle 8 after the bar, the accessory as wide as both',
+      (tester) async {
+        await tester.pumpWidget(
+          app(search: true, accessory: const Text('Player')),
+        );
+        await tester.pumpAndSettle();
+        final b = rect(tester, bar);
+        final s = rect(tester, search);
+        expect(s.size, const Size(62, 62));
+        expect(s.left - b.right, 8);
+        expect(s.center.dy, b.center.dy);
+        // 3 tabs + search: min(374, 286 + 70) = 356 wide, centred.
+        expect(s.right - b.left, 356);
+        expect((b.left + s.right) / 2, 195);
+        final a = rect(tester, accessory);
+        expect(a.left, b.left);
+        expect(a.right, s.right);
+        expect(a.height, 48);
+        expect(b.top - a.bottom, 8);
+      },
+    );
+
+    testWidgets(
+      'a tap on search shows its panel and the bar stays full while it shows',
+      (tester) async {
+        final changes = <String>[];
+        await tester.pumpWidget(app(search: true, changes: changes));
+        await tester.pumpAndSettle();
+        final full = rect(tester, bar);
+        await tester.tap(search);
+        await tester.pumpAndSettle();
+        expect(changes, ['search']);
+        expect(find.text('Search row 0'), findsOneWidget);
+        expect(
+          tester
+              .getSemantics(find.bySemanticsLabel('Search'))
+              .flagsCollection
+              .isSelected,
+          Tristate.isTrue,
+        );
+        await scrollTo(tester, 300);
+        expect(rect(tester, bar), full);
+        await tester.tap(tab('Home'));
+        await tester.pumpAndSettle();
+        expect(changes, ['search', 'home']);
+      },
+    );
+
+    testWidgets(
+      'minimized: the tab leads, search trails, the accessory between',
+      (tester) async {
+        await tester.pumpWidget(
+          app(search: true, accessory: const Text('Player')),
+        );
+        await tester.pumpAndSettle();
+        await scrollTo(tester, 300);
+        final b = rect(tester, bar);
+        final s = rect(tester, search);
+        final a = rect(tester, accessory);
+        expect(b.size, const Size(48, 48));
+        expect(s.size, const Size(48, 48));
+        expect(b.left, 8);
+        expect(s.right, 390 - 8);
+        expect(s.center.dy, closeTo(b.center.dy, 1e-6));
+        expect(a.left - b.right, closeTo(8, 1e-6));
+        expect(s.left - a.right, closeTo(8, 1e-6));
+        // A tap on the small search circle opens search and brings the bar back.
+        await tester.tap(search);
+        await tester.pumpAndSettle();
+        expect(tester.getSize(bar).height, 62);
+        expect(find.text('Search row 0'), findsOneWidget);
       },
     );
   });

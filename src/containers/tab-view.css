@@ -33,10 +33,15 @@
 }
 
 .lab-tab-chrome {
+  /* The search bubble's share of the row: a 62pt circle --lab-toolbar-gap after the bar. */
+  --lab-tab-search: 0px;
   position: absolute;
   z-index: 20;
   /* A floating bar: --lab-toolbar-inset (the shell gap G by default) from the panel, the accessory
-  --lab-toolbar-gap from the bar. */
+  --lab-toolbar-gap from the bar. The row is never wider than its tabs need (90pt a tab, like
+  Figma's bars) and centres; the accessory is as wide as the row. Minimized, the pieces spread to
+  the chrome's edges. */
+  --lab-tab-row: calc(var(--lab-tab-count, 4) * 90px + 16px + var(--lab-tab-search));
   inset-inline: var(--lab-toolbar-inset);
   bottom: calc(var(--lab-toolbar-inset) + env(safe-area-inset-bottom, 0px));
   display: flex;
@@ -45,16 +50,31 @@
   gap: var(--lab-toolbar-gap);
   pointer-events: none;
 }
-.lab-tab-chrome > :not(.lab-glass-material) {
+.lab-tab-chrome[data-search] {
+  --lab-tab-search: calc(62px + var(--lab-toolbar-gap));
+}
+.lab-tab-chrome > :not(.lab-glass-material, .lab-tab-row),
+.lab-tab-row > * {
   pointer-events: auto;
 }
-html[data-lab-theme] .lab-tab-accessory.lab-glass-group {
+/* The bar and the search bubble, --lab-toolbar-gap apart (the glass shows 8pt between them). */
+.lab-tab-row {
   display: flex;
   align-items: center;
-  width: min(100%, 420px);
-  min-height: 52px;
-  padding: 4px 8px;
-  border-radius: calc(26px * var(--lab-corner-scale, 1));
+  gap: var(--lab-toolbar-gap);
+  width: min(100%, var(--lab-tab-row));
+  min-width: 0;
+}
+/* iOS 26's bottom accessory: a 48pt capsule as wide as the row. */
+html[data-lab-theme] .lab-tab-accessory.lab-glass-group {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  width: min(100%, var(--lab-tab-row));
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 3px;
+  border-radius: calc(24px * var(--lab-corner-scale, 1));
 }
 /* Minimizing (tab-view.tsx, tab-view-minimize.ts): the script places the bar and the accessory for
 the scroll progress --lab-tab-minimize (0 full, 1 minimized); the bar clips to its shrinking width,
@@ -86,7 +106,7 @@ pill gives way to the tinted icon. Minimized, the hidden tabs take no pointer. *
   opacity: calc(1 - var(--lab-tab-minimize));
 }
 .lab-tab-chrome[data-minimizing] .lab-segmented-option[data-selected] .lab-segmented-content:not(.lab-segmented-ink) {
-  color: color-mix(in srgb, var(--lab-primary) calc(var(--lab-tab-minimize) * 100%), currentColor);
+  color: color-mix(in srgb, var(--lab-tab-ink) calc(var(--lab-tab-minimize) * 100%), currentColor);
 }
 .lab-tab-chrome[data-minimized] .lab-segmented-option:not([data-selected]) {
   visibility: hidden;
@@ -97,18 +117,65 @@ pill gives way to the tinted icon. Minimized, the hidden tabs take no pointer. *
 Figma's bars), tabs sharing its width equally and overlapping by 8pt. */
 html[data-lab-theme] .lab-tab-bar.lab-glass-group {
   display: flex;
-  flex: none;
-  width: min(100%, calc(var(--lab-tab-count, 4) * 90px + 16px));
-  max-width: 100%;
+  flex: 1 1 0%;
+  min-width: 0;
   padding: 0;
   border-radius: calc(31px * var(--lab-corner-scale, 1));
 }
+
+/* The search role (iOS 26): a 54pt tab in its own 62pt glass circle. Selected, it takes the bar's
+quiet pill and the accent ink; minimized it is a 40pt tab in a 48pt circle (the script sizes the
+circle, the tab keeps the 4pt inset). */
+html[data-lab-theme] .lab-tab-search.lab-glass-group {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  width: 62px;
+  height: 62px;
+  /* 4 from the glass edge, counting the bubble's 1px hairline border. */
+  padding: 3px;
+  border-radius: calc(31px * var(--lab-corner-scale, 1));
+}
+.lab-tab-search-button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lab-ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--lab-duration-fast) var(--lab-ease), color var(--lab-duration-fast) var(--lab-ease);
+}
+.lab-tab-search-button > svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.25;
+}
+.lab-tab-search-button[data-selected] {
+  background: var(--lab-tab-pill);
+  color: var(--lab-tab-ink);
+}
+.lab-tab-search-button:focus-visible {
+  outline: 2px solid var(--lab-focus);
+  outline-offset: 2px;
+}
 .lab-tab-bar > .lab-tab-track {
   flex: 1 1 auto;
+  /* Over the bubble's 1px hairline border, so the bar is 62 tall and the pill 4 from its edge on
+  every side (the track's own max-width would stop it 2px short of the bar's width). */
+  margin: -1px;
+  max-width: calc(100% + 2px);
 }
 
 /* The bar's tabs: a selection track (segmented.css) with tab semantics, stacked options, equal
-widths and the quiet pill. 54pt tabs in a 4pt inset; glyph in a 28pt line over a Semibold 10
+widths and the quiet pill. 54pt tabs in a 4pt inset; glyph in a 28pt line over a Medium 10
 label (12pt line), 6pt above and 7pt below, 8pt at the sides. Minimized it becomes one 40pt tab
 in a 48pt circle (tab-view-minimize.ts). */
 .lab-tab-track {
@@ -117,13 +184,41 @@ in a 48pt circle (tab-view-minimize.ts). */
   --lab-segmented-option: 54px;
   --lab-segmented-size: calc(var(--lab-segmented-option) + 2 * var(--lab-segmented-inset));
 }
+/* iOS's selected tab: a quiet pill (light: the ground 7% darker, FIGMA-27.md "Selected tab"; dark:
+16% lighter, iOS 26.3 in the light tunnel, LENS-MEASURED.md §7) under accent ink, with no shadow of
+its own. The lens keeps the accent ink, so the tab under a dragged drop reads as the one that opens.
+In dark iOS adds the tint to the glass under it (the ink is about the seed plus half the glass), not
+the theme's whitened accent: the seed lifted by 40 levels stands in for half a typical glass. */
+.lab-tab-view {
+  --lab-tab-pill: color-mix(in srgb, var(--lab-ink) 7%, transparent);
+  --lab-tab-ink: var(--lab-primary);
+}
+html[data-lab-theme='dark'] .lab-tab-view {
+  --lab-tab-pill: color-mix(in srgb, var(--lab-ink) 16%, transparent);
+}
+@supports (color: rgb(from red r g b)) {
+  html[data-lab-theme='dark'] .lab-tab-view {
+    --lab-tab-ink: rgb(from var(--lab-seed, var(--lab-primary)) min(255, r + 40) min(255, g + 40) min(255, b + 40));
+  }
+}
+html[data-lab-theme] .lab-tab-track.lab-segmented {
+  --lab-segmented-pill-fill: var(--lab-tab-pill);
+  --lab-segmented-pill-ink: var(--lab-tab-ink);
+  --lab-segmented-lens-ink: var(--lab-tab-ink);
+}
+.lab-tab-track .lab-segmented-pill {
+  box-shadow: none;
+}
 html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option.lab-control[data-variant] {
   min-width: 72px;
   padding: 6px 8px 7px;
-  font: 600 10px/12px var(--lab-font);
+  font: 500 10px/12px var(--lab-font);
+  letter-spacing: 0;
 }
+/* iOS 26.3 (the light tunnel): four 75.5pt pills span a 290pt bar's 282pt inside, so neighbours
+overlap by a third of 20pt. */
 html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option.lab-control[data-variant] + .lab-segmented-option {
-  margin-inline-start: -8px;
+  margin-inline-start: calc(-20px / 3);
 }
 .lab-tab-track[data-layout='stacked'] .lab-segmented-content {
   gap: 0.5px;
@@ -139,8 +234,15 @@ html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option
 
 /* Wide: icon and label in one row, 44px tall, 14px labels. */
 @container lab-tab-view (min-width: 600px) {
-  html[data-lab-theme] .lab-tab-bar.lab-glass-group {
+  .lab-tab-row {
     width: auto;
+    max-width: 100%;
+  }
+  html[data-lab-theme] .lab-tab-bar.lab-glass-group {
+    flex: 0 1 auto;
+  }
+  html[data-lab-theme] .lab-tab-accessory.lab-glass-group {
+    width: min(100%, 420px);
   }
   .lab-tab-track {
     --lab-segmented-option: 44px;

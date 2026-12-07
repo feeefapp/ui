@@ -114,10 +114,7 @@ void main() {
       const ThemeProvider(
         brightness: Brightness.dark,
         config: ThemeConfig(density: Density.thin),
-        child: ThemeProvider(
-          brightness: Brightness.light,
-          child: SizedBox(),
-        ),
+        child: ThemeProvider(brightness: Brightness.light, child: SizedBox()),
       ),
     );
     final state = KitDevTools.state();

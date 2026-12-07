@@ -714,7 +714,8 @@ class _SliderControlState extends State<_SliderControl>
       _gesture = _Gesture(_current, local);
     });
     // A finger may be scrolling past: it sets the value on a tap or a sideways drag only.
-    if (!widget.switchMode && _downKind != PointerDeviceKind.touch) _move(local);
+    if (!widget.switchMode && _downKind != PointerDeviceKind.touch)
+      _move(local);
   }
 
   /// How far (px) the switch thumb travels from off to on.

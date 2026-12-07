@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Check, Copy } from 'lucide-react'
 import type { HighlighterCore } from 'shiki/core'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -6,7 +6,6 @@ import { ScrollArea } from '@feeef.dev/ui/scroll'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { useServices } from '@feeef.dev/ui/services'
 import { cn } from '@feeef.dev/ui/utils'
-import { GlassScope } from '@feeef.dev/ui/glass'
 
 export type CodeLang = 'tsx' | 'bash' | 'css' | 'json' | 'html' | 'dart' | 'yaml'
 
@@ -56,7 +55,16 @@ function useHighlighted(code: string, lang: CodeLang) {
   return html
 }
 
-export function CopyButton({ text, label = 'Copy code' }: { text: string; label?: string }) {
+/** In a glass toolbar it is a toolbar bubble (`onGlass`); in content it is a flat text button. */
+export function CopyButton({
+  text,
+  label = 'Copy code',
+  onGlass = false,
+}: {
+  text: string
+  label?: string
+  onGlass?: boolean
+}) {
   const { copyText } = useServices()
   const [done, setDone] = useState(false)
   useEffect(() => {
@@ -67,7 +75,7 @@ export function CopyButton({ text, label = 'Copy code' }: { text: string; label?
   return (
     <IconButton
       variant="text"
-      appearance="toolbar"
+      appearance={onGlass ? 'toolbar' : undefined}
       aria-label={done ? 'Copied' : label}
       title={done ? 'Copied' : label}
       onClick={() => copyText(text).then(() => setDone(true), () => {})}
@@ -77,11 +85,11 @@ export function CopyButton({ text, label = 'Copy code' }: { text: string; label?
   )
 }
 
-function Source({ code, html, id }: { code: string; html: string | null; id?: string }) {
+function Source({ code, html }: { code: string; html: string | null }) {
   return html ? (
-    <div id={id} className="docs-code-body" dir="ltr" dangerouslySetInnerHTML={{ __html: html }} />
+    <div className="docs-code-body" dir="ltr" dangerouslySetInnerHTML={{ __html: html }} />
   ) : (
-    <div id={id} className="docs-code-body" dir="ltr">
+    <div className="docs-code-body" dir="ltr">
       <pre>
         <code>{code}</code>
       </pre>
@@ -110,21 +118,15 @@ export function Code({
   className?: string
   copy?: boolean
 }) {
-  const sourceId = `code-glass-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const html = useHighlighted(code, lang)
   const rows = code.split('\n').length
   const label = title ?? lang
   if (rows <= 2) {
     return (
       <figure className={cn('docs-code', className)} data-layout="inline" aria-label={label} data-lab-corners>
-        <Source id={sourceId} code={code} html={html} />
-        {copy && (
-          <GlassScope backdropSource={sourceId} className="docs-code-inline-tools">
-            <ToolbarGroup label="Code actions">
-              <CopyButton text={code} />
-            </ToolbarGroup>
-          </GlassScope>
-        )}
+        <Source code={code} html={html} />
+        {/* Content, not chrome: the copy button sits flat in the card, no glass. */}
+        {copy && <CopyButton text={code} />}
       </figure>
     )
   }
@@ -143,22 +145,19 @@ export function Code({
         top={
           <Toolbar
             label={`${label} code tools`}
-            leading={
-              <ToolbarGroup label="Language">
-                <span className="docs-code-label">{label}</span>
-              </ToolbarGroup>
-            }
+            // A label, not a control: plain text, never a glass bubble.
+            leading={<span className="docs-code-label">{label}</span>}
             trailing={
               copy ? (
                 <ToolbarGroup label="Code actions">
-                  <CopyButton text={code} />
+                  <CopyButton text={code} onGlass />
                 </ToolbarGroup>
               ) : undefined
             }
           />
         }
       >
-        <Source id={sourceId} code={code} html={html} />
+        <Source code={code} html={html} />
       </ScrollArea>
     </figure>
   )

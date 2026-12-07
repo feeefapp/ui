@@ -63,3 +63,23 @@
   gap: 6px;
   margin: 12px 0 0;
 }
+
+/* Concentric corners figure: a group and the rows set 8px inside it. */
+.docs-concentric {
+  display: grid;
+  gap: 4px;
+  width: 220px;
+  padding: 8px;
+  border: 1px solid var(--lab-line);
+  border-radius: var(--outer);
+  corner-shape: superellipse(1.5);
+  background: var(--lab-surface);
+}
+.docs-concentric > span {
+  padding: 10px 12px;
+  border-radius: var(--inner);
+  corner-shape: superellipse(1.5);
+  background: color-mix(in srgb, var(--lab-primary) 14%, transparent);
+  font-size: 14px;
+  line-height: 20px;
+}

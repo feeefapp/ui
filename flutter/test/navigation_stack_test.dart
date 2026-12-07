@@ -285,10 +285,20 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // The bar title stays in the tree while hidden (as in the web DOM) but takes no input.
+    // The bar title is plain text, never a glass bubble. It stays in the tree while hidden (as in
+    // the web DOM) but takes no input.
+    expect(
+      find.descendant(
+        of: find.byType(ToolbarGroup),
+        matching: find.text('Orders'),
+      ),
+      findsNothing,
+    );
     final barTitle = find
         .descendant(
-          of: find.byType(ToolbarGroup),
+          of: find.byWidgetPredicate(
+            (w) => w.runtimeType.toString() == '_BarTitle',
+          ),
           matching: find.text('Orders'),
         )
         .hitTestable();

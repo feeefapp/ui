@@ -682,8 +682,13 @@ export function NavigationPage({
       const titleBox = heading.current?.getBoundingClientRect()
       const barBox = bar.current?.getBoundingClientRect()
       if (!titleBox) return
-      const line = barBox ? barBox.bottom : scroller.getBoundingClientRect().top
-      setCollapsed(titleBox.bottom <= line + 2)
+      const scrollerBox = scroller.getBoundingClientRect()
+      // Layout pixels, not screen pixels: while a zoom transition scales the page from near zero,
+      // every rect collapses onto one point and the title would read as already scrolled away.
+      const scale = scroller.offsetHeight ? scrollerBox.height / scroller.offsetHeight : 1
+      if (scale < 0.05) return
+      const line = barBox ? barBox.bottom : scrollerBox.top
+      setCollapsed((titleBox.bottom - line) / scale <= 2)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure)
@@ -730,11 +735,10 @@ export function NavigationPage({
       }
       trailing={trailing}
     >
-      <ToolbarGroup
-        label="Page title"
+      {/* Plain text in the bar, like iOS: a title is not a control, so it gets no glass. */}
+      <div
         className="lab-nav-bar-title"
         data-shown={titleShown}
-        data-glass-hidden={titleShown ? undefined : ''}
         aria-hidden={display === 'large' ? true : undefined}
       >
         {display === 'inline' ? (
@@ -744,7 +748,7 @@ export function NavigationPage({
         ) : (
           <span className="lab-nav-bar-heading">{title}</span>
         )}
-      </ToolbarGroup>
+      </div>
     </ScaffoldAppBar>
   )
   return (

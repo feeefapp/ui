@@ -164,7 +164,10 @@ abstract final class GridLayout {
     for (var i = 0; i < out.length; i++) {
       var item = out[i];
       if (ids != null && !ids.contains(item.id)) continue;
-      final others = [for (final o in out) if (o.id != item.id) o];
+      final others = [
+        for (final o in out)
+          if (o.id != item.id) o,
+      ];
       while (item.right < columns) {
         final grown = item.copyWith(w: item.w + 1);
         if (others.any(grown.overlaps)) break;

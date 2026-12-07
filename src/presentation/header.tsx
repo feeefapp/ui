@@ -10,9 +10,9 @@ import { GlassScope } from '../glass/container'
 import './presentation.css'
 
 export type PresentationHeaderProps = {
-  /** The title, in a glass bubble at the start. Omit for no title bubble. */
+  /** The title, as plain text at the start (no glass: only controls float in glass). Omit for none. */
   title?: React.ReactNode
-  /** Custom content at the start instead of the title bubble (a search field, a back button with a heading). */
+  /** Custom content at the start instead of the title (a search field, a back button with a heading). */
   leading?: React.ReactNode
   /** Id for the title heading, so the surface can be labelled by it. */
   titleId?: string
@@ -28,9 +28,9 @@ export type PresentationHeaderProps = {
 }
 
 /**
- * The floating header of a presentation surface (Modal, Sheet): a title bubble at the start,
- * optional trailing bubbles and a close bubble at the end, all glass in one `GlassScope` so they
- * merge and share light. Put it in a `PresentationBody` `top` slot; it renders nothing when it has
+ * The floating header of a presentation surface (Modal, Sheet): the title as plain text at the
+ * start, optional trailing bubbles and a close bubble at the end. The bubbles are glass in one
+ * `GlassScope` so they merge and share light; the title is not a control, so it has no glass. Put it in a `PresentationBody` `top` slot; it renders nothing when it has
  * nothing to show.
  */
 export function PresentationHeader({
@@ -50,11 +50,12 @@ export function PresentationHeader({
     <GlassScope as="header" className={cn('lab-presentation-header', className)}>
       <div className="lab-presentation-header-start">
         {leading ?? (title != null && (
-          <ToolbarGroup label={t('lab.presentation.title')} className="lab-presentation-header-title">
+          // Plain text on the scroll edge, like iOS: a title is not a control, so it gets no glass.
+          <div className="lab-presentation-header-title">
             <h2 id={titleId} className="lab-presentation-title">
               {title}
             </h2>
-          </ToolbarGroup>
+          </div>
         ))}
       </div>
       {trailing}

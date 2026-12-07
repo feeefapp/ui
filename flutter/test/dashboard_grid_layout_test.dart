@@ -22,10 +22,11 @@ void main() {
     });
 
     test('compact keepOrderOf settles that widget first so it claims its cell', () {
-      final out = GridLayout.compact([
-        p('a', 0, 4, 6, 2),
-        p('b', 0, 1, 6, 2),
-      ], columns: 12, keepOrderOf: 'a');
+      final out = GridLayout.compact(
+        [p('a', 0, 4, 6, 2), p('b', 0, 1, 6, 2)],
+        columns: 12,
+        keepOrderOf: 'a',
+      );
       // a is processed first and rises to y=0; b then takes the next free row.
       expect(of(out, 'a').y, 0);
       expect(of(out, 'b').y, 2);
@@ -40,10 +41,11 @@ void main() {
     });
 
     test('expandIntoGaps only grows listed ids', () {
-      final out = GridLayout.expandIntoGaps([
-        p('map', 0, 0, 6, 4),
-        p('kpi', 0, 4, 3, 2),
-      ], columns: 12, ids: {'map'});
+      final out = GridLayout.expandIntoGaps(
+        [p('map', 0, 0, 6, 4), p('kpi', 0, 4, 3, 2)],
+        columns: 12,
+        ids: {'map'},
+      );
       expect(of(out, 'map').w, 12);
       expect(of(out, 'kpi').w, 3);
     });

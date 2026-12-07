@@ -296,13 +296,14 @@ LensMaterial lensMaterial({
   switch (kind) {
     case LensKind.pill:
       veil = 0;
-      // Both walls along the light axis catch a glint (held iOS tab bar, LENS-MEASURED.md §6).
-      glint = dark ? (line: 0.5, bleed: 0.1) : (line: 0.6, bleed: 0.14);
+      // Light glints both walls along the light axis (held iOS tab bar, LENS-MEASURED.md §6); dark
+      // has an even rim and no glint (the light tunnel, LENS-MEASURED.md §7).
+      glint = dark ? (line: 0.0, bleed: 0.0) : (line: 0.6, bleed: 0.14);
       // A faint shade at the top only (held iOS tab bar, LENS-MEASURED.md §6).
       top = 0.03;
       middle = 0;
-      band = dark ? _sides(0.2, 0.2, 0.2) : _sides(0.27, 0.27, 0.27);
-      edge = dark ? _sides(1, 1, 1) : _sides(0.45, 0.45, 0.45);
+      band = dark ? _sides(0.25, 0.25, 0.25) : _sides(0.27, 0.27, 0.27);
+      edge = dark ? _sides(0.35, 0.35, 0.35) : _sides(0.45, 0.45, 0.45);
       inner = 0;
       outer = 0;
       bottom = 0;
@@ -393,8 +394,14 @@ double glassKindBlur(
   return frosted ? math.max(blur, glassFrostedBlur(side)) : blur;
 }
 
+/// Regular glass in dark appearance as iOS 26.3 draws it (the light tunnel, LENS-MEASURED.md §7:
+/// a 48 pt accessory and a 62 pt tab bar over 4-of-16 pt light bars): neutral grey, linear,
+/// `out = transmission · Y + emission` with no lift curve, the same for both sizes.
+const glassDarkRegular = (transmission: .42, emission: .072);
+
 /// The neutral face of liquid_glass_renderer 1.0.0-dev.2. The kit's tint slider
-/// crosses clear, regular and fully tinted regular at 0, 0.5 and 1.
+/// crosses clear, regular and fully tinted regular at 0, 0.5 and 1. In dark appearance regular
+/// and tinted are iOS's measured regular glass ([glassDarkRegular]).
 typedef LiquidFace = ({
   double regularity,
   double transmission,
@@ -410,13 +417,16 @@ LiquidFace liquidFace(double tint, {required bool dark}) {
   double mix(double clear, double regular, double tinted) => t < 1
       ? clear + (regular - clear) * t
       : regular + (tinted - regular) * (t - 1);
+  const grey = glassDarkRegular;
   double emission(double channel) => dark
-      ? mix(.126, 32 / 255, 32 / 255)
+      ? mix(.126, grey.emission, grey.emission)
       : mix(.126, .4032 * channel / 255, .7262 * channel / 255);
   return (
     regularity: math.min(1.0, t),
-    transmission: dark ? mix(.954, .52625, .2533) : mix(.954, .5994, .2742),
-    lift: dark ? mix(0, .583, .647) : mix(0, .216, .270),
+    transmission: dark
+        ? mix(.954, grey.transmission, grey.transmission)
+        : mix(.954, .5994, .2742),
+    lift: dark ? 0 : mix(0, .216, .270),
     chroma: dark ? mix(1.057, 1.005, .7855) : mix(1.057, 1.169, .755),
     red: emission(253),
     green: emission(252),
@@ -424,25 +434,28 @@ LiquidFace liquidFace(double tint, {required bool dark}) {
   );
 }
 
-/// Regular preset frost, including the device-space Impeller downsample floor.
+/// iOS 26.3's frost is no single Gaussian: a sharp core under a wide blur (the light tunnel,
+/// LENS-MEASURED.md §7). `wide` is its standard deviation (px) on glass up to 63 px (panels grow
+/// it, [liquidFrost]); the web mixes `core` of it in at `share`. Flutter's backdrop takes one blur,
+/// so it draws the wide part only. The same at every tint from regular up, light and dark alike.
+const liquidFrostSpec = (wide: 3.1, core: .155, share: .2);
+
+/// Frost (the wide blur's std dev, px) for glass whose shorter side is [side] px: none when clear,
+/// [liquidFrostSpec]'s `wide` from regular up, growing on panels; never under the Impeller
+/// downsample floor at the device scale.
 double liquidFrost(double side, double tint, double dpr) {
-  final amount = 2 * clampGlassTint(tint);
-  final slider = math.max(0.0, amount - 1);
+  final amount = math.min(1.0, 2 * clampGlassTint(tint));
   double smooth(double v) {
     final x = v.clamp(0.0, 1.0);
     return x * x * (3 - 2 * x);
   }
 
   final size =
-      2.1 +
+      liquidFrostSpec.wide +
       2.4 * smooth((side - 63) / 31) +
       1.1 * smooth((side - 94) / 24) +
       2.4 * ((side - 118) / 32).clamp(0.0, 1.0);
-  final growth = math.exp(
-    .85 * math.min(slider, .5) + 2 * math.max(0.0, slider - .5),
-  );
-  return math.min(1.0, amount) *
-      math.max(5.8 / math.max(2, dpr), size * growth);
+  return amount * math.max(5.8 / math.max(2, dpr), size);
 }
 
 /// Linear face for the first frame while the runtime shader loads.
@@ -468,17 +481,23 @@ List<double> liquidFaceMatrix(LiquidFace face) {
   ];
 }
 
-/// Integrated opacity of the exterior contour, shared with liquidHairline on web.
+/// The rim iOS 26.3 draws inside regular glass in dark appearance (the light tunnel,
+/// LENS-MEASURED.md §7): an even white ramp on every side, no glint and no dark hairline outside.
+/// `alpha` is the white laid over the glass in each `band`-px step from the outline inward.
+const glassDarkRim = (band: 1 / 3, alpha: [.14, .104, .068]);
+
+/// Integrated coverage of the reference's 0.75 px exterior border in the kit's half-pixel ring and
+/// side bands, shared with liquidHairline on web. Regular glass in dark appearance has none from
+/// regular up (iOS 26.3 draws no dark hairline there, [glassDarkRim]); clear glass keeps it.
 ({double ring, double sliver}) liquidHairline(
   double tint, {
   required bool dark,
 }) {
   final regular = math.min(1.0, 2 * tint);
-  final slider = math.max(0.0, 2 * tint - 1);
-  final border = .36 + ((dark ? .88 : .43) - .36) * regular;
-  final direction = 1 - (dark ? 0 : .23 * regular);
-  final strength =
-      border * (dark ? 1 + .95 * (.52625 - .2533) * slider : 1) * .75;
+  if (dark) return (ring: 0, sliver: .36 * .75 * (1 - regular));
+  final border = .36 + (.43 - .36) * regular;
+  final direction = 1 - .23 * regular;
+  final strength = border * .75;
   return (
     ring: strength * (1 - direction),
     sliver: math.min(1.0, strength * direction),

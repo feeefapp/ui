@@ -23,10 +23,12 @@ function Overview() {
             ['State', <>Loading buttons set <C>aria-busy</C> and block activation; pressed toggle buttons are styled from <C>aria-pressed</C>; segmented controls use radio semantics.</>],
             ['Touch', <>On coarse pointers, buttons, icon buttons, chips, switches, segmented options, checkboxes and radios keep their size and gain an invisible hit area of at least 44 × 44px (<C>--lab-control-touch-target</C>; Flutter <C>TouchTarget</C>) without changing layout; fields, selects and menu rows are at least 44px tall. At any density.</>],
             ['Motion', <>Under <C>prefers-reduced-motion</C>, durations become 0ms, keyframe animations 1ms, springs jump to their target and view transitions are skipped. Apps can ask for the same with ThemeConfig <C>motion: 'reduced'</C>, or stop every animation, ambient ones and the reduced crossfades included, with <C>motion: 'none'</C> (<C>motionFade()</C> gives a crossfade its length); the reader's setting still wins when stricter (<C>motionOf()</C>, Flutter <C>motionOf(context)</C>).</>],
-            ['Transparency', <>Under <C>prefers-reduced-transparency</C>, or without <C>backdrop-filter</C>, glass becomes an opaque surface.</>],
+            ['Transparency', <>Under <C>prefers-reduced-transparency</C>, or without <C>backdrop-filter</C>, glass becomes an opaque surface. Flutter has no reduced-transparency signal: an app that needs it sets ThemeConfig <C>glass: GlassStyle.solid</C>.</>],
+            ['Contrast', <>Under <C>prefers-contrast: more</C> (Flutter <C>MediaQuery.highContrast</C>), glass turns solid with an <C>--lab-ink</C> edge, with no rim light or refraction, and focus rings get stronger.</>],
             ['Forced colors', <>In Windows high contrast, controls use system colors (<C>ButtonFace</C>, <C>Highlight</C>, <C>CanvasText</C>), glass becomes <C>Canvas</C> with a border, and decorative rims are hidden.</>],
             ['Direction', <>Layouts use logical properties and mirror under <C>dir="rtl"</C>; directional icons flip with <C>lab-dir-flip</C>; select menus inherit the trigger’s direction.</>],
             ['Zoom', 'Sizes are in CSS pixels and layouts reflow; browser zoom is never disabled.'],
+            ['Text size', <>Flutter text follows the system text size (<C>MediaQuery.textScalerOf</C>, iOS Dynamic Type, Android font size). Controls and rows keep their density height for now, so test screens at the largest size; text fields already grow with it.</>],
           ]}
         />
       </Section>
@@ -150,13 +152,17 @@ function Overview() {
             'Light and dark mode, both palettes, compact density (Customize).',
             'Arabic, right to left.',
             '200% browser zoom and a 360px-wide screen.',
-            'Reduced motion and reduced transparency turned on.',
-            'A screen reader pass on new flows.',
+            'The largest system text size on phones (Dynamic Type, Android font size): nothing clips or overlaps.',
+            'Reduced motion, reduced transparency and more contrast, alone and together in dark mode.',
+            'Text contrast of at least 4.5:1, or 3:1 from 18px or bold.',
+            'A screen reader pass on new flows (VoiceOver, TalkBack).',
           ]}
           dontItems={[
             'Removing focus outlines or disabling zoom.',
             'Placeholders as the only label.',
             'Hit areas smaller than 44px on touch screens.',
+            'A gesture as the only way to do something; every swipe has a visible control too.',
+            'Text in a fixed-height box that clips when the text grows.',
             'Information that only appears during an animation or on hover.',
             'Clipping a control to fake a shape; it cuts off the focus ring.',
             'A focus ring floating a few pixels outside a control; use the focus tokens so it hugs the shape.',
@@ -173,6 +179,6 @@ export default definePage({
   title: 'Accessibility',
   order: 5,
   summary: 'What the kit guarantees for keyboard, focus, motion, contrast, touch and RTL, and what your app still owns.',
-  keywords: ['a11y', 'accessibility', 'keyboard', 'focus', 'screen reader', 'reduced motion', 'forced colors', 'high contrast', 'touch target', 'rtl'],
+  keywords: ['a11y', 'accessibility', 'keyboard', 'focus', 'screen reader', 'reduced motion', 'reduced transparency', 'forced colors', 'high contrast', 'increase contrast', 'dynamic type', 'text size', 'touch target', 'rtl'],
   Overview,
 })

@@ -1,6 +1,8 @@
-import { Bold, Italic, Underline } from 'lucide-react'
+import { Bold, Filter, Italic, Search, Share, Underline } from 'lucide-react'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
+import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
+import { GlassGroup } from '@feeef.dev/ui/scaffold'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { definePage } from '../../../src/model'
 import { Link } from '../../../src/router'
@@ -33,8 +35,44 @@ function Overview() {
           <>Put page content on stable, opaque surfaces: the scaffold’s content panel, cards, dialogs.</>,
           <>Float tools over the content in glass groups (app bar, docks) and let the scroll area reserve their space and fade content beneath them. Never stack fixed header bars.</>,
           <>Remove chrome before adding it. If a control is used once a week, it belongs in a menu, not a bar.</>,
+          <>Glass is for controls and navigation: bars, docks, the sidebar, menus, popovers, a sheet below full height. Lists, cards, images, page backgrounds and blocks of text are never glass. Sliders, switches and segmented thumbs turn to glass only while held.</>,
+          <>No glass on glass. What sits on a glass surface (sidebar rows, a menu’s items, a sheet’s content) uses flat fills, never another glass group. Only a bar’s own controls ride on glass.</>,
+          <>Clear glass (<C>{'tint={0}'}</C>) only over photos and video, with bold content on it and a dark dim where the media is bright.</>,
         ]}
-      />
+      >
+        <Compare
+          good={
+            <div className="demo-column">
+              <ToolbarGroup label="Order tools">
+                <IconButton variant="text" appearance="toolbar" aria-label="Filter">
+                  <Filter size={18} />
+                </IconButton>
+                <IconButton variant="text" appearance="toolbar" aria-label="Search">
+                  <Search size={18} />
+                </IconButton>
+              </ToolbarGroup>
+              <ListSection>
+                <ListRow chevron title="#1048 · Amina Benali" subtitle="Cash on delivery" onClick={() => {}} />
+                <ListRow chevron title="#1047 · Yacine Haddad" subtitle="Cash on delivery" onClick={() => {}} />
+              </ListSection>
+            </div>
+          }
+          goodNote="Glass on the tools; the orders sit on an opaque card."
+          bad={
+            <div className="demo-column" style={{ gap: 8 }}>
+              <GlassGroup style={{ padding: '12px 16px' }}>
+                <strong>#1048 · Amina Benali</strong>
+                <div className="docs-muted">Cash on delivery</div>
+              </GlassGroup>
+              <GlassGroup style={{ padding: '12px 16px' }}>
+                <strong>#1047 · Yacine Haddad</strong>
+                <div className="docs-muted">Cash on delivery</div>
+              </GlassGroup>
+            </div>
+          }
+          badNote="Every order in glass: the content blurs into the chrome and nothing reads as a control."
+        />
+      </Principle>
 
       <Principle
         n={2}
@@ -77,6 +115,7 @@ function Overview() {
           <>Controls inside a group use <C>appearance="toolbar"</C>, so they share its material instead of painting their own.</>,
           <>When space runs out, a group overflows into a menu (<C>ActionsBar</C>); it does not wrap or shrink its targets.</>,
           <>Two levels at most: a surface, then the bubbles on it. Never a bubble inside a bubble. Content inside a surface stays flat (a calendar heading is a plain row), and the bubbles on one surface share their height and line up with its content.</>,
+          <>About three groups at phone width: navigation, the page’s tools, its primary action. Views drop to the dock; the rest folds into “…”. A text button never shares a bubble with icon buttons.</>,
         ]}
       >
         <Compare
@@ -120,6 +159,8 @@ function Overview() {
           <>Desktop: sidebar → content → inspector. Phones: the same order, collapsed (drawer, content, sheet).</>,
           <>As the screen shrinks, collapse in a fixed order: the inspector moves into a pane (a sheet on phones), the sidebar becomes a rail and then a drawer, view switches drop to a bottom dock.</>,
           <>The logo and page identity rise into the app bar when the sidebar collapses; nothing disappears, it moves. See <Link to="/guidelines/layout">Layout</Link>.</>,
+          <>Familiar controls keep their meaning: back goes back, close closes, swipe-back and Escape work. Use the kit’s back and close icons, never the words.</>,
+          <>A wide screen is not a stretched phone: show more with fewer levels, and give frequent actions keyboard shortcuts and context menus.</>,
         ]}
       />
 
@@ -144,8 +185,37 @@ function Overview() {
           <>Primary color marks the main action, the current selection and focus. Red means destructive or error; green means success. Everything else is neutral.</>,
           <>Never color for decoration, and never rely on color alone: pair it with a label or icon.</>,
           <>Brand an app through <C>theme.primary</C> and <C>palette</C>, not by painting components.</>,
+          <>Glass stays neutral. Tint a control because it matters, not because it’s the brand: only the view’s one <C>filled</C> action carries the tint, on its background. Brand lives in the content: imagery, charts, illustration, type.</>,
         ]}
       >
+        <Compare
+          good={
+            <div className="demo-row">
+              <ToolbarGroup label="Order actions">
+                <IconButton variant="text" appearance="toolbar" aria-label="Share">
+                  <Share size={18} />
+                </IconButton>
+                <IconButton variant="text" appearance="toolbar" aria-label="Search">
+                  <Search size={18} />
+                </IconButton>
+              </ToolbarGroup>
+              <Button variant="filled" appearance="toolbar">Confirm</Button>
+            </div>
+          }
+          goodNote="Neutral tools; the one action that moves the order forward is tinted."
+          bad={
+            <div className="demo-row">
+              <IconButton variant="filled" appearance="toolbar" aria-label="Share">
+                <Share size={18} />
+              </IconButton>
+              <IconButton variant="filled" appearance="toolbar" aria-label="Search">
+                <Search size={18} />
+              </IconButton>
+              <Button variant="filled" appearance="toolbar">Confirm</Button>
+            </div>
+          }
+          badNote="Every control in the brand color: the tint no longer says which one matters."
+        />
         <Compare
           good={
             <div className="demo-row">
@@ -172,7 +242,8 @@ function Overview() {
         how={[
           <>Springs for direct manipulation (sliders, docks resizing); short fades for things that appear and leave (<C>Presence</C>).</>,
           <>Never animate data that people are reading, and never block input while something animates.</>,
-          <>Everything respects reduced motion. See <Link to="/foundations/motion">Motion</Link>.</>,
+          <>Everything respects reduced motion: slides and zooms become fades, springs lose their bounce, glass stops stretching, nothing animates into or out of a blur. See <Link to="/foundations/motion">Motion</Link>.</>,
+          <>Every animation can be interrupted; nobody waits for one to finish.</>,
         ]}
       />
 
@@ -215,7 +286,8 @@ function Overview() {
         how={[
           <>Right-to-left is not a mode you test later: use logical properties (<C>inline-start</C>), mirror directional icons (<C>lab-dir-flip</C>), check every screen in Arabic.</>,
           <>Native elements, real labels, visible focus, focus that returns where it came from.</>,
-          <>Contrast that survives sunlight: don’t lighten text or borders below the tokens. See <Link to="/get-started/accessibility">Accessibility</Link>.</>,
+          <>Contrast that survives sunlight: don’t lighten text or borders below the tokens. Text is at least 4.5:1 (3:1 from 18px or bold). See <Link to="/get-started/accessibility">Accessibility</Link>.</>,
+          <>Text grows with the person’s setting up to 200 % (browser zoom, Dynamic Type, Android font size): rows and buttons grow taller instead of clipping. Check with reduced transparency and more contrast on too.</>,
         ]}
       />
 
@@ -228,8 +300,26 @@ function Overview() {
           <>Change the look through <C>ThemeConfig</C> and tokens; never restyle a kit component with your own CSS or class names.</>,
           <>Lay components out (position, gaps) freely; don’t repaint them (color, radius, height, shadow).</>,
           <>If the kit can’t do what a screen needs, extend the kit for everyone instead of hand-rolling a one-off.</>,
+          <>Nested corners are concentric: a shape set close inside another takes the outer radius minus the inset (an 18px group with an 8px inset holds 10px rows). Capsules are half their height. See <Link to="/foundations/shape">Shape</Link>.</>,
         ]}
-      />
+      >
+        <Compare
+          good={
+            <div className="docs-concentric" style={{ '--outer': '18px', '--inner': '10px' } as React.CSSProperties}>
+              <span>Open</span>
+              <span>Confirmed</span>
+            </div>
+          }
+          goodNote="18px outside, 8px inset, 10px inside: the curves share a centre."
+          bad={
+            <div className="docs-concentric" style={{ '--outer': '18px', '--inner': '18px' } as React.CSSProperties}>
+              <span>Open</span>
+              <span>Confirmed</span>
+            </div>
+          }
+          badNote="The same 18px inside and out: the gap pinches at every corner."
+        />
+      </Principle>
 
       <Callout title="The same rules, for you and your coding agent">
         <p>
@@ -248,6 +338,6 @@ export default definePage({
   title: 'Principles',
   order: 1,
   summary: 'The ten ideas behind the kit: why it is shaped this way, and how to decide when no guideline covers your case.',
-  keywords: ['philosophy', 'design principles', 'why', 'rules', 'one primary action', 'glass', 'content first'],
+  keywords: ['philosophy', 'design principles', 'why', 'rules', 'one primary action', 'glass', 'liquid glass', 'glass on glass', 'tint', 'concentric', 'content first'],
   Overview,
 })

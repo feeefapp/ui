@@ -86,18 +86,22 @@ html[data-lab-theme] .lab-nav-back.lab-control {
   display: block;
   min-width: 0;
   margin: 0;
-  padding-inline: 10px;
+  padding-inline: 6px;
   overflow: hidden;
   font: inherit;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 22px;
   letter-spacing: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
   outline: none;
 }
 .lab-nav-bar-title {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--lab-toolbar-item);
   transition:
     opacity var(--lab-duration-normal) var(--lab-ease),
     translate var(--lab-duration-normal) var(--lab-ease-out);

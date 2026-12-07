@@ -92,6 +92,15 @@ function Overview() {
         </p>
       </Section>
 
+      <Section title="In content and on glass">
+        <p>
+          In a form or a list the field is opaque and takes its <C>variant</C>, like any other field.
+          Inside a glass row (a <C>Dock</C>, a toolbar, anything in a <C>GlassContainer</C>) it joins
+          that row's glass as one more bubble instead. It never brings glass of its own: glass is for
+          the control layer, not for content.
+        </p>
+      </Section>
+
       <Section title="Values, events and forms">
         <p>
           <C>onValueChange</C> fires on every change, including each drag move, so use it for live

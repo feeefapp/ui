@@ -40,7 +40,11 @@ class ComposerReference {
 @immutable
 /// A host entry in the add menu, under the built-in ones (for example "Pick a product").
 class ComposerMenuAction {
-  const ComposerMenuAction({required this.label, required this.icon, required this.onSelect});
+  const ComposerMenuAction({
+    required this.label,
+    required this.icon,
+    required this.onSelect,
+  });
   final String label;
   final LucideIconData icon;
   final VoidCallback onSelect;

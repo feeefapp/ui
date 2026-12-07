@@ -70,7 +70,7 @@ function Anatomy() {
           ['Ground', 'the tinted pixel background behind the workspace.'],
           ['Sidebar', 'navigation on an inset glass surface. Expanded, rail, hidden or a drawer.'],
           ['Navigation and identity bubble', 'the menu toggle and the logo, once the sidebar is too small to hold them.'],
-          ['Title bubble', 'the page name, when the large title is not on screen.'],
+          ['Title', 'the page name as plain text, when the large title is not on screen.'],
           ['Page views bubble', 'switches between views of the same thing (Order, Calls).'],
           ['Tools bubble', 'actions on the whole page: print, search, open details.'],
           ['Main viewport', 'the edge-to-edge reading area. Secondary panels carry their own surfaces.'],
@@ -458,7 +458,7 @@ function Overview() {
         </p>
         <p>
           The scaffold measures its own width, not the window, so the same screen adapts inside a split view
-          or a preview pane. On every width, the large page title collapses into a small title bubble once
+          or a preview pane. On every width, the large page title collapses into a small plain title in the bar once
           it scrolls under the app bar, like the title of this page does. Drag the width below; the demo is
           a real scaffold laid out at that width and scaled to fit.
         </p>

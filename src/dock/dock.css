@@ -25,6 +25,13 @@
   48 at comfortable density, iOS's bottom bar. */
   --lab-control-height: var(--lab-toolbar-control);
 }
+/* The dock owns its 48px height (Flutter: ControlOverrides height = toolbarControl): an ActionsBar
+in it stays as tall as its controls on touch screens, not 44px, so the 4px inset stays equal. */
+@media (pointer: coarse) {
+  .lab-dock .lab-actions-bar__row {
+    min-block-size: var(--lab-control-height);
+  }
+}
 .lab-dock-host--stretch > .lab-dock {
   width: 100%;
 }

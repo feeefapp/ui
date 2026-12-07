@@ -185,14 +185,17 @@ class TemporalDialog extends StatelessWidget {
           ],
         );
       } else {
-        top = SizedBox(
-          width: double.infinity,
-          child: ToolbarGroup(
-            label: 'Dialog title',
+        // The title is plain text, like iOS: it is not a control, so it gets no glass.
+        top = ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: double.infinity,
+            minHeight: ThemeProvider.of(context).sizes.toolbarItem,
+          ),
+          child: Row(
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Semantics(
                     header: true,
                     // `.lab-dialog .lab-modal-title`: 17px / 24px, 600, -0.02em.

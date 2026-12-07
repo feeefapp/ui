@@ -154,6 +154,7 @@ html:not([data-lab-theme='dark']) .lab-list-card {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+.lab-list-row-trailing[data-wide] { max-width: none; }
 .lab-list-row-chevron {
   flex: none;
   width: 18px;

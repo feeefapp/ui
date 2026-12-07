@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { Search } from 'lucide-react'
 import { GlassGroup } from '../scaffold'
 import { MotionValue, prefersReducedMotion } from '../physics/motion-value'
 import { SelectionTrack, type SelectionSource } from '../primitives/selection-track'
@@ -43,8 +44,15 @@ export type TabViewProps = {
    * back on scroll up or a tap, like iOS 26. `never` keeps it full.
    */
   minimize?: 'scroll' | 'never'
-  /** A persistent control beside the tabs (a mini player, a call in progress). Sits above the bar, and beside it when minimized. */
+  /** A persistent control beside the tabs (a mini player, a call in progress). Sits above the bar, as
+   * wide as the bar and the search bubble together, and between them when minimized. */
   accessory?: React.ReactNode
+  /**
+   * A tab with the search role (iOS 26): its own round glass bubble after the bar, which stays a
+   * small circle at the trailing edge when the bar minimizes. Selecting it shows its content like
+   * any tab; `icon` defaults to a magnifying glass.
+   */
+  search?: Omit<Tab, 'icon' | 'badge'> & { icon?: React.ReactNode }
   /** Accessible name of the tab bar. */
   label?: string
   className?: string
@@ -66,6 +74,7 @@ export function TabView({
   onReselect,
   minimize = 'scroll',
   accessory,
+  search,
   label = 'Tabs',
   className,
 }: TabViewProps) {
@@ -76,6 +85,9 @@ export function TabView({
   const [minimized, setMinimized] = React.useState(false)
   const [visited, setVisited] = React.useState(() => new Set([value]))
   if (!visited.has(value)) setVisited(new Set(visited).add(value))
+  // While the search tab shows, the bar stays full: no tab of its own is selected to fold to.
+  const searching = search !== undefined && value === search.id
+  const panes: readonly (Omit<Tab, 'icon'> & { icon?: React.ReactNode })[] = search ? [...tabs, search] : tabs
 
   // The bar's own height becomes extra bottom space for every scroll area inside the tabs.
   React.useLayoutEffect(() => {
@@ -91,7 +103,7 @@ export function TabView({
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [Boolean(accessory)])
+  }, [Boolean(accessory), Boolean(search)])
 
   // Minimizing is one progress value, 0 (full bar, accessory above) to 1 (the selected tab as a
   // bubble with the accessory beside it). Scrolling moves it directly, so the morph follows the
@@ -113,6 +125,7 @@ export function TabView({
       return { x: r.left - c.left, y: r.top - c.top, width: r.width, height: r.height }
     }
     const accessoryEl = el.querySelector<HTMLElement>('.lab-tab-accessory')
+    const searchEl = el.querySelector<HTMLElement>('.lab-tab-search')
     const icon = option.querySelector<HTMLElement>('.lab-segmented-content:not(.lab-segmented-ink) .lab-segmented-icon')
     const o = local(option)
     const i = icon ? local(icon) : o
@@ -123,6 +136,7 @@ export function TabView({
       option: o,
       icon: { dx: o.x + o.width / 2 - (i.x + i.width / 2), dy: o.y + o.height / 2 - (i.y + i.height / 2) },
       accessory: accessoryEl ? local(accessoryEl) : null,
+      search: searchEl ? local(searchEl) : null,
       gap: parseFloat(getComputedStyle(el).rowGap) || 0,
       rtl: getComputedStyle(el).direction === 'rtl',
     }
@@ -132,10 +146,11 @@ export function TabView({
     if (!el) return
     const bar = el.querySelector<HTMLElement>('.lab-tab-bar')
     const accessoryEl = el.querySelector<HTMLElement>('.lab-tab-accessory')
+    const searchEl = el.querySelector<HTMLElement>('.lab-tab-search')
     const track = el.querySelector<HTMLElement>('.lab-segmented-track')
     const scroller = el.querySelector<HTMLElement>('.lab-segmented')
     if (!bar) return
-    const pieces = [bar, accessoryEl].filter(Boolean) as HTMLElement[]
+    const pieces = [bar, accessoryEl, searchEl].filter(Boolean) as HTMLElement[]
     if (p <= 0) {
       el.style.height = ''
       el.removeAttribute('data-minimizing')
@@ -168,6 +183,7 @@ export function TabView({
     }
     place(bar, g.bar)
     if (accessoryEl && g.accessory) place(accessoryEl, g.accessory)
+    if (searchEl && g.search) place(searchEl, g.search)
     // The tabs keep their resting widths (equal-width tabs would otherwise shrink with the bar):
     // the bar clips them as it narrows.
     if (scroller) scroller.style.width = `${at.track}px`
@@ -175,9 +191,13 @@ export function TabView({
     glass.current?.requestMeasure()
   }
   React.useEffect(() => progress.subscribe(paint), [])
+  // Opening search brings the bar back in full.
+  React.useEffect(() => {
+    if (searching && progress.get() > 0) settle(0)
+  }, [searching])
 
-  const live = React.useRef({ minimized, minimize, value })
-  live.current = { minimized, minimize, value }
+  const live = React.useRef({ minimized, minimize, value, searching })
+  live.current = { minimized, minimize, value, searching }
   const showMinimized = (next: boolean) => {
     if (next !== live.current.minimized) setMinimized(next)
   }
@@ -200,7 +220,7 @@ export function TabView({
     let idle = 0
     const onScroll = (event: Event) => {
       const target = event.target
-      if (!(target instanceof HTMLElement) || live.current.minimize !== 'scroll') return
+      if (!(target instanceof HTMLElement) || live.current.minimize !== 'scroll' || live.current.searching) return
       const panel = panels.current.get(live.current.value)
       if (!panel?.contains(target)) return
       const top = target.scrollTop
@@ -254,7 +274,7 @@ export function TabView({
         ?.querySelector('.lab-scroll-viewport')
         ?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
-  const select = (next: string, source: SelectionSource) => {
+  const select = (next: string, source: SelectionSource | 'search') => {
     // Keys activate the tab they reach and leave the bar as it is.
     if (source === 'key') return onChange(next)
     // A press on the small bar only brings it back.
@@ -269,7 +289,7 @@ export function TabView({
       ref={root}
       className={cn('lab-tab-view', className)}
     >
-      {tabs.map((tab) =>
+      {panes.map((tab) =>
         visited.has(tab.id) ? (
           <div
             key={tab.id}
@@ -289,40 +309,63 @@ export function TabView({
         ) : null
       )}
       <GlassBar>
-        <GlassScope ref={chrome} className="lab-tab-chrome" data-minimized={minimized || undefined}>
+        <GlassScope
+          ref={chrome}
+          className="lab-tab-chrome"
+          data-minimized={minimized || undefined}
+          data-search={search ? '' : undefined}
+          style={{ '--lab-tab-count': tabs.length } as React.CSSProperties}
+        >
           <GlassHandle handle={glass} />
           {accessory && (
             <GlassGroup className="lab-tab-accessory" data-lab-tab-piece="" glassId="accessory" glassMotion="follow">
               {accessory}
             </GlassGroup>
           )}
-          <GlassGroup
-            glassId="tabs"
-            style={{ '--lab-tab-count': tabs.length } as React.CSSProperties}
-            glassMotion="follow"
-            className="lab-tab-bar"
-            data-lab-tab-piece=""
-            onClick={() => minimized && settle(0)}
-          >
-            <SelectionTrack
-              semantics="tab"
-              layout="stacked"
-              equalWidth
-              className="lab-tab-track"
-              label={label}
-              value={value}
-              onSelect={select}
-              draggable={!minimized}
-              options={tabs.map((tab) => ({
-                value: tab.id,
-                label: tab.label,
-                icon: tab.icon,
-                badge: tab.badge,
-                id: `${id}-tab-${tab.id}`,
-                controls: `${id}-panel-${tab.id}`,
-              }))}
-            />
-          </GlassGroup>
+          <div className="lab-tab-row">
+            <GlassGroup
+              glassId="tabs"
+              glassMotion="follow"
+              className="lab-tab-bar"
+              data-lab-tab-piece=""
+              onClick={() => minimized && settle(0)}
+            >
+              <SelectionTrack
+                semantics="tab"
+                layout="stacked"
+                equalWidth
+                className="lab-tab-track"
+                label={label}
+                value={value}
+                onSelect={select}
+                draggable={!minimized}
+                options={tabs.map((tab) => ({
+                  value: tab.id,
+                  label: tab.label,
+                  icon: tab.icon,
+                  badge: tab.badge,
+                  id: `${id}-tab-${tab.id}`,
+                  controls: `${id}-panel-${tab.id}`,
+                }))}
+              />
+            </GlassGroup>
+            {search && (
+              <GlassGroup glassId="search" glassMotion="follow" className="lab-tab-search" data-lab-tab-piece="">
+                <button
+                  type="button"
+                  id={`${id}-tab-${search.id}`}
+                  className="lab-tab-search-button"
+                  aria-label={search.label}
+                  aria-controls={`${id}-panel-${search.id}`}
+                  aria-current={searching ? 'page' : undefined}
+                  data-selected={searching || undefined}
+                  onClick={() => select(search.id, 'search')}
+                >
+                  {search.icon ?? <Search aria-hidden="true" />}
+                </button>
+              </GlassGroup>
+            )}
+          </div>
         </GlassScope>
       </GlassBar>
     </div>

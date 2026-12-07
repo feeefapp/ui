@@ -70,6 +70,8 @@ class SelectionTrackSizes {
     required this.padding,
     required this.fontSize,
     required this.lineHeight,
+    this.fontWeight = FontWeight.w600,
+    this.letterSpacing = 0,
     this.minWidth = 0,
     this.maxWidth = double.infinity,
     this.direction = Axis.vertical,
@@ -91,6 +93,10 @@ class SelectionTrackSizes {
 
   /// The label's size and line height.
   final double fontSize, lineHeight;
+
+  /// The label's weight and tracking (px).
+  final FontWeight fontWeight;
+  final double letterSpacing;
 
   /// An option's width range; its label ellipsizes past [maxWidth].
   final double minWidth, maxWidth;
@@ -120,6 +126,8 @@ class SelectionTrackSizes {
       other.padding == padding &&
       other.fontSize == fontSize &&
       other.lineHeight == lineHeight &&
+      other.fontWeight == fontWeight &&
+      other.letterSpacing == letterSpacing &&
       other.minWidth == minWidth &&
       other.maxWidth == maxWidth &&
       other.direction == direction &&
@@ -137,6 +145,8 @@ class SelectionTrackSizes {
     padding,
     fontSize,
     lineHeight,
+    fontWeight,
+    letterSpacing,
     minWidth,
     maxWidth,
     direction,
@@ -146,6 +156,42 @@ class SelectionTrackSizes {
     iconLine,
     contentGap,
   );
+}
+
+/// A host's pill (the web kit's `--lab-segmented-pill-fill`, `-pill-ink` and `-lens-ink`): how the
+/// selection looks at rest and the ink inside the lens. Without it the pill is the switch thumb (a
+/// light capsule with ink text and the thumb's rest shadow).
+@immutable
+class SelectionPillPaint {
+  const SelectionPillPaint({
+    required this.fill,
+    required this.ink,
+    required this.lensInk,
+    this.shadow = false,
+  });
+
+  /// The pill's fill at rest (it fades out as the lens takes over).
+  final Color fill;
+
+  /// The selected option's ink over the pill.
+  final Color ink;
+
+  /// The ink of the options under the lens.
+  final Color lensInk;
+
+  /// Casts the switch thumb's rest shadow.
+  final bool shadow;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SelectionPillPaint &&
+      other.fill == fill &&
+      other.ink == ink &&
+      other.lensInk == lensInk &&
+      other.shadow == shadow;
+
+  @override
+  int get hashCode => Object.hash(fill, ink, lensInk, shadow);
 }
 
 /// A host folding the track into its selected option frame by frame (a minimizing tab bar): the
@@ -194,6 +240,7 @@ class SelectionTrack<T> extends StatefulWidget {
     this.semantics = SelectionSemantics.radio,
     this.layout = SelectionLayout.inline,
     this.sizes,
+    this.pill,
     this.disabled = false,
     this.equalWidth = false,
     this.draggable = true,
@@ -222,6 +269,9 @@ class SelectionTrack<T> extends StatefulWidget {
 
   /// A host's option sizes; null for a segmented control's.
   final SelectionTrackSizes? sizes;
+
+  /// A host's pill paint; null for the switch thumb.
+  final SelectionPillPaint? pill;
 
   /// Disables every option.
   final bool disabled;
@@ -277,6 +327,13 @@ class SelectionTrack<T> extends StatefulWidget {
         DiagnosticsProperty<SelectionTrackSizes>(
           'sizes',
           sizes,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<SelectionPillPaint>(
+          'pill',
+          pill,
           defaultValue: null,
         ),
       )
@@ -400,12 +457,11 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     final glass = _glass;
     final fade = 1 - (widget.minimize?.progress ?? 0).clamp(0.0, 1.0);
     return GlassLens(
-      // The selection's own lens: a clear capsule whose convex rim shows only what lies inside its
-      // rest pill, so the track's edge and what is past it never show inside it.
+      // The selection's own lens: a clear capsule whose rim shows the backdrop from just outside it,
+      // split into colour (iOS 26.2's measured lip).
       kind: LensKind.pill,
       rect: glass.rect,
       radius: glass.radius,
-      rest: _restPill,
       lens: t * fade,
     );
   }
@@ -1010,7 +1066,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     final c = theme.colors;
     final sizes = widget.sizes;
     final padding = sizes?.padding ?? s.controlPadding;
-    final fontSize = sizes?.fontSize ?? (s.density == Density.thin ? 12 : 13);
+    final type = _typeOf(sizes, s.density);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1021,8 +1077,10 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
               padding: EdgeInsetsDirectional.symmetric(horizontal: padding + 1),
               child: _inlineContent(
                 widget.options[i],
-                fontSize: fontSize,
-                ink: c.muted,
+                fontSize: type.size,
+                fontWeight: type.weight,
+                letterSpacing: type.tracking,
+                ink: c.ink,
                 fill: false,
                 radiusScale: s.radiusScale,
               ),
@@ -1043,25 +1101,30 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
         : (enabled.isEmpty ? -1 : enabled.first);
     // A segmented control is a regular button tall (a host's control height inside one); on touch
     // each option reaches out to the touch target instead (TouchTarget). The pill sits the inset
-    // inside it. A host's sizes (a tab bar) set the option height, inset and gap instead.
+    // inside it. iOS 26's is a 32pt capsule (never taller than a regular button), its options
+    // twice the inset apart so each is an equal share of the track. A host's sizes (a tab bar) set
+    // the option height, inset and gap instead.
     final overrides = ControlOverrides.maybeOf(context);
     final sizes = widget.sizes;
     final inset = sizes?.inset ?? s.segmentedInset;
-    final gap = sizes?.gap ?? inset;
+    final gap = sizes?.gap ?? 2 * inset;
     final height = sizes == null
-        ? overrides?.height ?? s.controlHeight
+        ? math.min(segmentedHeight, overrides?.height ?? s.controlHeight)
         : sizes.height + 2 * inset;
     final touch = overrides?.touchTarget ?? s.touchTarget;
     final optionHeight = height - 2 * inset;
     final solid = glassStyleOf(context) == GlassStyle.solid;
     _lifts = GlassLens.bendsOf(context);
     _radiusScale = s.radiusScale;
-    // The pill is the switch thumb: the surface (the ink in dark appearance) with the other one as
-    // its ink; inside the drop (its fill gone, the glass clear) the ink is the ink colour.
+    // iOS 26's segmented control (the light tunnel, LENS-MEASURED.md §7): the track is the
+    // tertiary system fill ([segmentedTrack]); the pill is the surface with the switch thumb's rest
+    // shadow in light and, in dark, a flat [segmentedDarkPill] over the track. Labels are the ink
+    // on both, and inside the drop (its fill gone, the glass clear).
     final dark = ThemeProvider.of(context).brightness == Brightness.dark;
-    final pillFill = dark ? c.ink : c.surface;
-    final pillInk = dark ? c.surface : c.ink;
-    final lensInk = c.ink;
+    final pill = widget.pill;
+    final pillFill = pill?.fill ?? (dark ? segmentedDarkPill : c.surface);
+    final pillInk = pill?.ink ?? c.ink;
+    final lensInk = pill?.lensInk ?? c.ink;
     _queueMeasure();
 
     Widget segment(int i) => KeyedSubtree(
@@ -1092,8 +1155,9 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
         touchTarget: touch,
         padding: sizes?.padding ?? s.controlPadding,
         radius: optionHeight / 2 * s.radiusScale,
-        // 13px semibold, iOS; 12px in the thin density (a host's sizes set their own).
-        fontSize: sizes?.fontSize ?? (s.density == Density.thin ? 12 : 13),
+        fontSize: _typeOf(sizes, s.density).size,
+        fontWeight: _typeOf(sizes, s.density).weight,
+        letterSpacing: _typeOf(sizes, s.density).tracking,
         lineHeight: sizes?.lineHeight,
         // Folded, the selected option is the capsule that opens the menu.
         onSelect: () => folded && i == selected
@@ -1139,6 +1203,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
           dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
           state: this,
           fill: pillFill,
+          shadow: pill?.shadow ?? !dark,
           radiusScale: s.radiusScale,
           solid: solid,
           disabled: widget.disabled,
@@ -1232,8 +1297,10 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: _onKey,
-      // A press here lifts the pill, not the glass bubble around the track.
+      // A press here lifts the pill, not the glass bubble around the track; a tab bar's still swells
+      // (iOS: the bar grows a little and reaches into its search bubble while a tab is held).
       child: GlassOwnPress(
+        swell: widget.semantics == SelectionSemantics.tab,
         child: RawGestureDetector(
           behavior: HitTestBehavior.opaque,
           gestures: widget.disabled || !widget.draggable
@@ -1252,7 +1319,16 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
                 },
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
-            child: body,
+            // A segmented control's track has its fill; a tab bar's glass is its container.
+            child: tab
+                ? body
+                : CustomPaint(
+                    painter: _TrackPainter(
+                      color: segmentedTrack(dark: dark),
+                      radius: height / 2 * s.radiusScale,
+                    ),
+                    child: body,
+                  ),
           ),
         ),
       ),
@@ -1269,6 +1345,37 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
             child: focus,
           );
   }
+}
+
+/// iOS 26's segmented control height (pt), never taller than a regular button.
+const double segmentedHeight = 32;
+
+/// The tertiary system fill under a segmented control's options: rgb(118 118 128) at 12% (light)
+/// or 24% (dark) (`--lab-segmented-track`).
+Color segmentedTrack({required bool dark}) =>
+    Color.fromRGBO(118, 118, 128, dark ? 0.24 : 0.12);
+
+/// The selected segment's pill in dark appearance, flat over the track (`--lab-segmented-pill-fill`).
+const segmentedDarkPill = Color.fromRGBO(235, 235, 245, 0.3);
+
+/// A segmented control's track: [color] in a capsule of [radius] corners.
+class _TrackPainter extends CustomPainter {
+  _TrackPainter({required this.color, required this.radius});
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = math.min(radius, size.shortestSide / 2);
+    canvas.drawPath(
+      superellipsePath(Offset.zero & size, [r, r, r, r]),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TrackPainter old) =>
+      old.color != color || old.radius != radius;
 }
 
 /// The mask of a scrolling track: each edge fades in (to [segmentedFade]) as content moves past
@@ -1639,8 +1746,8 @@ class _InkClip {
 /// Paints its child, then paints it again in the selected ink inside [ink]'s drop: the selected
 /// ink of an option (the web kit's `.lab-segmented-ink` copy), without a second copy of the label
 /// in the tree. Pressed or dragged ([lens] > 0) its colour turns from [color] to [lensColor], the ink
-/// shows wherever the lens is, and the option (plain content and copy alike) grows by [lensInkZoom]
-/// around its own centre by how much of it the pill covers ([lensCoverage]). [_InkHole]s below it
+/// shows wherever the lens is, and a tab ([grows]; iOS's segment labels keep their size) grows by
+/// [lensInkZoom] around its own centre by how much of it the pill covers ([lensCoverage]). [_InkHole]s below it
 /// (a tab's badge) are drawn over the copy in their own paint, so the badge reads whole.
 class _InkOverlay extends SingleChildRenderObjectWidget {
   const _InkOverlay({
@@ -1649,11 +1756,15 @@ class _InkOverlay extends SingleChildRenderObjectWidget {
     required this.lensColor,
     required this.lens,
     required this.repaint,
+    required this.grows,
     required super.child,
   });
   final _InkClip ink;
   final Color color, lensColor;
   final double Function() lens;
+
+  /// Whether the option grows under the lens (a tab).
+  final bool grows;
 
   final Listenable repaint;
 
@@ -1671,12 +1782,13 @@ class _InkOverlay extends SingleChildRenderObjectWidget {
       ..add(ColorProperty('color', color))
       ..add(ColorProperty('lensColor', lensColor))
       ..add(DoubleProperty('lens', lens()))
-      ..add(DiagnosticsProperty<Listenable>('repaint', repaint));
+      ..add(DiagnosticsProperty<Listenable>('repaint', repaint))
+      ..add(FlagProperty('grows', value: grows, ifTrue: 'grows'));
   }
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderInkOverlay(ink, color, lensColor, lens, repaint);
+      _RenderInkOverlay(ink, color, lensColor, lens, repaint)..grows = grows;
 
   @override
   void updateRenderObject(
@@ -1688,7 +1800,8 @@ class _InkOverlay extends SingleChildRenderObjectWidget {
       ..color = color
       ..lensColor = lensColor
       ..lens = lens
-      ..repaint = repaint;
+      ..repaint = repaint
+      ..grows = grows;
   }
 }
 
@@ -1702,6 +1815,13 @@ class _RenderInkOverlay extends RenderProxyBox {
   );
   _InkClip ink;
   double Function() lens;
+
+  bool _grows = false;
+  set grows(bool value) {
+    if (value == _grows) return;
+    _grows = value;
+    markNeedsPaint();
+  }
 
   /// Boxes drawn over the ink in their own paint ([_InkHole]).
   final holes = <_RenderInkHole>{};
@@ -1775,7 +1895,7 @@ class _RenderInkOverlay extends RenderProxyBox {
     final coverage = drop == null || drop.isEmpty
         ? 0.0
         : lensCoverage(drop.left, drop.width, 0, size.width);
-    final zoom = drop == null || drop.isEmpty
+    final zoom = drop == null || drop.isEmpty || !_grows
         ? 1.0
         : lensInkZoom(amount, coverage);
     final centre = bounds.center;
@@ -1922,12 +2042,16 @@ class _PillPainter extends CustomPainter {
     required this.dpr,
     required this.state,
     required this.fill,
+    required this.shadow,
     required this.radiusScale,
     required this.solid,
     required this.disabled,
   }) : super(repaint: state._motion);
   final _SelectionTrackState<dynamic> state;
   final Color fill;
+
+  /// Casts the switch thumb's rest shadows.
+  final bool shadow;
   final double radiusScale;
   final bool solid, disabled;
 
@@ -1955,10 +2079,10 @@ class _PillPainter extends CustomPainter {
     if (lens < 0.999) {
       // The switch thumb's rest shadows (slider.dart): CSS (x, y, blur, black alpha), each
       // rendered once per pill size and faded as the lens takes over ([paintStill]).
-      for (final (x, y, blur, a) in const [
-        (0.0, 1.0, 2.0, 0.20),
-        (0.0, 3.0, 8.0, 0.12),
-      ]) {
+      for (final (x, y, blur, a)
+          in shadow
+              ? const [(0.0, 1.0, 2.0, 0.20), (0.0, 3.0, 8.0, 0.12)]
+              : const <(double, double, double, double)>[]) {
         paintStill(
           canvas,
           key: ('pill-shadow', rect.width, rect.height, radius, x, y, blur, a),
@@ -1975,7 +2099,11 @@ class _PillPainter extends CustomPainter {
       }
       canvas.drawPath(
         shape,
-        Paint()..color = fill.withValues(alpha: fill.a * (1 - lens)),
+        // Gone by half the lens: iOS shows no rest pill inside its held lens.
+        Paint()
+          ..color = fill.withValues(
+            alpha: fill.a * math.max(0.0, 1 - 2 * lens),
+          ),
       );
     }
     if (alpha < 1) canvas.restore();
@@ -1986,6 +2114,7 @@ class _PillPainter extends CustomPainter {
       old.dpr != dpr ||
       old.state != state ||
       old.fill != fill ||
+      old.shadow != shadow ||
       old.radiusScale != radiusScale ||
       old.solid != solid ||
       old.disabled != disabled;
@@ -2016,6 +2145,8 @@ class _Segment<T> extends StatefulWidget {
     required this.padding,
     required this.radius,
     required this.fontSize,
+    required this.fontWeight,
+    required this.letterSpacing,
     required this.lineHeight,
     required this.onSelect,
     required this.ink,
@@ -2056,6 +2187,10 @@ class _Segment<T> extends StatefulWidget {
   final bool fill;
   final FocusNode focusNode;
   final double height, padding, radius, fontSize, radiusScale;
+
+  /// The label's weight and tracking (px).
+  final FontWeight fontWeight;
+  final double letterSpacing;
 
   /// The label's line height; null: a segment's (18px, 16px at 12px).
   final double? lineHeight;
@@ -2141,6 +2276,8 @@ class _Segment<T> extends StatefulWidget {
       ..add(DoubleProperty('padding', padding))
       ..add(DoubleProperty('radius', radius))
       ..add(DoubleProperty('fontSize', fontSize))
+      ..add(DiagnosticsProperty<FontWeight>('fontWeight', fontWeight))
+      ..add(DoubleProperty('letterSpacing', letterSpacing))
       ..add(DoubleProperty('radiusScale', radiusScale))
       ..add(DoubleProperty('lineHeight', lineHeight, defaultValue: null))
       ..add(DoubleProperty('touchTarget', touchTarget))
@@ -2164,6 +2301,24 @@ class _Segment<T> extends StatefulWidget {
 
 /// 13px/18px, 12px/16px (`.lab-segmented-option` line heights).
 double _line(double fontSize) => fontSize <= 12 ? 16 : 18;
+
+/// An option's type: a host's ([SelectionTrackSizes]), else a segment's, SF Pro Regular 13.5
+/// tracked -0.35px like iOS 26's segment labels (the light tunnel, LENS-MEASURED.md §7), 12px in
+/// the thin density.
+({double size, FontWeight weight, double tracking}) _typeOf(
+  SelectionTrackSizes? sizes,
+  Density density,
+) => sizes != null
+    ? (
+        size: sizes.fontSize,
+        weight: sizes.fontWeight,
+        tracking: sizes.letterSpacing,
+      )
+    : (
+        size: density == Density.thin ? 12 : 13.5,
+        weight: FontWeight.w400,
+        tracking: -0.35,
+      );
 
 /// One option: the web kit's ghost toolbar button with `.lab-segmented-option` geometry (the pill
 /// height, `--lab-control-padding` sides, a capsule, 13px semibold text), or a tab's stacked icon
@@ -2248,6 +2403,8 @@ class _SegmentState<T> extends State<_Segment<T>> {
   Widget _inline(Color ink, {Color? tone}) => _inlineContent(
     widget.option,
     fontSize: widget.fontSize,
+    fontWeight: widget.fontWeight,
+    letterSpacing: widget.letterSpacing,
     ink: ink,
     tone: tone,
     fill: widget.fill,
@@ -2273,7 +2430,8 @@ class _SegmentState<T> extends State<_Segment<T>> {
         fontSize: widget.fontSize,
         height: lineHeight / widget.fontSize,
         leadingDistribution: TextLeadingDistribution.even,
-        fontWeight: FontWeight.w600,
+        fontWeight: widget.fontWeight,
+        letterSpacing: widget.letterSpacing,
         color: ink.withValues(alpha: ink.a * fade),
       ),
       maxLines: 1,
@@ -2369,8 +2527,8 @@ class _SegmentState<T> extends State<_Segment<T>> {
     final pad = foldable ? math.max(0.0, _pad.get()) : widget.padding;
     final padding = EdgeInsetsDirectional.symmetric(horizontal: pad + 1);
     final ink = widget.selected && p > 0
-        ? Color.lerp(c.muted, c.primary, p)!
-        : c.muted;
+        ? Color.lerp(c.ink, widget.inkColor, p)!
+        : c.ink;
     Widget content = stacked
         ? _stacked(ink, tone: tone)
         : _inline(ink, tone: tone);
@@ -2405,6 +2563,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
       lens: widget.lens,
       // A tab bar's selected item grows under the lens (lens() is 0 where none shows).
       repaint: widget.motion,
+      grows: widget.semantics == SelectionSemantics.tab,
       child: Padding(padding: padding, child: content),
     );
     if (foldable) {
@@ -2677,10 +2836,12 @@ class _SuperellipseClip extends CustomClipper<Path> {
 }
 
 /// A segment's content (`.lab-segmented-content`): the icon (in its [tone] when it has one), the
-/// label and the badge in [ink], 13px semibold on an 18px line.
+/// label and the badge in [ink], in the option's type on an 18px line.
 Widget _inlineContent<T>(
   SegmentOption<T> option, {
   required double fontSize,
+  required FontWeight fontWeight,
+  required double letterSpacing,
   required Color ink,
   Color? tone,
   required bool fill,
@@ -2692,7 +2853,8 @@ Widget _inlineContent<T>(
       fontSize: fontSize,
       height: _line(fontSize) / fontSize,
       leadingDistribution: TextLeadingDistribution.even,
-      fontWeight: FontWeight.w600,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
       color: ink,
     ),
     maxLines: 1,

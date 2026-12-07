@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../physics/spring.dart';
 import 'geometry.dart';
 
@@ -15,6 +17,30 @@ const double glassContentFollow = 0.4;
 
 /// Radius (px) the touch glow starts from; it spreads to [glassGlowRadius] on [Springs.smooth].
 const double glassGlowStart = 8;
+
+/// The light a held tab bar takes (iOS 26.3, the light tunnel, LENS-MEASURED.md §7): over its whole
+/// bubble, and only it, a uniform `lift` (the white laid over it) plus a `halo` as strong again,
+/// flat to `core` px from the finger and fading as exp(-(d - core) / `falloff`) beyond. On the 62 pt
+/// bar the glass and its icons rise 11 levels, 22 near the finger; the lens over the finger shows
+/// the lit glass. It is full ~100 ms after the press and gone ~330 ms after release. The twin of
+/// the web kit's `GLASS_HELD_GLOW`.
+const glassHeldGlow = (lift: .054, halo: .054, core: 58.0, falloff: 31.0);
+
+/// The held glow's halo radius (px): its core plus five falloffs.
+const double heldGlowRadius = 58 + 5 * 31;
+
+/// Stops of the held glow's halo over [heldGlowRadius]: (offset, opacity).
+List<(double, double)> heldGlowStops() {
+  const g = glassHeldGlow;
+  return [
+    (0, g.halo),
+    for (var k = 0; k < 9; k++)
+      (
+        (g.core + k * g.falloff * 5 / 8) / heldGlowRadius,
+        g.halo * math.exp(-k * 5 / 8),
+      ),
+  ];
+}
 
 /// How far the touch glow under a press spreads over glass [width] px wide.
 double glassGlowRadius(double width) => width > 120 ? width : 120;

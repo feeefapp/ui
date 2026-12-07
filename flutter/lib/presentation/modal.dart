@@ -50,10 +50,10 @@ class Modal extends StatefulWidget {
   /// Accessible name. Also names the close button (“Close Edit delivery address”).
   final String label;
 
-  /// Visible title in the floating header's title bubble.
+  /// Visible title at the start of the floating header (plain text, not glass).
   final Widget? title;
 
-  /// Custom content at the start instead of the title bubble (a search field, a back button with
+  /// Custom content at the start instead of the title (a search field, a back button with
   /// a heading). The close bubble stays.
   final Widget? leading;
 

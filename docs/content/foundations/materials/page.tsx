@@ -51,7 +51,7 @@ function Overview() {
           </div>
           <div className="fd-surface" style={{ background: 'var(--lab-surface)' }}>
             <strong>Surface</strong>
-            Panels, cards, editors, forms, menus. Opaque, no blur. <C>--lab-surface</C>
+            Panels, cards, editors, forms, dialogs. Opaque, no blur. <C>--lab-surface</C>
           </div>
           <div className="fd-surface" style={{ background: 'var(--lab-surface-soft)' }}>
             <strong>Soft surface</strong>
@@ -61,6 +61,34 @@ function Overview() {
         <p>
           Content (text being edited, results, tables) always sits on an opaque surface, so it stays
           readable. Glass is reserved for chrome: toolbars, docks, floating navigation.
+        </p>
+      </Section>
+
+      <Section title="Where glass goes">
+        <p>
+          Glass is a layer of controls and navigation floating over the content, as in Apple’s
+          Liquid Glass. Each piece of glass should be a control people use; when everything is glass,
+          nothing stands out.
+        </p>
+        <DoDont
+          doItems={[
+            <>Glass for bars, docks, the sidebar, menus, popovers and a sheet below full height.</>,
+            <>Flat fills for whatever sits on glass: sidebar rows and footer, a menu’s items, a sheet’s content.</>,
+            <>One <C>GlassContainer</C> per floating row, so its bubbles merge instead of stacking.</>,
+            <>Tint only the view’s one main action (<C>variant="filled"</C>): its background, not its icon.</>,
+            <>Clear glass (<C>{'tint={0}'}</C>) only over photos and video, with bold content and a dark dim where the media is bright.</>,
+          ]}
+          dontItems={[
+            <>Glass on lists, cards, images, page backgrounds or a block of text.</>,
+            <>Glass on glass: a glass panel, card or chip inside the sidebar, a menu or a sheet.</>,
+            <>Every control tinted, or tinted in the brand color for decoration.</>,
+            <>Hand-made blur, rims or transparent panels in place of a kit component.</>,
+          ]}
+        />
+        <p>
+          Sliders, switches and segmented thumbs live in content, so they rest flat and turn to glass
+          only while held (the lens). A sheet at a partial height is inset glass; it turns opaque as
+          it reaches full height.
         </p>
       </Section>
 
@@ -117,6 +145,11 @@ function Overview() {
             [<C>forced-colors: active</C>, <><C>Canvas</C> fill with a <C>CanvasText</C> border; rim highlight hidden.</>],
           ]}
         />
+        <p>
+          Turn each setting on in the system (and reduced transparency with more contrast together, in
+          dark mode) before shipping a screen: the kit’s glass adapts on its own, your own colors and
+          images must hold up beside it.
+        </p>
         <Callout title="Never hand-build glass">
           <p>
             Use <C>GlassGroup</C> instead of writing your own <C>backdrop-filter</C>, rim or
@@ -171,6 +204,6 @@ export default definePage({
   title: 'Materials',
   order: 5,
   summary: 'Opaque surfaces for content, one glass material for floating tools, and pixel textures.',
-  keywords: ['glass', 'blur', 'backdrop-filter', 'surface', 'elevation', 'shadow', 'pixel texture', 'reduced transparency'],
+  keywords: ['glass', 'liquid glass', 'glass on glass', 'clear glass', 'tint', 'blur', 'backdrop-filter', 'surface', 'elevation', 'shadow', 'pixel texture', 'reduced transparency', 'increase contrast'],
   Overview,
 })

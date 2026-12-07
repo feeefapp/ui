@@ -274,12 +274,15 @@ export const LENS_MATERIAL = {
     shade: { top: 0.03, middle: 0 },
     rim: {
       light: { band: { top: 0.27, side: 0.27, bottom: 0.27 }, edge: { top: 0.45, side: 0.45, bottom: 0.45 } },
-      dark: { band: { top: 0.2, side: 0.2, bottom: 0.2 }, edge: { top: 1, side: 1, bottom: 1 } },
+      // Dark: an even rim over a black page, 0.47 → 0.32 → 0.18 white across its 1 px (the light
+      // tunnel, LENS-MEASURED.md §7).
+      dark: { band: { top: 0.25, side: 0.25, bottom: 0.25 }, edge: { top: 0.35, side: 0.35, bottom: 0.35 } },
     },
     line: { light: { inner: 0, outer: 0, bottom: 0 }, dark: { inner: 0, outer: 0, bottom: 0 } },
-    // Both walls along the light axis catch a glint (held iOS tab bar, LENS-MEASURED §6; the open iOS 27
-    // renderers draw a 1.2 pt line with a faint bleed four times deeper).
-    glint: { light: { line: 0.6, bleed: 0.14 }, dark: { line: 0.5, bleed: 0.1 } },
+    // Light: both walls along the light axis catch a glint (held iOS tab bar, LENS-MEASURED §6; the
+    // open iOS 27 renderers draw a 1.2 pt line with a faint bleed four times deeper). Dark: none, the
+    // rim is even all round (the light tunnel, §7).
+    glint: { light: { line: 0.6, bleed: 0.14 }, dark: { line: 0, bleed: 0 } },
   },
   thumb: {
     veil: 0.09,
@@ -385,19 +388,28 @@ export function glassKindBlur(kind: GlassKind, side: number, tint: number, blurO
   return frosted ? Math.max(blur, glassFrostedBlur(side)) : blur
 }
 
+/**
+ * Regular glass in dark appearance as iOS 26.3 draws it (the light tunnel, LENS-MEASURED.md §7:
+ * a 48 pt accessory and a 62 pt tab bar over 4-of-16 pt light bars): neutral grey, linear,
+ * `out = transmission · Y + emission` with no lift curve, the same for both sizes.
+ */
+export const GLASS_DARK_REGULAR = { transmission: 0.42, emission: 0.072 } as const
+
 /** Untinted face of liquid_glass_renderer 1.0.0-dev.2. Feeef's slider passes
- * through clear, regular, and fully tinted regular at 0, 0.5 and 1. */
+ * through clear, regular, and fully tinted regular at 0, 0.5 and 1. In dark appearance regular
+ * and tinted are iOS's measured regular glass (`GLASS_DARK_REGULAR`). */
 export function liquidFace(tint: number, dark: boolean) {
   const t = clampGlassTint(tint) * 2
   const mix = (clear: number, regular: number, tinted: number) => t < 1
     ? clear + (regular - clear) * t
     : regular + (tinted - regular) * (t - 1)
+  const { transmission, emission: glow } = GLASS_DARK_REGULAR
   const emission = (channel: number) => dark
-    ? mix(0.126, 32 / 255, 32 / 255)
+    ? mix(0.126, glow, glow)
     : mix(0.126, 0.4032 * channel / 255, 0.7262 * channel / 255)
   return {
-    transmission: dark ? mix(0.954, 0.52625, 0.2533) : mix(0.954, 0.5994, 0.2742),
-    lift: dark ? mix(0, 0.583, 0.647) : mix(0, 0.216, 0.270),
+    transmission: dark ? mix(0.954, transmission, transmission) : mix(0.954, 0.5994, 0.2742),
+    lift: dark ? 0 : mix(0, 0.216, 0.270),
     chroma: dark ? mix(1.057, 1.005, 0.7855) : mix(1.057, 1.169, 0.755),
     red: emission(253), green: emission(252), blue: emission(253),
   }
@@ -412,28 +424,46 @@ export function liquidFaceMatrix(face: ReturnType<typeof liquidFace>) {
   ]).concat(0, 0, 0, 1, 0)
 }
 
-/** Regular preset frost in logical pixels. Apply the Impeller downsample floor
- * at the device scale. Feeef's clear endpoint has no frost. */
+/**
+ * iOS 26.3's frost is no single Gaussian: a sharp core under a wide blur (the light tunnel,
+ * LENS-MEASURED.md §7: bars keep a flat top and fade in long tails). `wide` is its standard
+ * deviation (px) on glass up to 63 px (panels grow it, `liquidFrost`); `core` of it is mixed in
+ * at `share` (σ `core · wide`). The same at every tint from regular up, light and dark alike.
+ */
+export const LIQUID_FROST = { wide: 3.1, core: 0.155, share: 0.2 } as const
+
+/** Frost (the wide blur's std dev, px) for glass whose shorter side is `side` px: none when clear,
+ * `LIQUID_FROST.wide` from regular up, growing on panels; never under the Impeller downsample floor
+ * at the device scale. */
 export function liquidFrost(side: number, tint: number, dpr: number) {
-  const amount = 2 * clampGlassTint(tint)
-  const slider = Math.max(0, amount - 1)
+  const amount = Math.min(1, 2 * clampGlassTint(tint))
   const smooth = (v: number) => {
     const x = Math.min(1, Math.max(0, v))
     return x * x * (3 - 2 * x)
   }
-  const size = 2.1 + 2.4 * smooth((side - 63) / 31) + 1.1 * smooth((side - 94) / 24)
+  const size = LIQUID_FROST.wide + 2.4 * smooth((side - 63) / 31) + 1.1 * smooth((side - 94) / 24)
     + 2.4 * Math.min(1, Math.max(0, (side - 118) / 32))
-  const growth = Math.exp(0.85 * Math.min(slider, 0.5) + 2 * Math.max(0, slider - 0.5))
-  return Math.min(1, amount) * Math.max(5.8 / Math.max(2, dpr), size * growth)
+  return amount * Math.max(5.8 / Math.max(2, dpr), size)
 }
 
+/**
+ * The rim iOS 26.3 draws inside regular glass in dark appearance (the light tunnel, LENS-MEASURED.md
+ * §7): an even white ramp on every side, no glint and no dark hairline outside. `alpha` is the white
+ * laid over the glass in each `band`-px step from the outline inward (one device pixel each at 3x).
+ */
+export const GLASS_DARK_RIM = { band: 1 / 3, alpha: [0.14, 0.104, 0.068] } as const
+
 /** Integrated coverage of the reference's 0.75 px exterior border in the
- * kit's half-pixel ring and side bands. A dark regular face has bare poles. */
+ * kit's half-pixel ring and side bands. Regular glass in dark appearance has none from regular up
+ * (iOS 26.3 draws no dark hairline there, GLASS_DARK_RIM); clear glass keeps the reference's. */
 export function liquidHairline(tint: number, dark: boolean) {
   const regular = Math.min(1, 2 * tint)
-  const slider = Math.max(0, 2 * tint - 1)
-  const border = 0.36 + ((dark ? 0.88 : 0.43) - 0.36) * regular
-  const direction = 1 - (dark ? 0 : 0.23 * regular)
-  const strength = border * (dark ? 1 + 0.95 * (0.52625 - 0.2533) * slider : 1) * 0.75
+  if (dark) {
+    const strength = 0.36 * 0.75 * (1 - regular)
+    return { ring: 0, sliver: strength }
+  }
+  const border = 0.36 + (0.43 - 0.36) * regular
+  const direction = 1 - 0.23 * regular
+  const strength = border * 0.75
   return { ring: strength * (1 - direction), sliver: Math.min(1, strength * direction) }
 }

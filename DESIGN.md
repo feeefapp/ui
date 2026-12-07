@@ -7,14 +7,28 @@ Review checklist). The components only make a good product when they are used fo
 Feeef apps are used by merchants, confirmation agents and couriers, all day, often on a phone, often
 in Arabic, often in a hurry. Every rule here protects their speed and their trust.
 
+The glass and platform rules follow Apple's Human Interface Guidelines (Materials, Color,
+Toolbars, Accessibility) and its Liquid Glass sessions.
+
 ## Principles
 
 1. **Content first; chrome floats.** Content sits on opaque surfaces (the scaffold panel, content
    cards, dialogs). Tools float over it in glass groups (app bar, docks), one `GlassContainer` per floating
    row so neighbouring bubbles merge, split and share light. Floating cards are glass too: menus and
    popovers (`PopoverSurface`: the model ladder, pickers, filter editors) use the thick `menu`
-   material, and number fields are glass bubbles; `ScrollArea` reserves their space
+   material. A number field is an opaque field in content and joins the glass only inside a glass
+   row (a dock, a toolbar). Titles are plain text, never bubbles. `ScrollArea` reserves the floats' space
    and fades content under them. Never stack fixed header bars. Remove chrome before adding it.
+   - **Glass is for controls and navigation.** Bars, docks, the sidebar, menus, popovers and a sheet
+     below full height are glass. Lists, cards, images, page backgrounds and blocks of text never
+     are. A control inside content keeps its own look and its card stays opaque. Sliders,
+     switches and segmented thumbs turn to glass only while held (the lens).
+   - **No glass on glass.** Glass can't see through other glass. What sits on a glass surface
+     (sidebar rows and footer, a menu's items, a sheet's content) uses flat fills, never another
+     `GlassContainer` or `GlassGroup`. Only a bar's own controls (a sheet's close and done) ride on glass.
+   - **Clear glass is for media.** The theme's glass reads over anything. A local `tint={0}`
+     (clear) goes only over photos and video, with bold content on it and a dark dim (about 35 %)
+     where the media is bright.
 2. **One primary action per view.** One `filled` button per view or dialog, at the end of the reading
    direction. Supporting actions `tonal`, cancel/secondary `text`. Destructive is `destructive`, never
    the default, and confirms.
@@ -46,6 +60,9 @@ in Arabic, often in a hurry. Every rule here protects their speed and their trus
      same area to its link. Independent actions such as an overflow menu have their own controls.
    - **One glass.** Every bubble paints the same material, edge and light. A bubble on its own is
      its own container; never give one a look of its own.
+   - **Three groups on a phone.** A bar holds about three groups at phone width: navigation, the
+     page's tools, its primary action. Views drop to the dock and the rest folds into "…". A text
+     button never shares a bubble with icon buttons; it gets its own.
    - **Selected runs read as one block.** Selected rows next to each other alternate between two
      tints (14 % / 9 % primary) so each row stays distinct, lose the hairline between them, and
      only the run's outer corners are rounded: the first row rounds its top, the last its bottom,
@@ -54,7 +71,10 @@ in Arabic, often in a hurry. Every rule here protects their speed and their trus
 4. **Navigation, work, details: in that order.** Sidebar → content → inspector. As the screen shrinks:
    inspector → pane → sheet, sidebar → rail → hidden → drawer, the logo rises into the app bar, page
    views drop to a bottom `Dock` on phones, the page title collapses into the bar on scroll.
-   Nothing disappears; it moves.
+   Nothing disappears; it moves. Familiar controls keep their meaning: back goes back, close
+   closes, swipe-back and Escape work, and they use the kit's back and close icons, never the
+   words. Wide screens are not stretched phones: more on screen with fewer levels, keyboard
+   shortcuts and context menus for frequent actions.
 5. **Comfortable by default, dense on purpose.** Density is one app-wide `theme.density`
    (`comfortable` merchant apps, `compact` consoles, `thin` very dense tools). Comfortable is iOS's
    control sizes (capsule buttons 30 / 36 / 52, 44px toolbar bubbles, 54px list rows); compact steps
@@ -62,22 +82,35 @@ in Arabic, often in a hurry. Every rule here protects their speed and their trus
    keeps the look and reaches 44px: controls gain an invisible 44 × 44 hit area, layout untouched.
 6. **Color means something.** Primary = main action, selection, focus. Red = destructive/error. Green =
    success. Everything else neutral. Never decorate with color; never rely on color alone. Brand through
-   `theme.primary` / `palette`, not by painting components.
+   `theme.primary` / `palette`, not by painting components. Glass stays neutral: tint a control
+   because it matters, not because it's the brand. Only the view's one `filled` action carries the
+   tint, on its background, not its icon. Never tint several controls in one bar. Brand lives in
+   the content: imagery, charts, illustration, type.
 7. **Motion explains change.** Springs for direct manipulation, short fades for presence
    (`Presence`). Never animate data being read or block input. Respect reduced motion and the app's ThemeConfig
    `motion` (`full`/`reduced`/`none`): read `prefersReducedMotion()` / `reducedMotionOf(context)`;
    a crossfade that replaces movement under reduced motion takes its length from `motionFade()` (0 under `none`).
+   Under reduced motion slides and zooms become fades, springs lose their bounce, glass stops
+   stretching, and nothing animates into or out of a blur. Every animation can be interrupted.
 8. **Speak like a helpful colleague.** Sentence case. Buttons name the outcome ("Confirm order", not
    "Submit"). Errors say how to fix it, at the field. Limits are next steps ("Add funds"), not toasts.
 9. **For everyone, in every language.** RTL is not a later mode: logical properties, mirrored
    directional icons (`lab-dir-flip`), check every screen in Arabic. Native elements, real labels,
    visible keyboard focus (the hugging `--lab-focus-ring-*` ring; fields tint their own edge), focus
-   that returns. Don't lighten text or borders below the tokens.
+   that returns. Don't lighten text or borders below the tokens. Text contrast is at least 4.5:1
+   (3:1 from 18px or bold). Text grows with the person's setting up to 200 % (browser zoom, iOS
+   Dynamic Type, Android font size): rows and buttons grow taller instead of clipping, side-by-side
+   pieces stack. With reduced transparency or more contrast on, the kit's glass turns solid with an
+   ink edge; your own colors must hold up there too.
 10. **Configure, don't override.** Change the look only through `ThemeConfig` and tokens. Lay kit
     components out freely (position, gaps); never repaint them (color, radius, height, shadow). If the
     kit can't do something, extend the kit instead of hand-rolling a one-off. Inside an inset surface
     (segmented control, dock, a glass group of buttons) controls sit no farther apart than the inset
     around them: a 4px inset means a 4px gap.
+    - **Nested corners are concentric.** A shape set close inside another (rows in a group, a thumb
+      in its track, an image in a card) takes the outer radius minus the inset between them: an
+      18px group with an 8px inset holds 10px rows. Capsules are half their height. A shape far
+      from the outer corner keeps its own (a control's capsule), never an unrelated number.
 
 ## Choosing components (short)
 
@@ -131,7 +164,7 @@ its edges. Inside cards (list sections, dialog bodies) it's 16. Change G once in
 Provider (theme once)
 └─ Scaffold
    ├─ side: ScaffoldSide → brand + toggle, ToolbarSearch filter, NavigationItem…, account/appearance at the bottom
-   ├─ appBar: ScaffoldAppBar → bubbles: [nav/identity] [title] … [views] [tools] [page actions]
+   ├─ appBar: ScaffoldAppBar → bubbles: [nav/identity] title … [views] [tools] [page actions]
    ├─ children: page content on opaque surfaces (scrolls in the scaffold's ScrollArea)
    └─ bottom: Dock → task actions (and page views on phones)
 ```
@@ -153,7 +186,7 @@ Scaffold endSide                    (Flutter: an assistant at the end edge, resi
 ```
 
 Presentation surfaces share three parts (`@feeef.dev/ui/presentation`): `PresentationHeader`
-(title bubble, trailing bubbles, close bubble, all glass), `PresentationBody` (a ScrollArea that
+(a plain-text title, then trailing and close bubbles in glass), `PresentationBody` (a ScrollArea that
 hugs its content up to the room it has, or fills it) and `PresentationDock` (the actions). Alert,
 Modal and Sheet (its pane too) are built from them; Flutter shows them from events with
 `showAlert`, `showModal` and `showSheet`, which complete with the value passed to `Navigator.pop`.
@@ -195,6 +228,9 @@ any page built with the kit.
 - Chrome gaps come from G (`--lab-shell-gap`), never a literal 12/16/24.
 - Every field has a `hint`; every error says how to fix it; every icon button has a name.
 - Checked in light, dark, Arabic (RTL), a 360px phone and the app's density.
+- Glass only on controls and navigation, nothing glass on glass, one tinted action, nested corners
+  concentric.
+- Checked with reduced transparency, more contrast, reduced motion and the largest text size.
 - An app that lives in a frame (a preview, an embed) is wrapped in `FloatingBoundary`, so menus and
   popovers never leave it.
 - Empty, loading and error states each offer a next step.

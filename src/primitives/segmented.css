@@ -1,26 +1,32 @@
 /* Selection track (selection-track.tsx): the base of the segmented control and of TabView's tab
-bar. Options and one moving pill in one row, no container of its own (the host decides: glass, a box
-or nothing). A segmented control is a regular button tall (--lab-control-height, so a toolbar
-bubble's control height inside one); the pill sits --lab-segmented-inset inside it, and options are
---lab-segmented-gap apart (never more than the inset). The root keeps the capsule radius so a
-background set on it (a box) has the right shape. Root > scroller (the inset; scrolls when the
+bar. Options and one moving pill in one row. A segmented control is iOS 26's: a 32pt capsule track
+filled with the tertiary system fill (--lab-segmented-track; a className background replaces it),
+never taller than a regular button (--lab-control-height, so a toolbar bubble's control height
+inside one); the pill sits --lab-segmented-inset inside it, and options are --lab-segmented-gap
+apart (twice the inset, so each segment is an equal share of the track with the pill the inset
+inside it, like iOS). A tab bar's track has no fill of its own (its glass is the
+container). The root keeps the capsule radius so the track has the right shape. Root > scroller (the inset; scrolls when the
 options don't fit, data-overflow) > track (options and pill). Motion, the pill's geometry,
 data-overflow and the edge fades are written by selection-track.tsx; the selected option carries
 data-selected (aria-checked for a radio, aria-selected for a tab). Variants: data-layout
 (inline | stacked), data-overflow-mode / data-menu-folded. */
 .lab-segmented {
-  --lab-segmented-size: var(--lab-control-height);
+  --lab-segmented-size: min(32px, var(--lab-control-height));
   --lab-segmented-option: calc(var(--lab-segmented-size) - 2 * var(--lab-segmented-inset));
-  --lab-segmented-gap: var(--lab-segmented-inset);
+  --lab-segmented-gap: calc(2 * var(--lab-segmented-inset));
   /* SEGMENTED_FADE and SEGMENTED_BLEED (segmented-model.ts). */
   --lab-segmented-fade: 24px;
   --lab-segmented-bleed: 8px;
-  /* The pill is the switch thumb (slider.css --lab-slider-thumb-paint): a light capsule with ink
-  text, the surface in light appearance and the ink in dark, with the thumb's rest shadow. Pressed
-  it is the switch's lens; --lab-segmented-lens-ink is the ink inside the clear glass. */
+  /* iOS 26's segmented control (the light tunnel, LENS-MEASURED.md §7): the track is the tertiary
+  system fill, rgb(118 118 128) at 12 % (light) or 24 % (dark); the pill is the surface with the
+  switch thumb's rest shadow in light and, in dark, a flat rgb(235 235 245 / 0.3) over the track.
+  Labels are the label colour on both. Pressed the pill is the switch's lens;
+  --lab-segmented-lens-ink is the ink inside the clear glass. */
+  --lab-segmented-track: rgb(118 118 128 / 0.12);
   --lab-segmented-pill-fill: var(--lab-surface);
   --lab-segmented-pill-ink: var(--lab-ink);
   --lab-segmented-lens-ink: var(--lab-ink);
+  --lab-segmented-pill-shadow: 1;
   --lab-lens: 0;
   --lab-lens-glow: 0;
   position: relative;
@@ -38,8 +44,13 @@ data-selected (aria-checked for a radio, aria-selected for a tab). Variants: dat
   -webkit-tap-highlight-color: transparent;
 }
 html[data-lab-theme='dark'] .lab-segmented {
-  --lab-segmented-pill-fill: var(--lab-ink);
-  --lab-segmented-pill-ink: var(--lab-surface);
+  --lab-segmented-track: rgb(118 118 128 / 0.24);
+  --lab-segmented-pill-fill: rgb(235 235 245 / 0.3);
+  --lab-segmented-pill-shadow: 0;
+}
+/* The track's fill; :where keeps it as weak as one class, so a className background wins. */
+.lab-segmented:where(:not([role='tablist'])) {
+  background: var(--lab-segmented-track);
 }
 .lab-segmented[data-equal-width] {
   display: flex;
@@ -105,8 +116,11 @@ html[data-lab-theme] .lab-segmented-track > .lab-segmented-option.lab-control[da
   padding: 0 var(--lab-control-padding);
   border-radius: calc(var(--lab-segmented-option) / 2 * var(--lab-capsule-scale, 1));
   corner-shape: var(--lab-corner-shape-capsule, superellipse(1.5));
-  font: 600 13px/18px var(--lab-font);
-  color: var(--lab-muted);
+  /* SF Pro Regular 13.5 tracked -0.35 px fits iOS 26's segment labels in Chromium (the light tunnel). */
+  font: 400 13.5px/18px var(--lab-font);
+  letter-spacing: -0.35px;
+  /* iOS 26 draws unselected segments and tabs in the label colour, not a secondary grey. */
+  color: var(--lab-ink);
   --lab-control-elevation: none;
   /* Until the pill is placed (server render), only the selected option shows selected ink. */
   --lab-segmented-clip: inset(50%);
@@ -238,7 +252,8 @@ size and type (tab-view.css). */
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
+  /* At least 24px; a wider glyph (an SF Symbol's radio waves are 29pt) widens it, centred. */
+  min-width: 24px;
   height: 24px;
 }
 .lab-segmented[data-layout='stacked'] .lab-segmented-icon > svg {
@@ -368,10 +383,11 @@ options (.lab-segmented-lens, glass/lens-layer.ts, which casts the shadow) and i
   pointer-events: none;
   border-radius: calc(var(--lab-segmented-option) / 2 * var(--lab-capsule-scale, 1) * var(--lab-segmented-press, 1));
   corner-shape: var(--lab-corner-shape-capsule, superellipse(1.5));
-  /* The switch thumb's rest shadow, fading out under the lens (which casts its own). */
+  /* The switch thumb's rest shadow (light only, --lab-segmented-pill-shadow), fading out under the
+  lens (which casts its own). */
   box-shadow:
-    0 1px 2px rgb(0 0 0 / calc(20% * (1 - var(--lab-lens, 0)))),
-    0 3px 8px rgb(0 0 0 / calc(12% * (1 - var(--lab-lens, 0))));
+    0 1px 2px rgb(0 0 0 / calc(20% * var(--lab-segmented-pill-shadow, 1) * (1 - var(--lab-lens, 0)))),
+    0 3px 8px rgb(0 0 0 / calc(12% * var(--lab-segmented-pill-shadow, 1) * (1 - var(--lab-lens, 0))));
   will-change: transform;
 }
 .lab-segmented-pill[data-hidden] {
@@ -396,7 +412,8 @@ whose labels, icons and badges draw crisp above it, and free to lift out past th
 }
 .lab-segmented-fill {
   background: var(--lab-segmented-pill-fill);
-  opacity: calc(1 - var(--lab-lens));
+  /* Gone by half the lens: iOS shows no rest pill inside its held lens. */
+  opacity: max(0, 1 - 2 * var(--lab-lens));
 }
 /* Solid pill: no lens when transparency is unwanted, contrast is raised or glass is solid. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

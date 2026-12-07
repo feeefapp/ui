@@ -156,15 +156,10 @@ export function DocsAppBar({
         <Presence
           open={titleAway}
           render={(state) => (
-            <ToolbarGroup
-              label="Page title"
-              className="docs-app-bar-title"
-              // Closing (Presence marks it data-glass-hidden) flows its glass back into the
-              // neighbouring bubble while the text fades.
-              data-state={state}
-            >
+            // Plain text, like an iOS bar title: a title is not a control, so it gets no glass.
+            <div className="docs-app-bar-title" data-state={state} aria-hidden>
               <span>{title}</span>
-            </ToolbarGroup>
+            </div>
           )}
         />
       )}

@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import '../scroll/scroll_area.dart';
 
 import '../glass/container.dart';
+import '../icons/lucide.g.dart' show LucideSearch;
 import '../layout/size_reporter.dart';
 import '../physics/motion_value.dart';
 import '../physics/spring.dart';
@@ -16,6 +17,7 @@ import '../primitives/segmented_model.dart' show SelectionSemantics;
 import '../primitives/selection_track.dart';
 import '../scaffold.dart';
 import '../theme.dart';
+import '../theme/surfaces.dart' show FocusRing;
 import '../theme/tokens.dart';
 import 'tab_view_minimize.dart';
 
@@ -47,6 +49,31 @@ class Tab {
   final Widget content;
 }
 
+/// A tab with the search role (iOS 26) of a [TabView]: its own round glass bubble after the bar,
+/// which stays a small circle at the trailing edge when the bar minimizes. Selecting it shows its
+/// content like any tab.
+@immutable
+class SearchTab {
+  const SearchTab({
+    required this.id,
+    required this.label,
+    this.icon,
+    required this.content,
+  });
+
+  /// Stable id; also the value of `value` while search shows.
+  final String id;
+
+  /// Accessible name of the bubble ("Search").
+  final String label;
+
+  /// The bubble's glyph; a magnifying glass by default.
+  final Widget? icon;
+
+  /// The search screen. It stays mounted while other tabs show.
+  final Widget content;
+}
+
 /// How the tab bar reacts to scrolling.
 enum TabMinimize {
   /// The bar shrinks to the selected tab while content scrolls down and comes back on scroll up
@@ -75,6 +102,7 @@ class TabView extends StatefulWidget {
     this.onReselect,
     this.minimize = TabMinimize.scroll,
     this.accessory,
+    this.search,
     this.label = 'Tabs',
     this.showBar = true,
   });
@@ -97,8 +125,12 @@ class TabView extends StatefulWidget {
   final TabMinimize minimize;
 
   /// A persistent control beside the tabs (a mini player, a call in progress). Sits above the bar,
-  /// and beside it when minimized.
+  /// as wide as the bar and the search bubble together, and between them when minimized.
   final Widget? accessory;
+
+  /// A tab with the search role: its own round bubble after the bar. While it shows, the bar
+  /// stays full.
+  final SearchTab? search;
 
   /// Accessible name of the tab bar.
   final String label;
@@ -124,6 +156,7 @@ class TabView extends StatefulWidget {
           defaultValue: TabMinimize.scroll,
         ),
       )
+      ..add(StringProperty('search', search?.id, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: 'Tabs'))
       ..add(
         FlagProperty(
@@ -172,6 +205,9 @@ class _TabViewState extends State<TabView> {
   final _barKey = GlobalKey();
   final _trackKey = GlobalKey();
   final _accessoryKey = GlobalKey();
+  final _searchKey = GlobalKey();
+
+  bool get _searching => widget.search?.id == widget.value;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -205,8 +241,13 @@ class _TabViewState extends State<TabView> {
         _fade.animateTo(1, spring: const Spring(duration: 0.22, bounce: 0));
       }
     }
-    if ((old.accessory == null) != (widget.accessory == null)) _boxes = null;
-    if (widget.minimize == TabMinimize.never && _progress.get() > 0) {
+    if ((old.accessory == null) != (widget.accessory == null) ||
+        (old.search == null) != (widget.search == null)) {
+      _boxes = null;
+    }
+    // Opening search brings the bar back in full, as does `never`.
+    if ((widget.minimize == TabMinimize.never || _searching) &&
+        _progress.get() > 0) {
       _settle(0);
     }
   }
@@ -254,6 +295,7 @@ class _TabViewState extends State<TabView> {
       option: selected.option,
       icon: selected.icon,
       accessory: local(_accessoryKey),
+      search: local(_searchKey),
       gap: ThemeProvider.of(context).sizes.toolbarGap,
       rtl: Directionality.of(context) == TextDirection.rtl,
     );
@@ -293,7 +335,10 @@ class _TabViewState extends State<TabView> {
   /// restores.
   bool _onScroll(String id, ScrollUpdateNotification n) {
     if (!widget.showBar) return false;
-    if (widget.minimize != TabMinimize.scroll || id != widget.value) {
+    // While search shows the bar stays full: no tab of its own is selected to fold to.
+    if (widget.minimize != TabMinimize.scroll ||
+        id != widget.value ||
+        _searching) {
       return false;
     }
     if (n.metrics.axis != Axis.vertical) return false;
@@ -359,7 +404,7 @@ class _TabViewState extends State<TabView> {
     }
   }
 
-  void _select(String id, SelectionSource source) {
+  void _select(String id, [SelectionSource? source]) {
     // Keys activate the tab they reach and leave the bar as it is.
     if (source == SelectionSource.key) {
       widget.onChange(id);
@@ -390,10 +435,19 @@ class _TabViewState extends State<TabView> {
         // Wide (container ≥ 600px): icon and label in one row, the bar as wide as its tabs.
         final wide = constraints.maxWidth >= 600;
         final chromeWidth = math.max(0.0, constraints.maxWidth - inset * 2);
+        final search = widget.search;
         final panels = [
           for (final tab in widget.tabs)
-            if (_visited.contains(tab.id)) _panel(tab),
+            if (_visited.contains(tab.id)) _panel(tab.id, tab.content),
+          if (search != null && _visited.contains(search.id))
+            _panel(search.id, search.content),
         ];
+        // iOS's selected tab: a quiet pill (light: the ground 7% darker; dark: 16% lighter, iOS
+        // 26.3 in the light tunnel, LENS-MEASURED.md §7) under accent ink, with no shadow; the lens
+        // keeps the accent, so the tab under a dragged drop reads as the one that opens.
+        final dark = ThemeProvider.of(context).brightness == Brightness.dark;
+        final pill = c.ink.withValues(alpha: c.ink.a * (dark ? 0.16 : 0.07));
+        final ink = tabInk(c, dark: dark);
         final track = KeyedSubtree(
           key: _trackKey,
           child: SelectionTrack<String>(
@@ -402,6 +456,7 @@ class _TabViewState extends State<TabView> {
             // Side-by-side labels need their own width, as in the web tab bar.
             equalWidth: !wide,
             sizes: wide ? _wideTabs : _tabs,
+            pill: SelectionPillPaint(fill: pill, ink: ink, lensInk: ink),
             label: widget.label,
             value: widget.value,
             onSelect: _select,
@@ -420,12 +475,20 @@ class _TabViewState extends State<TabView> {
         );
         final accessory = widget.accessory;
         final gap = theme.sizes.toolbarGap;
+        // The search bubble's share of the row: a 62pt circle `gap` after the bar.
+        final searchShare = search == null ? 0.0 : 62 + gap;
+        // The row is never wider than its tabs need (90pt a tab, like Figma's bars) and centres;
+        // the accessory is as wide as the row. Minimized, the pieces spread to the chrome's edges.
+        final rowWidth = math.min(
+          chromeWidth,
+          widget.tabs.length * 90.0 + 16 + searchShare,
+        );
 
         final chrome = ValueListenableBuilder<MinimizeFrame?>(
           valueListenable: _frame,
           builder: (context, frame, _) {
             final at = frame == null ? null : _boxes;
-            // iOS 27's bar: a 62pt capsule (+ the 1px border) as wide as the chrome allows, 90pt
+            // iOS 27's bar: a 62pt capsule (its 1px border included) as wide as the chrome allows, 90pt
             // a tab; wide, as wide as its tabs. Minimizing, it clips the tabs (held at their
             // resting width) and moves them so the selected one ends centred in the circle.
             final barHeight = frame?.bar.height ?? 0;
@@ -457,13 +520,7 @@ class _TabViewState extends State<TabView> {
                     constraints: BoxConstraints(maxWidth: chromeWidth),
                     child: IntrinsicWidth(child: bar),
                   )
-                : SizedBox(
-                    width: math.min(
-                      chromeWidth,
-                      widget.tabs.length * 90.0 + 16,
-                    ),
-                    child: bar,
-                  );
+                : SizedBox(width: rowWidth - searchShare, child: bar);
             bar = GestureDetector(
               key: _barKey,
               behavior: HitTestBehavior.opaque,
@@ -471,6 +528,34 @@ class _TabViewState extends State<TabView> {
               onTap: _minimized ? () => _settle(0) : null,
               child: bar,
             );
+            Widget? searchBubble;
+            if (search != null) {
+              final size = frame?.search?.height ?? 62;
+              searchBubble = _Placed(
+                rest: at?.search,
+                to: frame?.search,
+                child: KeyedSubtree(
+                  key: _searchKey,
+                  child: SizedBox.square(
+                    dimension: frame == null ? 62 : null,
+                    child: GlassGroup(
+                      glassId: 'search',
+                      glassMotion: GlassMotion.follow,
+                      radius: math.min(31 * scale, size / 2),
+                      // 4 from the glass edge, counting the bubble's 1px border.
+                      padding: const EdgeInsets.all(3),
+                      child: _SearchButton(
+                        label: search.label,
+                        selected: _searching,
+                        pill: pill,
+                        onTap: () => _select(search.id),
+                        icon: search.icon,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }
             return Column(
               key: _chromeKey,
               mainAxisSize: MainAxisSize.min,
@@ -484,20 +569,20 @@ class _TabViewState extends State<TabView> {
                     child: KeyedSubtree(
                       key: _accessoryKey,
                       child: SizedBox(
-                        width: frame == null
+                        width: frame != null
+                            ? null
+                            : wide
                             ? math.min(chromeWidth, 420)
-                            : null,
+                            : rowWidth,
+                        // iOS 26's bottom accessory: a 48pt capsule as wide as the row.
                         child: GlassGroup(
                           glassId: 'accessory',
                           glassMotion: GlassMotion.follow,
-                          radius: 26 * scale,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          // min-height 52 (border-box).
+                          radius: 24 * scale,
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          // min-height 48 (border-box).
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 42),
+                            constraints: const BoxConstraints(minHeight: 46),
                             child: Align(
                               alignment: AlignmentDirectional.centerStart,
                               widthFactor: 1,
@@ -508,7 +593,19 @@ class _TabViewState extends State<TabView> {
                       ),
                     ),
                   ),
-                _Placed(rest: at?.bar, to: frame?.bar, child: bar),
+                // The bar and the search bubble, `gap` apart, centred in a row as wide as the
+                // chrome (minimized pieces reach its edges and are hit there).
+                SizedBox(
+                  width: chromeWidth,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: gap,
+                    children: [
+                      _Placed(rest: at?.bar, to: frame?.bar, child: bar),
+                      ?searchBubble,
+                    ],
+                  ),
+                ),
               ],
             );
           },
@@ -559,16 +656,16 @@ class _TabViewState extends State<TabView> {
     );
   }
 
-  Widget _panel(Tab tab) {
-    final active = tab.id == widget.value;
-    final key = _panelKeys.putIfAbsent(tab.id, GlobalKey.new);
+  Widget _panel(String id, Widget child) {
+    final active = id == widget.value;
+    final key = _panelKeys.putIfAbsent(id, GlobalKey.new);
     Widget content = NotificationListener<ScrollUpdateNotification>(
-      onNotification: (n) => _onScroll(tab.id, n),
+      onNotification: (n) => _onScroll(id, n),
       child: ScrollExtraBottom(
         value: widget.showBar
             ? _chrome + ThemeProvider.of(context).sizes.toolbarInset
             : 0,
-        child: tab.content,
+        child: child,
       ),
     );
     // The wrapper stays the same for every panel so switching never remounts content.
@@ -579,7 +676,7 @@ class _TabViewState extends State<TabView> {
       child: content,
     );
     return Positioned.fill(
-      key: ValueKey(tab.id),
+      key: ValueKey(id),
       child: Offstage(
         offstage: !active,
         child: TickerMode(
@@ -598,19 +695,38 @@ class _TabViewState extends State<TabView> {
   }
 }
 
+/// The selected tab's ink (`--lab-tab-ink`): the primary in light appearance. In dark iOS adds the
+/// tint to the glass under it (about the seed plus half the glass), not the theme's whitened
+/// accent: the seed lifted by 40 levels stands in for half a typical glass.
+Color tabInk(ColorTokens c, {required bool dark}) {
+  if (!dark) return c.primary;
+  double lift(double channel) => math.min(1.0, channel + 40 / 255);
+  final seed = c.seed;
+  return Color.from(
+    alpha: 1,
+    red: lift(seed.r),
+    green: lift(seed.g),
+    blue: lift(seed.b),
+  );
+}
+
 /// `.lab-tab-track` (iOS 27): 54pt tabs in a 4pt inset sharing the bar equally, overlapping by
 /// 8pt, at least 72 wide; padding 6 / 8 / 7, the glyph in a 28pt line over a Semibold 10 / 12
-/// label, 0.5pt apart.
+/// label, 0.5pt apart. The inset counts the bubble's 1px border (the web track overlaps it), so
+/// the bar is 62 tall.
 const _tabs = SelectionTrackSizes(
   height: 54,
-  inset: 4,
+  inset: 3,
   gap: 0,
-  overlap: 8,
+  // iOS 26.3 (the light tunnel): four 75.5pt pills span a 290pt bar's 282pt inside, so
+  // neighbours overlap by a third of 20pt.
+  overlap: 20 / 3,
   padding: 8,
   paddingTop: 6,
   paddingBottom: 7,
   minWidth: 72,
   fontSize: 10,
+  fontWeight: FontWeight.w500,
   lineHeight: 12,
   iconLine: 28,
   contentGap: 0.5,
@@ -620,10 +736,11 @@ const _tabs = SelectionTrackSizes(
 /// beside the icon, 8px apart.
 const _wideTabs = SelectionTrackSizes(
   height: 44,
-  inset: 4,
+  inset: 3,
   gap: 0,
   padding: 16,
   fontSize: 14,
+  fontWeight: FontWeight.w500,
   lineHeight: 17,
   iconLine: 28,
   contentGap: 8,
@@ -755,5 +872,96 @@ class _RenderPlaced extends RenderShiftedBox {
     );
     size = constraints.constrain(_rest!.size);
     data.offset = to.topLeft - _rest!.topLeft;
+  }
+}
+
+/// The search role's tab (`.lab-tab-search-button`): a 54pt circle in the bubble's 4pt inset, the
+/// magnifying glass in the ink; selected, the bar's quiet pill under accent ink.
+class _SearchButton extends StatefulWidget {
+  const _SearchButton({
+    required this.label,
+    required this.selected,
+    required this.pill,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final bool selected;
+  final Color pill;
+  final VoidCallback onTap;
+  final Widget? icon;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
+      ..add(ColorProperty('pill', pill))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap));
+  }
+
+  @override
+  State<_SearchButton> createState() => _SearchButtonState();
+}
+
+class _SearchButtonState extends State<_SearchButton> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ThemeProvider.of(context).colors;
+    final reduced = reducedMotionOf(context);
+    final dark = ThemeProvider.of(context).brightness == Brightness.dark;
+    final ink = widget.selected ? tabInk(c, dark: dark) : c.ink;
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      label: widget.label,
+      onTap: widget.onTap,
+      excludeSemantics: true,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: LayoutBuilder(
+            builder: (context, constraints) => FocusRing(
+              visible: _focused,
+              radius: constraints.biggest.shortestSide / 2,
+              child: AnimatedContainer(
+                duration: reduced
+                    ? Duration.zero
+                    : const Duration(milliseconds: 140),
+                curve: MotionTokens.ease,
+                decoration: ShapeDecoration(
+                  shape: const CircleBorder(),
+                  color: widget.selected
+                      ? widget.pill
+                      : widget.pill.withValues(alpha: 0),
+                ),
+                alignment: Alignment.center,
+                child: IconTheme(
+                  data: IconThemeData(color: ink, size: 22),
+                  child:
+                      widget.icon ??
+                      LucideSearch(color: ink, size: 22, strokeWidth: 2.25),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

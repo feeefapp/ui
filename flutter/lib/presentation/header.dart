@@ -9,9 +9,9 @@ import '../theme.dart';
 import '../theme/css_text.dart';
 import '../toolbar.dart';
 
-/// The floating header of a presentation surface (Modal, Sheet): a title bubble at the
-/// start, optional [trailing] bubbles and a close bubble at the end, glass in one [GlassScope]
-/// so they merge and share light. The twin of `PresentationHeader` in
+/// The floating header of a presentation surface (Modal, Sheet): the title as plain text at the
+/// start, optional [trailing] bubbles and a close bubble at the end. The bubbles are glass in one
+/// [GlassScope] so they merge and share light; the title is not a control, so it has no glass. The twin of `PresentationHeader` in
 /// `@feeef.dev/ui/presentation`. Put it in a [PresentationBody]'s `top`; it draws nothing when it
 /// has nothing to show.
 class PresentationHeader extends StatelessWidget {
@@ -25,11 +25,11 @@ class PresentationHeader extends StatelessWidget {
     this.closeDisabled = false,
   });
 
-  /// The title, in a glass bubble at the start.
+  /// The title, as plain text at the start (no glass: only controls float in glass).
   final Widget? title;
 
-  /// Custom content at the start instead of the title bubble (a search field, a back button with
-  /// a heading).
+  /// Custom content at the start instead of the title (a search field, a back button with a
+  /// heading).
   final Widget? leading;
 
   /// More bubbles before the close bubble: a Reset, a Done, a view switch.
@@ -85,11 +85,18 @@ class PresentationHeader extends StatelessWidget {
                   leading ??
                   (title == null
                       ? const SizedBox.shrink()
-                      : ToolbarGroup(
-                          label: i18n.t('lab.presentation.title'),
-                          children: [
-                            Flexible(child: PresentationTitle(child: title)),
-                          ],
+                      // Plain text on the scroll edge, like iOS: a title is not a control.
+                      : ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: ThemeProvider.of(context)
+                                .sizes
+                                .toolbarItem,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            widthFactor: 1,
+                            child: PresentationTitle(child: title),
+                          ),
                         )),
             ),
           ),
@@ -106,27 +113,28 @@ class PresentationHeader extends StatelessWidget {
   }
 }
 
-/// `.lab-presentation-title`: a header title, 15/20 semibold, one line, 10px inline padding.
+/// `.lab-presentation-title`: a header title, 17/22 semibold (iOS headline), one line, 6px inline
+/// padding.
 class PresentationTitle extends StatelessWidget {
   const PresentationTitle({super.key, required this.child});
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 10),
+    padding: const EdgeInsets.symmetric(horizontal: 6),
     child: DefaultTextStyle.merge(
       style: const TextStyle(
-        fontSize: 15,
-        height: 20 / 15,
+        fontSize: 17,
+        height: 22 / 17,
         leadingDistribution: TextLeadingDistribution.even,
         fontWeight: FontWeight.w600,
-        letterSpacing: 15 * -0.01,
+        letterSpacing: 17 * -0.01,
       ),
       maxLines: 1,
       softWrap: false,
       overflow: TextOverflow.ellipsis,
       child: CssBaseline(
-        lineHeight: 20,
+        lineHeight: 22,
         child: Semantics(header: true, child: child),
       ),
     ),

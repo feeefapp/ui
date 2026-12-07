@@ -199,12 +199,16 @@ class GlassScope extends StatelessWidget {
       );
   }
 
-  @override
-  Widget build(BuildContext context) =>
+  /// Whether [context] already sits inside a glass container (a dock, a toolbar row): kit controls
+  /// join its glass there and stay opaque in content. The twin of the web kit's `GlassContext`.
+  static bool encloses(BuildContext context) =>
       context
-              .dependOnInheritedWidgetOfExactType<_GlassRegistryScope>()
-              ?.registry !=
-          null
+          .dependOnInheritedWidgetOfExactType<_GlassRegistryScope>()
+          ?.registry !=
+      null;
+
+  @override
+  Widget build(BuildContext context) => encloses(context)
       ? child
       : GlassContainer(
           spacing: spacing,
@@ -357,16 +361,19 @@ class GlassMemberRegistry {
 }
 
 /// Marks [child] as answering a press with glass of its own (a segmented control's lens): a press
-/// that starts on it doesn't swell, stretch or glow the bubble around it. The twin of the web kit's
-/// `data-glass-own-press`.
+/// that starts on it doesn't swell, stretch or glow the bubble around it, unless [swell] (a tab
+/// bar's track: iOS swells the bar while a tab is held, with no glow or stretch, the lens being the
+/// feedback). The twin of the web kit's `data-glass-own-press` (`"swell"`).
 class GlassOwnPress extends StatelessWidget {
   const GlassOwnPress({
     super.key,
     required this.child,
     this.behavior = HitTestBehavior.deferToChild,
+    this.swell = false,
   });
   final HitTestBehavior behavior;
   final Widget child;
+  final bool swell;
 
   @override
   Widget build(BuildContext context) {
@@ -375,7 +382,10 @@ class GlassOwnPress extends StatelessWidget {
     // Pointer listeners run before the container's global route, so the claim lands first.
     return Listener(
       behavior: behavior,
-      onPointerDown: (event) => registry._scene._ownPress.add(event.pointer),
+      onPointerDown: (event) =>
+          (swell ? registry._scene._swellPress : registry._scene._ownPress).add(
+            event.pointer,
+          ),
       child: child,
     );
   }
@@ -939,7 +949,8 @@ class _GlassBackdropsState extends State<_GlassBackdrops> {
             ? glassBackdropMatrix(material.materialFor(side))
             : GlassRefraction.identityColour,
         face: face,
-        glintStrength: material.highlight,
+        // Regular glass in dark appearance has no glint, only its even rim (LENS-MEASURED.md §7).
+        glintStrength: face != null && material.dark ? 0 : material.highlight,
         glintWidth: material.highlightWidth,
         edge: face == null ? material.edgeFor(side) : (k1: 0, k3: 0),
         light: scene.lightFor(path.bounds),
@@ -985,8 +996,10 @@ class _HairlinePaths {
         : Path.combine(PathOperation.intersect, band, Path()..addRect(clip));
     ring = cut(bandPath(bands.ring));
     sliver = cut(bandPath(bands.sliver));
+    rim = [for (final band in bands.rim) cut(bandPath(band))];
   }
   late final Path ring, sliver;
+  late final List<Path> rim;
 }
 
 /// The outline of cluster [index], cut to its clip, read while painting: a scroll moves the
@@ -1215,6 +1228,25 @@ class _GlassPainter extends CustomPainter {
               blue: 0,
             ),
         );
+        // Regular glass in dark appearance: iOS's even white rim inside the outline
+        // ([glassDarkRim], the web's GLASS_DARK_RIM).
+        final rim = material.shaderFace && material.dark
+            ? math.min(1.0, 2 * material.tint)
+            : 0.0;
+        if (rim > 0) {
+          for (final (k, band) in bands.rim.indexed) {
+            canvas.drawPath(
+              band,
+              Paint()
+                ..color = Color.from(
+                  alpha: rim * glassDarkRim.alpha[k],
+                  red: 1,
+                  green: 1,
+                  blue: 1,
+                ),
+            );
+          }
+        }
       }
     }
     if (!(hairline && material.shaderFace) ||
@@ -1275,7 +1307,41 @@ class _GlassPainter extends CustomPainter {
       }
     }
     final glow = scene.glow;
-    if (glow != null && glow.opacity.get() > 0.01 && material.rim) {
+    final held = glow?.held == null ? null : scene._shapes[glow!.held];
+    if (glow != null &&
+        held != null &&
+        glow.opacity.get() > 0.01 &&
+        material.rim) {
+      // A held tab bar's light over its own bubble: a uniform lift and a halo round the finger.
+      final o = glow.opacity.get();
+      final stops = heldGlowStops();
+      canvas.save();
+      canvas.clipPath(shapePath(held.visual()));
+      canvas.drawPaint(
+        Paint()
+          ..color = Color.from(
+            alpha: glassHeldGlow.lift * o,
+            red: 1,
+            green: 1,
+            blue: 1,
+          ),
+      );
+      canvas.drawCircle(
+        glow.at,
+        heldGlowRadius,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            glow.at,
+            heldGlowRadius,
+            [
+              for (final (_, a) in stops)
+                Color.from(alpha: a * o, red: 1, green: 1, blue: 1),
+            ],
+            [for (final (t, _) in stops) t],
+          ),
+      );
+      canvas.restore();
+    } else if (glow != null && glow.opacity.get() > 0.01 && material.rim) {
       // Light from under the finger, spilling onto every bubble it reaches (clusters never
       // overlap, so each takes its share of the one gradient).
       final radius = math.max(1.0, glow.radius.get());
@@ -1452,11 +1518,14 @@ class _Shape {
 }
 
 class _Glow {
-  _Glow(this.at)
-    : radius = MotionValue(glassGlowStart, 0.5),
-      opacity = MotionValue(1, 0.005);
+  _Glow(this.at, {this.held})
+    : radius = MotionValue(held == null ? glassGlowStart : heldGlowRadius, 0.5),
+      opacity = MotionValue(held == null ? 1 : 0, 0.005);
   Offset at;
   final MotionValue radius, opacity;
+
+  /// A held tab bar's light ([glassHeldGlow]) over this bubble only; null: the touch glow.
+  final String? held;
 }
 
 /// The engine behind GlassContainer (`GlassScene` in the web kit): tracks bubbles, springs their
@@ -1526,10 +1595,11 @@ class _GlassScene extends ChangeNotifier {
   Offset? _pointer;
   _Glow? glow;
   final _timers = <Timer>{};
-  ({String id, int pointer, Offset start})? _pressed;
+  ({String id, int pointer, Offset start, bool swellOnly})? _pressed;
 
   /// Pointers that went down on a [GlassOwnPress].
   final _ownPress = <int>{};
+  final _swellPress = <int>{};
 
   /// Scroll views that scrolled since the last measure: bubbles inside them follow exactly.
   final _scrolled = <RenderObject>{};
@@ -2089,10 +2159,25 @@ class _GlassScene extends ChangeNotifier {
     final id = _memberAt(local);
     final shape = id == null ? null : _shapes[id];
     if (id == null || shape == null) return;
-    _pressed = (id: id, pointer: event.pointer, start: event.position);
+    final swellOnly = _swellPress.contains(event.pointer);
+    _pressed = (
+      id: id,
+      pointer: event.pointer,
+      start: event.position,
+      swellOnly: swellOnly,
+    );
     // Large surfaces (docks, panels) glow but don't swell.
     if (shape.height.get() <= 64) {
       shape.press.animateTo(glassPressScale, spring: _spring);
+    }
+    if (swellOnly) {
+      // The bar lights up under the held tab (glassHeldGlow), with no stretch.
+      final g = _Glow(local, held: id);
+      glow = g;
+      g.opacity.subscribe((_) => _changed());
+      g.opacity.animateTo(1, spring: Springs.snappy);
+      _changed();
+      return;
     }
     final g = _Glow(local);
     glow = g;
@@ -2110,6 +2195,11 @@ class _GlassScene extends ChangeNotifier {
     if (pressed == null || event.pointer != pressed.pointer) return;
     final shape = _shapes[pressed.id];
     if (shape == null) return;
+    glow?.at = host.globalToLocal(event.position);
+    if (pressed.swellOnly) {
+      _changed();
+      return;
+    }
     final d = event.position - pressed.start;
     final stretch = glassStretch(d.dx, d.dy);
     shape.stretchX.set(stretch.x);
@@ -2120,6 +2210,7 @@ class _GlassScene extends ChangeNotifier {
 
   void pressEnd(PointerEvent event) {
     _ownPress.remove(event.pointer);
+    _swellPress.remove(event.pointer);
     final pressed = _pressed;
     if (pressed == null || event.pointer != pressed.pointer) return;
     _pressed = null;

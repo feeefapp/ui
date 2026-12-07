@@ -58,9 +58,15 @@ html[data-lab-theme] .lab-temporal-dialog-presets.lab-toolbar-group {
   flex: none;
   scroll-snap-align: start;
 }
+.lab-temporal-dialog-title {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--lab-toolbar-item);
+}
 .lab-temporal-dialog-title .lab-presentation-title {
   margin: 0;
-  padding-inline: 12px;
+  padding-inline: 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

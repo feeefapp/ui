@@ -7,3 +7,5 @@ parity/dist
 parity/out
 parity/runs
 ui/dist/
+# SF Symbols exported for the light tunnel comparison (Apple-licensed, local only; tools/sf_symbols.swift)
+research/liquid-glass/compare/sf/

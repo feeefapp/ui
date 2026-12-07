@@ -27,7 +27,9 @@ void main() {
     });
   });
 
-  testWidgets('BarChart and stat widgets render in RTL without overflow', (tester) async {
+  testWidgets('BarChart and stat widgets render in RTL without overflow', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ThemeProvider(
         config: const ThemeConfig(),
@@ -42,23 +44,47 @@ void main() {
                   BarChart(
                     labels: [for (var i = 1; i <= 30; i++) '$i/10'],
                     bars: [
-                      BarSeries(label: 'a', values: List.filled(30, 12), color: const Color(0xFF2F7D46)),
-                      BarSeries(label: 'b', values: List.filled(30, 4), color: const Color(0xFFB4322B)),
+                      BarSeries(
+                        label: 'a',
+                        values: List.filled(30, 12),
+                        color: const Color(0xFF2F7D46),
+                      ),
+                      BarSeries(
+                        label: 'b',
+                        values: List.filled(30, 4),
+                        color: const Color(0xFFB4322B),
+                      ),
                     ],
                     lines: [
-                      LineSeries(label: 'prev', values: List.filled(30, 14), color: const Color(0xFF888888), dashed: true),
+                      LineSeries(
+                        label: 'prev',
+                        values: List.filled(30, 14),
+                        color: const Color(0xFF888888),
+                        dashed: true,
+                      ),
                     ],
                   ),
                   const StatTile(
                     label: 'الطلبات',
                     value: '1,284',
-                    delta: DeltaChip(text: '12%', tone: DeltaTone.positive, up: true),
+                    delta: DeltaChip(
+                      text: '12%',
+                      tone: DeltaTone.positive,
+                      up: true,
+                    ),
                     chart: SegmentMeter(decided: 0.6, pending: 0.4),
                     footer: 'مقابل 1,140',
                   ),
-                  const RankedRow(label: 'الجزائر', value: '113', fraction: 1, rate: '81%'),
+                  const RankedRow(
+                    label: 'الجزائر',
+                    value: '113',
+                    fraction: 1,
+                    rate: '81%',
+                  ),
                   const Sparkline(values: [1, 3, 2, 5]),
-                  const ChartLegend(items: [('سُلّمت', Color(0xFF2F7D46), false)]),
+                  const ChartLegend(
+                    items: [('سُلّمت', Color(0xFF2F7D46), false)],
+                  ),
                 ],
               ),
             ),
@@ -69,54 +95,79 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ProportionBar reports the tapped part; FadedRule and frameless tiles lay out', (
-    tester,
-  ) async {
-    int? tapped;
-    await tester.pumpWidget(
-      ThemeProvider(
-        config: const ThemeConfig(),
-        brightness: Brightness.light,
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Center(
-            child: SizedBox(
-              width: 300,
-              child: Column(
-                children: [
-                  ProportionBar(
-                    parts: const [
-                      ProportionPart(label: 'open', value: 30, color: Color(0xFF777777)),
-                      ProportionPart(label: 'none', value: 0, color: Color(0xFF999999)),
-                      ProportionPart(label: 'done', value: 70, color: Color(0xFF2F7D46)),
-                    ],
-                    onTap: (i) => tapped = i,
-                  ),
-                  const IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: StatTile(label: 'a', value: '1', framed: false)),
-                        FadedRule(inset: 8),
-                        Expanded(child: StatTile(label: 'b', value: '2', framed: false)),
+  testWidgets(
+    'ProportionBar reports the tapped part; FadedRule and frameless tiles lay out',
+    (tester) async {
+      int? tapped;
+      await tester.pumpWidget(
+        ThemeProvider(
+          config: const ThemeConfig(),
+          brightness: Brightness.light,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Center(
+              child: SizedBox(
+                width: 300,
+                child: Column(
+                  children: [
+                    ProportionBar(
+                      parts: const [
+                        ProportionPart(
+                          label: 'open',
+                          value: 30,
+                          color: Color(0xFF777777),
+                        ),
+                        ProportionPart(
+                          label: 'none',
+                          value: 0,
+                          color: Color(0xFF999999),
+                        ),
+                        ProportionPart(
+                          label: 'done',
+                          value: 70,
+                          color: Color(0xFF2F7D46),
+                        ),
                       ],
+                      onTap: (i) => tapped = i,
                     ),
-                  ),
-                  const FadedRule(axis: Axis.horizontal),
-                  const ProportionBar(parts: []),
-                ],
+                    const IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: StatTile(
+                              label: 'a',
+                              value: '1',
+                              framed: false,
+                            ),
+                          ),
+                          FadedRule(inset: 8),
+                          Expanded(
+                            child: StatTile(
+                              label: 'b',
+                              value: '2',
+                              framed: false,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const FadedRule(axis: Axis.horizontal),
+                    const ProportionBar(parts: []),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    // RTL: the first part sits at the right end; the empty part is left out.
-    final bar = tester.getRect(find.byType(ProportionBar).first);
-    await tester.tapAt(Offset(bar.right - 10, bar.center.dy));
-    expect(tapped, 0);
-    await tester.tapAt(Offset(bar.left + 10, bar.center.dy));
-    expect(tapped, 2);
-  });
+      );
+      expect(tester.takeException(), isNull);
+      // RTL: the first part sits at the right end; the empty part is left out.
+      final bar = tester.getRect(find.byType(ProportionBar).first);
+      await tester.tapAt(Offset(bar.right - 10, bar.center.dy));
+      expect(tapped, 0);
+      await tester.tapAt(Offset(bar.left + 10, bar.center.dy));
+      expect(tapped, 2);
+    },
+  );
 }

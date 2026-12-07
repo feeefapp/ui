@@ -204,18 +204,18 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'no overflow');
   });
 
-  testWidgets('a regular button tall, the pill inset inside it', (
+  testWidgets('iOS 26: a 32pt capsule, the pill inset inside it', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     final changes = <String>[];
     await tester.pumpWidget(host(_Harness(changes: changes)));
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(SegmentedControl<String>)).height, 36);
+    expect(tester.getSize(find.byType(SegmentedControl<String>)).height, 32);
     final option = find
         .ancestor(of: find.text('List'), matching: find.byType(DecoratedBox))
         .first;
-    expect(tester.getSize(option).height, 32);
+    expect(tester.getSize(option).height, 28);
     debugDefaultTargetPlatformOverride = null;
   });
 

@@ -30,8 +30,7 @@ uniform vec4 uBlendB;
 uniform vec2 uLight;
 uniform vec2 uEdge;
 // 0: container glass (the bezel profile above). 1, 2 or 3: a control lens over the first shape, a
-// pill (segmented control, tab bar; its rest pill is the second shape), a slider thumb or a switch
-// thumb, bent by glass/refraction.dart lensBend eased in by uShift (0 … 1); uBezel and the edge
+// pill (segmented control, tab bar), a slider thumb or a switch thumb, bent by glass/refraction.dart lensBend eased in by uShift (0 … 1); uBezel and the edge
 // terms are unused. The slider thumb also softens its band (lensSoftBlur, lensSoftWeight) and the
 // switch thumb zooms its middle out (lensSwitchZoomX/Y).
 uniform float uLens;
@@ -107,29 +106,26 @@ vec4 unionField(vec2 p) {
   return field;
 }
 
-// The lens bend (px, positive inward) at depth d px: glass/refraction.dart lensBend. The pill's is a
-// dome bevel bounded below by its rest pill (`gap` = how far the lens reaches past it here,
-// `halfMinor` = half its shorter side); the slider thumb's and the switch thumb's lip are iOS 26.2's
-// measured profiles.
-float lensBend(float kind, float d, float gap, float halfMinor) {
-  if (kind < 1.5) {
-    // A dome bevel (lensPillHeight 20, lensPillAmount 60, capped by the shorter side) over a floor
-    // that never shows past the rest pill.
-    float bevel = min(20.0, halfMinor * 0.5);
-    float x = 1.0 - d / max(bevel, 1e-3);
-    float dome = x > 0.0 ? min(60.0, halfMinor) * (1.0 - sqrt(1.0 - x * x)) : 0.0;
-    float g = max(gap, 0.0) + 1.0;
-    float t = 1.0 - d / (2.5 * g);
-    return max(dome, t > 0.0 ? g * t * t : 0.0);
-  }
-  if (kind < 2.5) {
+// The lens bend (px, positive inward) at depth d px: glass/refraction.dart lensBend. The pill's is
+// iOS 26.2's measured lip (the switch's the same at 0.67); the slider thumb's its measured profile.
+float lensBend(float kind, float d) {
+  if (kind > 1.5 && kind < 2.5) {
     if (d <= 1.0) return 7.1;
     float t = 1.0 - (d - 1.0) / 6.5;
     return t > 0.0 ? 7.1 * pow(t, 2.2) : 0.0;
   }
-  if (d < 0.6) return 4.02 * (1.0 - d / 0.6);
-  if (d < 5.0) return -2.881 * min(1.0, (d - 0.6) / (5.0 - 1.0 - 0.6));
-  return -2.881 * exp(-(d - 5.0) / 10.5);
+  float scale = kind > 2.5 ? 0.67 : 1.0;
+  if (d < 0.6) return scale * 6.0 * (1.0 - d / 0.6);
+  if (d < 5.0) return -scale * 4.3 * min(1.0, (d - 0.6) / (5.0 - 1.0 - 0.6));
+  return -scale * 4.3 * exp(-(d - 5.0) / 10.5);
+}
+
+// The colour split along the rim at depth d px of a lens whose shorter side is `minor` px:
+// glass/refraction.dart lensSplit.
+float lensSplit(float d, float minor) {
+  float f = minor / 43.3;
+  float x = d / (4.0 * f);
+  return 1.9 * f * exp(-x * x);
 }
 
 vec4 sampleAt(vec2 frag) {
@@ -160,15 +156,14 @@ vec4 blurredAt(vec2 frag, float sigma) {
   return sum / total;
 }
 
-// A control lens: the bend along the outline's normal (the switch's leaning away from the centre,
-// its middle zoomed out; a pill's bounded by its rest pill in uRect1 / uRadiusA.y), every colour by
-// the same shift. The slider thumb's band mixes in the backdrop blurred, then bent (blurring after
-// the bend would soften nothing: the band magnifies). No colour change: the lens's material is
-// painted over it.
+// A control lens: the bend along the outline's normal (a pill's and the switch's leaning away from
+// the centre, the switch's middle zoomed out). A pill or switch splits red and blue along its rim
+// (lensSplit) as a continuous spectrum (five samples along the rim), a soft rainbow. The
+// slider thumb's band mixes in the backdrop blurred, then bent (blurring after the bend would soften
+// nothing: the band magnifies). No colour change: the lens's material is painted over it.
 vec4 lens(vec2 frag, vec2 p) {
   float d = boxDistance(p, uRect0, uRadiusA.x);
   if (d >= 0.0 || uShift <= 0.0) return sampleAt(frag);
-  bool pill = uLens < 1.5;
   bool thumb = uLens > 1.5 && uLens < 2.5;
   bool switchThumb = uLens > 2.5;
   vec2 hs = uRect0.zw * 0.5;
@@ -181,20 +176,40 @@ vec4 lens(vec2 frag, vec2 p) {
     boxDistance(p + e.yx, uRect0, uRadiusA.x) - boxDistance(p - e.yx, uRect0, uRadiusA.x)
   );
   float len = length(n);
+  vec2 along = vec2(0.0);
+  float split = 0.0;
+  // A small lens can't bend further than half its shorter side.
+  float limit = min(hs.x, hs.y);
   if (len > 1e-5) {
-    vec2 dir = n / len;
-    if (switchThumb) dir += 1.5 * fromCentre / max(hs, vec2(1e-5));
+    vec2 normal = n / len;
+    vec2 dir = normal;
+    if (!thumb) dir += 1.5 * fromCentre / max(hs, vec2(1e-5));
     float dirLen = length(dir);
     if (dirLen > 1e-5) {
-      // A small lens can't bend further than half its shorter side.
-      float limit = min(hs.x, hs.y);
-      float gap = pill ? boxDistance(p, uRect1, uRadiusA.y) - d : 0.0;
-      float bend = clamp(lensBend(uLens, -d, gap, limit), -limit, limit);
+      float bend = clamp(lensBend(uLens, -d), -limit, limit);
       shift += -dir / dirLen * bend;
+    }
+    if (!thumb) {
+      // The outline's normal turned a quarter: along the top, red samples to the left.
+      along = vec2(normal.y, -normal.x);
+      split = lensSplit(-d, 2.0 * limit);
     }
   }
   vec2 offset = shift * uShift * uDpr;
   vec4 sharp = sampleAt(frag + offset);
+  if (split > 0.01) {
+    // A continuous spectrum, as iOS shows (orange, yellow, cyan between): five samples from the
+    // red end (+split) to the blue end (-split) along the rim, each channel weighting its own end.
+    vec2 s = along * split * uShift * uDpr;
+    vec4 a = sampleAt(frag + offset + s);
+    vec4 b = sampleAt(frag + offset + 0.5 * s);
+    vec4 c = sampleAt(frag + offset - 0.5 * s);
+    vec4 e = sampleAt(frag + offset - s);
+    float red = 0.5 * a.r + 0.35 * b.r + 0.15 * sharp.r;
+    float green = 0.25 * b.g + 0.5 * sharp.g + 0.25 * c.g;
+    float blue = 0.15 * sharp.b + 0.35 * c.b + 0.5 * e.b;
+    return vec4(red, green, blue, sharp.a);
+  }
   // lensSoftWeight: 1 at the rim to 0 at lensThumbSoft (5 px) deep; blur lensSoftBlur (2 px).
   float soft = thumb ? max(0.0, 1.0 + d / 5.0) : 0.0;
   if (soft <= 0.0) return sharp;

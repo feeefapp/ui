@@ -97,6 +97,27 @@ function Overview() {
         </p>
       </Section>
 
+      <Section title="Concentric corners">
+        <p>
+          A shape set close inside another shares its corner’s centre: its radius is the outer
+          radius minus the inset between them. An 18px group with an 8px inset holds 10px rows; a
+          capsule track with a 2px inset holds a capsule thumb. Capsules are always half their
+          height. This is the rule Apple’s Liquid Glass follows for bars, sheets and cards.
+        </p>
+        <Code
+          code={`.group { border-radius: var(--lab-radius-group); padding: var(--inset); }
+.group > .row {
+  /* Concentric with the group, never below a small minimum. */
+  border-radius: max(calc(var(--lab-radius-group) - var(--inset)), calc(4px * var(--lab-corner-scale, 1)));
+}`}
+        />
+        <p>
+          The rule is for shapes near the outer corner. A shape far from it (a field in the middle of a
+          card, a button in a dialog body) keeps its own shape, usually a capsule, instead of an
+          unrelated number. Flutter: subtract the inset from the outer radius the same way.
+        </p>
+      </Section>
+
       <Section title="Radius scale">
         <p>
           The theme config’s <C>radius</C> option sets <C>--lab-radius-scale</C> on <C>{'<html>'}</C>.{' '}
@@ -217,12 +238,13 @@ function Overview() {
             <>Use a radius token, or <C>calc(Npx * var(--lab-corner-scale, 1))</C> for a one-off.</>,
             <>Add <C>corner-shape: superellipse(1.5)</C> next to the radius on surfaces.</>,
             <>Give capsules <C>--lab-capsule-scale</C> and <C>var(--lab-corner-shape-capsule)</C>.</>,
-            'Decrease radii as surfaces nest.',
+            'Decrease radii as surfaces nest: inner radius = outer radius − inset.',
           ]}
           dontItems={[
             <>Write a bare <C>border-radius: 16px</C>; it ignores the app’s radius.</>,
             'Clip a button or field to fake a shape; it cuts off the focus ring.',
             'Scale circles (avatars, radio marks) with the radius scale; use 50%.',
+            'Give a nested shape the same radius as its container, or an unrelated one.',
           ]}
         />
       </Section>
@@ -236,6 +258,6 @@ export default definePage({
   title: 'Shape and corners',
   order: 3,
   summary: 'Radius tokens, the app-wide radius scale and clamped continuous corners.',
-  keywords: ['radius', 'border-radius', 'corner-shape', 'superellipse', 'rounded', 'squircle', 'capsule', 'corner smoothing', 'enableCornerFallback'],
+  keywords: ['radius', 'border-radius', 'corner-shape', 'superellipse', 'rounded', 'squircle', 'capsule', 'concentric', 'nested corners', 'corner smoothing', 'enableCornerFallback'],
   Overview,
 })

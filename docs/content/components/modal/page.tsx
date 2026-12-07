@@ -110,7 +110,7 @@ ${actionsFor(v.actions, v.destructive)
         <Table
           head={['Prop', 'Effect']}
           rows={[
-            [<C>title</C>, 'The title bubble of the floating glass header. trailing adds bubbles after it; the close bubble ends the row unless showClose is false.'],
+            [<C>title</C>, 'The plain-text title at the start of the floating header. trailing adds glass bubbles after it; the close bubble ends the row unless showClose is false.'],
             [<C>dock</C>, 'Floating actions at the bottom, usually a PresentationDock. They never scroll away.'],
             [<C>header</C>, 'Replaces the whole header with your own glass bars (a search field, range ends). label still names the dialog.'],
             [<C>fill</C>, 'Takes the full height (up to 720px) instead of hugging the content: long lists.'],

@@ -377,9 +377,7 @@ class _BlockSurface extends StatelessWidget {
     final active = typing || dragging;
     // animation_level: 1 — 180ms fill/texture tween while typing or dragging.
     return TweenAnimationBuilder<double>(
-      tween: Tween(
-        end: dark ? (active ? 0.11 : 0.07) : (active ? 0.04 : 0.0),
-      ),
+      tween: Tween(end: dark ? (active ? 0.11 : 0.07) : (active ? 0.04 : 0.0)),
       duration: duration,
       curve: MotionTokens.ease,
       builder: (context, tint, child) => TweenAnimationBuilder<double>(

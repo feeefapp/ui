@@ -22,6 +22,7 @@ class ColorTokens with Diagnosticable {
     required this.muted,
     required this.focus,
     required this.primary,
+    required this.seed,
     required this.onPrimary,
     required this.accent,
     required this.success,
@@ -52,6 +53,10 @@ class ColorTokens with Diagnosticable {
 
   /// Set on the neutral tokens glass takes over a contrasting backdrop ([backdrop]).
   final Brightness? backdropTone;
+
+  /// `--lab-seed` (falling back to `--lab-primary`): the custom primary as given, before dark
+  /// appearance whitens it; the palette's primary without one.
+  final Color seed;
 
   /// `--lab-pixel-ink`: the colour of the ambient pixel field.
   final Color pixelInk;
@@ -118,6 +123,7 @@ class ColorTokens with Diagnosticable {
       ('focus', focus),
       ('focusRing', focusRing),
       ('primary', primary),
+      ('seed', seed),
       ('onPrimary', onPrimary),
       ('accent', accent),
       ('success', success),
@@ -159,6 +165,7 @@ class ColorTokens with Diagnosticable {
       muted: hex(dark ? 0xb7c0b4 : 0x5d675a),
       focus: ink,
       primary: primary,
+      seed: seed,
       onPrimary: onPrimary,
       accent: accent,
       success: success,
@@ -284,6 +291,7 @@ class ColorTokens with Diagnosticable {
       muted: hex(muted),
       focus: hex(focus),
       primary: hex(primary),
+      seed: hex(primary),
       onPrimary: hex(onPrimary),
       accent: hex(accent),
       success: hex(success),
@@ -391,6 +399,7 @@ class ColorTokens with Diagnosticable {
       muted: !lab ? muted : tone(0.18, dark ? 0xb0b0b0 : 0x676767),
       focus: dark ? lifted : mixOklab(seed, lab ? 0.55 : 0.7, black(1)),
       primary: shown,
+      seed: seed,
       onPrimary: readableTextOn(shown),
       accent: dark || !lab ? shown : mixOklab(seed, 0.82, white(1)),
       success: success,

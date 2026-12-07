@@ -1563,8 +1563,8 @@ class _NavigationPageState extends State<NavigationPage> {
     if (!widget.hideBar) {
       final heading = DefaultTextStyle.merge(
         style: const TextStyle(
-          fontSize: 15,
-          height: 20 / 15,
+          fontSize: 17,
+          height: 22 / 17,
           leadingDistribution: TextLeadingDistribution.even,
           fontWeight: FontWeight.w600,
         ),
@@ -1572,8 +1572,8 @@ class _NavigationPageState extends State<NavigationPage> {
         softWrap: false,
         overflow: TextOverflow.ellipsis,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: CssBaseline(lineHeight: 20, child: Text(widget.title)),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: CssBaseline(lineHeight: 22, child: Text(widget.title)),
         ),
       );
       header = ScaffoldAppBar(
@@ -1628,22 +1628,23 @@ class _NavigationPageState extends State<NavigationPage> {
         trailing: widget.trailing,
         child: _BarTitle(
           shown: titleShown,
-          child: ToolbarGroup(
-            label: 'Page title',
-            // Hidden titles leave the bar's shared glass but keep their place, as on the web.
-            glassHidden: !titleShown,
-            children: [
-              // A long title ellipsizes beside the back button and actions.
-              Flexible(
-                child: display == TitleDisplay.inline
-                    ? Focus(
-                        focusNode: _titleNode,
-                        skipTraversal: true,
-                        child: Semantics(header: true, child: heading),
-                      )
-                    : ExcludeSemantics(child: heading),
-              ),
-            ],
+          // Plain text in the bar, like iOS: a title is not a control, so it gets no glass. A
+          // long title ellipsizes beside the back button and actions.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: ThemeProvider.of(context).sizes.toolbarItem,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: 1,
+              child: display == TitleDisplay.inline
+                  ? Focus(
+                      focusNode: _titleNode,
+                      skipTraversal: true,
+                      child: Semantics(header: true, child: heading),
+                    )
+                  : ExcludeSemantics(child: heading),
+            ),
           ),
         ),
       );
@@ -1748,12 +1749,13 @@ class _PageBackground extends StatelessWidget {
             animation: controller,
             builder: (context, child) {
               // positions.last: tolerate brief dual-attach (sheet / tab handoff).
-              final position = controller.hasClients &&
-                      controller.positions.isNotEmpty
+              final position =
+                  controller.hasClients && controller.positions.isNotEmpty
                   ? controller.positions.last
                   : null;
-              final offset =
-                  position != null && position.hasPixels ? position.pixels : 0.0;
+              final offset = position != null && position.hasPixels
+                  ? position.pixels
+                  : 0.0;
               return Transform.translate(
                 offset: Offset(0, -offset),
                 child: child,
@@ -1770,8 +1772,7 @@ class _PageBackground extends StatelessWidget {
   }
 }
 
-/// The bar's title bubble: present only while shown (the web kit hides its glass with
-/// `data-glass-hidden`), fading in and rising 6px over 220ms. While hidden it keeps its height so
+/// The bar's title, plain text: present only while shown, fading in and rising 6px over 220ms. While hidden it keeps its height so
 /// the bar's reservation does not jump.
 class _BarTitle extends StatelessWidget {
   const _BarTitle({required this.shown, required this.child});

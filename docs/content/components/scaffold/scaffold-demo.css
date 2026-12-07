@@ -117,38 +117,25 @@ animation_level: 1 — width/height tween, off with reduced motion. */
 .scaffold-demo-chevron[data-open='true'] {
   rotate: 90deg;
 }
-/* Expanded group: muted liquid glass (the kit's glass under a dark veil, 38% dark / 6% light),
-radius 18; its rows inset an even 8px with radius 10 (18 − 8) so the corners nest. */
+/* Expanded group: a flat fill on the glass sidebar (nothing glass sits on glass), radius 18; its
+rows inset an even 8px with radius 10 (18 − 8) so the corners are concentric. */
 .scaffold-demo-group {
   position: relative;
   isolation: isolate;
 }
-.scaffold-demo-group-glass,
 .scaffold-demo-group::after {
+  content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   border-radius: var(--scaffold-demo-group-radius);
   corner-shape: superellipse(1.5);
+  background: color-mix(in srgb, var(--lab-ink) 7%, transparent);
   opacity: 0;
-  /* animation_level: 1 — the glass fades with the group's active state. */
+  /* animation_level: 1 — the fill fades with the group's active state. */
   transition: opacity 200ms var(--lab-ease);
 }
-.scaffold-demo-group-bubble {
-  position: absolute;
-  inset: 0;
-  --lab-glass-radius: var(--scaffold-demo-group-radius);
-}
-/* The veil uses the same corner curve as the glass, so the bright rim never pokes out. */
-.scaffold-demo-group::after {
-  content: '';
-  background: rgb(0 0 0 / 6%);
-}
-[data-lab-theme='dark'] .scaffold-demo-group::after {
-  background: rgb(0 0 0 / 38%);
-}
-.scaffold-demo-group[data-active='true'] > .scaffold-demo-group-glass,
 .scaffold-demo-group[data-active='true']::after {
   opacity: 1;
 }
@@ -159,7 +146,7 @@ radius 18; its rows inset an even 8px with radius 10 (18 − 8) so the corners n
 html[data-lab-theme] .scaffold-demo-group-rows .lab-control.lab-navigation-item[data-variant] {
   border-radius: calc(var(--scaffold-demo-group-radius) - var(--scaffold-demo-group-inset));
 }
-/* Footer: avatar and wallet as matching 44px glass chips in one container. */
+/* Footer: avatar and wallet as matching 44px capsule chips on a flat fill (the sidebar is the glass). */
 .scaffold-demo-account {
   display: flex;
   align-items: center;
@@ -169,8 +156,11 @@ html[data-lab-theme] .scaffold-demo-group-rows .lab-control.lab-navigation-item[
   justify-content: center;
 }
 .scaffold-demo-chip {
-  --lab-glass-radius: 22px;
   --lab-control-height: 42px;
+  padding: 1px;
+  border-radius: 22px;
+  corner-shape: var(--lab-corner-shape-capsule, round);
+  background: color-mix(in srgb, var(--lab-ink) 7%, transparent);
   display: flex;
   align-items: center;
   height: 44px;
@@ -216,7 +206,6 @@ animation_level: 1 — colour fade only. */
 @media (prefers-reduced-motion: reduce) {
   .scaffold-demo-nav-row::before,
   .scaffold-demo-chevron,
-  .scaffold-demo-group-glass,
   .scaffold-demo-group::after,
   .scaffold-demo-side .lab-scroll-viewport {
     transition: none;

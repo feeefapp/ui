@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
-import '../glass/container.dart' show GlassBar, GlassScope;
+import '../glass/container.dart' show GlassScope;
 import '../icons/lucide.dart';
 import '../scaffold.dart' show GlassGroup;
 import '../theme.dart';
@@ -233,7 +233,8 @@ class _NumberFieldState extends State<NumberField>
   late final FocusNode _ownFocus = FocusNode();
   final _inputFocus = FocusNode();
   final _controller = TextEditingController();
-  ({double x, double y, double value, double width, bool moved, double slop})? _drag;
+  ({double x, double y, double value, double width, bool moved, double slop})?
+  _drag;
 
   FocusNode get _focus => widget.focusNode ?? _ownFocus;
   double get _step => widget.step.isFinite && widget.step > 0 ? widget.step : 1;
@@ -464,13 +465,17 @@ class _NumberFieldState extends State<NumberField>
         : null;
     final editing = _editing != null;
     final active = !widget.disabled && !editing;
-    // The field is a glass bubble: the container paints the material, states only tint it.
+    // Glass only in the control layer, like iOS: inside a glass row (a dock, a toolbar) the field is
+    // one of its bubbles and states only tint the glass; in content it is an opaque field like a
+    // TextField beside it, painted by its variant.
+    final onGlass = GlassScope.encloses(context);
     const clear = Color(0x00000000);
-    final fill = _dragging
-        ? mixSrgb(c.ink, 0.10, clear)
-        : ((_hovered || _focusVisible) && active
-              ? mixSrgb(c.ink, 0.06, clear)
-              : clear);
+    final hot = (_hovered || _focusVisible) && active;
+    final fill = onGlass
+        ? (_dragging
+              ? mixSrgb(c.ink, 0.10, clear)
+              : (hot ? mixSrgb(c.ink, 0.06, clear) : clear))
+        : (_dragging ? paint.pressed : (hot ? paint.hover : paint.fill));
     final showSteppers =
         (_hovered || _focusVisible || theme.coarsePointer(context)) &&
         !_dragging;
@@ -600,14 +605,17 @@ class _NumberFieldState extends State<NumberField>
       painter: ControlSurfacePainter(
         dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
         fill: fill,
-        // The glass draws the outline; the edge only marks editing and errors.
+        // On glass the glass draws the outline and the edge only marks editing and errors.
         edge: invalid
             ? c.danger
-            : (editing ? mixSrgb(c.focus, 0.45, transparent) : clear),
+            : (editing
+                  ? mixSrgb(c.focus, 0.45, transparent)
+                  : (onGlass ? clear : paint.edge)),
         // Editing reads as a field: a quiet 1px edge, no thick ring.
         edgeWidth: 1,
         radius: radius,
-        raised: false,
+        raised:
+            !onGlass && widget.variant == ControlVariant.elevated && !editing,
         highlight: c.controlHighlight,
         depth: theme.brightness == Brightness.dark ? 0.18 : 0.08,
         focus: _focusVisible && !editing ? FocusRingStyle.of(context) : null,
@@ -670,12 +678,8 @@ class _NumberFieldState extends State<NumberField>
       ),
     );
 
-    // A glass bubble whose text sits on whatever is behind it: the bars' legibility floor.
-    field = GlassBar(
-      child: GlassScope(
-        child: GlassGroup(radius: radius, child: field),
-      ),
-    );
+    // Inside a glass row the field is one of its bubbles, sharing the row's material.
+    if (onGlass) field = GlassGroup(radius: radius, child: field);
     field = Opacity(opacity: widget.disabled ? 0.5 : 1, child: field);
     field = Semantics(
       slider: bounded && !editing,

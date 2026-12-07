@@ -376,6 +376,11 @@ html[data-lab-theme]
   height: 18px;
   flex-shrink: 0;
 }
+/* A menu button's trailing chevron keeps its 14px (Flutter: LucideChevronDown(size: 14)). */
+html[data-lab-theme] .lab-control[data-variant] > svg.lab-actions-bar__chevron {
+  width: 14px;
+  height: 14px;
+}
 html[data-lab-theme] .lab-control[data-variant] svg.lucide {
   stroke-width: 1.75;
 }

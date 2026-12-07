@@ -299,7 +299,7 @@ const ActionControl = React.forwardRef<
         )
       ) : null}
       {!iconOnly && <span>{action.label}</span>}
-      {action.type === 'group' && !iconOnly && <ChevronDown size={14} aria-hidden="true" />}
+      {action.type === 'group' && !iconOnly && <ChevronDown size={14} className="lab-actions-bar__chevron" aria-hidden="true" />}
     </Button>
   )
 })

@@ -108,10 +108,8 @@ void main() {
         width.toDouble(), height.toDouble(), // filter input size
         0, 0, 1, 0, 1, 1, // origin, DPR, bezel (unused), lens amount, count
         0, 0, width.toDouble(), height.toDouble(),
-        // A pill's rest pill: the lens inset by its lift (12, 8), its corner 8 smaller.
-        12, 8, width - 24.0, height - 16.0,
-        ...List.filled(16, 0.0), // unused rectangles
-        height / 2, height / 2 - 8, ...List.filled(6, 0.0), // a capsule
+        ...List.filled(20, 0.0), // unused rectangles
+        height / 2, ...List.filled(7, 0.0), // a capsule
         ...List.filled(8, 0.0), // blends
         0, -1, 0, 0, // light, no edge terms
         switch (kind) {
@@ -138,22 +136,17 @@ void main() {
       return (x, y) => bytes.getUint8((y * width + x) * 4 + 1) / 2;
     }
 
-    // Halfway down the capsule's left end the depth is x + 0.5 and the bend runs along x; the lens
-    // reaches 12 px past its rest pill there.
+    // Halfway down the capsule's left end the depth is x + 0.5 and the bend runs along x: the
+    // measured lip, inward at the rim, then outward (it shows the backdrop from outside).
     final pill = await render(LensKind.pill);
     for (final x in [0, 4, 10, 20]) {
       expect(
         pill(x, height ~/ 2),
-        closeTo(
-          x + 0.5 + lensBend(LensKind.pill, x + 0.5, gap: 12, halfMinor: 22),
-          1,
-        ),
+        closeTo(x + 0.5 + lensBend(LensKind.pill, x + 0.5), 1.5),
         reason: 'x $x',
       );
     }
-    // Never past the rest pill: even the rim shows what lies inside it.
-    expect(pill(0, height ~/ 2), greaterThan(12));
-    // The flat middle stays put.
+    // The middle barely moves.
     expect(pill(width ~/ 2, height ~/ 2), closeTo(60.5, 1));
     final thumb = await render(LensKind.thumb);
     // Inward at 2.5 px deep: 4 px further in.

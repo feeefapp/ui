@@ -105,11 +105,18 @@ body {
 }
 
 /* App bar contents */
+.docs-app-bar-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--lab-toolbar-item);
+}
 .docs-app-bar-title > span {
   overflow: hidden;
   max-width: 40vw;
-  padding-inline: 10px;
-  font-weight: 600;
+  padding-inline: 6px;
+  font: 600 17px/22px var(--lab-font);
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

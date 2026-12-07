@@ -3,7 +3,8 @@
 import * as React from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '../utils'
-import { GlassBar, GlassScope } from '../glass/container'
+import { GlassScope } from '../glass/container'
+import { GlassContext } from '../glass/context'
 import { useGlassMember } from '../glass/member'
 import { useI18n } from '../i18n'
 import { IconButton } from './button'
@@ -82,6 +83,7 @@ const DRAG_THRESHOLD = { mouse: 3, pen: 3, touch: 6 }
  * A Blender-style number field. Drag anywhere on it to scrub the value (mouse, pen or finger; Shift
  * for precision dragging), click without dragging to type, and use arrows, Page Up/Down, Home/End or
  * Backspace (reset) from the keyboard. Typed values accept `+ - * /`, parentheses and `%`.
+ * In content it is an opaque field; inside a glass row (a dock, a toolbar) it joins the row's glass.
  */
 export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(function NumberField(
   {
@@ -123,6 +125,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
   const [editing, setEditing] = React.useState<string | null>(null)
   const [dragging, setDragging] = React.useState(false)
   const host = React.useRef<HTMLDivElement>(null)
+  const onGlass = React.useContext(GlassContext) != null
   const input = React.useRef<InputElement>(null)
   const validity = React.useRef<HTMLInputElement>(null)
   const feedbackId = `${React.useId()}-feedback`
@@ -276,12 +279,12 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
 
   const description =
     [describedBy, (message || supportingText) && feedbackId].filter(Boolean).join(' ') || undefined
+  // Glass only in the control layer, like iOS: inside a glass row (a dock, a toolbar) the field is
+  // one of its bubbles; in content it is an opaque field like a TextField beside it.
+  const Container = onGlass ? GlassScope : 'div'
   return (
-    // The field is a glass bubble: its own container (or a member of the row's, inside one). Its text
-    // sits on whatever is behind it, so it takes the bars' legibility floor (tint and blur).
-    <GlassBar>
-    <GlassScope
-      cornerShape="round"
+    <Container
+      {...(onGlass ? { cornerShape: 'round' as const } : {})}
       className={cn('lab-number-field-container', containerClassName)}
       data-invalid={message ? '' : undefined}
       onBlur={(event) => {
@@ -408,8 +411,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
           {message || supportingText}
         </span>
       </div>
-    </GlassScope>
-    </GlassBar>
+    </Container>
   )
 })
 

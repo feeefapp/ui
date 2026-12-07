@@ -149,7 +149,7 @@ function Overview() {
 
       <Section title="Header and dock">
         <p>
-          A sheet is made of the same parts as <Link to="/components/modal">Modal</Link>: a floating glass header (<C>title</C>, <C>trailing</C>{' '}
+          A sheet is made of the same parts as <Link to="/components/modal">Modal</Link>: a floating header (a plain-text <C>title</C>, glass <C>trailing</C>{' '}
           bubbles and a close bubble, or your own <C>header</C>), the scrolling body, and a <C>dock</C> of
           actions floating at the bottom. Set <C>{'showClose={false}'}</C> when a visible Done or Cancel
           already closes it.

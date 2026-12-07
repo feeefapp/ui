@@ -1,13 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
-import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Option, Select } from '@feeef.dev/ui/primitives/select'
 import { Slider, SlideSwitch } from '@feeef.dev/ui/primitives/slider'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { Code } from './code'
 import { Stage } from './example'
-import { GlassScope } from '@feeef.dev/ui/glass'
 
 export type Control =
   | {
@@ -69,19 +67,16 @@ export function Playground<C extends Record<string, Control>>({
         >
           <div className="docs-playground-controls-head">
             <strong>Controls</strong>
-            <GlassScope className="docs-glass-row">
-            <ToolbarGroup label="Controls actions">
-              <IconButton
+            {/* A control inside the content card: flat, no glass. */}
+            <IconButton
               variant="text"
-                appearance="toolbar"
+              controlSize="small"
               aria-label="Reset controls"
               title="Reset controls"
               onClick={() => setValues(initial)}
             >
               <RotateCcw size={16} />
             </IconButton>
-            </ToolbarGroup>
-            </GlassScope>
           </div>
           {Object.entries(controls).map(([key, control]) => {
             const label = control.label ?? humanize(key)

@@ -67,6 +67,33 @@ void main() {
 Widget numberHost(Widget child) => host(SizedBox(width: 300, child: child));
 
 void widgetTests() {
+  testWidgets(
+    'in content the field is opaque; in a glass row it joins the glass',
+    (tester) async {
+      Widget field() =>
+          NumberField(label: 'Qty', value: 1, onValueChange: (_) {});
+      await tester.pumpWidget(numberHost(field()));
+      expect(
+        find.byType(GlassContainer),
+        findsNothing,
+        reason: 'no glass in content',
+      );
+      expect(find.byType(GlassGroup), findsNothing);
+
+      await tester.pumpWidget(numberHost(GlassScope(child: field())));
+      expect(
+        find.byType(GlassContainer),
+        findsOneWidget,
+        reason: 'the row\'s glass only',
+      );
+      expect(
+        find.ancestor(of: find.text('1'), matching: find.byType(GlassGroup)),
+        findsOneWidget,
+        reason: 'a member of the row',
+      );
+    },
+  );
+
   testWidgets('dragging scrubs across the range; release commits', (
     tester,
   ) async {
@@ -123,7 +150,10 @@ void widgetTests() {
     await gesture.up();
     await tester.pump();
     expect(value, 50);
-    expect(find.byType(EditableText), findsNothing); // and it does not start typing
+    expect(
+      find.byType(EditableText),
+      findsNothing,
+    ); // and it does not start typing
   });
 
   testWidgets('a click types; an expression commits on Enter', (tester) async {

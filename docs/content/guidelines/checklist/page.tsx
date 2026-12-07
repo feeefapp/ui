@@ -41,6 +41,7 @@ const GROUPS: Group[] = [
       { id: 'actions-verbs', label: 'Buttons say what happens', description: '“Confirm order”, not “Submit”, “OK” or “Yes”.', source: WRITING('buttons', 'Writing') },
       { id: 'actions-destructive', label: 'Destructive actions are red and confirmed', description: 'variant destructive, a dialog that names the object, never the default focus.', source: P('one-primary-action', 2) },
       { id: 'actions-links', label: 'Navigation is a link', description: 'Buttons that open another page use asChild with a router link.', source: CHOOSING('actions', 'Choosing') },
+      { id: 'actions-familiar', label: 'Back goes back, close closes', description: 'The kit’s back and close icons, never the words; swipe-back and Escape work.', source: P('navigation-work-details', 4) },
       { id: 'actions-icons', label: 'Icon-only buttons are rare and named', description: 'A well-known icon and an aria-label; anything people would guess gets text.', source: CHOOSING('actions', 'Choosing') },
       { id: 'actions-groups', label: 'Related tools share one toolbar group', description: 'One glass bubble per purpose, controls inside use appearance="toolbar".', source: P('tools-travel-together', 3) },
       { id: 'actions-overflow', label: 'Rows that can run out of width overflow', description: 'ActionsBar with the main action at the highest priority; nothing wraps or clips in French.', source: CHOOSING('actions', 'Choosing') },
@@ -96,11 +97,23 @@ const GROUPS: Group[] = [
     ],
   },
   {
+    id: 'glass',
+    title: 'Glass',
+    items: [
+      { id: 'glass-controls', label: 'Glass only on controls and navigation', description: 'Bars, docks, the sidebar, menus, popovers; never lists, cards, images or blocks of text.', source: P('content-first', 1) },
+      { id: 'glass-no-stack', label: 'Nothing glass sits on glass', description: 'Rows, chips and panels on the sidebar, a menu or a sheet use flat fills.', source: P('content-first', 1) },
+      { id: 'glass-tint', label: 'One tinted action', description: 'Only the view’s filled action carries the tint; tools stay neutral.', source: P('color-means-something', 6) },
+      { id: 'glass-clear', label: 'Clear glass only over media', description: 'Over photos and video, with a dark dim where the media is bright.', source: { to: '/foundations/materials', label: 'Materials' } },
+      { id: 'glass-concentric', label: 'Nested corners are concentric', description: 'Inner radius = outer radius − inset; capsules are half their height.', source: { to: '/foundations/shape', label: 'Shape' } },
+      { id: 'glass-settings', label: 'Checked with reduced transparency and more contrast', description: 'Alone and together, in dark mode; your colors hold up beside the solid glass.', source: { to: '/foundations/materials', label: 'Materials' } },
+    ],
+  },
+  {
     id: 'motion',
     title: 'Motion',
     items: [
       { id: 'motion-explains', label: 'Every animation explains a change', description: 'Where something came from or went; nothing moves for decoration.', source: P('motion-explains', 7) },
-      { id: 'motion-reduced', label: 'Works with reduced motion', description: 'Transitions become instant; nothing is lost without them.', source: { to: '/foundations/motion', label: 'Motion' } },
+      { id: 'motion-reduced', label: 'Works with reduced motion', description: 'Slides and zooms become fades, springs stop bouncing, nothing blurs in; nothing is lost without them.', source: { to: '/foundations/motion', label: 'Motion' } },
       { id: 'motion-never-blocks', label: 'Nothing waits for an animation', description: 'Input stays live, and numbers people read don’t move.', source: P('motion-explains', 7) },
     ],
   },
@@ -114,6 +127,9 @@ const GROUPS: Group[] = [
       { id: 'a11y-native', label: 'Native elements first', description: 'Buttons are buttons, links are links, no clickable divs.', source: P('everyone-every-language', 9) },
       { id: 'a11y-status', label: 'Status changes are announced', description: 'Saved, generating and errors use a polite live region.', source: CHOOSING('feedback', 'Choosing') },
       { id: 'a11y-zoom', label: 'Readable at 200% zoom and in sunlight', description: 'Nothing overlaps; text and borders stay at token contrast.', source: P('everyone-every-language', 9) },
+      { id: 'a11y-contrast', label: 'Text contrast of at least 4.5:1', description: 'Or 3:1 from 18px or bold, in light, dark and on glass.', source: P('everyone-every-language', 9) },
+      { id: 'a11y-text-size', label: 'Survives the largest text size', description: 'On phones at the largest Dynamic Type or font size, nothing clips or overlaps.', source: { to: '/get-started/accessibility', label: 'Accessibility' } },
+      { id: 'a11y-gestures', label: 'Every gesture has a visible control', description: 'Swipe actions, pull to refresh and drags also exist as buttons or menu items.', source: { to: '/get-started/accessibility', label: 'Accessibility' } },
     ],
   },
   {

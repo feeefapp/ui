@@ -386,14 +386,14 @@ class _OrdersGroup extends StatelessWidget {
       'shipped': c.accent,
       'delivered': c.success,
     };
-    return _SubduedGlass(
+    return _GroupFill(
       active: active,
       radius: _groupRadius,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The header is never the current page; the group's glass is.
+          // The header is never the current page; the group's fill is.
           NavigationItem(
             compact: false,
             label: 'Orders',
@@ -469,29 +469,33 @@ class _CountPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 3),
     constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-    alignment: Alignment.center,
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(10),
     ),
-    child: Text(
-      '$count',
-      style: TextStyle(
-        fontSize: 10,
-        height: 1,
-        fontWeight: FontWeight.w900,
-        color: color.computeLuminance() > 0.5
-            ? const Color(0xff000000)
-            : const Color(0xffffffff),
+    // Sized by its text like the web pill (an aligned Container would fill the whole slot).
+    child: Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Text(
+        '$count',
+        style: TextStyle(
+          fontSize: 10,
+          height: 1,
+          fontWeight: FontWeight.w900,
+          color: color.computeLuminance() > 0.5
+              ? const Color(0xff000000)
+              : const Color(0xffffffff),
+        ),
       ),
     ),
   );
 }
 
-/// Muted liquid glass behind an active group: the kit's glass (blur, rim, refraction) under a
-/// dark veil, so it reads as soft glass rather than a glowing panel. Paints behind [child] only.
-class _SubduedGlass extends StatelessWidget {
-  const _SubduedGlass({
+/// The flat fill behind an active group. The sidebar is already glass and nothing glass sits on
+/// glass, so the group is a quiet tint of the ink on the kit's corner curve. Paints behind [child].
+class _GroupFill extends StatelessWidget {
+  const _GroupFill({
     required this.active,
     required this.radius,
     required this.child,
@@ -503,43 +507,23 @@ class _SubduedGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = ThemeProvider.of(context).brightness == Brightness.dark;
+    final c = ThemeProvider.of(context).colors;
     return Stack(
       children: [
         Positioned.fill(
           child: IgnorePointer(
             child: ExcludeSemantics(
-              // animation_level: 1 — the glass fades in/out with the group's active state.
+              // animation_level: 1 — the fill fades in/out with the group's active state.
               child: AnimatedOpacity(
                 opacity: active ? 1 : 0,
                 duration: reducedMotionOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 200),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    GlassContainer(
-                      light: GlassLightMode.static,
-                      interactive: false,
-                      adaptive: false,
-                      child: GlassMemberBox(
-                        motion: GlassMotion.follow,
-                        radius: radius,
-                        standalone: (child) => child,
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
-                    // The veil that mutes the glass's light, on the kit's own corner curve so
-                    // the bright rim never pokes out.
-                    DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: const Color(
-                          0xff000000,
-                        ).withValues(alpha: dark ? 0.38 : 0.06),
-                        shape: SuperellipseBorder(radius: radius),
-                      ),
-                    ),
-                  ],
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: c.ink.withValues(alpha: 0.07),
+                    shape: SuperellipseBorder(radius: radius),
+                  ),
                 ),
               ),
             ),
@@ -551,8 +535,8 @@ class _SubduedGlass extends StatelessWidget {
   }
 }
 
-/// The sidebar footer: account avatar and wallet balance as two 44px bubbles of one glass
-/// container. The rail keeps only the avatar.
+/// The sidebar footer: account avatar and wallet balance as two 44px capsule chips on a flat fill
+/// (the sidebar is the glass). The rail keeps only the avatar.
 class _AccountRow extends StatelessWidget {
   const _AccountRow({required this.compact});
   final bool compact;
@@ -560,11 +544,16 @@ class _AccountRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ThemeProvider.of(context).colors;
-    // The avatar is bare (no ring of its own): the glass bubble is its chrome.
+    final chip = ShapeDecoration(
+      color: c.ink.withValues(alpha: 0.07),
+      shape: SuperellipseBorder(radius: _chipHeight / 2),
+    );
+    // The avatar is bare (no ring of its own): the chip is its chrome.
     final avatar = SizedBox.square(
       dimension: _chipHeight,
-      child: GlassGroup(
-        radius: _chipHeight / 2,
+      child: Container(
+        padding: const EdgeInsets.all(1),
+        decoration: chip,
         child: ControlOverrides.merge(
           context,
           height: _chipHeight - 2,
@@ -580,8 +569,9 @@ class _AccountRow extends StatelessWidget {
     );
     final wallet = SizedBox(
       height: _chipHeight,
-      child: GlassGroup(
-        radius: _chipHeight / 2,
+      child: Container(
+        padding: const EdgeInsets.all(1),
+        decoration: chip,
         child: ControlOverrides.merge(
           context,
           height: _chipHeight - 2,
@@ -618,13 +608,9 @@ class _AccountRow extends StatelessWidget {
         ),
       ),
     );
-    return GlassContainer(
-      light: GlassLightMode.static,
-      adaptive: false,
-      child: compact
-          ? Center(child: avatar)
-          : Row(children: [avatar, const Spacer(), wallet]),
-    );
+    return compact
+        ? Center(child: avatar)
+        : Row(children: [avatar, const Spacer(), wallet]);
   }
 }
 

@@ -18,6 +18,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@feeef\.dev\/ui\/(provider|scaffold)$/, replacement: `${kit}/$1${ext}` },
+      { find: /^@feeef\.dev\/ui\/containers$/, replacement: `${kit}/containers/${index}` },
       { find: /^@feeef\.dev\/ui\/glass$/, replacement: `${kit}/glass/${index}` },
       { find: /^@feeef\.dev\/ui\/primitives\/(.*)$/, replacement: `${kit}/primitives/$1${ext}` },
     ],
@@ -25,6 +26,6 @@ export default defineConfig({
   build: {
     outDir: process.env.OUT_DIR ?? 'dist',
     emptyOutDir: true,
-    rollupOptions: { input: ['index.html', 'lens.html'].map((page) => fileURLToPath(new URL(page, import.meta.url))) },
+    rollupOptions: { input: ['index.html', 'lens.html', 'tunnel.html'].map((page) => fileURLToPath(new URL(page, import.meta.url))) },
   },
 })

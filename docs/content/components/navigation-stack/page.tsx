@@ -71,7 +71,7 @@ function Overview() {
 
       <Section title="Titles and bars">
         <p>
-          <C>NavigationPage</C> draws a floating glass bar: the back group, the title, and your{' '}
+          <C>NavigationPage</C> draws a floating glass bar: the back group, the title as plain text (not a bubble), and your{' '}
           <C>trailing</C> actions in their own group. The root page uses a large title that scrolls
           under the bar and then appears in it; pushed pages put the title in the bar. Set{' '}
           <C>titleDisplay</C> to choose. <C>bottom</C> floats a dock with the page’s main action.

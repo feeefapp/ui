@@ -31,13 +31,15 @@ PresentationDock _dock() => PresentationDock(
   ],
 );
 
-/// Every glass container on screen: its cluster bounds and whether its glass springs on its own.
+/// Every glass container on screen that holds glass (a header with only a plain title holds
+/// none): its cluster bounds and whether its glass springs on its own.
 List<(List<Rect>, bool)> _glass(WidgetTester tester) => [
   for (final element in find.byType(GlassContainer).evaluate())
-    (
-      [for (final path in GlassContainer.debugPathsOf(element)) path.bounds],
-      GlassContainer.debugMovingOf(element),
-    ),
+    if (GlassContainer.debugPathsOf(element).isNotEmpty)
+      (
+        [for (final path in GlassContainer.debugPathsOf(element)) path.bounds],
+        GlassContainer.debugMovingOf(element),
+      ),
 ];
 
 void main() {
@@ -103,7 +105,6 @@ void main() {
                 isFalse,
                 reason: 'frame $frame: no birth or spring',
               );
-              expect(rects, isNotEmpty);
             }
             // Container pixels: the surface's transform moves the glass, its shapes stay.
             expect(

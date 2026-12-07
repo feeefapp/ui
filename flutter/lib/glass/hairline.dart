@@ -7,12 +7,23 @@ import 'material.dart';
 /// The hairline's two bands outside a cluster's blended outline ([glassHairlineRingWidth] all
 /// round; the slivers where the outline moved [glassHairlineSliverShift] px left or right and
 /// pulled in by [glassHairlineSliverInset] px still reaches past it), each as its outer loop plus
-/// the outline, to fill even-odd. The twin of the web kit's `hairlineBands` (`glass/hairline.ts`).
-({List<List<Offset>> ring, List<List<Offset>> sliver}) hairlineBands(
-  List<GlassShape> shapes,
-  double spacing,
-) {
-  if (shapes.isEmpty) return (ring: [], sliver: []);
+/// the outline, to fill even-odd; and the dark rim's bands inside it ([glassDarkRim]), outermost
+/// first, each its outer and inner loop. The twin of the web kit's `hairlineBands`
+/// (`glass/hairline.ts`).
+typedef HairlineBands = ({
+  List<List<Offset>> ring,
+  List<List<Offset>> sliver,
+  List<List<List<Offset>>> rim,
+});
+
+HairlineBands hairlineBands(List<GlassShape> shapes, double spacing) {
+  if (shapes.isEmpty) {
+    return (
+      ring: [],
+      sliver: [],
+      rim: [for (final _ in glassDarkRim.alpha) []],
+    );
+  }
   return hairlineBandsOfLoops(unionLoops(shapes, spacing, 2), shapes, spacing);
 }
 
@@ -22,7 +33,7 @@ import 'material.dart';
 /// lies between grid vertices) and the normal is the gradient there; without it the points are
 /// taken as exact and the normals come from the polygon itself ([loopNormals]): a lone shape's
 /// outline needs no field walk at all.
-({List<List<Offset>> ring, List<List<Offset>> sliver}) hairlineBandsOfLoops(
+HairlineBands hairlineBandsOfLoops(
   List<List<Offset>> loops,
   List<GlassShape> shapes,
   double spacing, {
@@ -30,13 +41,15 @@ import 'material.dart';
 }) {
   final ring = <List<Offset>>[];
   final sliver = <List<Offset>>[];
-  if (shapes.isEmpty) return (ring: ring, sliver: sliver);
+  final rim = [for (final _ in glassDarkRim.alpha) <List<Offset>>[]];
+  if (shapes.isEmpty) return (ring: ring, sliver: sliver, rim: rim);
   double distance(double x, double y) => unionDistance(x, y, shapes, spacing);
   for (final loop in loops) {
     final outline = <Offset>[];
     final ringOuter = <Offset>[];
     final sliverOuter = <Offset>[];
     final normals = settle ? null : loopNormals(loop);
+    final inward = <Offset>[];
     var reach = 0.0;
     for (var index = 0; index < loop.length; index++) {
       final p = loop[index];
@@ -68,6 +81,7 @@ import 'material.dart';
       final t = math.max(0.0, math.max(right, left));
       reach = math.max(reach, t);
       outline.add(Offset(x, y));
+      inward.add(Offset(-nx, -ny));
       ringOuter.add(
         Offset(
           x + nx * glassHairlineRingWidth,
@@ -82,8 +96,17 @@ import 'material.dart';
     }
     ring.addAll([ringOuter, outline]);
     if (reach > 0.01) sliver.addAll([sliverOuter, outline]);
+    List<Offset> inside(double depth) => [
+      for (final (i, p) in outline.indexed) p + inward[i] * depth,
+    ];
+    for (final (k, band) in rim.indexed) {
+      band.addAll([
+        k == 0 ? outline : inside(k * glassDarkRim.band),
+        inside((k + 1) * glassDarkRim.band),
+      ]);
+    }
   }
-  return (ring: ring, sliver: sliver);
+  return (ring: ring, sliver: sliver, rim: rim);
 }
 
 /// Loops as one even-odd path: the band between each outer loop and the outline.

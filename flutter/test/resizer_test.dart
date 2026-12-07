@@ -127,36 +127,37 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('arrow keys step, Home and End go to the limits, a double tap resets', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(1000, 600));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final semantics = tester.ensureSemantics();
-    final sizes = <double>[];
-    await tester.pumpWidget(app(column(sizes: sizes)));
-    await focusGrip(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
-    expect(sizes.last, 324);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pumpAndSettle();
-    expect(sizes.last, 276);
-    await tester.sendKeyEvent(LogicalKeyboardKey.end);
-    await tester.pumpAndSettle();
-    expect(sizes.last, 400);
-    await tester.sendKeyEvent(LogicalKeyboardKey.home);
-    await tester.pumpAndSettle();
-    expect(sizes.last, 200);
+  testWidgets(
+    'arrow keys step, Home and End go to the limits, a double tap resets',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final semantics = tester.ensureSemantics();
+      final sizes = <double>[];
+      await tester.pumpWidget(app(column(sizes: sizes)));
+      await focusGrip(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(sizes.last, 324);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(sizes.last, 276);
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pumpAndSettle();
+      expect(sizes.last, 400);
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.pumpAndSettle();
+      expect(sizes.last, 200);
 
-    await tester.tap(grip);
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(grip);
-    await tester.pumpAndSettle();
-    expect(sizes.last, 300, reason: 'a double tap brings the default back');
-    semantics.dispose();
-  });
+      await tester.tap(grip);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(grip);
+      await tester.pumpAndSettle();
+      expect(sizes.last, 300, reason: 'a double tap brings the default back');
+      semantics.dispose();
+    },
+  );
 
   testWidgets('a reversed grip flips the arrow keys', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1000, 600));
@@ -171,31 +172,32 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a controlled size follows the parent and screen readers can step it', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(1000, 600));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final semantics = tester.ensureSemantics();
-    final sizes = <double>[];
-    await tester.pumpWidget(app(column(size: 250, sizes: sizes)));
-    expect(tester.getCenter(grip).dx, 250);
-    final node = tester.getSemantics(grip);
-    expect(node.value, '250');
-    expect(node.increasedValue, '274');
-    expect(node.decreasedValue, '226');
-    tester.semantics.performAction(
-      find.semantics.byLabel('Resize the column'),
-      SemanticsAction.increase,
-    );
-    await tester.pumpAndSettle();
-    expect(sizes.last, 274);
+  testWidgets(
+    'a controlled size follows the parent and screen readers can step it',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final semantics = tester.ensureSemantics();
+      final sizes = <double>[];
+      await tester.pumpWidget(app(column(size: 250, sizes: sizes)));
+      expect(tester.getCenter(grip).dx, 250);
+      final node = tester.getSemantics(grip);
+      expect(node.value, '250');
+      expect(node.increasedValue, '274');
+      expect(node.decreasedValue, '226');
+      tester.semantics.performAction(
+        find.semantics.byLabel('Resize the column'),
+        SemanticsAction.increase,
+      );
+      await tester.pumpAndSettle();
+      expect(sizes.last, 274);
 
-    await tester.pumpWidget(app(column(size: 350, sizes: sizes)));
-    await tester.pumpAndSettle();
-    expect(tester.getCenter(grip).dx, 350);
-    semantics.dispose();
-  });
+      await tester.pumpWidget(app(column(size: 350, sizes: sizes)));
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(grip).dx, 350);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('a fixed resizer has no grip to drag or focus', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1000, 600));

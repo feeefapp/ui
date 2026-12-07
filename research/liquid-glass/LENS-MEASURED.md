@@ -182,3 +182,81 @@ with notched ends" and a second outline in our renders):
   - Speed: a lens map computes one quadrant and mirrors it, and a pill (no sub-pixel rim) samples
     1.5 per px: 15 → 1.6 ms for a 121 × 70 tab lens (Node), so easing in and stretching no longer
     drop frames building maps. Like the renderers, nothing splits colour (their default too).
+
+## 7. The light tunnel (2026-12-07)
+
+Like a body shop checking a panel under parallel strip lights: CtlLab (`scene=lens&music=1&pattern=lights`,
+4 pt white bars every 16 pt on #141414) holds and drags the real iOS 26.2 tab bar (four tabs, the
+search role, a bottom accessory) and a segmented Picker, driven by XCUITest (`app/uitest`,
+`tools/lens_gestures.sh`) under `simctl io recordVideo`. The kit's twin page is
+`compare/tunnel.html`, driven by `tools/tunnel_kit.mjs` (puppeteer, 3x). Frames: iPhone 17 Pro, 3x.
+
+**Size.** Segment pill 96.6 × 27.7 → lens 119.7 × 43.3; tab pill 75.5 × 54 → 96 × 74.3, about
+10 pt past the bar on every side. Both fit `side + 2 · (share · side + px)` with x (0.06, 5.8) and
+y (0.09, 5.3): `LENS_PILL_LIFT`. The lens stays a capsule.
+
+**Bend.** Over vertical bars the held segment barely moves horizontally in its middle (~4 %
+minified) and 2.3 pt at its ends 11 pt in; a tab lens shows the bar's own edge 2 pt further out
+8.3 pt in. Along the top band green leans out from the centre by 0.04 × the offset. All fit the
+§2 lip (inward rim, then 4.3 pt outward at 5 pt, `exp(-(d - 5) / 10.5)`, lean 1.5), unscaled
+by the lens size.
+
+**Colour.** The split runs along the rim, not across it: along a held segment's top band red lands
+right of green and blue left (R/B ±1.75 pt at 1 pt in, ±1.25 at 3, ±0.7 at 4, none at 6), flipped
+along the bottom; the middle never splits. ≈ `1.9 · exp(-(d / 4)²)` for the 43 pt segment; the
+74 pt tab lens splits ±2.8 pt at 3.3 pt in, so amount and depth grow with the shorter side
+(`LENS_DISPERSION`, `lensSplit`). iOS's spectrum is continuous (orange, yellow, cyan between), so
+the web kit blurs the bent copy by 1.2 px where it splits (the primaries mix into a rainbow; blurring
+only red and blue left green hard) and the Flutter shader samples five points along the rim.
+
+**Rim (dark).** Over the black page an even 1 pt white ramp, 0.47 → 0.32 → 0.18 from the outline
+in (segment); 0.55 at its peak on the larger tab lens. No glint: top, sides and bottom read alike.
+
+**Bar.** Held, the tab bar swells (62 → 65 tall) and grows toward the search circle until they
+neck together, with no stretch. The kit's interactive-glass press (×1.06) on the bar matches. It
+also lights up, and only it (the accessory, the search circle and the page stay put): glass and
+icons rise 11 levels everywhere, more toward the finger (22 at 58 pt from it, 16 at 88, 13 at 118),
+and the lens over the finger shows that lit glass. Full ~100 ms after the press, gone ~330 ms after
+release; dragging pushes it to ~26, settling at ~15 once the finger stops. The kit's
+`GLASS_HELD_GLOW` (web `glass/press.ts`, Flutter `glassHeldGlow`): a 0.054 white lift plus a halo
+as strong again, flat to 58 pt and fading as exp(-(d - 58) / 31) beyond, clipped to the held
+bubble; the drag boost is not modelled. A held segmented control takes no light.
+
+**Motion.** Tab lens: in over ~165 ms with a ~6 % overshoot, settled by ~0.3 s; out in ~120 ms.
+Segment lens: in over ~245 ms with no overshoot, out in ~105 ms. The kit's lens springs (snappy in,
+snappy out) land within a frame or two of these.
+
+**Labels under the lens.** A tab's icon and label grow (`LENS_LABEL_SCALE`); a segment's label
+keeps its size.
+
+**Rest.** Unselected tabs and segments are drawn in the label colour (white in dark), not grey.
+Bar 21 pt from the sides and bottom on the phone (the kit floats it one shell gap, 8 pt), search
+circle 62 pt, accessory 48 pt as wide as the row, 8 pt above the bar.
+
+**Glass at rest (dark, regular).** Fitted on the 48 pt accessory and the 62 pt bar over the bars:
+- Face: neutral grey, linear, `out = 0.42 · Y + 0.072` (`GLASS_DARK_REGULAR`), no lift curve.
+- Frost: no single Gaussian. A sharp core (σ 0.48 pt, ~20 %) under a wide blur (σ 3.1 px):
+  `LIQUID_FROST`. Flutter's backdrop takes one blur, so it draws the wide part only.
+- Rim: an even white ramp inside the outline, 0.14 / 0.104 / 0.068 per ⅓ pt (`GLASS_DARK_RIM`),
+  no dark hairline outside and no glint.
+- Kit vs native at rest: bar and accessory bodies ≈ 1 level RMS, rims ±1.
+
+**Segmented control.** A 300 × 32 capsule. The track is the tertiary system fill, rgb(118 118 128)
+at 24 % in dark (12 % in light, not measured here). The pill sits 2 pt in, its segments equal
+thirds; in dark it is a flat rgb(235 235 245 / 0.30) with no shadow.
+
+**Tabs.** Four 75.5 pt pills span the 290 pt bar's 282 pt inside: neighbours overlap by 20/3 pt.
+The selected pill is 16 % white in dark. Its ink is about half the glass plus (0, 145, 255),
+mean (42, 185, 255) for #0A84FF; the kit uses the seed lifted by 40 levels (53, 172, 253).
+
+**Type and symbols** (fitted in Chromium against SF Pro):
+- Tab label: Medium 10.
+- Accessory title: Medium 15, tracked +0.15.
+- Segment label: Regular 13.5, tracked −0.35.
+- SF Symbols, as drawn: ~22.7 pt (tabs), 23.4 (search), 16.2 (accessory controls).
+- `compare/tunnel.tsx` masks exported symbols (`tools/sf_symbols.swift`, monochrome).
+- Kit glyphs and labels land within ⅔ pt of native, accessory content exactly.
+
+**Still apart.** Refraction at the bar's round ends and in the search circle is weaker or shifted
+(p95 ~38 levels there). The search rim peaks ~70 against native ~80. A held segment's lens is ~5
+levels brighter. Light appearance is not measured in the tunnel.

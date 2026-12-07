@@ -55,7 +55,7 @@ export function Example({ example, headingLevel = 2 }: { example: DocExample; he
                 <CodeIcon size={18} />
                 {open ? 'Hide code' : 'Show code'}
               </Button>
-              <CopyButton text={shown} label="Copy example code" />
+              <CopyButton text={shown} label="Copy example code" onGlass />
             </ToolbarGroup>
           }
         />

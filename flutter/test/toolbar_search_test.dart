@@ -16,27 +16,26 @@ Widget _host(
   double width = 400,
   bool reduced = false,
   TextDirection direction = TextDirection.ltr,
-}) =>
-    WidgetsApp(
-      color: const Color(0xFF000000),
-      builder: (context, _) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
-        child: Directionality(
-          textDirection: direction,
-          child: FocusScope(
-            autofocus: true,
-            child: ThemeProvider(
-              config: ThemeConfig.defaults,
-              brightness: Brightness.light,
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: SizedBox(width: width, child: child),
-              ),
-            ),
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  builder: (context, _) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+    child: Directionality(
+      textDirection: direction,
+      child: FocusScope(
+        autofocus: true,
+        child: ThemeProvider(
+          config: ThemeConfig.defaults,
+          brightness: Brightness.light,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(width: width, child: child),
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 /// Pumps fixed frames: the morph is a spring.
 Future<void> frames(WidgetTester tester, [int count = 90]) async {
@@ -249,7 +248,9 @@ void main() {
       final search = tester.getRect(capsule());
       final trailing = tester.getRect(find.byKey(const Key('trailing')));
       final filter = tester.getRect(
-        find.byWidgetPredicate((w) => w is IconButton && w.ariaLabel == 'Filter'),
+        find.byWidgetPredicate(
+          (w) => w is IconButton && w.ariaLabel == 'Filter',
+        ),
       );
       // End edge of the row; trailing one gap before it; filters at the start.
       expect(rtl ? search.left : search.right, rtl ? 0 : 400);
@@ -257,7 +258,10 @@ void main() {
         rtl ? trailing.left - search.right : search.left - trailing.right,
         8,
       );
-      expect(rtl ? filter.right : filter.left, greaterThanOrEqualTo(rtl ? 390 : 0));
+      expect(
+        rtl ? filter.right : filter.left,
+        greaterThanOrEqualTo(rtl ? 390 : 0),
+      );
       expect(rtl ? filter.right <= 400 : filter.left < 10, isTrue);
 
       await tester.tap(trigger());

@@ -20,8 +20,11 @@ double resizedSize(double next, double min, double max) =>
 /// What a [Resizer] lays out: the [size] to give the resizable side now (it tracks the pointer
 /// while dragging and springs into bounds on release) and the [grip] to place on the boundary
 /// (about 12 px wide, full height, around a hairline).
-typedef ResizerBuilder =
-    Widget Function(BuildContext context, double size, Widget grip);
+typedef ResizerBuilder = Widget Function(
+  BuildContext context,
+  double size,
+  Widget grip,
+);
 
 /// One side of a layout the person can resize: a divider that is dragged, moved with the arrow
 /// keys (Home and End go to the limits), reset by a double tap, and announced to screen readers as

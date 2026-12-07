@@ -133,6 +133,7 @@ class LucideIcon extends StatelessWidget {
     this.size,
     this.color,
     this.strokeWidth,
+    this.fill = false,
     this.semanticLabel,
   });
 
@@ -142,6 +143,10 @@ class LucideIcon extends StatelessWidget {
 
   /// In view-box units (lucide's default is 2).
   final double? strokeWidth;
+
+  /// Also fills the shapes in the icon colour (lucide-react's `fill="currentColor"`): solid play,
+  /// pause and forward glyphs.
+  final bool fill;
   final String? semanticLabel;
 
   @override
@@ -161,6 +166,7 @@ class LucideIcon extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(FlagProperty('fill', value: fill, ifTrue: 'filled'))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 
@@ -172,7 +178,7 @@ class LucideIcon extends StatelessWidget {
     final stroke = strokeWidth ?? LucideStroke.maybeOf(context) ?? 2;
     final icon = SizedBox.square(
       dimension: side,
-      child: CustomPaint(painter: _LucidePainter(data, ink, stroke)),
+      child: CustomPaint(painter: _LucidePainter(data, ink, stroke, fill)),
     );
     return semanticLabel == null
         ? ExcludeSemantics(child: icon)
@@ -197,16 +203,18 @@ class LucideStroke extends InheritedWidget {
 }
 
 class _LucidePainter extends CustomPainter {
-  _LucidePainter(this.data, this.color, this.strokeWidth);
+  _LucidePainter(this.data, this.color, this.strokeWidth, this.fill);
   final LucideIconData data;
   final Color color;
   final double strokeWidth;
+  final bool fill;
 
   @override
   void paint(Canvas canvas, Size size) {
     final scale = size.width / 24;
     canvas.save();
     canvas.scale(scale);
+    if (fill) canvas.drawPath(data.path, Paint()..color = color);
     canvas.drawPath(
       data.path,
       Paint()
@@ -221,5 +229,8 @@ class _LucidePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LucidePainter old) =>
-      old.data != data || old.color != color || old.strokeWidth != strokeWidth;
+      old.data != data ||
+      old.color != color ||
+      old.strokeWidth != strokeWidth ||
+      old.fill != fill;
 }

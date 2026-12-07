@@ -26,8 +26,6 @@ import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Dock } from '@feeef.dev/ui/dock'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
-import { GlassGroup } from '@feeef.dev/ui/scaffold'
-import { GlassContainer } from '@feeef.dev/ui/glass'
 import '../scaffold-demo.css'
 
 const PAGES = [
@@ -111,15 +109,16 @@ export default function Workspace() {
           </div>
         }
         trailing={
-          // Avatar and wallet: two 44px bubbles of one glass container. The rail keeps the avatar.
-          <GlassContainer light="static" adaptive={false} className="scaffold-demo-account" data-compact={rail}>
-            <GlassGroup className="scaffold-demo-chip scaffold-demo-chip--avatar">
+          // Avatar and wallet: two 44px chips on a flat fill (the sidebar is already glass, and
+          // nothing glass sits on glass). The rail keeps the avatar.
+          <div className="scaffold-demo-account" data-compact={rail}>
+            <div className="scaffold-demo-chip scaffold-demo-chip--avatar">
               <IconButton variant="text" appearance="toolbar" aria-label="Account">
                 <User />
               </IconButton>
-            </GlassGroup>
+            </div>
             {!rail && (
-              <GlassGroup className="scaffold-demo-chip">
+              <div className="scaffold-demo-chip">
                 <Button variant="text" appearance="toolbar" aria-label="Wallet: 12 400 DA" className="scaffold-demo-wallet">
                   <Wallet />
                   <span>
@@ -127,9 +126,9 @@ export default function Workspace() {
                     <strong>12 400 DA</strong>
                   </span>
                 </Button>
-              </GlassGroup>
+              </div>
             )}
-          </GlassContainer>
+          </div>
         }
       >
         <nav ref={navRef} aria-label="Store pages" className="scaffold-demo-nav">
@@ -138,11 +137,8 @@ export default function Workspace() {
               <NavigationItem compact label="Orders" icon={<ShoppingBag />} active={ordersActive} onSelect={() => select('Orders')} />
             </NavRow>
           ) : (
-            // Expanded on the current page, the group sits on muted liquid glass.
+            // Expanded on the current page, the group sits on a flat fill: the sidebar is the glass.
             <div className="scaffold-demo-group" data-active={ordersActive}>
-              <GlassContainer light="static" interactive={false} adaptive={false} className="scaffold-demo-group-glass" aria-hidden="true">
-                <GlassGroup glassMotion="follow" className="scaffold-demo-group-bubble" />
-              </GlassContainer>
               <NavigationItem
                 compact={false}
                 label="Orders"

@@ -422,7 +422,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     // Medium = 400px: grabber row (20) + padding (G, 8) above the first row.
-    expect(_sheetTop(tester), closeTo(400 + 8 + 8, 0.5));
+    expect(_sheetTop(tester), closeTo(400 + 8, 0.5));
 
     // A slow drag up past the middle lands on large.
     await tester.timedDrag(
@@ -432,7 +432,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(h.changes, [SheetDetent.large]);
-    expect(_sheetTop(tester), closeTo(10 + 8 + 8, 0.5));
+    expect(_sheetTop(tester), closeTo(10 + 8, 0.5));
 
     // A small slow drag down settles back on large.
     await tester.timedDrag(
@@ -442,7 +442,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(h.changes, [SheetDetent.large]);
-    expect(_sheetTop(tester), closeTo(26, 0.5));
+    expect(_sheetTop(tester), closeTo(18, 0.5));
 
     // A slow drag down to near the middle lands on medium.
     await tester.timedDrag(
@@ -452,7 +452,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(h.changes, [SheetDetent.large, SheetDetent.medium]);
-    expect(_sheetTop(tester), closeTo(416, 0.5));
+    expect(_sheetTop(tester), closeTo(408, 0.5));
 
     // A flick down from medium dismisses.
     await tester.fling(find.text('Row 1'), const Offset(0, 300), 2000);
@@ -488,7 +488,7 @@ void main() {
     await tester.tap(grabber);
     await tester.pumpAndSettle();
     expect(h.changes, [SheetDetent.large]);
-    expect(_sheetTop(tester), closeTo(26, 0.5));
+    expect(_sheetTop(tester), closeTo(18, 0.5));
     // Cycling wraps around to the lowest detent.
     await tester.tap(grabber);
     await tester.pumpAndSettle();
@@ -515,11 +515,11 @@ void main() {
 
     // A small pull below medium springs back.
     await wheel(-40);
-    expect(_sheetTop(tester), closeTo(416 + 20, 0.5), reason: 'half speed');
+    expect(_sheetTop(tester), closeTo(408 + 20, 0.5), reason: 'half speed');
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
     expect(h.open, isTrue);
-    expect(_sheetTop(tester), closeTo(416, 0.5));
+    expect(_sheetTop(tester), closeTo(408, 0.5));
     // A longer one closes it.
     for (var i = 0; i < 4; i++) {
       await wheel(-40);

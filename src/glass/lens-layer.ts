@@ -1,6 +1,6 @@
 import type { GlassShape } from './geometry'
 import { lensMaterial } from './material'
-import { LENS_SOFT, lensDisplacementMap, rgbaBmpDataUrl, supportsRefraction, type LensKind } from './refraction'
+import { LENS_DISPERSION, LENS_SOFT, lensDisplacementMap, rgbaBmpDataUrl, supportsRefraction, type LensKind } from './refraction'
 
 /**
  * The real glass of a control's lens: the moving part of a slider, a switch, a segmented control or
@@ -43,14 +43,16 @@ export function lensBends() {
 }
 
 /** Lens maps by quantised geometry, shared by every lens (a drag revisits the same widths). */
-const MAPS_KEPT = 64
+const MAPS_KEPT = 192
 const maps = new Map<string, { scale: number; href: string }>()
-function lensMap(width: number, height: number, radius: number, kind: LensKind, lift: { x: number; y: number }) {
-  const key = `${width}|${height}|${radius}|${kind}|${lift.x}|${lift.y}`
+function lensMap(width: number, height: number, radius: number, kind: LensKind, split: -1 | 0 | 1 = 0) {
+  // A thumb doesn't split: its colours share one map.
+  if (kind === 'thumb') split = 0
+  const key = `${width}|${height}|${radius}|${kind}|${split}`
   let map = maps.get(key)
   if (map) maps.delete(key)
   else {
-    const pixels = lensDisplacementMap({ x: 0, y: 0, width, height, radius }, kind, lift)
+    const pixels = lensDisplacementMap({ x: 0, y: 0, width, height, radius }, kind, split)
     map = { scale: pixels.scale, href: rgbaBmpDataUrl(pixels.width, pixels.height, pixels.data) }
   }
   maps.set(key, map)
@@ -113,11 +115,10 @@ export class GlassLensLayer {
 
   /**
    * Shows the lens at `lens` (0 rest … 1 glass). `shape` is the lens's box in its own pixels (only
-   * its size and radius count; owners place the element) unless the layer measures itself. A pill
-   * passes `lift`, how far it reaches past its rest pill on each side: its bend follows that gap
-   * (so it already eases in with the lift), a thumb's is scaled by `lens`.
+   * its size and radius count; owners place the element) unless the layer measures itself. The
+   * bend eases in with `lens`.
    */
-  update(lens: number, shape?: GlassShape, lift?: { x: number; y: number }) {
+  update(lens: number, shape?: GlassShape) {
     this.last = lens
     const el = this.el
     const t = Number.isFinite(lens) ? Math.max(0, Math.min(1, lens)) : 0
@@ -158,7 +159,7 @@ export class GlassLensLayer {
     setProperty(style, '--lab-lens-glint', material.glint.line.toFixed(4))
     setProperty(style, '--lab-lens-glint-bleed', material.glint.bleed.toFixed(4))
     const radius = Math.min(size.radius, size.width / 2, size.height / 2)
-    const value = mode === 'liquid' && lensBends() ? this.refraction(size.width, size.height, radius, t, lift) : null
+    const value = mode === 'liquid' && lensBends() ? this.refraction(size.width, size.height, radius, t) : null
     if (value) {
       setProperty(style, 'backdrop-filter', value)
       setProperty(style, '-webkit-backdrop-filter', value)
@@ -171,8 +172,8 @@ export class GlassLensLayer {
     }
   }
 
-  /** The SVG backdrop filter: the bend, cut to the shape. */
-  private refraction(width: number, height: number, radius: number, t: number, lift?: { x: number; y: number }) {
+  /** The SVG backdrop filter: the bend per colour channel (red and blue split along the rim, LENS_DISPERSION), cut to the shape. */
+  private refraction(width: number, height: number, radius: number, t: number) {
     if (!filterHost || !filterHost.isConnected) {
       filterHost = node('svg', { 'width': 0, 'height': 0, 'aria-hidden': 'true', 'class': 'lab-lens-filters' }) as SVGSVGElement
       filterHost.style.position = 'absolute'
@@ -182,9 +183,33 @@ export class GlassLensLayer {
     let filter = this.filter
     if (!filter || !filter.isConnected) {
       filter = node('filter', { 'id': this.id, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'x': 0, 'y': 0 }) as SVGFilterElement
+      const bend = (map: string, result: string) => node('feDisplacementMap', { in: 'SourceGraphic', in2: map, xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result })
+      // The bent copy blurred by LENS_DISPERSION.soft where the colours split (the split map's blue):
+      // the three primaries mix into iOS's continuous rainbow (orange, yellow, cyan between).
+      const soften = (input: string, map: string, result: string) => [
+        node('feGaussianBlur', { in: input, stdDeviation: LENS_DISPERSION.soft, edgeMode: 'duplicate', result: `${result}Blur` }),
+        node('feColorMatrix', { in: map, type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: `${result}Band` }),
+        node('feComposite', { in: `${result}Blur`, in2: `${result}Band`, operator: 'in', result: `${result}Soft` }),
+        node('feComposite', { in: `${result}Soft`, in2: input, operator: 'over', result }),
+      ]
+      // One channel of a bent copy, opaque: the three add up to the colour.
+      const channel = (input: string, keep: number, result: string) => {
+        const rows = [0, 1, 2].map((row) => [0, 1, 2, 3, 4].map((column) => Number(row === keep && column === keep)).join(' '))
+        return node('feColorMatrix', { in: input, type: 'matrix', values: [...rows, '0 0 0 1 0'].join('  '), result })
+      }
       filter.append(
         node('feImage', { result: 'map', preserveAspectRatio: 'none', x: 0, y: 0 }),
-        node('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result: 'bent' }),
+        node('feImage', { result: 'mapRed', preserveAspectRatio: 'none', x: 0, y: 0 }),
+        node('feImage', { result: 'mapBlue', preserveAspectRatio: 'none', x: 0, y: 0 }),
+        bend('mapRed', 'red'),
+        bend('map', 'green'),
+        bend('mapBlue', 'blue'),
+        channel('red', 0, 'r'),
+        channel('green', 1, 'g'),
+        channel('blue', 2, 'b'),
+        node('feComposite', { in: 'r', in2: 'g', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'rg' }),
+        node('feComposite', { in: 'rg', in2: 'b', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'bentSharp' }),
+        ...(this.kind === 'thumb' ? [node('feOffset', { in: 'bentSharp', result: 'bent' })] : soften('bentSharp', 'mapRed', 'bent')),
         // A slider thumb softens its edge band: the backdrop blurred, then bent like the rest (its band
         // magnifies, so blurring after the bend would soften nothing), where the map's blue says so.
         ...(this.kind === 'thumb'
@@ -205,19 +230,24 @@ export class GlassLensLayer {
     const grid = (value: number) => Math.max(MAP_GRID, Math.round(value / MAP_GRID) * MAP_GRID)
     const mapWidth = grid(width)
     const mapHeight = grid(height)
-    const pill = this.kind === 'pill'
-    // Quantised like the map's size: a moving lens reuses its neighbours' maps.
-    const gap = { x: pill ? Math.round(lift?.x ?? 0) : 0, y: pill ? Math.round(lift?.y ?? 0) : 0 }
-    const map = lensMap(mapWidth, mapHeight, Math.round(Math.min(radius * (mapHeight / height), mapWidth / 2, mapHeight / 2)), this.kind, gap)
-    const [image, bend] = Array.from(filter.children)
-    for (const element of [filter, image]) {
+    const mapRadius = Math.round(Math.min(radius * (mapHeight / height), mapWidth / 2, mapHeight / 2))
+    const map = lensMap(mapWidth, mapHeight, mapRadius, this.kind)
+    // Red and blue also shift along the rim, opposite ways (LENS_DISPERSION).
+    const mapRed = lensMap(mapWidth, mapHeight, mapRadius, this.kind, 1)
+    const mapBlue = lensMap(mapWidth, mapHeight, mapRadius, this.kind, -1)
+    const [image, imageRed, imageBlue, red, green, blue] = Array.from(filter.children) as SVGElement[]
+    for (const element of [filter, image, imageRed, imageBlue]) {
       setAttribute(element, 'width', width.toFixed(2))
       setAttribute(element, 'height', height.toFixed(2))
     }
     setAttribute(image, 'href', map.href)
-    // A pill's bend eases in with its lift (in the map); a thumb's scales with the lens.
-    const scale = pill ? map.scale : map.scale * t
-    setAttribute(bend, 'scale', scale.toFixed(2))
+    setAttribute(imageRed, 'href', mapRed.href)
+    setAttribute(imageBlue, 'href', mapBlue.href)
+    // The bend scales with the lens amount: the lens eases it in.
+    const scale = map.scale * t
+    setAttribute(red, 'scale', (mapRed.scale * t).toFixed(2))
+    setAttribute(green, 'scale', scale.toFixed(2))
+    setAttribute(blue, 'scale', (mapBlue.scale * t).toFixed(2))
     const soft = filter.querySelector('[data-lens-soft]')
     if (soft) setAttribute(soft, 'scale', scale.toFixed(2))
     return `url(#${this.id})`

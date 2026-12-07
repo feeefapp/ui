@@ -105,9 +105,9 @@ export function TemporalDialog({
           </GlassScope>
         ) : (
           <GlassScope className="lab-temporal-dialog-bar" dir={dir}>
-            <ToolbarGroup label={t('lab.presentation.title')} className="lab-temporal-dialog-title">
+            <div className="lab-temporal-dialog-title">
               <h2 className="lab-presentation-title">{label}</h2>
-            </ToolbarGroup>
+            </div>
           </GlassScope>
         )
       }

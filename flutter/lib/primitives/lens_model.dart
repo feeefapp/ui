@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Rect;
+import 'dart:ui' show Rect, Size;
 
 import '../glass/press.dart';
 import '../physics/spring.dart';
@@ -15,24 +15,30 @@ import '../physics/spring.dart';
 const double lensThumbScale = 1.54;
 
 /// How far (px) a liquid pill lens (segmented control, tab bar) reaches past its rest pill on the
-/// left and the right: iOS 26.2's 96 × 28 segment pill becomes a 120 × 44 lens (LENS-MEASURED.md
-/// §1).
-const double lensPillLiftX = 12;
+/// left and the right: [share] of the pill's width plus [px]. iOS 26.2's 96.6 × 27.7 segment pill
+/// becomes a 119.7 × 43.3 lens and its 75.5 × 54 tab pill a 96 × 74.3 one (the light tunnel,
+/// LENS-MEASURED.md §7). The web kit's `LENS_PILL_LIFT.x`.
+const ({double share, double px}) lensPillLiftX = (share: 0.06, px: 5.8);
 
 /// How far (px) a liquid pill lens reaches past its rest pill above and below (its corners grow
-/// by the same): a 54 px tab pill becomes a ~72 px lens that sticks out of its bar.
-const double lensPillLiftY = 8;
+/// by the same): [share] of the pill's height plus [px]. The web kit's `LENS_PILL_LIFT.y`.
+const ({double share, double px}) lensPillLiftY = (share: 0.09, px: 5.3);
 
-/// How much the selected option (a tab's icon and label, a segment's label) grows under the lens,
-/// like iOS 26.2's tab item (26.7 → 32 pt wide, LENS-MEASURED.md §4): the selection reads as one
-/// switch-thumb lens over every track. The backdrop itself never grows. The web kit's
-/// `LENS_LABEL_SCALE`.
+/// The lift (px, each side) of a [size] pill at full lens. The web kit's `lensPillLift`.
+({double x, double y}) lensPillLift(Size size) => (
+  x: lensPillLiftX.share * size.width + lensPillLiftX.px,
+  y: lensPillLiftY.share * size.height + lensPillLiftY.px,
+);
+
+/// How much a tab (its icon and label) grows under the lens, like iOS 26.2's tab item (26.7 → 32 pt
+/// wide, LENS-MEASURED.md §4). A segment's label keeps its size under the lens (iOS 26.3, the light
+/// tunnel, §7). The backdrop itself never grows. The web kit's `LENS_LABEL_SCALE`.
 const double lensLabelScale = 1.2;
 
 /// The glass a pill [rect] at rest (corner [radius]) turns into at [lens] (0 rest … 1 glass): a
 /// lens that bends what is behind it ([lifts]: liquid glass where refraction runs) lifts out by
-/// [lensPillLiftX] / [lensPillLiftY] (corners grow with it), its convex rim filling the overhang with
-/// what lies inside the rest pill; one that can't bend keeps the pill's own box, so it never shows
+/// [lensPillLift] (corners grow with it), out past the track as iOS's, its rim showing what lies
+/// just beyond it; one that can't bend keeps the pill's own box, so it never shows
 /// the track's edge or what is past it. The twin of the web kit's `lensPillShape`.
 ({Rect rect, double radius}) lensPillShape(
   Rect rect,
@@ -41,8 +47,9 @@ const double lensLabelScale = 1.2;
   bool lifts,
 ) {
   final t = lifts && lens.isFinite ? lens.clamp(0.0, 1.0) : 0.0;
-  final x = lensPillLiftX * t;
-  final y = lensPillLiftY * t;
+  final lift = lensPillLift(rect.size);
+  final x = lift.x * t;
+  final y = lift.y * t;
   final r = math.min(radius, math.min(rect.width, rect.height) / 2);
   return (
     rect: Rect.fromLTRB(

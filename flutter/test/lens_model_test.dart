@@ -22,19 +22,33 @@ void main() {
     expect(switchSlopMouse, n(c['switchSlopMouse']));
     expect(switchSlopTouch, n(c['switchSlopTouch']));
     expect(contentPressScale, n(c['contentPressScale']));
-    expect(lensPillLiftX, n(c['lensPillLiftX']));
-    expect(lensPillLiftY, n(c['lensPillLiftY']));
+    final liftX = c['lensPillLiftX'] as Map<String, dynamic>;
+    final liftY = c['lensPillLiftY'] as Map<String, dynamic>;
+    expect(lensPillLiftX, (share: n(liftX['share']), px: n(liftX['px'])));
+    expect(lensPillLiftY, (share: n(liftY['share']), px: n(liftY['px'])));
     expect(lensLabelScale, n(c['lensLabelScale']));
   });
   test('lensPillShape lifts a liquid pill from its rest size', () {
-    // iOS 26.2: the 96 × 28 segment pill becomes a 120 × 44 lens, centred.
+    // iOS 26.2: the 96.6 × 27.7 segment pill becomes a 119.7 × 43.3 lens, the 75.5 × 54 tab pill a
+    // 96 × 74.3 one, centred.
+    final segment = lensPillShape(
+      const Rect.fromLTWH(0, 0, 96.6, 27.7),
+      13.85,
+      1,
+      true,
+    );
+    expect(segment.rect.width, closeTo(119.7, 0.6));
+    expect(segment.rect.height, closeTo(43.3, 0.6));
+    expect(segment.radius, closeTo(43.3 / 2, 0.6));
+    final tab = lensPillShape(const Rect.fromLTWH(0, 0, 75.5, 54), 27, 1, true);
+    expect(tab.rect.width, closeTo(96, 0.6));
+    expect(tab.rect.height, closeTo(74.3, 0.6));
     const rest = Rect.fromLTWH(53, 184, 96, 28);
-    final full = lensPillShape(rest, 14, 1, true);
-    expect(full.rect, const Rect.fromLTWH(41, 176, 120, 44));
-    expect(full.radius, 22);
+    final lift = lensPillLift(rest.size);
     final half = lensPillShape(rest, 14, 0.5, true);
-    expect(half.rect, const Rect.fromLTWH(47, 180, 108, 36));
-    expect(half.radius, 18);
+    expect(half.rect.center, rest.center);
+    expect(half.rect.width, closeTo(96 + lift.x, 1e-9));
+    expect(half.rect.height, closeTo(28 + lift.y, 1e-9));
     // A lens that can't bend keeps the pill's own box; corners clamp to the shorter side.
     final plain = lensPillShape(rest, 40, 1, false);
     expect(plain.rect, rest);
@@ -50,9 +64,9 @@ void main() {
     for (final row in fixture['pillBend'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();
       expect(
-        lensBend(LensKind.pill, v[0], gap: v[1], halfMinor: v[2]),
-        closeTo(v[3], 1e-6),
-        reason: 'pill d ${v[0]} gap ${v[1]} half ${v[2]}',
+        lensBend(LensKind.pill, v[0]),
+        closeTo(v[1], 1e-6),
+        reason: 'pill d ${v[0]}',
       );
     }
     for (final (key, kind) in [
@@ -61,21 +75,25 @@ void main() {
     ]) {
       for (final row in fixture[key] as List<dynamic>) {
         final v = (row as List<dynamic>).map(n).toList();
-        expect(lensBend(kind, v[0]), closeTo(v[1], 1e-6), reason: '$key ${v[0]}');
+        expect(
+          lensBend(kind, v[0]),
+          closeTo(v[1], 1e-6),
+          reason: '$key ${v[0]}',
+        );
       }
     }
-    expect(lensBend(LensKind.pill, -1, gap: 8), 0);
+    expect(lensBend(LensKind.pill, -1), 0);
   });
-  test('the pill rim only ever shows what lies inside its rest pill', () {
-    for (final half in [22.0, 35.0, 80.0]) {
-      for (final gap in [0.0, 4.0, 8.0, 12.0]) {
-        for (var d = 0.0; d <= 40; d += 0.25) {
-          final shown =
-              d + lensBend(LensKind.pill, d, gap: gap, halfMinor: half);
-          expect(shown, greaterThanOrEqualTo(gap + lensPillMargin - 1e-9));
-        }
-      }
+  test('lensSplit matches the web kit on every vector', () {
+    for (final row in fixture['split'] as List<dynamic>) {
+      final v = (row as List<dynamic>).map(n).toList();
+      expect(
+        lensSplit(v[0], v[1]),
+        closeTo(v[2], 1e-6),
+        reason: 'split d ${v[0]} minor ${v[1]}',
+      );
     }
+    expect(lensSplit(-1, 43.3), 0);
   });
   test('an option grows by how much of it the pill covers', () {
     for (final row in fixture['coverage'] as List<dynamic>) {
@@ -117,16 +135,18 @@ void main() {
     expect(pill.shade, (top: 0.03, middle: 0.0));
     expect(pill.glint.line, greaterThan(0));
     expect(pill.glint.bleed, lessThan(pill.glint.line));
-    expect(
-      lensMaterial(kind: LensKind.thumb, lens: 1, dark: false).glint,
-      (line: 0.0, bleed: 0.0),
-    );
+    expect(lensMaterial(kind: LensKind.thumb, lens: 1, dark: false).glint, (
+      line: 0.0,
+      bleed: 0.0,
+    ));
     expect(pill.band, (top: 0.27, side: 0.27, bottom: 0.27));
     expect(pill.edge, (top: 0.45, side: 0.45, bottom: 0.45));
     expect(pill.shadow, lensShadowAlpha);
     final pillDark = lensMaterial(kind: LensKind.pill, lens: 1, dark: true);
-    expect(pillDark.band, (top: 0.2, side: 0.2, bottom: 0.2));
-    expect(pillDark.edge, (top: 1.0, side: 1.0, bottom: 1.0));
+    expect(pillDark.band, (top: 0.25, side: 0.25, bottom: 0.25));
+    expect(pillDark.edge, (top: 0.35, side: 0.35, bottom: 0.35));
+    // Dark has an even rim and no glint (the light tunnel, LENS-MEASURED.md §7).
+    expect(pillDark.glint, (line: 0.0, bleed: 0.0));
     final thumb = lensMaterial(kind: LensKind.thumb, lens: 1, dark: false);
     expect(thumb.veil, 0.09);
     expect(thumb.shade, (top: 0.14, middle: 0.04));

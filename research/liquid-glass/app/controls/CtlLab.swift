@@ -248,6 +248,32 @@ struct StripeBackdrop: View {
                          with: .color(Color(hue: Double(i % 12) / 12, saturation: 1, brightness: 0.85)))
                 x += 6; i += 1
             }
+        case "lights":
+            // A body-shop light tunnel: `bar` pt light bars every `period` pt over a dark ground,
+            // along axis x (vertical bars), y (horizontal) or d (45°). Bends and rims show as kinks
+            // and doubled bars, the way a dent shows in the reflection of parallel tubes.
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(hexColor(spec.string("bg", "141414"))))
+            let ink = hexColor(spec.string("ink", "f2f2f2"))
+            let period = spec.number("period", 16), bar = spec.number("bar", 4)
+            switch spec.string("axis", "x") {
+            case "y":
+                var y = 0.0
+                while y < size.height { ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: bar)), with: .color(ink)); y += period }
+            case "d":
+                let span = size.width + size.height
+                var c = -size.height
+                while c < span {
+                    var path = Path()
+                    let w = bar * 2.0.squareRoot()
+                    path.move(to: CGPoint(x: c, y: 0)); path.addLine(to: CGPoint(x: c + w, y: 0))
+                    path.addLine(to: CGPoint(x: c + w + size.height, y: size.height)); path.addLine(to: CGPoint(x: c + size.height, y: size.height))
+                    path.closeSubpath()
+                    ctx.fill(path, with: .color(ink)); c += period * 2.0.squareRoot()
+                }
+            default:
+                var x = 0.0
+                while x < size.width { ctx.fill(Path(CGRect(x: x, y: 0, width: bar, height: size.height)), with: .color(ink)); x += period }
+            }
         default:
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(hexColor(spec.string("bg", "ffffff"))))
             let ink = hexColor(spec.string("ink", "000000"))
@@ -264,6 +290,37 @@ struct LensScene: View {
     @State private var value = 0.5
     @State private var tab = 0
     var body: some View {
+        if spec.string("music", "0") == "1" { music } else { plain }
+    }
+
+    // music=1: Apple Music's bar (4 tabs, the search role, a bottom accessory) over the backdrop.
+    var music: some View {
+        TabView(selection: $tab) {
+            ForEach(0..<4) { i in
+                Tab(["Home", "New", "Radio", "Library"][i], systemImage: ["house.fill", "square.grid.2x2.fill", "dot.radiowaves.left.and.right", "music.note.square.stack.fill"][i], value: i) {
+                    ZStack(alignment: .topLeading) {
+                        StripeBackdrop(spec: spec)
+                        Picker("", selection: $pick) { Text("One").tag(0); Text("Two").tag(1); Text("Three").tag(2) }
+                            .pickerStyle(.segmented).frame(width: 300).report("segmented")
+                            .padding(.leading, 51).padding(.top, 120)
+                    }
+                }
+            }
+            Tab(value: 4, role: .search) { StripeBackdrop(spec: spec) }
+        }
+        .tabViewBottomAccessory {
+            HStack(spacing: 12) {
+                RoundedRectangle(cornerRadius: 6).fill(.pink.gradient).frame(width: 32, height: 32)
+                VStack(alignment: .leading, spacing: 0) { Text("Not Playing").font(.subheadline.weight(.semibold)) }
+                Spacer()
+                Image(systemName: "play.fill"); Image(systemName: "forward.fill")
+            }
+            .padding(.horizontal, 14)
+            .report("accessory")
+        }
+    }
+
+    var plain: some View {
         TabView(selection: $tab) {
             ForEach(0..<4) { i in
                 Tab(["Home", "Inbox", "Products", "Settings"][i], systemImage: ["house", "tray", "cube", "gearshape"][i], value: i) {

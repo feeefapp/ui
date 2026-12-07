@@ -600,7 +600,7 @@ test('hairline: a 0.5 px ring all round, slivers only at the left and right, mer
   assert.equal(merged.ring.length, 2)
   assert.ok(bandPath(merged.ring).startsWith('M') && !bandPath(merged.ring).includes('NaN'))
   assert.equal(bandPath([]), '')
-  assert.deepEqual(hairlineBands([], 8), { ring: [], sliver: [] })
+  assert.deepEqual(hairlineBands([], 8), { ring: [], sliver: [], rim: [[], [], []] })
   // Strengths (iOS 27 Figma kit): light clear 0.2 / 0.184, regular 0.09 / 0.184, dark 0.349.
   assert.deepEqual(glassHairline(0, 'light'), { ring: 0.2, sliver: 0.184 })
   assert.ok(Math.abs(glassHairline(1, 'light').ring - 0.09) < 1e-12)

@@ -25,6 +25,7 @@ keep all three locales in sync.
 
 - Toolbar icon actions use `appearance="toolbar"`, regular sizing and accessible names. Refresh, Filter, Close, Back and selection share the same geometry; no small icon exceptions.
 - Bare `Checkbox` goes directly into `ToolbarGroup`; its shared square footprint equals an icon button. Never compensate for row alignment with a sized wrapper. Labeled choices put the name/count in `label`.
+- Ask for a component, not a look. Name the kit piece (`TabView`, `Dock`, `ToolbarGroup`, `Sheet`, `MenuSurface`); a prompt like "make it glassy" ends in hand-made glass. Never write `backdrop-filter`, `BackdropFilter` or a painted rim when a kit component exists. Glass goes on controls and navigation only, never on content and never on other glass (DESIGN.md principle 1); docs examples follow the same rules.
 - Default to the glass sidebar and an edge-to-edge main viewport. With `glassSidebar={false}`, independent `PanelHost` surfaces should set `contentSurface="none"`.
 - Regressions require shared tests plus browser measurements at desktop/phone, light/dark and RTL. Keep `tests/toolbar-workspace-browser.*` and `DESIGN.md` consistent. Apply consumer fixes across shared and page-specific toolbar entry points, not one screenshot.
 
@@ -136,7 +137,7 @@ that area's top slot and bottom task controls use Dock in the bottom slot.
 Retain ScrollGradientOverlay and ResizeObserver-measured clearance; do not
 restore a separate header row or nest route scroll containers.
 Toolbar bubbles and Scaffold titles fit their content by default; flexible space
-belongs between groups, not inside a stretched title bubble. Filter toolbars use
+belongs between groups, not inside a stretched bubble. Titles are plain text, never glass. Filter toolbars use
 FilterBar with injected query behavior and measured ScrollArea placement.
 Filter pins and query values are independent. Clear preserves a pin with a null
 value; unpin removes the shortcut, not its query. Filter catalogs autofocus search,

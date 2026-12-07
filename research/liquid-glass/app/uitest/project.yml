@@ -1,0 +1,42 @@
+# Drives CtlLab with XCUITest (public API) for held and dragged lenses: xcodegen generate, then
+# tools/lens_gestures.sh records the simulator while the gesture tests run.
+name: CtlLabUI
+options:
+  bundleIdPrefix: org.feeef
+  deploymentTarget:
+    iOS: "26.0"
+targets:
+  CtlLab:
+    type: application
+    platform: iOS
+    sources: [../controls/CtlLab.swift]
+    # CtlLab's own plist, copied (xcodegen rewrites the file at info.path).
+    info:
+      path: CtlLab-Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleURLTypes: [{ CFBundleURLName: org.feeef.ctllab, CFBundleURLSchemes: [ctllab] }]
+        UIFileSharingEnabled: true
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.feeef.ctllab
+      CODE_SIGNING_ALLOWED: NO
+      SWIFT_VERSION: 6.0
+      SWIFT_STRICT_CONCURRENCY: minimal
+  CtlLabGestures:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: CtlLab }]
+    settings:
+      TEST_TARGET_NAME: CtlLab
+      CODE_SIGNING_ALLOWED: NO
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: 6.0
+schemes:
+  CtlLabGestures:
+    build: { targets: { CtlLab: all, CtlLabGestures: [test] } }
+    test: { targets: [CtlLabGestures] }

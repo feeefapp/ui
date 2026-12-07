@@ -545,6 +545,7 @@ class ListRow extends StatefulWidget {
     this.subtitleWrap = false,
     this.leading,
     this.trailing,
+    this.wideTrailing = false,
     this.chevron = false,
     this.selected = false,
     this.onClick,
@@ -571,6 +572,9 @@ class ListRow extends StatefulWidget {
 
   /// Value, badge or control at the end.
   final Widget? trailing;
+
+  /// Lets [trailing] take the width it needs (a table's value columns) instead of at most 45% of the row.
+  final bool wideTrailing;
 
   /// Shows a disclosure chevron: the row opens another page.
   final bool chevron;
@@ -781,7 +785,7 @@ class _ListRowState extends State<ListRow> {
     final reorder = scope?.reorder ?? false;
     final padEnd = reorder ? 52.0 : s.listInset;
     // `max-width: 45%` of the row's content box (inside its inline padding).
-    final trailingCap = width.isFinite
+    final trailingCap = width.isFinite && !widget.wideTrailing
         ? math.max(0.0, width - s.listInset - padEnd) * 0.45
         : double.infinity;
     final interactive = widget.onClick != null && !widget.disabled;
@@ -826,6 +830,8 @@ class _ListRowState extends State<ListRow> {
                 softWrap: false,
                 child: widget.title,
               ),
+              // 2px between title and subtitle (`.lab-list-row-text { gap: 2px }`).
+              if (widget.subtitle != null) const SizedBox(height: 2),
               if (widget.subtitle != null)
                 DefaultTextStyle(
                   // A fresh style resets an ancestor's maxLines when wrapping is requested.

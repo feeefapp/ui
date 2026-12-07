@@ -3,9 +3,10 @@ import 'dart:ui' show Offset, Rect;
 
 /// The tab bar's minimize morph as pure geometry: the twin of
 /// `src/containers/tab-view-minimize.ts`. One progress value runs from 0 (the full bar, the
-/// accessory above it) to 1 (the selected tab as a round bubble at the leading edge, the accessory
-/// filling the rest of the row). Scrolling moves the progress; every frame places the pieces
-/// between the boxes measured at rest.
+/// accessory above it) to 1 (the selected tab as a round bubble at the leading edge, the search
+/// bubble, if any, a round bubble at the trailing edge, the accessory filling the row between
+/// them). Scrolling moves the progress; every frame places the pieces between the boxes measured
+/// at rest.
 
 /// Boxes measured with the bar full, in the chrome's coordinates.
 class MinimizeBoxes {
@@ -16,6 +17,7 @@ class MinimizeBoxes {
     required this.option,
     required this.icon,
     required this.accessory,
+    this.search,
     required this.gap,
     required this.rtl,
   });
@@ -33,6 +35,9 @@ class MinimizeBoxes {
   final Offset icon;
   final Rect? accessory;
 
+  /// The search bubble (a tab with the search role, beside the bar).
+  final Rect? search;
+
   /// Space between the accessory and the bar.
   final double gap;
   final bool rtl;
@@ -43,6 +48,7 @@ class MinimizeFrame {
   const MinimizeFrame({
     required this.bar,
     required this.accessory,
+    this.search,
     required this.trackShift,
     required this.icon,
   });
@@ -51,6 +57,9 @@ class MinimizeFrame {
 
   /// The accessory's left, top and width (its height stays its own): `Rect.fromLTWH(x, y, w, 0)`.
   final Rect? accessory;
+
+  /// The search bubble: it shrinks to a circle as small as the bar's, at the trailing edge.
+  final Rect? search;
 
   /// Moves the tabs so the selected one ends centred in the round bubble.
   final Offset trackShift;
@@ -106,6 +115,19 @@ MinimizeFrame minimizeGeometry(MinimizeBoxes at, double t) {
     _lerp(at.bar.width, round, shrink),
     height,
   );
+  Rect? search;
+  final s = at.search;
+  if (s != null) {
+    final size = _lerp(s.height, round, shrink);
+    search = Rect.fromLTWH(
+      _lerp(s.left, at.rtl ? 0 : at.chrome.width - round, shrink),
+      at.bar.top + (at.bar.height - size) / 2,
+      _lerp(s.width, round, shrink),
+      size,
+    );
+  }
+  // Room the trailing circle keeps once minimized.
+  final trailing = s != null ? round + at.gap : 0.0;
   Rect? accessory;
   final a = at.accessory;
   if (a != null) {
@@ -114,18 +136,24 @@ MinimizeFrame minimizeGeometry(MinimizeBoxes at, double t) {
       at.bar.top + (at.bar.height - a.height) / 2,
       _descend(p),
     );
-    // Its outer edge glides to the chrome's edge; its inner edge never crosses the shrinking bar
-    // once the two share a row, so the accessory makes room as the bar gives it.
+    // Its edges glide to the circles' sides; once it shares their row it never crosses them, so
+    // the accessory makes room as the bar and the search bubble give it.
     final sharesRow = y + a.height > at.bar.top;
     if (at.rtl) {
-      final left = _lerp(a.left, 0, shrink);
+      var left = _lerp(a.left, trailing, shrink);
       var right = _lerp(a.right, at.chrome.width - round - at.gap, shrink);
-      if (sharesRow) right = math.min(right, bar.left - at.gap);
+      if (sharesRow) {
+        right = math.min(right, bar.left - at.gap);
+        if (search != null) left = math.max(left, search.right + at.gap);
+      }
       accessory = Rect.fromLTWH(left, y, math.max(0, right - left), 0);
     } else {
-      final right = _lerp(a.right, at.chrome.width, shrink);
+      var right = _lerp(a.right, at.chrome.width - trailing, shrink);
       var left = _lerp(a.left, round + at.gap, shrink);
-      if (sharesRow) left = math.max(left, bar.right + at.gap);
+      if (sharesRow) {
+        left = math.max(left, bar.right + at.gap);
+        if (search != null) right = math.min(right, search.left - at.gap);
+      }
       accessory = Rect.fromLTWH(left, y, math.max(0, right - left), 0);
     }
   }
@@ -134,6 +162,7 @@ MinimizeFrame minimizeGeometry(MinimizeBoxes at, double t) {
   return MinimizeFrame(
     bar: bar,
     accessory: accessory,
+    search: search,
     trackShift: Offset(
       (round / 2 - optionCentre) * shrink,
       (round / 2 - optionMiddle) * shrink,

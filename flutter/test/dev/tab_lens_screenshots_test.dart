@@ -151,9 +151,9 @@ void main() {
     final loader = FontLoader('IBM Plex Sans Arabic');
     for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
       loader.addFont(
-        File(
-          'fonts/IBMPlexSansArabic-$weight.ttf',
-        ).readAsBytes().then(ByteData.sublistView),
+        File('fonts/IBMPlexSansArabic-$weight.ttf')
+            .readAsBytes()
+            .then(ByteData.sublistView),
       );
     }
     await loader.load();
@@ -196,9 +196,8 @@ void main() {
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,
             );
-            File(
-              '${out.path}/$scheme-$backdrop-$name.png',
-            ).writeAsBytesSync(bytes!.buffer.asUint8List());
+            File('${out.path}/$scheme-$backdrop-$name.png')
+                .writeAsBytesSync(bytes!.buffer.asUint8List());
             image.dispose();
           });
         }
