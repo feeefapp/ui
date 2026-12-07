@@ -1,5 +1,5 @@
-export { ScrollArea } from './scroll-area'
-export type { ScrollAreaProps } from './scroll-area'
+export { ScrollArea, ScrollAreaPrimary, useScrollAreaPrimary } from './scroll-area'
+export type { ScrollAreaProps, ScrollClaim } from './scroll-area'
 export { ScrollGradientOverlay } from './gradient-overlay'
 export type { ScrollGradientOverlayProps } from './gradient-overlay'
 export { revealScrollChild } from './reveal'

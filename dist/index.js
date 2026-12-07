@@ -15,7 +15,7 @@ export { FloatingBoundary, MenuSurface, useFloatingBoundary } from './menu/index
 export { PresentationBody, PresentationDock, PresentationHeader, } from './presentation/index.js';
 export { Panel, PanelHost, PanelStack, usePanelStack } from './containers/panel-host.js';
 export { allocatePanelWidths, pushPanel, replacePanel, closePanel } from './containers/panel-model.js';
-export { RefreshController, ScrollArea, ScrollGradientOverlay, useRefreshController, useShellGap } from './scroll/index.js';
+export { RefreshController, ScrollArea, ScrollAreaPrimary, ScrollGradientOverlay, useRefreshController, useScrollAreaPrimary, useShellGap } from './scroll/index.js';
 export { Dock } from './dock/index.js';
 export { ActionsBar, ActionsWidthProvider } from './actions/index.js';
 export { SegmentedControl } from './ui.js';

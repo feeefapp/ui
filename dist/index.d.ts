@@ -26,8 +26,8 @@ export type { PanelProps, PanelEntry, PanelHostProps, PanelStackState, PanelChan
 export { allocatePanelWidths, pushPanel, replacePanel, closePanel } from './containers/panel-model.js';
 export type { PanelSizing, PanelIdentity, PanelWidth, PanelWidths } from './containers/panel-model.js';
 export type { AlertAction, AlertActionRole, AlertProps, ModalProps, PresentationBodyProps, PresentationChromeProps, PresentationDockProps, PresentationHeaderProps, } from './presentation/index.js';
-export { RefreshController, ScrollArea, ScrollGradientOverlay, useRefreshController, useShellGap } from './scroll/index.js';
-export type { ScrollAreaProps, ScrollGradientOverlayProps } from './scroll/index.js';
+export { RefreshController, ScrollArea, ScrollAreaPrimary, ScrollGradientOverlay, useRefreshController, useScrollAreaPrimary, useShellGap } from './scroll/index.js';
+export type { ScrollAreaProps, ScrollClaim, ScrollGradientOverlayProps } from './scroll/index.js';
 export { Dock } from './dock/index.js';
 export type { DockProps } from './dock/index.js';
 export { ActionsBar, ActionsWidthProvider } from './actions/index.js';

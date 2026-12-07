@@ -6,6 +6,7 @@ import { PresentationHost, usePresented } from '../presentation/host'
 import type { InPlacePresentation } from '../presentation/in-place-host'
 import { PresentationHeader } from '../presentation/header'
 import { PresentationBody } from '../presentation/body'
+import { ScrollAreaPrimary, type ScrollClaim } from '../scroll/scroll-area'
 import type { PresentationChromeProps } from '../presentation/modal'
 import { attachPan, canChildPan } from '../physics/gesture'
 import { MotionValue, motionOf, prefersReducedMotion } from '../physics/motion-value'
@@ -47,6 +48,14 @@ export type SheetProps = PresentationChromeProps & {
   onOpenChange: (open: boolean) => void
   /** Sheet content; it scrolls inside the sheet under the floating header and dock. */
   children: React.ReactNode
+  /**
+   * The content brings its own scroll view (the twin of Flutter's `Sheet.builder`): it fills the
+   * sheet instead of scrolling in the sheet's body, and the outermost scroller in it (a
+   * `ScrollArea`, or an element passed to `useScrollAreaPrimary`) takes the sheet's scroll, so a
+   * drag over it grows the sheet before it scrolls and shrinks it once scrolled back to the top.
+   * A `fit` detent then takes all the room.
+   */
+  ownScroll?: boolean
   /**
    * Heights the sheet rests at, in any order. Default `['large']`. `peek` is just the header (a
    * search field, like Maps), so a sheet with `['peek', 'medium', 'large']` lives on the page.
@@ -218,6 +227,7 @@ function SheetPresentation({
   onOpenChange,
   label,
   children,
+  ownScroll = false,
   detents = DEFAULT_DETENTS,
   detent: controlledDetent,
   defaultDetent,
@@ -256,6 +266,10 @@ function SheetPresentation({
   const column = React.useRef<HTMLDivElement>(null)
   const scrim = React.useRef<HTMLDivElement>(null)
   const viewport = React.useRef<HTMLDivElement>(null)
+  /** [ownScroll]: the scrollers in the content that offered to take the sheet's scroll. */
+  const claims = React.useRef(new Set<HTMLElement>())
+  const ownScrollRef = React.useRef(ownScroll)
+  ownScrollRef.current = ownScroll
   const grabRow = React.useRef<HTMLDivElement>(null)
   const probe = React.useRef<HTMLDivElement>(null)
   const tokens = React.useRef<HTMLDivElement>(null)
@@ -264,6 +278,15 @@ function SheetPresentation({
   /** The body's natural height (content + reserved chrome), reported by PresentationBody. */
   const bodyNatural = React.useRef(0)
   const measureRef = React.useRef<() => void>(() => {})
+  /** [ownScroll]: a scroller in the content offers to take the sheet's scroll (`ScrollAreaPrimary`). */
+  const claimScroll = React.useCallback<ScrollClaim>((scroller) => {
+    claims.current.add(scroller)
+    return () => {
+      claims.current.delete(scroller)
+    }
+  }, [])
+  // `fit` follows whether the content brings its own scroll.
+  React.useLayoutEffect(() => measureRef.current(), [ownScroll])
 
   const wide = !!metrics && metrics.width >= regularBreakpoint
   const presentation: 'sheet' | 'card' | 'dialog' = wide && regular !== 'sheet' && regular !== 'pane' ? regular : 'sheet'
@@ -523,7 +546,8 @@ function SheetPresentation({
         width: box.clientWidth,
         hostHeight: box.clientHeight,
         topInset: 10 + (probe.current?.offsetHeight ?? 0),
-        natural: Math.ceil(grab + bodyNatural.current + gap),
+        // Content with its own scroll has no height of its own: `fit` takes all the room.
+        natural: ownScrollRef.current ? box.clientHeight : Math.ceil(grab + bodyNatural.current + gap),
         peek: Math.ceil(peek),
         inset,
         radius,
@@ -782,9 +806,15 @@ function SheetPresentation({
       if (fling) cancelAnimationFrame(fling)
       fling = 0
     }
-    /** The element that scrolls (the scroll area's viewport, inside its frame with the floats). */
-    const scroller = () =>
-      viewport.current?.querySelector<HTMLElement>(':scope > .lab-scroll-viewport') ?? viewport.current
+    /**
+     * The element that scrolls: the outermost scroller that claimed it ([ownScroll]), else the body's
+     * scroll area viewport (inside its frame with the floats).
+     */
+    const scroller = () => {
+      const claimed = [...claims.current]
+      const outer = claimed.find((el) => el.isConnected && !claimed.some((other) => other !== el && other.contains(el)))
+      return outer ?? viewport.current?.querySelector<HTMLElement>(':scope > .lab-scroll-viewport') ?? viewport.current
+    }
     // The grabber, the floating header and dock, and anything marked as a handle move the sheet.
     const isChrome = (target: Element | null) =>
       !!target && (!scroller()?.contains(target) || !!target.closest('[data-lab-sheet-handle]'))
@@ -1053,6 +1083,7 @@ function SheetPresentation({
       <div
         ref={panel}
         className={cn('lab-sheet', className)}
+        data-own-scroll={ownScroll ? '' : undefined}
         data-presentation={presentation}
         data-mode={mode}
         data-detent={typeof detents[index] === 'string' ? detents[index] : undefined}
@@ -1109,7 +1140,7 @@ function SheetPresentation({
                 measureRef.current()
               }}
             >
-              {children}
+              {ownScroll ? <ScrollAreaPrimary.Provider value={claimScroll}>{children}</ScrollAreaPrimary.Provider> : children}
             </PresentationBody>
           </SheetContext.Provider>
         </div>

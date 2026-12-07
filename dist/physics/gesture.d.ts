@@ -62,7 +62,8 @@ export type PanOptions = {
 export declare function attachPan(element: HTMLElement, options: () => PanOptions): () => void;
 /**
  * True when `target` (or an ancestor up to `boundary`) can still scroll in `direction` along
- * `axis`, or is a control that drags on that axis itself (sliders, number fields, `data-lab-pan`).
+ * `axis`, or is a control that drags on that axis itself: sliders and number fields drag on x;
+ * `data-lab-pan="x"` or `"y"` marks a custom control's axis, and a bare `data-lab-pan` owns both.
  * Pans use it to leave nested scrollers and draggable controls alone.
  */
 export declare function canChildPan(target: Element | null, boundary: Element, axis: PanAxis, direction: 1 | -1): boolean;

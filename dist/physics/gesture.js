@@ -206,12 +206,16 @@ export function attachPan(element, options) {
 }
 /**
  * True when `target` (or an ancestor up to `boundary`) can still scroll in `direction` along
- * `axis`, or is a control that drags on that axis itself (sliders, number fields, `data-lab-pan`).
+ * `axis`, or is a control that drags on that axis itself: sliders and number fields drag on x;
+ * `data-lab-pan="x"` or `"y"` marks a custom control's axis, and a bare `data-lab-pan` owns both.
  * Pans use it to leave nested scrollers and draggable controls alone.
  */
 export function canChildPan(target, boundary, axis, direction) {
     for (let el = target; el && el !== boundary; el = el.parentElement) {
-        if (el.matches('input[type="range"], [data-lab-pan], .lab-slider, .lab-number-field'))
+        if (axis === 'x' && el.matches('input[type="range"], .lab-slider, .lab-number-field'))
+            return true;
+        const pan = el.getAttribute('data-lab-pan');
+        if (pan !== null && (pan === '' || pan === axis))
             return true;
         const style = getComputedStyle(el);
         const overflow = axis === 'x' ? style.overflowX : style.overflowY;

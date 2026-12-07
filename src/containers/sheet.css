@@ -197,3 +197,22 @@ html[data-lab-glass='solid'] .lab-sheet-solid {
     border: 1px solid CanvasText;
   }
 }
+
+/* ownScroll (Flutter's Sheet.builder): the content brings its own scroll view and fills the sheet;
+   the body around it never scrolls. Its outermost scroller takes the sheet's drags (ScrollAreaPrimary). */
+.lab-sheet[data-own-scroll] .lab-presentation-scroll > .lab-scroll-viewport {
+  overflow: hidden;
+}
+.lab-sheet[data-own-scroll] .lab-presentation-scroll > .lab-scroll-viewport > .lab-scroll-content {
+  box-sizing: border-box;
+  block-size: 100%;
+}
+.lab-sheet[data-own-scroll] .lab-presentation-scroll > .lab-scroll-viewport > .lab-scroll-content > .lab-presentation-content {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+.lab-sheet[data-own-scroll] .lab-presentation-content > * {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}

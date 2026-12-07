@@ -68,8 +68,8 @@ export type {
   PresentationHeaderProps,
 } from './presentation'
 
-export { RefreshController, ScrollArea, ScrollGradientOverlay, useRefreshController, useShellGap } from './scroll'
-export type { ScrollAreaProps, ScrollGradientOverlayProps } from './scroll'
+export { RefreshController, ScrollArea, ScrollAreaPrimary, ScrollGradientOverlay, useRefreshController, useScrollAreaPrimary, useShellGap } from './scroll'
+export type { ScrollAreaProps, ScrollClaim, ScrollGradientOverlayProps } from './scroll'
 export { Dock } from './dock'
 export type { DockProps } from './dock'
 export { ActionsBar, ActionsWidthProvider } from './actions'

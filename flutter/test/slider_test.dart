@@ -2,6 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' hide RadioGroup;
 import 'package:flutter_test/flutter_test.dart';
@@ -89,6 +90,42 @@ void main() {
       await tester.tap(find.byType(Slider));
       await tester.pumpAndSettle();
       expect(value, 50);
+    });
+
+    testWidgets('a finger swiping up past it leaves the value alone', (
+      tester,
+    ) async {
+      final values = <double>[];
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 244,
+            height: 300,
+            child: ListView(
+              children: [
+                const SizedBox(height: 120),
+                Slider(label: 'Volume', onValueChange: values.add),
+                const SizedBox(height: 600),
+              ],
+            ),
+          ),
+        ),
+      );
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(Slider)),
+        kind: PointerDeviceKind.touch,
+      );
+      for (var i = 0; i < 8; i++) {
+        await gesture.moveBy(const Offset(1, -10));
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(values, isEmpty);
+      // A tap still sets it.
+      await tester.tap(find.byType(Slider), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(values, isNotEmpty);
     });
 
     testWidgets(

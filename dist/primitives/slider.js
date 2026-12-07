@@ -154,7 +154,8 @@ function SliderControl({ label, controlSize = 'regular', trackStyle = 'thick', v
                         tracker: new VelocityTracker(),
                     };
                     event.currentTarget.setPointerCapture(event.pointerId);
-                    if (!switchMode)
+                    // A finger may be scrolling past: it sets the value on a tap or a sideways drag only.
+                    if (!switchMode && event.pointerType !== 'touch')
                         move(event);
                 }, onPointerMove: (event) => {
                     onPointerMove?.(event);
@@ -162,14 +163,22 @@ function SliderControl({ label, controlSize = 'regular', trackStyle = 'thick', v
                     if (event.defaultPrevented || active?.id !== event.pointerId)
                         return;
                     const dx = Math.abs(event.clientX - active.x);
+                    const dy = Math.abs(event.clientY - active.y);
                     const slop = switchMode ? SWITCH_SLOP[active.touch ? 'touch' : 'mouse'] : 4;
-                    if (!active.moved && dx > slop && (!switchMode || dx >= Math.abs(event.clientY - active.y))) {
+                    if (!active.moved && active.touch && dy > slop && dy > dx) {
+                        // A vertical swipe scrolls (or moves the sheet) past the slider: drop it, value untouched.
+                        cancel();
+                        if (event.currentTarget.hasPointerCapture(event.pointerId))
+                            event.currentTarget.releasePointerCapture(event.pointerId);
+                        return;
+                    }
+                    if (!active.moved && dx > slop && (!switchMode || dx >= dy)) {
                         active.moved = true;
                         setTracking(true);
                     }
-                    if (!switchMode)
+                    if (!switchMode && (active.moved || !active.touch))
                         move(event);
-                    else if (active.moved)
+                    else if (switchMode && active.moved)
                         dragSwitch(event);
                 }, onPointerUp: (event) => {
                     onPointerUp?.(event);

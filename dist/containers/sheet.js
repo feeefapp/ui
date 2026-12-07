@@ -5,6 +5,7 @@ import { useI18n } from '../i18n.js';
 import { PresentationHost, usePresented } from '../presentation/host.js';
 import { PresentationHeader } from '../presentation/header.js';
 import { PresentationBody } from '../presentation/body.js';
+import { ScrollAreaPrimary } from '../scroll/scroll-area.js';
 import { attachPan, canChildPan } from '../physics/gesture.js';
 import { MotionValue, motionOf, prefersReducedMotion } from '../physics/motion-value.js';
 import { motionFade } from '../theme-config.js';
@@ -62,7 +63,7 @@ function scaleOf(el) {
     return el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1;
 }
 const EDITABLE = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, [contenteditable=""], [contenteditable="true"]';
-function SheetPresentation({ open, onOpenChange, label, children, detents = DEFAULT_DETENTS, detent: controlledDetent, defaultDetent, onDetentChange, dismissible = true, snap = true, grabber, title, leading, trailing, showClose = true, header, dock, modal = true, backgroundInteraction, floating, source, focusDetent, regular = 'dialog', regularBreakpoint = 720, cardWidth = 380, container, recede = true, contentPadding, initialFocusRef, returnFocusRef, className, onExited, inPlace, }) {
+function SheetPresentation({ open, onOpenChange, label, children, ownScroll = false, detents = DEFAULT_DETENTS, detent: controlledDetent, defaultDetent, onDetentChange, dismissible = true, snap = true, grabber, title, leading, trailing, showClose = true, header, dock, modal = true, backgroundInteraction, floating, source, focusDetent, regular = 'dialog', regularBreakpoint = 720, cardWidth = 380, container, recede = true, contentPadding, initialFocusRef, returnFocusRef, className, onExited, inPlace, }) {
     const { t } = useI18n();
     const host = React.useRef(null);
     const panel = React.useRef(null);
@@ -71,6 +72,10 @@ function SheetPresentation({ open, onOpenChange, label, children, detents = DEFA
     const column = React.useRef(null);
     const scrim = React.useRef(null);
     const viewport = React.useRef(null);
+    /** [ownScroll]: the scrollers in the content that offered to take the sheet's scroll. */
+    const claims = React.useRef(new Set());
+    const ownScrollRef = React.useRef(ownScroll);
+    ownScrollRef.current = ownScroll;
     const grabRow = React.useRef(null);
     const probe = React.useRef(null);
     const tokens = React.useRef(null);
@@ -79,6 +84,15 @@ function SheetPresentation({ open, onOpenChange, label, children, detents = DEFA
     /** The body's natural height (content + reserved chrome), reported by PresentationBody. */
     const bodyNatural = React.useRef(0);
     const measureRef = React.useRef(() => { });
+    /** [ownScroll]: a scroller in the content offers to take the sheet's scroll (`ScrollAreaPrimary`). */
+    const claimScroll = React.useCallback((scroller) => {
+        claims.current.add(scroller);
+        return () => {
+            claims.current.delete(scroller);
+        };
+    }, []);
+    // `fit` follows whether the content brings its own scroll.
+    React.useLayoutEffect(() => measureRef.current(), [ownScroll]);
     const wide = !!metrics && metrics.width >= regularBreakpoint;
     const presentation = wide && regular !== 'sheet' && regular !== 'pane' ? regular : 'sheet';
     const heights = metrics ? detentHeights(detents, metrics) : [];
@@ -349,7 +363,8 @@ function SheetPresentation({ open, onOpenChange, label, children, detents = DEFA
                 width: box.clientWidth,
                 hostHeight: box.clientHeight,
                 topInset: 10 + (probe.current?.offsetHeight ?? 0),
-                natural: Math.ceil(grab + bodyNatural.current + gap),
+                // Content with its own scroll has no height of its own: `fit` takes all the room.
+                natural: ownScrollRef.current ? box.clientHeight : Math.ceil(grab + bodyNatural.current + gap),
                 peek: Math.ceil(peek),
                 inset,
                 radius,
@@ -644,8 +659,15 @@ function SheetPresentation({ open, onOpenChange, label, children, detents = DEFA
                 cancelAnimationFrame(fling);
             fling = 0;
         };
-        /** The element that scrolls (the scroll area's viewport, inside its frame with the floats). */
-        const scroller = () => viewport.current?.querySelector(':scope > .lab-scroll-viewport') ?? viewport.current;
+        /**
+         * The element that scrolls: the outermost scroller that claimed it ([ownScroll]), else the body's
+         * scroll area viewport (inside its frame with the floats).
+         */
+        const scroller = () => {
+            const claimed = [...claims.current];
+            const outer = claimed.find((el) => el.isConnected && !claimed.some((other) => other !== el && other.contains(el)));
+            return outer ?? viewport.current?.querySelector(':scope > .lab-scroll-viewport') ?? viewport.current;
+        };
         // The grabber, the floating header and dock, and anything marked as a handle move the sheet.
         const isChrome = (target) => !!target && (!scroller()?.contains(target) || !!target.closest('[data-lab-sheet-handle]'));
         /** How far the content can scroll once the sheet is at `max` (measured at the current rest height). */
@@ -902,7 +924,7 @@ function SheetPresentation({ open, onOpenChange, label, children, detents = DEFA
         },
     }), [detents[index], presentation]);
     const top = header !== undefined ? (header) : (_jsx(PresentationHeader, { title: title, leading: leading, titleId: titleId, trailing: trailing, onClose: showClose ? () => open && onOpenChange(false) : undefined, closeLabel: t('lab.composer.closeLabel', { label }) }));
-    return (_jsxs(PresentationHost, { ref: host, inPlace: inPlace, kind: "sheet", label: label, labelledBy: header === undefined && leading == null && title != null ? titleId : undefined, modal: hostModal, container: container, initialFocusRef: initialFocusRef ?? panel, returnFocusRef: returnFocusRef, onEscape: collapse, children: [(dims || inPlace) && _jsx("div", { ref: scrim, className: "lab-sheet-scrim", "aria-hidden": "true", onClick: collapse }), _jsx("div", { ref: probe, className: "lab-sheet-safe-probe", "aria-hidden": "true" }), _jsx("div", { ref: tokens, className: "lab-sheet-token-probe", "aria-hidden": "true" }), _jsxs("div", { ref: panel, className: cn('lab-sheet', className), "data-presentation": presentation, "data-mode": mode, "data-detent": typeof detents[index] === 'string' ? detents[index] : undefined, "data-ready": metrics ? '' : undefined, style: presentation === 'card' ? { '--lab-sheet-card-width': `${cardWidth}px` } : undefined, tabIndex: -1, onKeyDown: (event) => {
+    return (_jsxs(PresentationHost, { ref: host, inPlace: inPlace, kind: "sheet", label: label, labelledBy: header === undefined && leading == null && title != null ? titleId : undefined, modal: hostModal, container: container, initialFocusRef: initialFocusRef ?? panel, returnFocusRef: returnFocusRef, onEscape: collapse, children: [(dims || inPlace) && _jsx("div", { ref: scrim, className: "lab-sheet-scrim", "aria-hidden": "true", onClick: collapse }), _jsx("div", { ref: probe, className: "lab-sheet-safe-probe", "aria-hidden": "true" }), _jsx("div", { ref: tokens, className: "lab-sheet-token-probe", "aria-hidden": "true" }), _jsxs("div", { ref: panel, className: cn('lab-sheet', className), "data-own-scroll": ownScroll ? '' : undefined, "data-presentation": presentation, "data-mode": mode, "data-detent": typeof detents[index] === 'string' ? detents[index] : undefined, "data-ready": metrics ? '' : undefined, style: presentation === 'card' ? { '--lab-sheet-card-width': `${cardWidth}px` } : undefined, tabIndex: -1, onKeyDown: (event) => {
                     // A non-modal host gets no cancel event: Escape still lowers or closes the sheet.
                     if (event.key !== 'Escape' || hostModal || event.defaultPrevented)
                         return;
@@ -923,6 +945,6 @@ function SheetPresentation({ open, onOpenChange, label, children, detents = DEFA
                                     } }) })), _jsx(SheetContext.Provider, { value: sheetState, children: _jsx(PresentationBody, { ref: viewport, label: label, top: top, bottom: dock, fill: true, contentPadding: contentPadding, onNaturalHeight: (height) => {
                                         bodyNatural.current = height;
                                         measureRef.current();
-                                    }, children: children }) })] })] })] }));
+                                    }, children: ownScroll ? _jsx(ScrollAreaPrimary.Provider, { value: claimScroll, children: children }) : children }) })] })] })] }));
 }
 //# sourceMappingURL=sheet.js.map

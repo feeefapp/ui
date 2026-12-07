@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:feeef_ui/feeef_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' hide Action, RadioGroup;
 import 'package:flutter_test/flutter_test.dart';
@@ -95,6 +96,35 @@ void widgetTests() {
     expect(value, 70);
     expect(commits, [70]);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('a vertical swipe never scrubs, even with sideways drift', (
+    tester,
+  ) async {
+    double value = 50;
+    await tester.pumpWidget(
+      numberHost(
+        StatefulBuilder(
+          builder: (context, setState) => NumberField(
+            label: 'Volume',
+            value: value,
+            min: 0,
+            max: 100,
+            onValueChange: (v) => setState(() => value = v),
+          ),
+        ),
+      ),
+    );
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(NumberField)),
+      kind: PointerDeviceKind.touch,
+    );
+    await gesture.moveBy(const Offset(3, -12)); // mostly up: the sheet's swipe
+    await gesture.moveBy(const Offset(20, -40));
+    await gesture.up();
+    await tester.pump();
+    expect(value, 50);
+    expect(find.byType(EditableText), findsNothing); // and it does not start typing
+  });
 
   testWidgets('a click types; an expression commits on Enter', (tester) async {
     double? committed;

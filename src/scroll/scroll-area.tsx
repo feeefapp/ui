@@ -1,7 +1,9 @@
 'use client'
 
 import {
+  createContext,
   forwardRef,
+  useContext,
   useRef,
   useLayoutEffect,
   useState,
@@ -9,6 +11,7 @@ import {
   type ReactNode,
   type HTMLAttributes,
   type CSSProperties,
+  type RefObject,
 } from 'react'
 import { cn } from '../utils'
 import { GlassBar } from '../glass/container'
@@ -51,6 +54,30 @@ export type ScrollAreaProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
   refreshController?: RefreshController
 }
 
+/** Registers a scrolling element with the container that coupled its scroll; returns the release. */
+export type ScrollClaim = (scroller: HTMLElement) => () => void
+
+/**
+ * Hands a container's scroll to the content: a `Sheet` with `ownScroll` provides it, and the
+ * outermost scroller below that claims it (every `ScrollArea` does; other scrolling elements call
+ * `useScrollAreaPrimary`), so a drag over the content grows the sheet before it scrolls. The twin
+ * of Flutter's `ScrollAreaPrimary`.
+ */
+export const ScrollAreaPrimary = createContext<ScrollClaim | null>(null)
+
+/**
+ * Offers the element in `ref` as the scroll of the container above that hands one down
+ * (`ScrollAreaPrimary`): `ScrollArea` calls it for its viewport; call it for any other element
+ * that scrolls vertically on its own. The outermost claimant wins.
+ */
+export function useScrollAreaPrimary(ref: RefObject<HTMLElement | null>): void {
+  const claim = useContext(ScrollAreaPrimary)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (claim && el) return claim(el)
+  }, [claim, ref])
+}
+
 /**
  * Full-bleed scroll viewport with local floating chrome, measured spacers and edge washes. Fills its
  * parent, which must have a bounded height. The forwarded ref points at the scrolling element.
@@ -86,6 +113,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
   const [heights, setHeights] = useState({ top: 0, bottom: 0 })
   useImperativeHandle(ref, () => viewport.current!, [])
   const refresh = usePullToRefresh(viewport, onRefresh, refreshController)
+  useScrollAreaPrimary(viewport)
   useLayoutEffect(() => {
     const measure = () => {
       const next = {

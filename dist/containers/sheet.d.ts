@@ -14,6 +14,14 @@ export type SheetProps = PresentationChromeProps & {
     /** Sheet content; it scrolls inside the sheet under the floating header and dock. */
     children: React.ReactNode;
     /**
+     * The content brings its own scroll view (the twin of Flutter's `Sheet.builder`): it fills the
+     * sheet instead of scrolling in the sheet's body, and the outermost scroller in it (a
+     * `ScrollArea`, or an element passed to `useScrollAreaPrimary`) takes the sheet's scroll, so a
+     * drag over it grows the sheet before it scrolls and shrinks it once scrolled back to the top.
+     * A `fit` detent then takes all the room.
+     */
+    ownScroll?: boolean;
+    /**
      * Heights the sheet rests at, in any order. Default `['large']`. `peek` is just the header (a
      * search field, like Maps), so a sheet with `['peek', 'medium', 'large']` lives on the page.
      */

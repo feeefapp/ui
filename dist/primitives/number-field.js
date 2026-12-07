@@ -121,7 +121,7 @@ export const NumberField = React.forwardRef(function NumberField({ label, value:
         if (event.target.closest('[data-number-stepper]'))
             return;
         const rect = event.currentTarget.getBoundingClientRect();
-        drag.current = { x: event.clientX, value, width: rect.width, moved: false, pointer: event.pointerType };
+        drag.current = { x: event.clientX, y: event.clientY, value, width: rect.width, moved: false, pointer: event.pointerType };
         try {
             event.currentTarget.setPointerCapture(event.pointerId);
         }
@@ -135,7 +135,16 @@ export const NumberField = React.forwardRef(function NumberField({ label, value:
             return;
         const dx = event.clientX - d.x;
         if (!d.moved) {
-            if (Math.abs(dx) < (DRAG_THRESHOLD[d.pointer] ?? 3))
+            const threshold = DRAG_THRESHOLD[d.pointer] ?? 3;
+            const dy = Math.abs(event.clientY - d.y);
+            if (dy >= threshold && dy > Math.abs(dx)) {
+                // A vertical swipe belongs to the scroller or sheet around the field: let it go untouched.
+                drag.current = null;
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                    event.currentTarget.releasePointerCapture(event.pointerId);
+                return;
+            }
+            if (Math.abs(dx) < threshold)
                 return;
             d.moved = true;
             d.x = event.clientX; // start scrubbing from here, so crossing the threshold never jumps

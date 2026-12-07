@@ -128,7 +128,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
   const feedbackId = `${React.useId()}-feedback`
   const [validationError, setValidationError] = React.useState<string | null>(null)
   const touched = React.useRef(false)
-  const drag = React.useRef<{ x: number; value: number; width: number; moved: boolean; pointer: string } | null>(
+  const drag = React.useRef<{ x: number; y: number; value: number; width: number; moved: boolean; pointer: string } | null>(
     null
   )
   React.useImperativeHandle(ref, () => host.current!, [])
@@ -210,7 +210,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
     if (disabled || editing !== null || event.button !== 0) return
     if ((event.target as HTMLElement).closest('[data-number-stepper]')) return
     const rect = event.currentTarget.getBoundingClientRect()
-    drag.current = { x: event.clientX, value, width: rect.width, moved: false, pointer: event.pointerType }
+    drag.current = { x: event.clientX, y: event.clientY, value, width: rect.width, moved: false, pointer: event.pointerType }
     try {
       event.currentTarget.setPointerCapture(event.pointerId)
     } catch {
@@ -222,7 +222,16 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
     if (!d) return
     const dx = event.clientX - d.x
     if (!d.moved) {
-      if (Math.abs(dx) < (DRAG_THRESHOLD[d.pointer as keyof typeof DRAG_THRESHOLD] ?? 3)) return
+      const threshold = DRAG_THRESHOLD[d.pointer as keyof typeof DRAG_THRESHOLD] ?? 3
+      const dy = Math.abs(event.clientY - d.y)
+      if (dy >= threshold && dy > Math.abs(dx)) {
+        // A vertical swipe belongs to the scroller or sheet around the field: let it go untouched.
+        drag.current = null
+        if (event.currentTarget.hasPointerCapture(event.pointerId))
+          event.currentTarget.releasePointerCapture(event.pointerId)
+        return
+      }
+      if (Math.abs(dx) < threshold) return
       d.moved = true
       d.x = event.clientX // start scrubbing from here, so crossing the threshold never jumps
       setDragging(true)

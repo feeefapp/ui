@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
-    show DeviceGestureSettings, DragStartBehavior;
+    show DeviceGestureSettings, DragStartBehavior, PointerDeviceKind;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -703,6 +703,8 @@ class _SliderControlState extends State<_SliderControl>
     widget.onValueCommit?.call(next);
   }
 
+  PointerDeviceKind? _downKind;
+
   void _down(Offset local) {
     if (_inert || _gesture != null) return;
     _cancelPending = false;
@@ -711,7 +713,8 @@ class _SliderControlState extends State<_SliderControl>
       _pressed = true;
       _gesture = _Gesture(_current, local);
     });
-    if (!widget.switchMode) _move(local);
+    // A finger may be scrolling past: it sets the value on a tap or a sideways drag only.
+    if (!widget.switchMode && _downKind != PointerDeviceKind.touch) _move(local);
   }
 
   /// How far (px) the switch thumb travels from off to on.
@@ -1011,7 +1014,11 @@ class _SliderControlState extends State<_SliderControl>
                     _cancelPending = false;
                     _end(widget.switchMode ? null : details.localPosition);
                   },
-            child: track,
+            // Inside the detector, so the kind is known before its drag-down callback runs.
+            child: Listener(
+              onPointerDown: (event) => _downKind = event.kind,
+              child: track,
+            ),
           ),
         ),
       ),

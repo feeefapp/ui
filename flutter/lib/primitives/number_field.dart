@@ -233,7 +233,7 @@ class _NumberFieldState extends State<NumberField>
   late final FocusNode _ownFocus = FocusNode();
   final _inputFocus = FocusNode();
   final _controller = TextEditingController();
-  ({double x, double value, double width, bool moved, double slop})? _drag;
+  ({double x, double y, double value, double width, bool moved, double slop})? _drag;
 
   FocusNode get _focus => widget.focusNode ?? _ownFocus;
   double get _step => widget.step.isFinite && widget.step > 0 ? widget.step : 1;
@@ -724,6 +724,7 @@ class _NumberFieldState extends State<NumberField>
               final box = context.findRenderObject() as RenderBox;
               _drag = (
                 x: event.position.dx,
+                y: event.position.dy,
                 value: value,
                 width: box.size.width,
                 moved: false,
@@ -735,10 +736,17 @@ class _NumberFieldState extends State<NumberField>
               if (d == null) return;
               final dx = event.position.dx - d.x;
               if (!d.moved) {
+                final dy = (event.position.dy - d.y).abs();
+                if (dy >= d.slop && dy > dx.abs()) {
+                  // A vertical swipe belongs to the scroller or sheet around the field.
+                  _drag = null;
+                  return;
+                }
                 if (dx.abs() < d.slop) return;
                 // Start scrubbing from here, so crossing the threshold never jumps.
                 _drag = (
                   x: event.position.dx,
+                  y: d.y,
                   value: d.value,
                   width: d.width,
                   moved: true,
