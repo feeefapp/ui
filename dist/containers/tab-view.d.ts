@@ -31,8 +31,17 @@ export type TabViewProps = {
      * back on scroll up or a tap, like iOS 26. `never` keeps it full.
      */
     minimize?: 'scroll' | 'never';
-    /** A persistent control beside the tabs (a mini player, a call in progress). Sits above the bar, and beside it when minimized. */
+    /** A persistent control beside the tabs (a mini player, a call in progress). Sits above the bar, as
+     * wide as the bar and the search bubble together, and between them when minimized. */
     accessory?: React.ReactNode;
+    /**
+     * A tab with the search role (iOS 26): its own round glass bubble after the bar, which stays a
+     * small circle at the trailing edge when the bar minimizes. Selecting it shows its content like
+     * any tab; `icon` defaults to a magnifying glass.
+     */
+    search?: Omit<Tab, 'icon' | 'badge'> & {
+        icon?: React.ReactNode;
+    };
     /** Accessible name of the tab bar. */
     label?: string;
     className?: string;
@@ -46,5 +55,5 @@ export type TabViewProps = {
  * selected tab and it becomes a glass lens you can drag across the tabs; the tab under it on
  * release is chosen. Tabs can carry a count (`badge`).
  */
-export declare function TabView({ tabs, value, onChange, onReselect, minimize, accessory, label, className, }: TabViewProps): React.JSX.Element;
+export declare function TabView({ tabs, value, onChange, onReselect, minimize, accessory, search, label, className, }: TabViewProps): React.JSX.Element;
 //# sourceMappingURL=tab-view.d.ts.map

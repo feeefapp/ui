@@ -1,9 +1,9 @@
 import * as React from 'react';
 import './presentation.css';
 export type PresentationHeaderProps = {
-    /** The title, in a glass bubble at the start. Omit for no title bubble. */
+    /** The title, as plain text at the start (no glass: only controls float in glass). Omit for none. */
     title?: React.ReactNode;
-    /** Custom content at the start instead of the title bubble (a search field, a back button with a heading). */
+    /** Custom content at the start instead of the title (a search field, a back button with a heading). */
     leading?: React.ReactNode;
     /** Id for the title heading, so the surface can be labelled by it. */
     titleId?: string;
@@ -18,9 +18,9 @@ export type PresentationHeaderProps = {
     className?: string;
 };
 /**
- * The floating header of a presentation surface (Modal, Sheet): a title bubble at the start,
- * optional trailing bubbles and a close bubble at the end, all glass in one `GlassScope` so they
- * merge and share light. Put it in a `PresentationBody` `top` slot; it renders nothing when it has
+ * The floating header of a presentation surface (Modal, Sheet): the title as plain text at the
+ * start, optional trailing bubbles and a close bubble at the end. The bubbles are glass in one
+ * `GlassScope` so they merge and share light; the title is not a control, so it has no glass. Put it in a `PresentationBody` `top` slot; it renders nothing when it has
  * nothing to show.
  */
 export declare function PresentationHeader({ title, leading, titleId, trailing, onClose, closeLabel, closeDisabled, className, }: PresentationHeaderProps): React.JSX.Element | null;

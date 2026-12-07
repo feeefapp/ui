@@ -1,17 +1,19 @@
 import { prepareUnionDistance, unionLoops } from './geometry.js';
-import { GLASS_HAIRLINE } from './material.js';
+import { GLASS_DARK_RIM, GLASS_HAIRLINE } from './material.js';
 /** Contour cell (px) of the walk; points are then settled exactly on the outline. */
 const STEP = 2;
 export function hairlineBands(shapes, spacing) {
     const ring = [];
     const sliver = [];
+    const rim = GLASS_DARK_RIM.alpha.map(() => []);
     if (!shapes.length)
-        return { ring, sliver };
+        return { ring, sliver, rim };
     const distance = prepareUnionDistance(shapes, spacing);
     const { width } = GLASS_HAIRLINE.ring;
     const { shift, inset } = GLASS_HAIRLINE.sliver;
     for (const loop of unionLoops(shapes, spacing, STEP)) {
         const outline = [];
+        const normals = [];
         const ringOuter = [];
         const sliverOuter = [];
         let reach = 0;
@@ -37,6 +39,7 @@ export function hairlineBands(shapes, spacing) {
             const t = Math.max(0, right, left);
             reach = Math.max(reach, t);
             outline.push([x, y]);
+            normals.push([nx, ny]);
             ringOuter.push([x + nx * width, y + ny * width]);
             sliverOuter.push([x + nx * t, y + ny * t]);
         }
@@ -45,8 +48,10 @@ export function hairlineBands(shapes, spacing) {
         ring.push(ringOuter, outline);
         if (reach > 0.01)
             sliver.push(sliverOuter, outline);
+        const inside = (depth) => outline.map(([px, py], i) => [px - normals[i][0] * depth, py - normals[i][1] * depth]);
+        rim.forEach((band, k) => band.push(k ? inside(k * GLASS_DARK_RIM.band) : outline, inside((k + 1) * GLASS_DARK_RIM.band)));
     }
-    return { ring, sliver };
+    return { ring, sliver, rim };
 }
 /** Loops as one SVG path, moved by (`dx`, `dy`); fill it even-odd. Empty when there are none. */
 export function bandPath(loops, dx = 0, dy = 0) {

@@ -37,6 +37,8 @@ export type ListRowProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, '
     leading?: React.ReactNode;
     /** Value, badge or control at the end. */
     trailing?: React.ReactNode;
+    /** Lets [trailing] take the width it needs (a table's value columns) instead of at most 45% of the row. */
+    wideTrailing?: boolean;
     /** Shows a disclosure chevron: the row opens another page. */
     chevron?: boolean;
     /** Marks the row as the current selection (a split view's open item). */
@@ -68,6 +70,8 @@ export declare const ListRow: React.ForwardRefExoticComponent<Omit<React.ButtonH
     leading?: React.ReactNode;
     /** Value, badge or control at the end. */
     trailing?: React.ReactNode;
+    /** Lets [trailing] take the width it needs (a table's value columns) instead of at most 45% of the row. */
+    wideTrailing?: boolean;
     /** Shows a disclosure chevron: the row opens another page. */
     chevron?: boolean;
     /** Marks the row as the current selection (a split view's open item). */

@@ -60,6 +60,11 @@
   html[data-lab-theme] .lab-toolbar-group .lab-control[data-control-size='icon'] {
     width: max(var(--lab-control-size), var(--lab-toolbar-control));
   }
+  /* The bubble is the touch target (Flutter: ControlOverrides(touchTarget: size)): an ActionsBar
+  in it stays as tall as its controls, not 44px, so the bubble keeps its equal 2px inset. */
+  .lab-toolbar-group .lab-actions-bar__row {
+    min-block-size: var(--lab-toolbar-control);
+  }
 }
 
 /* Field-like controls (Select, TextField) take the bubble's control height like buttons do: a

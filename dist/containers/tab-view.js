@@ -1,6 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
+import { Search } from 'lucide-react';
 import { GlassGroup } from '../scaffold.js';
 import { MotionValue, prefersReducedMotion } from '../physics/motion-value.js';
 import { SelectionTrack } from '../primitives/selection-track.js';
@@ -19,7 +20,7 @@ import { minimizeGeometry, minimizeProgress } from './tab-view-minimize.js';
  * selected tab and it becomes a glass lens you can drag across the tabs; the tab under it on
  * release is chosen. Tabs can carry a count (`badge`).
  */
-export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll', accessory, label = 'Tabs', className, }) {
+export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll', accessory, search, label = 'Tabs', className, }) {
     const id = React.useId();
     const root = React.useRef(null);
     const chrome = React.useRef(null);
@@ -28,6 +29,9 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
     const [visited, setVisited] = React.useState(() => new Set([value]));
     if (!visited.has(value))
         setVisited(new Set(visited).add(value));
+    // While the search tab shows, the bar stays full: no tab of its own is selected to fold to.
+    const searching = search !== undefined && value === search.id;
+    const panes = search ? [...tabs, search] : tabs;
     // The bar's own height becomes extra bottom space for every scroll area inside the tabs.
     React.useLayoutEffect(() => {
         const el = chrome.current, host = root.current;
@@ -43,7 +47,7 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
         const observer = new ResizeObserver(measure);
         observer.observe(el);
         return () => observer.disconnect();
-    }, [Boolean(accessory)]);
+    }, [Boolean(accessory), Boolean(search)]);
     // Minimizing is one progress value, 0 (full bar, accessory above) to 1 (the selected tab as a
     // bubble with the accessory beside it). Scrolling moves it directly, so the morph follows the
     // finger and reverses with it; when scrolling stops it settles on the nearer end. Every frame
@@ -65,6 +69,7 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
             return { x: r.left - c.left, y: r.top - c.top, width: r.width, height: r.height };
         };
         const accessoryEl = el.querySelector('.lab-tab-accessory');
+        const searchEl = el.querySelector('.lab-tab-search');
         const icon = option.querySelector('.lab-segmented-content:not(.lab-segmented-ink) .lab-segmented-icon');
         const o = local(option);
         const i = icon ? local(icon) : o;
@@ -75,6 +80,7 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
             option: o,
             icon: { dx: o.x + o.width / 2 - (i.x + i.width / 2), dy: o.y + o.height / 2 - (i.y + i.height / 2) },
             accessory: accessoryEl ? local(accessoryEl) : null,
+            search: searchEl ? local(searchEl) : null,
             gap: parseFloat(getComputedStyle(el).rowGap) || 0,
             rtl: getComputedStyle(el).direction === 'rtl',
         };
@@ -85,11 +91,12 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
             return;
         const bar = el.querySelector('.lab-tab-bar');
         const accessoryEl = el.querySelector('.lab-tab-accessory');
+        const searchEl = el.querySelector('.lab-tab-search');
         const track = el.querySelector('.lab-segmented-track');
         const scroller = el.querySelector('.lab-segmented');
         if (!bar)
             return;
-        const pieces = [bar, accessoryEl].filter(Boolean);
+        const pieces = [bar, accessoryEl, searchEl].filter(Boolean);
         if (p <= 0) {
             el.style.height = '';
             el.removeAttribute('data-minimizing');
@@ -129,6 +136,8 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
         place(bar, g.bar);
         if (accessoryEl && g.accessory)
             place(accessoryEl, g.accessory);
+        if (searchEl && g.search)
+            place(searchEl, g.search);
         // The tabs keep their resting widths (equal-width tabs would otherwise shrink with the bar):
         // the bar clips them as it narrows.
         if (scroller)
@@ -138,8 +147,13 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
         glass.current?.requestMeasure();
     };
     React.useEffect(() => progress.subscribe(paint), []);
-    const live = React.useRef({ minimized, minimize, value });
-    live.current = { minimized, minimize, value };
+    // Opening search brings the bar back in full.
+    React.useEffect(() => {
+        if (searching && progress.get() > 0)
+            settle(0);
+    }, [searching]);
+    const live = React.useRef({ minimized, minimize, value, searching });
+    live.current = { minimized, minimize, value, searching };
     const showMinimized = (next) => {
         if (next !== live.current.minimized)
             setMinimized(next);
@@ -163,7 +177,7 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
         let idle = 0;
         const onScroll = (event) => {
             const target = event.target;
-            if (!(target instanceof HTMLElement) || live.current.minimize !== 'scroll')
+            if (!(target instanceof HTMLElement) || live.current.minimize !== 'scroll' || live.current.searching)
                 return;
             const panel = panels.current.get(live.current.value);
             if (!panel?.contains(target))
@@ -237,19 +251,19 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
         else
             onChange(next);
     };
-    return (_jsxs("div", { ref: root, className: cn('lab-tab-view', className), children: [tabs.map((tab) => visited.has(tab.id) ? (_jsx("div", { ref: (el) => {
+    return (_jsxs("div", { ref: root, className: cn('lab-tab-view', className), children: [panes.map((tab) => visited.has(tab.id) ? (_jsx("div", { ref: (el) => {
                     if (el)
                         panels.current.set(tab.id, el);
                     else
                         panels.current.delete(tab.id);
-                }, id: `${id}-panel-${tab.id}`, role: "tabpanel", "aria-labelledby": `${id}-tab-${tab.id}`, className: "lab-tab-panel", "data-active": tab.id === value || undefined, inert: tab.id !== value || undefined, children: tab.content }, tab.id)) : null), _jsx(GlassBar, { children: _jsxs(GlassScope, { ref: chrome, className: "lab-tab-chrome", "data-minimized": minimized || undefined, children: [_jsx(GlassHandle, { handle: glass }), accessory && (_jsx(GlassGroup, { className: "lab-tab-accessory", "data-lab-tab-piece": "", glassId: "accessory", glassMotion: "follow", children: accessory })), _jsx(GlassGroup, { glassId: "tabs", style: { '--lab-tab-count': tabs.length }, glassMotion: "follow", className: "lab-tab-bar", "data-lab-tab-piece": "", onClick: () => minimized && settle(0), children: _jsx(SelectionTrack, { semantics: "tab", layout: "stacked", equalWidth: true, className: "lab-tab-track", label: label, value: value, onSelect: select, draggable: !minimized, options: tabs.map((tab) => ({
-                                    value: tab.id,
-                                    label: tab.label,
-                                    icon: tab.icon,
-                                    badge: tab.badge,
-                                    id: `${id}-tab-${tab.id}`,
-                                    controls: `${id}-panel-${tab.id}`,
-                                })) }) })] }) })] }));
+                }, id: `${id}-panel-${tab.id}`, role: "tabpanel", "aria-labelledby": `${id}-tab-${tab.id}`, className: "lab-tab-panel", "data-active": tab.id === value || undefined, inert: tab.id !== value || undefined, children: tab.content }, tab.id)) : null), _jsx(GlassBar, { children: _jsxs(GlassScope, { ref: chrome, className: "lab-tab-chrome", "data-minimized": minimized || undefined, "data-search": search ? '' : undefined, style: { '--lab-tab-count': tabs.length }, children: [_jsx(GlassHandle, { handle: glass }), accessory && (_jsx(GlassGroup, { className: "lab-tab-accessory", "data-lab-tab-piece": "", glassId: "accessory", glassMotion: "follow", children: accessory })), _jsxs("div", { className: "lab-tab-row", children: [_jsx(GlassGroup, { glassId: "tabs", glassMotion: "follow", className: "lab-tab-bar", "data-lab-tab-piece": "", onClick: () => minimized && settle(0), children: _jsx(SelectionTrack, { semantics: "tab", layout: "stacked", equalWidth: true, className: "lab-tab-track", label: label, value: value, onSelect: select, draggable: !minimized, options: tabs.map((tab) => ({
+                                            value: tab.id,
+                                            label: tab.label,
+                                            icon: tab.icon,
+                                            badge: tab.badge,
+                                            id: `${id}-tab-${tab.id}`,
+                                            controls: `${id}-panel-${tab.id}`,
+                                        })) }) }), search && (_jsx(GlassGroup, { glassId: "search", glassMotion: "follow", className: "lab-tab-search", "data-lab-tab-piece": "", children: _jsx("button", { type: "button", id: `${id}-tab-${search.id}`, className: "lab-tab-search-button", "aria-label": search.label, "aria-controls": `${id}-panel-${search.id}`, "aria-current": searching ? 'page' : undefined, "data-selected": searching || undefined, onClick: () => select(search.id, 'search'), children: search.icon ?? _jsx(Search, { "aria-hidden": "true" }) }) }))] })] }) })] }));
 }
 /** Hands the chrome's glass registry to TabView, which re-measures it on every minimize frame. */
 function GlassHandle({ handle }) {

@@ -12,6 +12,23 @@ export declare const GLASS_STRETCH_LIMIT = 12;
 export declare const GLASS_CONTENT_FOLLOW = 0.4;
 /** Radius (px) the touch glow starts from; it spreads to `glassGlowRadius` on `SPRINGS.smooth`. */
 export declare const GLASS_GLOW_START = 8;
+/**
+ * The light a held tab bar takes (iOS 26.3, the light tunnel, LENS-MEASURED.md §7): over its whole
+ * bubble, and only it, a uniform `lift` (the white laid over it) plus a `halo` as strong again,
+ * flat to `core` px from the finger and fading as exp(-(d - core) / `falloff`) beyond. On the 62 pt
+ * bar the glass and its icons rise 11 levels, 22 near the finger; the lens over the finger shows
+ * the lit glass. It is full ~100 ms after the press and gone ~330 ms after release.
+ */
+export declare const GLASS_HELD_GLOW: {
+    readonly lift: 0.054;
+    readonly halo: 0.054;
+    readonly core: 58;
+    readonly falloff: 31;
+};
+/** The held glow's halo radius (px): its core plus five falloffs. */
+export declare const HELD_GLOW_RADIUS: number;
+/** Stops of the held glow's halo over `HELD_GLOW_RADIUS`: `[offset, opacity]`. */
+export declare function heldGlowStops(): [number, number][];
 /** How far the touch glow under a press spreads over glass `width` px wide. */
 export declare function glassGlowRadius(width: number): number;
 /** Recover layout from the content transform we last painted, before measuring it again. */

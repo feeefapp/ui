@@ -532,8 +532,14 @@ export function NavigationPage({ title, titleDisplay, subtitle, leading, trailin
             const barBox = bar.current?.getBoundingClientRect();
             if (!titleBox)
                 return;
-            const line = barBox ? barBox.bottom : scroller.getBoundingClientRect().top;
-            setCollapsed(titleBox.bottom <= line + 2);
+            const scrollerBox = scroller.getBoundingClientRect();
+            // Layout pixels, not screen pixels: while a zoom transition scales the page from near zero,
+            // every rect collapses onto one point and the title would read as already scrolled away.
+            const scale = scroller.offsetHeight ? scrollerBox.height / scroller.offsetHeight : 1;
+            if (scale < 0.05)
+                return;
+            const line = barBox ? barBox.bottom : scrollerBox.top;
+            setCollapsed((titleBox.bottom - line) / scale <= 2);
         };
         const onScroll = () => {
             if (!frame)
@@ -559,7 +565,7 @@ export function NavigationPage({ title, titleDisplay, subtitle, leading, trailin
     }, [display]);
     const titleShown = display === 'inline' || collapsed;
     const backLabel = page.previousTitle ? t('lab.nav.backTo', { title: page.previousTitle }) : t('lab.nav.back');
-    const header = hideBar ? undefined : (_jsx(ScaffoldAppBar, { className: "lab-nav-bar", leading: page.canGoBack || leading ? (_jsxs(ToolbarGroup, { label: "Navigation", className: "lab-nav-bar-leading", children: [page.canGoBack && (_jsxs(Button, { variant: "text", appearance: "toolbar", className: "lab-nav-back", "aria-label": backLabel, onClick: page.back, children: [_jsx(ChevronLeft, { className: "lab-dir-flip", "aria-hidden": "true" }), _jsx("span", { className: "lab-nav-back-label", children: page.previousTitle ?? t('lab.nav.back') })] })), leading] })) : undefined, trailing: trailing, children: _jsx(ToolbarGroup, { label: "Page title", className: "lab-nav-bar-title", "data-shown": titleShown, "data-glass-hidden": titleShown ? undefined : '', "aria-hidden": display === 'large' ? true : undefined, children: display === 'inline' ? (_jsx("h1", { className: "lab-nav-bar-heading", tabIndex: -1, "data-lab-page-title": true, children: title })) : (_jsx("span", { className: "lab-nav-bar-heading", children: title })) }) }));
+    const header = hideBar ? undefined : (_jsx(ScaffoldAppBar, { className: "lab-nav-bar", leading: page.canGoBack || leading ? (_jsxs(ToolbarGroup, { label: "Navigation", className: "lab-nav-bar-leading", children: [page.canGoBack && (_jsxs(Button, { variant: "text", appearance: "toolbar", className: "lab-nav-back", "aria-label": backLabel, onClick: page.back, children: [_jsx(ChevronLeft, { className: "lab-dir-flip", "aria-hidden": "true" }), _jsx("span", { className: "lab-nav-back-label", children: page.previousTitle ?? t('lab.nav.back') })] })), leading] })) : undefined, trailing: trailing, children: _jsx("div", { className: "lab-nav-bar-title", "data-shown": titleShown, "aria-hidden": display === 'large' ? true : undefined, children: display === 'inline' ? (_jsx("h1", { className: "lab-nav-bar-heading", tabIndex: -1, "data-lab-page-title": true, children: title })) : (_jsx("span", { className: "lab-nav-bar-heading", children: title })) }) }));
     return (_jsxs(ScrollArea, { ref: viewport, className: cn('lab-nav-page', className), label: contentLabel ?? title, contentPadding: contentPadding, top: header ? _jsx("div", { ref: bar, className: "lab-nav-bar-host", children: header }) : undefined, bottom: bottom, children: [display === 'large' && (_jsxs("header", { className: "lab-nav-large-title", children: [_jsx("h1", { ref: heading, tabIndex: -1, "data-lab-page-title": true, children: title }), subtitle && _jsx("div", { className: "lab-nav-subtitle", children: subtitle })] })), children] }));
 }
 //# sourceMappingURL=navigation-stack.js.map

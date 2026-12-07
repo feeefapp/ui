@@ -11,22 +11,34 @@ import type { GlassShape } from '../glass/geometry.js';
  * a 57 × 37 lens (research/liquid-glass/LENS-MEASURED.md §1). A segmented pill grows by
  * `LENS_PILL_LIFT` instead. */
 export declare const LENS_THUMB_SCALE = 1.54;
-/** How far (px) a liquid pill lens (segmented control, tab bar) reaches past its pill: iOS 26.2's
- * 96 × 28 segment pill becomes a 120 × 44 lens and a 54 px tab pill a ~72 px one, sticking out of
- * its bar (LENS-MEASURED.md §1). Flutter's `lensPillLift` matches. */
+/** How far (px) a liquid pill lens (segmented control, tab bar) reaches past each side of its
+ * pill: `share` of the pill's size plus `px`. iOS 26.2's 96.6 × 27.7 segment pill becomes a
+ * 119.7 × 43.3 lens and its 75.5 × 54 tab pill a 96 × 74.3 one, 10 px out of its bar (the light
+ * tunnel, LENS-MEASURED.md §7). Flutter's `lensPillLiftX/Y` match. */
 export declare const LENS_PILL_LIFT: {
-    readonly x: 12;
-    readonly y: 8;
+    readonly x: {
+        readonly share: 0.06;
+        readonly px: 5.8;
+    };
+    readonly y: {
+        readonly share: 0.09;
+        readonly px: 5.3;
+    };
 };
-/** How much the selected option (a tab's icon and label, a segment's label) grows under the lens,
- * like iOS 26.2's tab item (26.7 → 32 pt wide, LENS-MEASURED.md §4): the selection reads as one
- * switch-thumb lens over every track. The backdrop itself never grows. Flutter's
+/** The lift (px, each side) of a `width` × `height` pill at full lens. */
+export declare function lensPillLift(width: number, height: number): {
+    x: number;
+    y: number;
+};
+/** How much a tab (its icon and label) grows under the lens, like iOS 26.2's tab item (26.7 → 32 pt
+ * wide, LENS-MEASURED.md §4). A segment's label keeps its size under the lens (iOS 26.3, the light
+ * tunnel, §7). The backdrop itself never grows. Flutter's
  * `lensLabelScale` matches. */
 export declare const LENS_LABEL_SCALE = 1.2;
 /**
  * The glass a pill turns into at `lens` (0 rest … 1 glass): a lens that bends what is behind it
  * (`lifts`: liquid glass where refraction runs) lifts out by `LENS_PILL_LIFT` (corners grow with
- * it), its convex rim filling the overhang with what lies inside the rest pill; a lens that can't
+ * it), out past the track as iOS's, its rim showing what lies just beyond it; a lens that can't
  * bend keeps the pill's own box, so it never shows the track's edge or what is past it. `radius` is
  * the pill's corner radius.
  */

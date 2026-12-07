@@ -136,6 +136,10 @@ export function attachPan(element, options) {
     const onPointerMove = (event) => {
         if (!session || session.touch || event.pointerId !== session.id)
             return;
+        // A mouse with no button down lost its pointerup (a menu that opens on pointerdown takes it): that is no
+        // drag, and treating the next hover as one would swallow the click after it.
+        if (event.pointerType === 'mouse' && event.buttons === 0)
+            return end(true, event.timeStamp);
         const id = event.pointerId;
         if (move(event.clientX, event.clientY, event.timeStamp, () => {
             try {

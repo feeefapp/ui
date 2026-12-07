@@ -10,9 +10,9 @@ import { liveDisplacementMap, rgbaBmpDataUrl, elementImagePlacement, supportsEle
 import { DecodedRefractionMap } from './decoded-refraction-map.js';
 import { RefractionWork } from './refraction-work.js';
 import { obsoleteRimRegions, rimBufferCapacity } from './rim-buffer.js';
-import { GLASS_MENU, GLASS_SHADOW, liquidFrost, liquidHairline, glassEdgeTerms, glassHairline, glassKindBlur, glassMaterial, glassMenuMaterial, glassSize } from './material.js';
+import { GLASS_DARK_RIM, GLASS_MENU, GLASS_SHADOW, LIQUID_FROST, liquidFrost, liquidHairline, glassEdgeTerms, glassHairline, glassKindBlur, glassMaterial, glassMenuMaterial, glassSize } from './material.js';
 import { bandPath, hairlineBands } from './hairline.js';
-import { GLASS_CONTENT_FOLLOW, GLASS_GLOW_START, GLASS_PRESS_SCALE, glassGlowRadius, glassLayoutRect, glassStretch, pressedShape } from './press.js';
+import { GLASS_CONTENT_FOLLOW, GLASS_GLOW_START, HELD_GLOW_RADIUS, GLASS_HELD_GLOW, GLASS_PRESS_SCALE, glassGlowRadius, glassLayoutRect, glassStretch, heldGlowStops, pressedShape } from './press.js';
 import { cornerFit, cssCornerRadius, cssCornerShape, trueCornerRadius } from '../brand/corner-fit.js';
 /** How far (px) a member may reach past the container and still be drawn (overshoot, growing bubbles). */
 export const GLASS_MARGIN = 32;
@@ -391,17 +391,34 @@ export class GlassScene {
             return;
         const target = event.target;
         // Fields, and controls that answer a press with glass of their own (a segmented control's lens).
-        if (!target || target.closest('input, textarea, select, [contenteditable="true"], [data-glass-own-press]'))
+        // A tab bar's track (`data-glass-own-press="swell"`) has its own lens but still swells its bar
+        // and lights it (GLASS_HELD_GLOW), as iOS's does, with no stretch.
+        if (!target || target.closest('input, textarea, select, [contenteditable="true"]'))
             return;
+        const own = target.closest('[data-glass-own-press]')?.getAttribute('data-glass-own-press');
+        if (own !== undefined && own !== null && own !== 'swell')
+            return;
+        const swellOnly = own === 'swell';
         const element = target.closest('[data-glass-member]');
         const id = element && [...this.members].find(([, member]) => member.element === element)?.[0];
         const shape = id ? this.shapes.get(id) : undefined;
         if (!id || !shape || shape.leaving)
             return;
-        this.pressed = { id, pointer: event.pointerId, x: event.clientX, y: event.clientY };
+        this.pressed = { id, pointer: event.pointerId, x: event.clientX, y: event.clientY, swellOnly };
         // Large surfaces (docks, panels) glow but don't swell.
         if (shape.height.get() <= 64)
             void shape.press.animateTo(GLASS_PRESS_SCALE, { spring: SPRING });
+        if (swellOnly) {
+            const point = toLocalPoint(this.frame(), event.clientX, event.clientY);
+            const glow = { x: point.x, y: point.y, radius: new MotionValue(HELD_GLOW_RADIUS, 0.5), opacity: new MotionValue(0, 0.005), held: id };
+            this.glow = glow;
+            void glow.opacity.animateTo(1, { spring: SPRINGS.snappy });
+            window.addEventListener('pointermove', this.onPressMove, { passive: true });
+            window.addEventListener('pointerup', this.onPressEnd, { passive: true });
+            window.addEventListener('pointercancel', this.onPressEnd, { passive: true });
+            this.scheduleDraw();
+            return;
+        }
         const point = toLocalPoint(this.frame(), event.clientX, event.clientY);
         const glow = { x: point.x, y: point.y, radius: new MotionValue(GLASS_GLOW_START, 0.5), opacity: new MotionValue(1, 0.005) };
         this.glow = glow;
@@ -419,9 +436,11 @@ export class GlassScene {
         if (!shape)
             return;
         const frame = this.frame();
-        const stretch = glassStretch((event.clientX - pressed.x) / frame.scaleX, (event.clientY - pressed.y) / frame.scaleY);
-        shape.stretchX.track(stretch.x, event.timeStamp);
-        shape.stretchY.track(stretch.y, event.timeStamp);
+        if (!pressed.swellOnly) {
+            const stretch = glassStretch((event.clientX - pressed.x) / frame.scaleX, (event.clientY - pressed.y) / frame.scaleY);
+            shape.stretchX.track(stretch.x, event.timeStamp);
+            shape.stretchY.track(stretch.y, event.timeStamp);
+        }
         if (this.glow) {
             const point = toLocalPoint(frame, event.clientX, event.clientY);
             this.glow.x = point.x;
@@ -908,7 +927,7 @@ export class GlassScene {
         const lights = paths.map((p) => this.lightFor(p.bounds, frame, base));
         const glow = this.glow;
         this.surfaceGrey = input.paint.surface;
-        renderPaint(this.paint, paths, lights, this.uid, this.spacing, this.highlightWidth, this.highlightStrength, regularRim ? 'glint' : this.highlightProfile, input.paint, glow ? { x: glow.x, y: glow.y, radius: glow.radius.get(), opacity: glow.opacity.get() } : null);
+        renderPaint(this.paint, paths, lights, this.uid, this.spacing, this.highlightWidth, this.highlightStrength, regularRim ? 'glint' : this.highlightProfile, input.paint, glow ? this.glowPaint(glow) : null);
         // iOS 27 casts the faint shadow under clear glass too. It is a masked, blurred SVG filter, which
         // Safari (and Chrome on many phones) draws on the CPU: redrawn on every frame of a menu opening,
         // bubbles merging or glass scrolling it cost whole frames on an iPhone. A one-off change redraws
@@ -994,25 +1013,36 @@ export class GlassScene {
      * filters to the clip's bounding box inside glass, darkening the whole box). Bands are cached
      * per cluster shape and follow merged outlines.
      */
+    /** The glow as painted this frame: a held one lights only its own bubble. */
+    glowPaint(glow) {
+        const paint = { x: glow.x, y: glow.y, radius: glow.radius.get(), opacity: glow.opacity.get() };
+        const shape = glow.held ? this.shapes.get(glow.held) : undefined;
+        return shape ? { ...paint, outline: shapePath(shape.visual()) } : paint;
+    }
     syncHairlines(paths, regular) {
         if (!this.hairlineHost) {
             this.hairlineHost = node('svg', { 'aria-hidden': 'true', 'class': 'lab-glass-hairlines' });
         }
         if (this.hairlineHost.parentElement !== this.backdrop.parentElement)
             this.backdrop.after(this.hairlineHost);
-        const strength = regular ? liquidHairline(this.tint, this.scheme() === 'dark') : glassHairline(this.tint, this.scheme());
+        const dark = this.scheme() === 'dark';
+        const strength = regular ? liquidHairline(this.tint, dark) : glassHairline(this.tint, this.scheme());
+        // Regular glass in dark appearance: iOS's even white rim inside the outline (GLASS_DARK_RIM).
+        const rim = regular && dark ? Math.min(1, 2 * this.tint) : 0;
         while (this.hairlines.length > paths.length) {
             const gone = this.hairlines.pop();
             gone.ring.remove();
             gone.sliver.remove();
+            for (const band of gone.rim)
+                band.remove();
         }
         paths.forEach((path, i) => {
             let line = this.hairlines[i];
             if (!line) {
                 const make = (kind) => node('path', { 'class': 'lab-glass-hairline', 'fill-rule': 'evenodd', 'data-glass-hairline': kind });
-                line = { ring: make('ring'), sliver: make('sliver'), key: '', bands: { ring: [], sliver: [] } };
+                line = { ring: make('ring'), sliver: make('sliver'), rim: GLASS_DARK_RIM.alpha.map(() => make('rim')), key: '', bands: { ring: [], sliver: [], rim: [] } };
                 this.hairlines[i] = line;
-                this.hairlineHost.append(line.ring, line.sliver);
+                this.hairlineHost.append(line.ring, line.sliver, ...line.rim);
             }
             const clip = path.clip;
             const key = `${this.spacing}|${path.shapes.map((v) => `${v.x.toFixed(2)},${v.y.toFixed(2)},${v.width.toFixed(2)},${v.height.toFixed(2)},${v.radius.toFixed(2)},${v.cornerExponent ?? ''}`).join(';')}|${clip ? `${clip.x.toFixed(1)},${clip.y.toFixed(1)},${clip.width.toFixed(1)},${clip.height.toFixed(1)}` : ''}`;
@@ -1022,13 +1052,15 @@ export class GlassScene {
                 const cut = (loops) => clip
                     ? loops.map((points) => points.map(([px, py]) => [Math.min(clip.x + clip.width, Math.max(clip.x, px)), Math.min(clip.y + clip.height, Math.max(clip.y, py))]))
                     : loops;
-                line.bands = { ring: cut(bands.ring), sliver: cut(bands.sliver) };
+                line.bands = { ring: cut(bands.ring), sliver: cut(bands.sliver), rim: bands.rim.map(cut) };
                 line.key = key;
                 setAttributeIfChanged(line.ring, 'd', bandPath(line.bands.ring));
                 setAttributeIfChanged(line.sliver, 'd', bandPath(line.bands.sliver));
+                line.rim.forEach((band, k) => setAttributeIfChanged(band, 'd', bandPath(line.bands.rim[k] ?? [])));
             }
             setAttributeIfChanged(line.ring, 'fill-opacity', strength.ring.toFixed(4));
             setAttributeIfChanged(line.sliver, 'fill-opacity', strength.sliver.toFixed(4));
+            line.rim.forEach((band, k) => setAttributeIfChanged(band, 'fill-opacity', (rim * GLASS_DARK_RIM.alpha[k]).toFixed(4)));
         });
     }
     /**
@@ -1148,8 +1180,9 @@ export class GlassScene {
                 filter = node('filter', { 'id': `${this.uid}-r${i}`, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'x': 0, 'y': 0 });
                 // (Blur,) bend, saturate and lift the backdrop, apply the edge (the map's blue channel is
                 // the edge mask E: x + k1·x·E + k3·E, see glassEdgeTerms), then keep only the glass shape
-                // (the map's alpha). The element's own background lays the veil over the result.
-                filter.append(node('feImage', { result: 'map', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 0, edgeMode: 'duplicate', result: 'soft' }), node('feDisplacementMap', { in: 'soft', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result: 'bent' }));
+                // (the map's alpha). The element's own background lays the veil over the result. The face's
+                // frost is iOS's two-part blur (LIQUID_FROST): a sharp core mixed into the wide one.
+                filter.append(node('feImage', { result: 'map', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 0, edgeMode: 'duplicate', result: 'wide' }), node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 0, edgeMode: 'duplicate', result: 'core' }), node('feComposite', { in: 'core', in2: 'wide', operator: 'arithmetic', k1: 0, k2: 0, k3: 1, k4: 0, result: 'soft' }), node('feDisplacementMap', { in: 'soft', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result: 'bent' }));
                 if (reference) {
                     regularFilters.set(filter, new RegularGlassFilter(filter, glintWidth > 0));
                 }
@@ -1176,7 +1209,7 @@ export class GlassScene {
             }
             if (regular?.lit)
                 setAttributeIfChanged(regular.normals, 'y', String(-height));
-            const [, soft, bent] = Array.from(filter.children);
+            const [, wide, core, soft, bent] = Array.from(filter.children);
             if (nativeBackdrop)
                 for (const source of images)
                     setAttributeIfChanged(source, 'href', map.href);
@@ -1202,7 +1235,11 @@ export class GlassScene {
                 else if (map?.key === geometryKey)
                     decoded.request(map);
             }
-            setAttributeIfChanged(soft, 'stdDeviation', blur.toFixed(2));
+            setAttributeIfChanged(wide, 'stdDeviation', blur.toFixed(2));
+            const share = reference ? LIQUID_FROST.share : 0;
+            setAttributeIfChanged(core, 'stdDeviation', (blur * LIQUID_FROST.core).toFixed(2));
+            setAttributeIfChanged(soft, 'k2', String(share));
+            setAttributeIfChanged(soft, 'k3', String(1 - share));
             // Without blur the bend reads the backdrop itself: no blur stage at all.
             setAttributeIfChanged(bent, 'in', blur > 0 ? 'soft' : 'SourceGraphic');
             setAttributeIfChanged(bent, 'scale', ((nativeBackdrop ? map.scale : this.decodedScales[i] ?? 0) * this.refractionStrength).toFixed(2));
@@ -1210,7 +1247,7 @@ export class GlassScene {
                 regular.material(this.tint, this.scheme() === 'dark', this.highlightStrength);
             }
             else {
-                const [, , , tone, lift, , edged] = Array.from(filter.children);
+                const [, , , , , tone, lift, , edged] = Array.from(filter.children);
                 // feColorMatrix saturate takes 0–1 in older engines; above 1 it is the same matrix as CSS.
                 setAttributeIfChanged(tone, 'values', material.saturate.toFixed(4));
                 // The measured lift, clipped at white like iOS: light content under clear glass turns
@@ -1540,17 +1577,36 @@ function renderPaint(svg, paths, lights, uid, spacing, highlightWidth, highlight
             const outline = node('path', {});
             clip.append(outline);
             const gradient = node('radialGradient', { id: `${uid}-gg`, gradientUnits: 'userSpaceOnUse' });
-            gradient.append(node('stop', { offset: 0, class: 'lab-glass-glow-stop' }), node('stop', { offset: 1, class: 'lab-glass-glow-stop', 'stop-opacity': 0 }));
             defs.append(clip, gradient);
             const group = node('g', { 'clip-path': `url(#${uid}-gc)` });
+            const lift = node('rect', { class: 'lab-glass-held-lift' });
             const circle = node('circle', { fill: `url(#${uid}-gg)` });
-            group.append(circle);
+            group.append(lift, circle);
             svg.append(group);
-            effect = edges.glow = { clip, outline, gradient, group, circle };
+            effect = edges.glow = { clip, outline, gradient, group, circle, lift, held: null };
+        }
+        // The touch glow fades linearly in the theme's glow colour; a held bar's halo falls off
+        // exponentially in white over its uniform lift.
+        const held = glow.outline !== undefined;
+        if (effect.held !== held) {
+            effect.held = held;
+            effect.gradient.replaceChildren(...(held
+                ? heldGlowStops().map(([offset, opacity]) => node('stop', { offset, class: 'lab-glass-held-stop', 'stop-opacity': opacity.toFixed(4) }))
+                : [node('stop', { offset: 0, class: 'lab-glass-glow-stop' }), node('stop', { offset: 1, class: 'lab-glass-glow-stop', 'stop-opacity': 0 })]));
+            setAttributeIfChanged(effect.lift, 'display', held ? '' : 'none');
         }
         if (effect.group.hasAttribute('display'))
             effect.group.removeAttribute('display');
-        setAttributeIfChanged(effect.outline, 'd', paths.map(path => path.visible).join(''));
+        const outline = glow.outline ?? paths.map(path => path.visible).join('');
+        setAttributeIfChanged(effect.outline, 'd', outline);
+        if (held) {
+            const b = paths.reduce((r, p) => ({ x0: Math.min(r.x0, p.bounds.x), y0: Math.min(r.y0, p.bounds.y), x1: Math.max(r.x1, p.bounds.x + p.bounds.width), y1: Math.max(r.y1, p.bounds.y + p.bounds.height) }), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+            setAttributeIfChanged(effect.lift, 'x', String(b.x0 - 16));
+            setAttributeIfChanged(effect.lift, 'y', String(b.y0 - 16));
+            setAttributeIfChanged(effect.lift, 'width', String(b.x1 - b.x0 + 32));
+            setAttributeIfChanged(effect.lift, 'height', String(b.y1 - b.y0 + 32));
+            setAttributeIfChanged(effect.lift, 'fill-opacity', String(GLASS_HELD_GLOW.lift));
+        }
         setAttributeIfChanged(effect.group, 'opacity', String(glow.opacity));
         for (const element of [effect.gradient, effect.circle]) {
             setAttributeIfChanged(element, 'cx', String(glow.x));

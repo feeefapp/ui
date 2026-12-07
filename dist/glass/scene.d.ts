@@ -146,6 +146,8 @@ export declare class GlassScene {
      * filters to the clip's bounding box inside glass, darkening the whole box). Bands are cached
      * per cluster shape and follow merged outlines.
      */
+    /** The glow as painted this frame: a held one lights only its own bubble. */
+    private glowPaint;
     private syncHairlines;
     /**
      * Whether the glass frosts: the theme asks for refraction (liquid glass) but this browser can't

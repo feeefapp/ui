@@ -37,15 +37,11 @@ export declare class GlassLensLayer {
     private measure;
     /**
      * Shows the lens at `lens` (0 rest … 1 glass). `shape` is the lens's box in its own pixels (only
-     * its size and radius count; owners place the element) unless the layer measures itself. A pill
-     * passes `lift`, how far it reaches past its rest pill on each side: its bend follows that gap
-     * (so it already eases in with the lift), a thumb's is scaled by `lens`.
+     * its size and radius count; owners place the element) unless the layer measures itself. The
+     * bend eases in with `lens`.
      */
-    update(lens: number, shape?: GlassShape, lift?: {
-        x: number;
-        y: number;
-    }): void;
-    /** The SVG backdrop filter: the bend, cut to the shape. */
+    update(lens: number, shape?: GlassShape): void;
+    /** The SVG backdrop filter: the bend per colour channel (red and blue split along the rim, LENS_DISPERSION), cut to the shape. */
     private refraction;
     private hide;
     private dropFilter;

@@ -45,7 +45,8 @@ export class RegularGlassFilter {
             channel.setAttribute('tableValues', table);
         if (!this.lit)
             return;
-        const scale = 0.1512 * 1.21 * strength;
+        // Dark appearance has no glint: iOS 26.3 lights every side evenly (the scene's GLASS_DARK_RIM).
+        const scale = dark ? 0 : 0.1512 * 1.21 * strength;
         const row = `${-scale} ${scale} 0 0 0`;
         this.weight.setAttribute('values', `${row} ${row} ${row} 0 0 0 1 0`);
         const clear = Math.max(0, 1 - 2 * tint);

@@ -176,7 +176,7 @@ let closeOpenRow = null;
  * subtitle, trailing value and an optional chevron. Swipe actions reveal behind it, and inside a
  * reorderable ListSection it gets a grip.
  */
-export const ListRow = React.forwardRef(function ListRow({ title, subtitle, leading, trailing, chevron, selected, asChild, static: isStatic, leadingActions, trailingActions, fullSwipe = true, reorderLabel, className, children, ...props }, ref) {
+export const ListRow = React.forwardRef(function ListRow({ title, subtitle, leading, trailing, wideTrailing, chevron, selected, asChild, static: isStatic, leadingActions, trailingActions, fullSwipe = true, reorderLabel, className, children, ...props }, ref) {
     const reorder = React.useContext(Reorder);
     const item = React.useRef(null);
     const swipeable = !!(leadingActions?.length || trailingActions?.length);
@@ -283,7 +283,7 @@ export const ListRow = React.forwardRef(function ListRow({ title, subtitle, lead
         void settle(side === 'leading' ? width : -width);
         requestAnimationFrame(() => item.current?.querySelector(`.lab-list-actions[data-side="${side}"] button`)?.focus());
     };
-    const body = (_jsxs(_Fragment, { children: [leading && _jsx(SquareSlot, { className: "lab-list-row-leading", children: leading }), _jsxs("span", { className: "lab-list-row-text", children: [_jsx("span", { className: "lab-list-row-title", children: title }), subtitle && _jsx("span", { className: "lab-list-row-subtitle", children: subtitle })] }), trailing && _jsx("span", { className: "lab-list-row-trailing", children: trailing }), chevron && _jsx(ChevronRight, { className: "lab-list-row-chevron lab-dir-flip", "aria-hidden": "true" })] }));
+    const body = (_jsxs(_Fragment, { children: [leading && _jsx(SquareSlot, { className: "lab-list-row-leading", children: leading }), _jsxs("span", { className: "lab-list-row-text", children: [_jsx("span", { className: "lab-list-row-title", children: title }), subtitle && _jsx("span", { className: "lab-list-row-subtitle", children: subtitle })] }), trailing && (_jsx("span", { className: "lab-list-row-trailing", "data-wide": wideTrailing || undefined, children: trailing })), chevron && _jsx(ChevronRight, { className: "lab-list-row-chevron lab-dir-flip", "aria-hidden": "true" })] }));
     const common = {
         'className': cn('lab-list-row', className),
         'data-selected': selected || undefined,

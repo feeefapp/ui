@@ -11,6 +11,9 @@ import { type GlassShape } from './geometry.js';
 export interface HairlineBands {
     ring: [number, number][][];
     sliver: [number, number][][];
+    /** The dark rim's bands inside the outline (`GLASS_DARK_RIM`), outermost first: each its outer
+     * and inner loop, `GLASS_DARK_RIM.band` px apart. */
+    rim: [number, number][][][];
 }
 export declare function hairlineBands(shapes: readonly GlassShape[], spacing: number): HairlineBands;
 /** Loops as one SVG path, moved by (`dx`, `dy`); fill it even-odd. Empty when there are none. */

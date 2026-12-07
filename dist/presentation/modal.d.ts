@@ -4,9 +4,9 @@ import './presentation.css';
 export type PresentationChromeProps = {
     /** Accessible name. Also names the close button (“Close Edit delivery address”). */
     label: string;
-    /** Visible title in the floating header's title bubble. */
+    /** Visible title at the start of the floating header (plain text, not glass). */
     title?: React.ReactNode;
-    /** Custom content at the header's start instead of the title bubble: a search field, a back button with a heading. The close bubble stays. */
+    /** Custom content at the header's start instead of the title: a search field, a back button with a heading. The close bubble stays. */
     leading?: React.ReactNode;
     /** More header bubbles before the close bubble (a Reset, a Done, a view switch). */
     trailing?: React.ReactNode;

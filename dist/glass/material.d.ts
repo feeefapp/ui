@@ -283,14 +283,14 @@ export declare const LENS_MATERIAL: {
             };
             readonly dark: {
                 readonly band: {
-                    readonly top: 0.2;
-                    readonly side: 0.2;
-                    readonly bottom: 0.2;
+                    readonly top: 0.25;
+                    readonly side: 0.25;
+                    readonly bottom: 0.25;
                 };
                 readonly edge: {
-                    readonly top: 1;
-                    readonly side: 1;
-                    readonly bottom: 1;
+                    readonly top: 0.35;
+                    readonly side: 0.35;
+                    readonly bottom: 0.35;
                 };
             };
         };
@@ -312,8 +312,8 @@ export declare const LENS_MATERIAL: {
                 readonly bleed: 0.14;
             };
             readonly dark: {
-                readonly line: 0.5;
-                readonly bleed: 0.1;
+                readonly line: 0;
+                readonly bleed: 0;
             };
         };
     };
@@ -514,8 +514,18 @@ export declare function glassFrostedBlur(side: number): number;
  * (`glassFrostedBlur`) rather than turning into a bare veil.
  */
 export declare function glassKindBlur(kind: GlassKind, side: number, tint: number, blurOn: boolean, frosted?: boolean): number;
+/**
+ * Regular glass in dark appearance as iOS 26.3 draws it (the light tunnel, LENS-MEASURED.md §7:
+ * a 48 pt accessory and a 62 pt tab bar over 4-of-16 pt light bars): neutral grey, linear,
+ * `out = transmission · Y + emission` with no lift curve, the same for both sizes.
+ */
+export declare const GLASS_DARK_REGULAR: {
+    readonly transmission: 0.42;
+    readonly emission: 0.072;
+};
 /** Untinted face of liquid_glass_renderer 1.0.0-dev.2. Feeef's slider passes
- * through clear, regular, and fully tinted regular at 0, 0.5 and 1. */
+ * through clear, regular, and fully tinted regular at 0, 0.5 and 1. In dark appearance regular
+ * and tinted are iOS's measured regular glass (`GLASS_DARK_REGULAR`). */
 export declare function liquidFace(tint: number, dark: boolean): {
     transmission: number;
     lift: number;
@@ -526,11 +536,33 @@ export declare function liquidFace(tint: number, dark: boolean): {
 };
 /** Base face matrix. The reference adds transmission * lift * Y * (1-Y) in the shader. */
 export declare function liquidFaceMatrix(face: ReturnType<typeof liquidFace>): number[];
-/** Regular preset frost in logical pixels. Apply the Impeller downsample floor
- * at the device scale. Feeef's clear endpoint has no frost. */
+/**
+ * iOS 26.3's frost is no single Gaussian: a sharp core under a wide blur (the light tunnel,
+ * LENS-MEASURED.md §7: bars keep a flat top and fade in long tails). `wide` is its standard
+ * deviation (px) on glass up to 63 px (panels grow it, `liquidFrost`); `core` of it is mixed in
+ * at `share` (σ `core · wide`). The same at every tint from regular up, light and dark alike.
+ */
+export declare const LIQUID_FROST: {
+    readonly wide: 3.1;
+    readonly core: 0.155;
+    readonly share: 0.2;
+};
+/** Frost (the wide blur's std dev, px) for glass whose shorter side is `side` px: none when clear,
+ * `LIQUID_FROST.wide` from regular up, growing on panels; never under the Impeller downsample floor
+ * at the device scale. */
 export declare function liquidFrost(side: number, tint: number, dpr: number): number;
+/**
+ * The rim iOS 26.3 draws inside regular glass in dark appearance (the light tunnel, LENS-MEASURED.md
+ * §7): an even white ramp on every side, no glint and no dark hairline outside. `alpha` is the white
+ * laid over the glass in each `band`-px step from the outline inward (one device pixel each at 3x).
+ */
+export declare const GLASS_DARK_RIM: {
+    readonly band: number;
+    readonly alpha: readonly [0.14, 0.104, 0.068];
+};
 /** Integrated coverage of the reference's 0.75 px exterior border in the
- * kit's half-pixel ring and side bands. A dark regular face has bare poles. */
+ * kit's half-pixel ring and side bands. Regular glass in dark appearance has none from regular up
+ * (iOS 26.3 draws no dark hairline there, GLASS_DARK_RIM); clear glass keeps the reference's. */
 export declare function liquidHairline(tint: number, dark: boolean): {
     ring: number;
     sliver: number;

@@ -58,6 +58,7 @@ export type NumberFieldProps = {
  * A Blender-style number field. Drag anywhere on it to scrub the value (mouse, pen or finger; Shift
  * for precision dragging), click without dragging to type, and use arrows, Page Up/Down, Home/End or
  * Backspace (reset) from the keyboard. Typed values accept `+ - * /`, parentheses and `%`.
+ * In content it is an opaque field; inside a glass row (a dock, a toolbar) it joins the row's glass.
  */
 export declare const NumberField: React.ForwardRefExoticComponent<NumberFieldProps & React.RefAttributes<HTMLDivElement>>;
 //# sourceMappingURL=number-field.d.ts.map

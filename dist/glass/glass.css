@@ -88,6 +88,11 @@ with reduced transparency and more contrast: it is the contrast cue. */
 .lab-glass-hairline {
   fill: #000;
 }
+/* Regular glass's even rim in dark appearance (material.ts GLASS_DARK_RIM): white bands inside the
+outline, the scene sets each band's fill-opacity. Light, so it goes with the glass where that does. */
+.lab-glass-hairline[data-glass-hairline='rim'] {
+  fill: #fff;
+}
 
 /* Once the container has measured, its bubbles stop painting their own glass (a solo container,
 a GlassGroup with none around it, is its own bubble). Layout (the 1px
@@ -147,9 +152,20 @@ painting each bubble over the container's edge and light. */
 .lab-glass-glow-stop {
   stop-color: var(--lab-glass-glow);
 }
+/* A held tab bar's light (GLASS_HELD_GLOW): white, its strength in the stops and the lift. */
+.lab-glass-held-stop {
+  stop-color: #fff;
+}
+.lab-glass-held-lift {
+  fill: #fff;
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .lab-glass-glow-stop {
+  .lab-glass-glow-stop,
+  .lab-glass-held-stop {
     stop-color: transparent;
+  }
+  .lab-glass-held-lift {
+    fill: transparent;
   }
 }
 
@@ -161,6 +177,8 @@ html[data-lab-glass='solid'] .lab-glass-backdrop {
 }
 html[data-lab-glass='solid'] .lab-glass-rim,
 html[data-lab-glass='solid'] .lab-glass-glow-stop,
+html[data-lab-glass='solid'] .lab-glass-held-stop,
+html[data-lab-glass='solid'] .lab-glass-held-lift,
 html[data-lab-glass='solid'] .lab-glass-hairline {
   display: none;
 }

@@ -1,8 +1,9 @@
 /**
  * The tab bar's minimize morph as pure geometry (twin: flutter/lib/containers/tab_view_minimize.dart).
  * One progress value runs from 0 (the full bar, the accessory above it) to 1 (the selected tab as a
- * round bubble at the leading edge, the accessory filling the rest of the row). Scrolling moves the
- * progress; every frame places the pieces between the boxes measured at rest.
+ * round bubble at the leading edge, the search bubble, if any, a round bubble at the trailing edge,
+ * the accessory filling the row between them). Scrolling moves the progress; every frame places the
+ * pieces between the boxes measured at rest.
  */
 export type MinimizeBox = {
     x: number;
@@ -24,6 +25,8 @@ export type MinimizeBoxes = {
         dy: number;
     };
     accessory: MinimizeBox | null;
+    /** The search bubble (a tab with the search role, beside the bar). */
+    search: MinimizeBox | null;
     /** Space between the accessory and the bar. */
     gap: number;
     rtl: boolean;
@@ -39,6 +42,13 @@ export type MinimizeFrame = {
         x: number;
         y: number;
         width: number;
+    } | null;
+    /** The search bubble: it shrinks to a circle as small as the bar's, at the trailing edge. */
+    search: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
     } | null;
     /** Moves the tabs so the selected one ends centred in the round bubble. */
     trackShift: {

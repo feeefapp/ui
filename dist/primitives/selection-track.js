@@ -203,8 +203,8 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const radius = Math.min((Math.min(shape.width, shape.height) / 2) * corner, pillRadius * scale);
         // Pressed or dragged, the pill turns into glass under the options (their labels, icons and badges
         // stay crisp above it). One that bends lifts out of the pill (from its rest size: the lift is
-        // iOS's whole growth), past the track; its convex rim fills the overhang with what lies inside
-        // the rest pill, so the track's edge and what is past it never show inside it.
+        // iOS's whole growth), past the track, its rim showing what lies just beyond it, split into colour
+        // (iOS 26.2's measured lip, LENS-MEASURED.md §7).
         const mode = lensMode();
         const lifts = mode === 'liquid' && lensBends();
         const rest = pressedShape({ x: center.get() - w / 2, y: top.get(), width: w, height, radius: 0 }, 1, stretch.get(), 0);
@@ -215,13 +215,13 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
             lensEl.style.width = `${glass.width}px`;
             lensEl.style.height = `${glass.height}px`;
             lensEl.style.borderRadius = `${glass.radius}px`;
-            lensLayer.current?.update(lensAmount, glass, { x: rest.x - glass.x, y: rest.y - glass.y });
+            lensLayer.current?.update(lensAmount, glass);
         }
         // The glass is the press feedback: no focus ring around the option while it shows.
         el.toggleAttribute('data-lens', mode !== 'off' && lensAmount > 0.01);
         // Selected ink shows exactly where the pill is, so a label turns over as the pill crosses it. Under
-        // the lens an option grows (lensInkZoom, like iOS's tab item) around its own centre by how much of
-        // it the pill covers: its content and its ink copy scale together (the copy's clip mapped back so
+        // the lens a tab grows (lensInkZoom, like iOS's tab item; iOS's segment labels keep their size)
+        // around its own centre by how much of it the pill covers: its content and its ink copy scale together (the copy's clip mapped back so
         // it still matches the pill), so nothing tears and its badge stays whole.
         const amount = mode === 'off' ? 0 : lensAmount;
         // The ink is cut to the pill as it passes; under the lens the cut opens to the whole option and
@@ -234,7 +234,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
             const innerW = box.w - 2 * b;
             const innerH = box.h - 2 * b;
             const coverage = lensCoverage(shape.x, shape.width, box.x, box.w);
-            const zoom = lensInkZoom(amount, coverage);
+            const zoom = tab ? lensInkZoom(amount, coverage) : 1;
             // The copy scales around its content's centre and moves onto the plain content's.
             const o = box.content?.ink ?? { x: innerW / 2, y: innerH / 2 };
             const t = box.content ? { x: box.content.plain.x - o.x, y: box.content.plain.y - o.y } : { x: 0, y: 0 };
@@ -255,7 +255,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const el = lensRef.current;
         if (!el)
             return;
-        // The selection's own lens: a clear capsule whose rim magnifies what lies inside its rest pill.
+        // The selection's own lens: a clear capsule with iOS's measured lip and rim colour split.
         const layer = new GlassLensLayer(el, 'pill');
         lensLayer.current = layer;
         return () => {
@@ -637,7 +637,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const badge = option.badge ? _jsx("span", { className: "lab-segmented-badge", children: option.badge }) : null;
         return (_jsxs(_Fragment, { children: [option.icon && (_jsxs("span", { className: "lab-segmented-icon", "data-tone": option.tone, "aria-hidden": "true", children: [option.icon, badgeOnIcon && badge] })), _jsx("span", { className: "lab-segmented-label", children: option.label }), !badgeOnIcon && badge, chevron && (_jsx("span", { className: "lab-segmented-chevron", "aria-hidden": "true", children: _jsx(ChevronDown, {}) }))] }));
     };
-    return (_jsxs("div", { ref: group, className: cn('lab-segmented', className), "data-equal-width": equalWidth || undefined, "data-layout": layout, "data-overflow-mode": menu ? 'menu' : undefined, "data-menu-folded": folded || undefined, "data-glass-own-press": "", 
+    return (_jsxs("div", { ref: group, className: cn('lab-segmented', className), "data-equal-width": equalWidth || undefined, "data-layout": layout, "data-overflow-mode": menu ? 'menu' : undefined, "data-menu-folded": folded || undefined, "data-glass-own-press": tab ? 'swell' : '', 
         // Folded, the capsule is a pop-up button; the radios live in its menu.
         role: folded ? 'group' : tab ? 'tablist' : 'radiogroup', "aria-label": label, "aria-disabled": disabled || undefined, style: menu
             ? {

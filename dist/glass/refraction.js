@@ -205,31 +205,47 @@ function sampleDisplacementMap(logicalWidth, logicalHeight, w, h, clusters, spac
     return { width: w, height: glintWidth > 0 ? h * 2 : h, data, scale: 2 * largest };
 }
 /**
- * How control lenses bend what is behind them. The shift (px, positive = the pixel shows the backdrop
- * from further inside) at depth `d` px from the outline:
+ * How iOS 26's control lenses bend what is behind them, measured with phase-shifted fringes under
+ * held stock controls and checked against a light tunnel (research/liquid-glass/LENS-MEASURED.md
+ * §2, §7). The shift (px, positive = the pixel shows the backdrop from further inside) at depth `d`
+ * px from the outline:
  * - pill (the selection of a segmented control or a tab bar, lifted out of its rest pill by
- *   `LENS_PILL_LIFT`): a dome bevel, flat face, as the open liquid-glass renderers fit iOS 27
- *   (whynotmake.it liquid_glass_renderer, liquid_glass_easy): over a bevel of `height` px (at most a
- *   quarter of the shorter side) the shift is `amount · (1 - √(1 - x²))`, `x = 1 - d / bevel`
- *   (`amount` at most half the shorter side): the rim shows a compressed, mirrored band from deep
- *   inside, the face stays put. Under it a floor keeps the lens from ever showing past its rest pill
- *   (the track's edge and what is past it): with `gap` = how far the lens reaches past its rest pill
- *   there and `G = gap + margin`, the shift is at least `G · (1 - d / (reach · G))²`.
+ *   `LENS_PILL_LIFT`): a 0.6 px inward rim, then outward (it shows the backdrop from outside its
+ *   edge, so lines crowd toward the rim): rising to `peak` px at `at` px deep, then fading as
+ *   `exp(-(d - at) / decay)`, leaning away from the centre (`radial`: the direction is the outline's
+ *   normal plus `radial` × the offset from the centre over the half size), so lines bow along its top
+ *   and bottom. Where a tab lens reaches past its bar, that band shows the page beyond the bar,
+ *   squeezed and split into colour (`LENS_DISPERSION`). The flat middle neither bends nor magnifies.
  * - thumb (slider): inward, 7.1 px over the outer 1 px, then `7.1 · (1 - (d - 1) / 6.5)^2.2` to
- *   nothing at 7.5 px; its outer `soft` px are softened (`LENS_SOFT`). Measured on iOS 26.2 (§2).
- * - switch: iOS 26.2's measured lip (§2, the segmented pill's profile at two thirds): a 0.6 px inward
- *   rim of `rim` px, then outward (it shows the backdrop from outside its edge, so lines crowd toward
- *   the rim) rising 1 px per px to `peak` px at `at` px deep, then fading as `exp(-(d - at) / decay)`,
- *   leaning away from the centre (`radial`: the direction is the outline's normal plus `radial` × the
- *   offset from the centre over the half size), and its whole middle zoomed out (`zoom`: it shows the
- *   backdrop `zoom` × the offset from the centre further out, so it looks about 13 % smaller across).
+ *   nothing at 7.5 px; its outer `soft` px are softened (`LENS_SOFT`).
+ * - switch: the pill's profile at `scale` (outward, 2.9 px at 5 px deep), and its whole middle zoomed
+ *   out (`zoom`: it shows the backdrop `zoom` × the offset from the centre further out, so it looks
+ *   about 13 % smaller across).
  * All are the same in light and dark appearance.
  */
 export const LENS_BEND = {
-    pill: { height: 20, amount: 60, margin: 1, reach: 2.5 },
+    pill: { rim: 6, rimWidth: 0.6, peak: 4.3, at: 5, decay: 10.5, radial: 1.5 },
     thumb: { peak: 7.1, at: 1, reach: 6.5, power: 2.2, soft: 5 },
-    switch: { rim: 4.02, rimWidth: 0.6, peak: 2.881, at: 5, decay: 10.5, radial: 1.5, zoom: { x: 0.04, y: 0 } },
+    switch: { scale: 0.67, zoom: { x: 0.04, y: 0 } },
 };
+/**
+ * Colour split along a pill or switch lens's rim (iOS 26.2, the light tunnel, LENS-MEASURED.md §7):
+ * red shows the backdrop shifted one way along the outline and blue the other (along a held
+ * segment's top band red lands right of green and blue left; flipped along the bottom), `px` at the
+ * rim, fading as `exp(-(d / depth)²)` with depth `d`, so it is gone about 6 px in. Both grow with the
+ * lens's shorter side over `size` (a 74 px tab lens splits about 3× a 43 px segment lens at 3 px).
+ * iOS splits a continuous spectrum (red, orange, yellow … blue); three channels would show hard
+ * primaries, so the bent copy is blurred by `soft` px where it splits and they mix into a rainbow.
+ */
+export const LENS_DISPERSION = { px: 1.9, depth: 4, size: 43.3, soft: 1.2 };
+/** How far (px) red (or, the other way, blue) shifts along the rim at depth `d` px inside a lens
+ * whose shorter side is `minor` px. */
+export function lensSplit(d, minor) {
+    if (!(d >= 0))
+        return 0;
+    const f = Number.isFinite(minor) && minor > 0 ? minor / LENS_DISPERSION.size : 1;
+    return LENS_DISPERSION.px * f * Math.exp(-((d / (LENS_DISPERSION.depth * f)) ** 2));
+}
 /**
  * The slider thumb's soft edge: iOS 26.2 blurs the band it bends (fringe contrast 0.45 of the middle
  * at its rim, back to full about 5 px in). A blur of `blur` px (standard deviation) mixed in by the
@@ -238,25 +254,10 @@ export const LENS_BEND = {
 export const LENS_SOFT = { blur: 2 };
 /** Raster work allowed for one lens map: up to 3 samples per px on a control lens. */
 export const LENS_MAP_PIXELS = 65536;
-/**
- * The bend (px, positive inward) of a `kind` lens at depth `d` px inside its outline. A pill's
- * depends on `halfMinor` (half its shorter side, which caps its bevel and shift) and `gap`: how far
- * (px) the lens reaches past its rest pill at that point (0 when it hasn't lifted).
- */
-export function lensBend(kind, d, gap = 0, halfMinor = Infinity) {
+/** The bend (px, positive inward) of a `kind` lens at depth `d` px inside its outline. */
+export function lensBend(kind, d) {
     if (!(d >= 0))
         return 0;
-    if (kind === 'pill') {
-        const { height, amount, margin, reach } = LENS_BEND.pill;
-        const half = Number.isFinite(halfMinor) && halfMinor > 0 ? halfMinor : Infinity;
-        const bevel = Math.min(height, half / 2);
-        const most = Math.min(amount, half);
-        const x = 1 - d / bevel;
-        const dome = x > 0 ? most * (1 - Math.sqrt(1 - x * x)) : 0;
-        const g = Math.max(0, Number.isFinite(gap) ? gap : 0) + margin;
-        const t = 1 - d / (reach * g);
-        return Math.max(dome, t > 0 ? g * t * t : 0);
-    }
     if (kind === 'thumb') {
         const { peak, at, reach, power } = LENS_BEND.thumb;
         if (d <= at)
@@ -264,28 +265,28 @@ export function lensBend(kind, d, gap = 0, halfMinor = Infinity) {
         const t = 1 - (d - at) / reach;
         return t > 0 ? peak * t ** power : 0;
     }
-    const { rim, rimWidth, peak, at, decay } = LENS_BEND.switch;
+    const scale = kind === 'switch' ? LENS_BEND.switch.scale : 1;
+    const { rim, rimWidth, peak, at, decay } = LENS_BEND.pill;
     if (d < rimWidth)
-        return rim * (1 - d / rimWidth);
+        return scale * rim * (1 - d / rimWidth);
     if (d < at)
-        return -peak * Math.min(1, (d - rimWidth) / (at - 1 - rimWidth));
-    return -peak * Math.exp(-(d - at) / decay);
+        return -scale * peak * Math.min(1, (d - rimWidth) / (at - 1 - rimWidth));
+    return -scale * peak * Math.exp(-(d - at) / decay);
 }
 /**
  * The map of a control's lens (lens-layer.ts): one `shape` (its own box, at 0, 0) bending by
- * `lensBend` along its outline's normal (a switch also leans and zooms out). A pill passes `lift`,
- * how far it reaches past its rest pill on each side (its rest pill is the shape inset by it, the
- * corner smaller by `lift.y`): its bend follows the gap between the two outlines. Same encoding as
- * `displacementMap` (red/green = shift as a share of `scale / 2`, alpha = the shape, blue = how much
- * of the softened copy shows: the thumb's `LENS_SOFT` band), sampled at most `LENS_MAP_PIXELS`. The
- * bend is linear in `scale`, so an owner can ease a thumb's lens in by scaling `scale` alone.
+ * `lensBend` along its outline's normal, leaning away from the centre (a switch also zooms out).
+ * Same encoding as `displacementMap` (red/green = shift as a share of `scale / 2`, alpha = the
+ * shape, blue = how much of the softened copy shows: the thumb's `LENS_SOFT` band), sampled at most
+ * `LENS_MAP_PIXELS`. The bend is linear in `scale`, so an owner eases a lens in by scaling `scale`.
+ * `split` (1 red, -1 blue) adds that colour's shift along the rim (`lensSplit`; not on a thumb), and
+ * its blue is then the split's share of its rim value (where lens-layer softens the colour).
  */
-export function lensDisplacementMap(shape, kind, lift = { x: 0, y: 0 }) {
+export function lensDisplacementMap(shape, kind, split = 0) {
     const logicalWidth = Number.isFinite(shape.width) ? Math.max(1, shape.width) : 1;
     const logicalHeight = Number.isFinite(shape.height) ? Math.max(1, shape.height) : 1;
-    // A thumb's or switch's rim is under 1 px wide: up to 3 map pixels per px. A pill's dome is
-    // smooth: 1.5 (the browser stretches the map with filtering).
-    const density = Math.min(kind === 'pill' ? 1.5 : 3, Math.sqrt(LENS_MAP_PIXELS / logicalWidth / logicalHeight));
+    // Every lens's rim is under 1 px wide: up to 3 map pixels per px.
+    const density = Math.min(3, Math.sqrt(LENS_MAP_PIXELS / logicalWidth / logicalHeight));
     const w = Math.max(1, Math.floor(logicalWidth * density));
     const h = Math.max(1, Math.floor(logicalHeight * density));
     const pixelWidth = logicalWidth / w;
@@ -293,25 +294,11 @@ export function lensDisplacementMap(shape, kind, lift = { x: 0, y: 0 }) {
     const coverageWidth = Math.max(pixelWidth, pixelHeight);
     const box = { x: 0, y: 0, width: logicalWidth, height: logicalHeight, radius: shape.radius, cornerExponent: shape.cornerExponent };
     const distance = prepareUnionDistance([box], 0);
-    // A pill's rest pill: the lens inset by its lift, the corner smaller by the vertical lift.
-    const liftX = kind === 'pill' ? Math.max(0, lift.x) : 0;
-    const liftY = kind === 'pill' ? Math.max(0, lift.y) : 0;
-    const rest = kind === 'pill'
-        ? prepareUnionDistance([{
-                x: liftX,
-                y: liftY,
-                width: Math.max(0, logicalWidth - 2 * liftX),
-                height: Math.max(0, logicalHeight - 2 * liftY),
-                radius: Math.max(0, shape.radius - liftY),
-                cornerExponent: shape.cornerExponent,
-            }], 0)
-        : null;
     // A small lens can't bend further than half its shorter side.
     const limit = Math.min(logicalWidth, logicalHeight) / 2;
     const shifts = new Float32Array(w * h * 2);
     const data = new Uint8ClampedArray(w * h * 4);
     let largest = 0;
-    const halfMinor = limit;
     // The lens is symmetric about both axes: work out one quadrant and mirror it (each shift flips
     // its sign across the axis it crosses).
     const mirror = (i, x, y, sx, sy) => {
@@ -343,14 +330,12 @@ export function lensDisplacementMap(shape, kind, lift = { x: 0, y: 0 }) {
                 shifts[i * 2] = offsetX * LENS_BEND.switch.zoom.x;
                 shifts[i * 2 + 1] = offsetY * LENS_BEND.switch.zoom.y;
             }
-            // The gap between the lens's outline and its rest pill's, along the normal here.
-            const gap = rest ? Math.max(0, rest(px, py) - d) : 0;
-            const bend = Math.max(-limit, Math.min(limit, lensBend(kind, Math.max(0, -d), gap, halfMinor)));
+            const bend = Math.max(-limit, Math.min(limit, lensBend(kind, Math.max(0, -d))));
             if (bend) {
                 const gx = distance(px + 1, py) - distance(px - 1, py);
                 const gy = distance(px, py + 1) - distance(px, py - 1);
                 const g = Math.hypot(gx, gy) || 1;
-                const lean = kind === 'switch' ? LENS_BEND.switch.radial : 0;
+                const lean = kind === 'thumb' ? 0 : LENS_BEND.pill.radial;
                 const nx = gx / g + (lean * offsetX) / (logicalWidth / 2);
                 const ny = gy / g + (lean * offsetY) / (logicalHeight / 2);
                 const length = Math.hypot(nx, ny) || 1;
@@ -365,6 +350,30 @@ export function lensDisplacementMap(shape, kind, lift = { x: 0, y: 0 }) {
             mirror(i, x, my, 1, -1);
             mirror(i, mx, my, -1, -1);
         }
+    // One colour's split along the rim: along the outline, so it isn't mirrored like the bend.
+    if (split && kind !== 'thumb') {
+        const minor = Math.min(logicalWidth, logicalHeight);
+        largest = 0;
+        for (let y = 0; y < h; y++)
+            for (let x = 0; x < w; x++) {
+                const i = y * w + x;
+                const px = (x + 0.5) * pixelWidth;
+                const py = (y + 0.5) * pixelHeight;
+                const depth = -distance(px, py);
+                const along = split * lensSplit(depth, minor);
+                // Blue: where the split shows (lens-layer softens the split colours there).
+                data[i * 4 + 2] = Math.round((Math.abs(along) / lensSplit(0, minor)) * 255);
+                if (along) {
+                    const gx = distance(px + 1, py) - distance(px - 1, py);
+                    const gy = distance(px, py + 1) - distance(px, py - 1);
+                    const g = Math.hypot(gx, gy) || 1;
+                    // The outline's normal turned a quarter: along the top, red samples to the left.
+                    shifts[i * 2] += (gy / g) * along;
+                    shifts[i * 2 + 1] += (-gx / g) * along;
+                }
+                largest = Math.max(largest, Math.abs(shifts[i * 2]), Math.abs(shifts[i * 2 + 1]));
+            }
+    }
     for (let i = 0; i < w * h; i++) {
         data[i * 4] = largest > 0 ? Math.round(128 + (shifts[i * 2] / largest) * 127) : 128;
         data[i * 4 + 1] = largest > 0 ? Math.round(128 + (shifts[i * 2 + 1] / largest) * 127) : 128;
