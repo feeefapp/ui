@@ -3,7 +3,7 @@ positions; inside it a GlassContainer with the menu material (glass.css, materia
 paints the bubble, which is born out of the menu's button and returns into it. Metrics are tokens so
 themes can change them. iOS 26 menus (research/liquid-glass/CONTROLS-MEASURED.md §8): at least 250
 wide, 42px rows, groups split by a 21px band with a hairline, ~32.7 corners, no dimming. With a mouse
-on a wide screen menus are dense: 32px rows, 14px corners. */
+on a wide screen menus are dense: rows as tall as a button, 18px corners. */
 html[data-lab-theme] {
   --lab-menu-min-width: 250px;
   --lab-menu-max-width: 360px;
@@ -32,17 +32,17 @@ html[data-lab-density='thin'][data-lab-theme] {
   --lab-menu-inset: 4px;
   --lab-menu-row-inline: 8px;
 }
-/* A mouse on a wide screen: dense menus, whatever the density, thin keeps its own rows. */
+/* A mouse on a wide screen: dense menus, rows as tall as a button in every density. */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   html[data-lab-theme]:not([data-lab-density='thin']) {
     --lab-menu-min-width: 220px;
-    --lab-menu-row: 32px;
     --lab-menu-separator: 13px;
     --lab-menu-inset: 6px;
-    --lab-menu-row-inline: 10px;
+    --lab-menu-row-inline: 12px;
   }
   html[data-lab-theme] {
-    --lab-menu-radius: 14px;
+    --lab-menu-row: var(--lab-control-height);
+    --lab-menu-radius: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
