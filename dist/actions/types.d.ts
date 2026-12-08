@@ -44,6 +44,9 @@ export interface GroupAction extends ActionBase {
     actions: readonly Action[];
     /** Return false to cancel opening, for example when nothing is selected. */
     onOpen?: () => boolean | void;
+    /** Shows a search field on top of the menu (this is its label, "Search couriers") that filters
+     * the rows by label. For long menus. */
+    search?: string;
 }
 /** Any entry of a `ActionsBar`. */
 export type Action = CommandAction | ToggleAction | GroupAction;

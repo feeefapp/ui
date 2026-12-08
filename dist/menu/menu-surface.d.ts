@@ -20,6 +20,8 @@ export type MenuSurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
     side?: MenuSide;
     /** Distance from the trigger when `cover` is false, in px. */
     gap?: number;
+    /** Stays above the rows while they scroll: a `MenuSearch`. */
+    top?: React.ReactNode;
 };
 /**
  * The kit's menu: one glass shape, painted by a GlassContainer in the thick menu material (the
@@ -31,7 +33,8 @@ export type MenuSurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
  * decorates a Radix content part: Radix keeps focus, keyboard and dismissal; the surface supplies
  * placement defaults (`sideOffset`, `align`, `collisionBoundary`, `collisionPadding`) that the
  * content's own props override. Reduced motion shows the glass in place and crossfades the rows;
- * reduced transparency, more contrast and `glass: 'solid'` paint it opaque.
+ * reduced transparency, more contrast and `glass: 'solid'` paint it opaque. A submenu (opened from
+ * a menu row) has no flight: it appears beside its row and goes at once, like macOS submenus.
  */
 export declare const MenuSurface: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & {
     /** Decorate the Radix content part (DropdownMenu, Select or Popover `Content`) instead of rendering a div. */
@@ -50,5 +53,7 @@ export declare const MenuSurface: React.ForwardRefExoticComponent<React.HTMLAttr
     side?: MenuSide;
     /** Distance from the trigger when `cover` is false, in px. */
     gap?: number;
+    /** Stays above the rows while they scroll: a `MenuSearch`. */
+    top?: React.ReactNode;
 } & React.RefAttributes<HTMLDivElement>>;
 //# sourceMappingURL=menu-surface.d.ts.map

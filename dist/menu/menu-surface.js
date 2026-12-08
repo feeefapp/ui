@@ -1,10 +1,11 @@
 'use client';
-import { jsx as _jsx } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cn } from '../utils.js';
 import { motionOf, onAnimationFrame } from '../physics/motion-value.js';
 import { GlassContainer } from '../glass/container.js';
+import { GLASS_INSTANT_ATTRIBUTE } from '../glass/transitions.js';
 import { useGlassMember } from '../glass/member.js';
 import { useFloatingBoundary } from './boundary.js';
 import { MENU_MORPH, menuAlign, menuContentCloseFrame, menuContentOpenFrame } from './morph-model.js';
@@ -34,9 +35,10 @@ const MenuBubble = React.forwardRef(function MenuBubble({ origin, ready, childre
  * decorates a Radix content part: Radix keeps focus, keyboard and dismissal; the surface supplies
  * placement defaults (`sideOffset`, `align`, `collisionBoundary`, `collisionPadding`) that the
  * content's own props override. Reduced motion shows the glass in place and crossfades the rows;
- * reduced transparency, more contrast and `glass: 'solid'` paint it opaque.
+ * reduced transparency, more contrast and `glass: 'solid'` paint it opaque. A submenu (opened from
+ * a menu row) has no flight: it appears beside its row and goes at once, like macOS submenus.
  */
-export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, side = 'bottom', gap = 4, className, children, ...props }, ref) => {
+export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, side = 'bottom', gap = 4, top, className, children, ...props }, ref) => {
     const boundary = useFloatingBoundary();
     const node = React.useRef(null);
     const bubble = React.useRef(null);
@@ -47,6 +49,8 @@ export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, si
     const [element, setElement] = React.useState(null);
     const [origin, setOrigin] = React.useState(null);
     const [ready, setReady] = React.useState(!asChild);
+    // Opened from a menu row: no flight, it appears beside its row and goes at once (macOS).
+    const [submenu, setSubmenu] = React.useState(false);
     const [placement, setPlacement] = React.useState(null);
     const setNode = React.useCallback((element) => {
         node.current = element;
@@ -60,7 +64,9 @@ export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, si
         if (!asChild || !node.current)
             return;
         const trigger = findTrigger(node.current);
-        setOrigin(trigger);
+        const sub = isSubmenuTrigger(trigger);
+        setSubmenu(sub);
+        setOrigin(sub ? null : trigger);
         const bounds = (boundary ?? trigger?.closest('[data-lab-boundary]') ?? null);
         const rtl = getComputedStyle(node.current).direction === 'rtl';
         const area = bounds?.getBoundingClientRect() ?? {
@@ -111,7 +117,7 @@ export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, si
             return;
         return runMenu(element, bubble.current, body.current, cover, () => placed.current, () => setReady(true));
     }, [asChild, cover, element]);
-    const content = (inner) => (_jsx(GlassContainer, { className: "lab-menu__glass", material: "menu", interactive: false, adaptive: false, children: _jsx(MenuBubble, { ref: bubble, origin: origin, ready: ready, children: _jsx("div", { className: "lab-menu__body", ref: body, children: inner }) }) }));
+    const content = (inner) => (_jsx(GlassContainer, { className: "lab-menu__glass", material: "menu", interactive: false, adaptive: false, children: _jsxs(MenuBubble, { ref: bubble, origin: origin, ready: ready, children: [top != null && _jsx("div", { className: "lab-menu__top", children: top }), _jsx("div", { className: "lab-menu__body", ref: body, children: inner })] }) }));
     if (!asChild)
         return (_jsx("div", { ...props, ref: setNode, className: cn('lab-menu', className), "data-lab-menu-phase": "open", children: content(children) }));
     const child = React.Children.only(children);
@@ -122,7 +128,7 @@ export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, si
         collisionPadding: MENU_COLLISION_PADDING,
         collisionBoundary: placement?.boundary ?? undefined,
     };
-    return (_jsx(Slot, { ...radix, ...props, ref: setNode, className: cn('lab-menu', className), "data-lab-menu-phase": "pending", children: React.cloneElement(child, undefined, content(child.props.children)) }));
+    return (_jsx(Slot, { ...radix, ...props, ref: setNode, className: cn('lab-menu', className), "data-lab-menu-phase": "pending", "data-lab-submenu": submenu ? '' : undefined, [GLASS_INSTANT_ATTRIBUTE]: submenu ? '' : undefined, children: React.cloneElement(child, undefined, content(child.props.children)) }));
 });
 MenuSurface.displayName = 'MenuSurface';
 /** The element that opened `content`: Radix marks it with `aria-controls` while open. */
@@ -145,11 +151,12 @@ function isToolbarTrigger(trigger) {
  * glass back into the trigger (`data-glass-hidden`) and shows the trigger again. Returns the cleanup.
  */
 function runMenu(content, bubble, body, cover, placed, start) {
-    const motion = motionOf();
+    let trigger = findTrigger(content);
+    // A submenu animates nothing: it appears beside its row and goes at once.
+    const motion = isSubmenuTrigger(trigger) ? 'none' : motionOf();
     const lightTier = document.documentElement.getAttribute('data-lab-performance') === 'light';
     // The light tier's glass takes every change at once and can't fly back into the button: no morph.
     const reduced = motion !== 'full' || lightTier;
-    let trigger = findTrigger(content);
     const savedOpacity = trigger?.style.opacity ?? '';
     const savedTransition = trigger?.style.transition ?? '';
     let hidden = false;

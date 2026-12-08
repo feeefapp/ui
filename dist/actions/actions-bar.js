@@ -14,6 +14,7 @@ import { useActionsWidth } from './width-context.js';
 import './actions.css';
 import { useOverflowMotion } from './overflow-motion.js';
 import { MenuSurface } from '../menu/menu-surface.js';
+import { MenuEmpty, MenuSearch } from '../menu/menu-search.js';
 import { useFloatingBoundary } from '../menu/boundary.js';
 /**
  * Responsive, priority-based actions. Measures its real controls and moves the lowest-priority
@@ -124,14 +125,33 @@ const ActionControl = React.forwardRef(function ActionControl({ action, size, lo
 });
 function GroupControl({ action, size, menu, }) {
     const [open, setOpen] = React.useState(false);
+    const search = useGroupSearch(action, open);
     return (_jsxs(DropdownMenu.Root, { modal: false, open: open, onOpenChange: (next) => {
             if (next && action.onOpen?.() === false)
                 return;
             setOpen(next);
-        }, children: [_jsx(Hint, { text: open ? undefined : hintOf(action), children: _jsx(DropdownMenu.Trigger, { asChild: true, children: _jsx(ActionControl, { action: action, size: size, hinted: true }) }) }), _jsx(ActionsMenu, { menu: menu, label: action.label, children: _jsx(MenuActions, { actions: action.actions, menu: menu }) })] }));
+        }, children: [_jsx(Hint, { text: open ? undefined : hintOf(action), children: _jsx(DropdownMenu.Trigger, { asChild: true, children: _jsx(ActionControl, { action: action, size: size, hinted: true }) }) }), _jsxs(ActionsMenu, { menu: menu, label: action.label, top: search.top, children: [_jsx(MenuActions, { actions: search.actions, menu: menu }), search.empty] })] }));
 }
-function ActionsMenu({ menu, label, children, }) {
-    return (_jsx(DropdownMenu.Portal, { container: menu.container, children: _jsx(MenuSurface, { asChild: true, children: _jsx(DropdownMenu.Content, { className: "lab-actions-menu", "data-lab-actions-owner": menu.ownerId, ...(menu.container ? { collisionBoundary: menu.container } : {}), "aria-label": label, children: children }) }) }));
+/** A group's search (`GroupAction.search`): the field, and the group's rows filtered by label. */
+function useGroupSearch(action, open) {
+    const { t } = useI18n();
+    const [query, setQuery] = React.useState('');
+    React.useEffect(() => {
+        if (open)
+            setQuery('');
+    }, [open]);
+    if (!action.search)
+        return { top: undefined, actions: action.actions, empty: null };
+    const term = query.trim().toLocaleLowerCase();
+    const actions = term ? action.actions.filter((item) => item.label.toLocaleLowerCase().includes(term)) : action.actions;
+    return {
+        top: _jsx(MenuSearch, { label: action.search, value: query, onValueChange: setQuery }),
+        actions,
+        empty: actions.length ? null : _jsx(MenuEmpty, { children: t('lab.menu.noMatches') }),
+    };
+}
+function ActionsMenu({ menu, label, top, children, }) {
+    return (_jsx(DropdownMenu.Portal, { container: menu.container, children: _jsx(MenuSurface, { asChild: true, top: top, children: _jsx(DropdownMenu.Content, { className: "lab-actions-menu", "data-lab-actions-owner": menu.ownerId, ...(menu.container ? { collisionBoundary: menu.container } : {}), "aria-label": label, children: children }) }) }));
 }
 /** One menu's rows. The 18px leading slot is reserved only when some row has an icon, check or loader. */
 function MenuActions({ actions, menu }) {
@@ -150,10 +170,11 @@ function MenuAction({ action, menu, leading, }) {
 }
 function SubmenuAction({ action, menu, leading, }) {
     const [open, setOpen] = React.useState(false);
+    const search = useGroupSearch(action, open);
     return (_jsxs(DropdownMenu.Sub, { open: open, onOpenChange: (next) => {
             if (next && action.onOpen?.() === false)
                 return;
             setOpen(next);
-        }, children: [_jsxs(DropdownMenu.SubTrigger, { className: "lab-actions-menu__item", "data-lab-corners": true, disabled: action.disabled || action.loading || !action.actions.length, "aria-busy": action.loading || undefined, "data-destructive": action.destructive || action.variant === 'destructive' || undefined, textValue: action.label, children: [leading && (_jsx("span", { className: "lab-actions-menu__leading", "aria-hidden": "true", children: action.loading ? _jsx(PixelLoader, { size: 17, decorative: true }) : action.icon })), _jsx("span", { className: "lab-actions-menu__label", children: action.label }), _jsx(F7ChevronRight, { className: "lab-actions-menu__chevron lab-dir-flip", size: 16, "aria-hidden": "true" })] }), _jsx(DropdownMenu.Portal, { container: menu.container, children: _jsx(MenuSurface, { asChild: true, cover: false, children: _jsx(DropdownMenu.SubContent, { className: "lab-actions-menu", "data-lab-actions-owner": menu.ownerId, ...(menu.container ? { collisionBoundary: menu.container } : {}), "aria-label": action.label, children: _jsx(MenuActions, { actions: action.actions, menu: menu }) }) }) })] }));
+        }, children: [_jsxs(DropdownMenu.SubTrigger, { className: "lab-actions-menu__item", "data-lab-corners": true, disabled: action.disabled || action.loading || !action.actions.length, "aria-busy": action.loading || undefined, "data-destructive": action.destructive || action.variant === 'destructive' || undefined, textValue: action.label, children: [leading && (_jsx("span", { className: "lab-actions-menu__leading", "aria-hidden": "true", children: action.loading ? _jsx(PixelLoader, { size: 17, decorative: true }) : action.icon })), _jsx("span", { className: "lab-actions-menu__label", children: action.label }), _jsx(F7ChevronRight, { className: "lab-actions-menu__chevron lab-dir-flip", size: 16, "aria-hidden": "true" })] }), _jsx(DropdownMenu.Portal, { container: menu.container, children: _jsx(MenuSurface, { asChild: true, cover: false, top: search.top, children: _jsxs(DropdownMenu.SubContent, { className: "lab-actions-menu", "data-lab-actions-owner": menu.ownerId, ...(menu.container ? { collisionBoundary: menu.container } : {}), "aria-label": action.label, children: [_jsx(MenuActions, { actions: search.actions, menu: menu }), search.empty] }) }) })] }));
 }
 //# sourceMappingURL=actions-bar.js.map
