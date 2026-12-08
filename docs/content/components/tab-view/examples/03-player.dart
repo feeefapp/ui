@@ -1,6 +1,8 @@
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../../src/blocks/glyphs.dart';
+
 // Album art drawn from two colours each, so the glass has something to bend.
 const _albums = [
   (
@@ -66,33 +68,33 @@ class _PlayerState extends State<Player> {
       search: const SearchTab(
         id: 'search',
         label: 'Search',
+        icon: Glyph(GlyphName.search),
         content: _Shelf(title: 'Search'),
       ),
-      // Filled glyphs where iOS's are (house.fill, square.grid.2x2.fill,
-      // music.note.square.stack.fill).
+      // Glyphs drawn to iOS's tab symbols (src/blocks/glyphs.dart).
       tabs: const [
         Tab(
           id: 'home',
           label: 'Home',
-          icon: LucideIcon(LucideIcons.house, fill: true),
+          icon: Glyph(GlyphName.house),
           content: _Shelf(title: 'Home'),
         ),
         Tab(
           id: 'new',
           label: 'New',
-          icon: LucideIcon(LucideIcons.layoutGrid, fill: true),
+          icon: Glyph(GlyphName.grid),
           content: _Shelf(title: 'New'),
         ),
         Tab(
           id: 'radio',
           label: 'Radio',
-          icon: LucideIcon(LucideIcons.radio),
+          icon: Glyph(GlyphName.radio),
           content: _Shelf(title: 'Radio'),
         ),
         Tab(
           id: 'library',
           label: 'Library',
-          icon: LucideIcon(LucideIcons.galleryVerticalEnd, fill: true),
+          icon: Glyph(GlyphName.library),
           content: _Shelf(title: 'Library'),
         ),
       ],
@@ -220,8 +222,7 @@ class _Lines extends StatelessWidget {
 }
 
 /// `.demo-player`: iOS 26's music accessory: 32pt art 10pt in, one line of title in Medium 15,
-/// then bare play and forward glyphs (filled Lucide at the native symbols' ink sizes) 14.67pt
-/// apart and from the end.
+/// then bare play and forward glyphs 14.67pt apart and from the end.
 class _NowPlaying extends StatefulWidget {
   const _NowPlaying();
 
@@ -257,24 +258,19 @@ class _NowPlayingState extends State<_NowPlaying> {
               ),
             ),
           ),
-          _Glyph(
+          _GlyphButton(
             label: _playing ? 'Pause' : 'Play',
             onTap: () => setState(() => _playing = !_playing),
-            icon: LucideIcon(
-              _playing ? LucideIcons.pause : LucideIcons.play,
-              size: 16.4,
-              fill: true,
+            icon: Glyph(
+              _playing ? GlyphName.pause : GlyphName.play,
+              size: GlyphName.play.height,
             ),
           ),
           const SizedBox(width: 14.67),
-          _Glyph(
+          _GlyphButton(
             label: 'Next track',
             onTap: () => setState(() => _track++),
-            icon: const LucideIcon(
-              LucideIcons.fastForward,
-              size: 24.4,
-              fill: true,
-            ),
+            icon: Glyph(GlyphName.forward, size: GlyphName.forward.height),
           ),
         ],
       ),
@@ -283,8 +279,12 @@ class _NowPlayingState extends State<_NowPlaying> {
 }
 
 /// `.demo-player-button`: a bare glyph that acts as a button.
-class _Glyph extends StatelessWidget {
-  const _Glyph({required this.label, required this.onTap, required this.icon});
+class _GlyphButton extends StatelessWidget {
+  const _GlyphButton({
+    required this.label,
+    required this.onTap,
+    required this.icon,
+  });
   final String label;
   final VoidCallback onTap;
   final Widget icon;
