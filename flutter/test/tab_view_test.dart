@@ -404,12 +404,18 @@ void main() {
       }
       final label = tester.widget<DefaultTextStyle>(
         find
-            .ancestor(of: find.text('Orders'), matching: find.byType(DefaultTextStyle))
+            .ancestor(
+              of: find.text('Orders'),
+              matching: find.byType(DefaultTextStyle),
+            )
             .first,
       );
       expect(label.style.color!.a, 0);
       // The icons sit lower, in the middle of their (smaller) tabs.
-      expect(tester.getCenter(find.byType(LucideIcon).at(1)).dy, greaterThan(icon.dy));
+      expect(
+        tester.getCenter(find.byType(LucideIcon).at(1)).dy,
+        greaterThan(icon.dy),
+      );
       // A tap on a tab opens it at once and brings the bar back.
       await tester.tap(button('orders'));
       await tester.pumpAndSettle();
@@ -573,6 +579,25 @@ void main() {
       expect(find.text('more 0'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'holding a tab grows only its lens: the bar and the tabs keep their size',
+      (tester) async {
+        await tester.pumpWidget(app());
+        await tester.pumpAndSettle();
+        final home = tester.getRect(button('home'));
+        final orders = tester.getRect(button('orders'));
+        final gesture = await tester.startGesture(
+          home.center,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.getRect(button('home')), home);
+        expect(tester.getRect(button('orders')), orders);
+        await gesture.up();
+        await tester.pumpAndSettle();
+      },
+    );
 
     testWidgets('right to left, dragging left selects the tab it lands on', (
       tester,

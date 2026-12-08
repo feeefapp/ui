@@ -21,9 +21,12 @@ import 'refraction_filter.dart';
 /// refraction on; transparent glass keeps the clear lens unbent. [lens] (0 rest … 1 glass) eases
 /// every part in, so the owner's rest paint can fade out under it.
 ///
-/// It fills its parent and draws over [rect] (in the parent's pixels) with corner [radius]. Put a
-/// thumb above what it should bend; a pill goes under its options, which draw crisp above it. Off for solid glass, more contrast and
-/// reduced transparency, where owners keep their rest paint.
+/// It fills its parent and draws over [rect] (in the parent's pixels) with corner [radius]. Put it
+/// above what it should bend. A lens over content of its own (a selection pill over its options) is
+/// drawn in two [part]s: [LensPart.body] (the veil, the shade and the shadow) under the content and
+/// [LensPart.glass] (the bend and the rim light) over it, so the content is bent at the rim but never
+/// washed. Off for solid glass, more contrast and reduced transparency, where owners keep their rest
+/// paint.
 class GlassLens extends StatelessWidget {
   const GlassLens({
     super.key,
@@ -31,6 +34,7 @@ class GlassLens extends StatelessWidget {
     required this.rect,
     required this.radius,
     required this.lens,
+    this.part = LensPart.whole,
   });
 
   /// A lens over the whole of its parent: a thumb's own box.
@@ -57,6 +61,9 @@ class GlassLens extends StatelessWidget {
   /// How much of the lens shows, 0 … 1.
   final double lens;
 
+  /// Which of the lens this draws: all of it, or the body under content or the glass over it.
+  final LensPart part;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -64,7 +71,8 @@ class GlassLens extends StatelessWidget {
       ..add(EnumProperty<LensKind>('kind', kind))
       ..add(DiagnosticsProperty<Rect>('rect', rect))
       ..add(DoubleProperty('radius', radius))
-      ..add(DoubleProperty('lens', lens));
+      ..add(DoubleProperty('lens', lens))
+      ..add(EnumProperty<LensPart>('part', part, defaultValue: LensPart.whole));
   }
 
   /// Whether lenses under [context] are liquid: a pill lifts out bigger and lenses bend. False for
@@ -105,7 +113,7 @@ class GlassLens extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 // The bend is the liquid effect; transparent lenses are plain clear glass.
-                if (bendsOf(context))
+                if (part != LensPart.body && bendsOf(context))
                   ClipPath(
                     clipper: _PathClip(outline),
                     child: GlassRefraction(
@@ -136,6 +144,7 @@ class GlassLens extends StatelessWidget {
                     outline: outline,
                     radius: r,
                     material: material,
+                    part: part,
                   ),
                 ),
               ],
@@ -145,6 +154,18 @@ class GlassLens extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A part of a [GlassLens] (the web kit's `.lab-lens-body` and `.lab-lens[data-lens-split]`).
+enum LensPart {
+  /// The whole lens: a thumb's, over its track.
+  whole,
+
+  /// The veil, the shade and the shadow, laid under content the lens bends.
+  body,
+
+  /// The bend and the rim light, laid over that content.
+  glass,
 }
 
 class _PathClip extends CustomClipper<Path> {
@@ -166,8 +187,10 @@ class _LensPainter extends CustomPainter {
     required this.outline,
     required this.radius,
     required this.material,
+    required this.part,
   });
   final Path outline;
+  final LensPart part;
 
   /// The corner radius [outline] was drawn with, for the cached bands along it.
   final double radius;
@@ -192,8 +215,10 @@ class _LensPainter extends CustomPainter {
       canvas.drawPath(path, Paint()..color = colour.withValues(alpha: alpha));
     }
 
+    final body = part != LensPart.glass;
+    final glass = part != LensPart.body;
     // `0 6px 11px` black, only outside the lens (a CSS box shadow never shows through it).
-    if (m.shadow > 0.001) {
+    if (body && m.shadow > 0.001) {
       canvas.save();
       canvas.clipPath(
         Path()
@@ -213,7 +238,7 @@ class _LensPainter extends CustomPainter {
       canvas.restore();
     }
     // The thumb's dark line just outside its top edge (`0 -0.5px`).
-    if (m.line.outer > 0.001) {
+    if (body && m.line.outer > 0.001) {
       fill(
         Path.combine(
           PathOperation.difference,
@@ -227,8 +252,8 @@ class _LensPainter extends CustomPainter {
 
     canvas.save();
     canvas.clipPath(outline);
-    fill(Path()..addRect(bounds), _white, m.veil);
-    if (m.shade.top > 0.001 || m.shade.middle > 0.001) {
+    if (body) fill(Path()..addRect(bounds), _white, m.veil);
+    if (body && (m.shade.top > 0.001 || m.shade.middle > 0.001)) {
       canvas.drawRect(
         bounds,
         Paint()
@@ -244,6 +269,10 @@ class _LensPainter extends CustomPainter {
     }
     // The rim (CSS paints the last inset shadow first): 1 px bands, then the outermost third,
     // then a thumb's dark lines inside its bottom and top edges.
+    if (!glass) {
+      canvas.restore();
+      return;
+    }
     void rim(Offset by, Color colour, double alpha) {
       if (alpha > 0.001) fill(band(by), colour, alpha);
     }
@@ -277,5 +306,5 @@ class _LensPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LensPainter old) =>
-      old.outline != outline || old.material != material;
+      old.outline != outline || old.material != material || old.part != part;
 }

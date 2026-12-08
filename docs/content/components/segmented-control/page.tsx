@@ -206,7 +206,8 @@ function Overview() {
           <C>snappy</C> spring; a new choice mid-flight picks it up where it is, at its speed.
           Press it and it turns into the switch’s glass lens and stretches along a quick drag: clear
           glass laid over the options, never blurred or brightened, with the switch’s veil, shade,
-          rim and edge lines and a soft shadow, and the selected label grows 1.2× under it. With{' '}
+          rim and edge lines and a soft shadow. Labels keep their size under it: crisp in the middle, bent
+          at the rim. With{' '}
           <C>liquid</C> glass it grows past the track (12px each side, 8px above and below: a 96 × 28
           pill becomes 120 × 44) and bends what it covers like the switch’s lens, where the browser
           can (Chromium).{' '}

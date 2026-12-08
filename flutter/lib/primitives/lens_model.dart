@@ -30,11 +30,6 @@ const ({double share, double px}) lensPillLiftY = (share: 0.09, px: 5.3);
   y: lensPillLiftY.share * size.height + lensPillLiftY.px,
 );
 
-/// How much a tab (its icon and label) grows under the lens, like iOS 26.2's tab item (26.7 → 32 pt
-/// wide, LENS-MEASURED.md §4). A segment's label keeps its size under the lens (iOS 26.3, the light
-/// tunnel, §7). The backdrop itself never grows. The web kit's `LENS_LABEL_SCALE`.
-const double lensLabelScale = 1.2;
-
 /// The glass a pill [rect] at rest (corner [radius]) turns into at [lens] (0 rest … 1 glass): a
 /// lens that bends what is behind it ([lifts]: liquid glass where refraction runs) lifts out by
 /// [lensPillLift] (corners grow with it), out past the track as iOS's, its rim showing what lies
@@ -60,16 +55,6 @@ const double lensLabelScale = 1.2;
     ),
     radius: r + y,
   );
-}
-
-/// The scale of an option under the lens, around the option's own centre: [lensLabelScale] eased in
-/// with [lens] and by how much of the option it covers ([lensCoverage]; 1 for the option it rests
-/// on), so a dragged lens grows the options it passes and never tears their content. The twin of
-/// the web kit's `lensInkZoom`.
-double lensInkZoom(double lens, [double coverage = 1]) {
-  if (!lens.isFinite || !coverage.isFinite) return 1;
-  return 1 +
-      (lensLabelScale - 1) * lens.clamp(0.0, 1.0) * coverage.clamp(0.0, 1.0);
 }
 
 /// How strongly an option shows the selected ink, 0 … 1. At rest the ink is cut to the pill as it

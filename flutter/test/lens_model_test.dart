@@ -26,7 +26,8 @@ void main() {
     final liftY = c['lensPillLiftY'] as Map<String, dynamic>;
     expect(lensPillLiftX, (share: n(liftX['share']), px: n(liftX['px'])));
     expect(lensPillLiftY, (share: n(liftY['share']), px: n(liftY['px'])));
-    expect(lensLabelScale, n(c['lensLabelScale']));
+    expect(lensCrispFrom, n(c['lensCrispFrom']));
+    expect(lensCrispTo, n(c['lensCrispTo']));
   });
   test('lensPillShape lifts a liquid pill from its rest size', () {
     // iOS 26.2: the 96.6 × 27.7 segment pill becomes a 119.7 × 43.3 lens, the 75.5 × 54 tab pill a
@@ -53,12 +54,6 @@ void main() {
     final plain = lensPillShape(rest, 40, 1, false);
     expect(plain.rect, rest);
     expect(plain.radius, 14);
-  });
-  test('lensInkZoom grows the selected option under the lens', () {
-    expect(lensInkZoom(0), 1);
-    expect(lensInkZoom(1), closeTo(lensLabelScale, 1e-12));
-    expect(lensInkZoom(0.5), closeTo(1.1, 1e-12));
-    expect(lensInkZoom(2), closeTo(lensLabelScale, 1e-12));
   });
   test('lensBend matches the web kit on every vector', () {
     for (final row in fixture['pillBend'] as List<dynamic>) {
@@ -104,10 +99,6 @@ void main() {
       final v = (row as List<dynamic>).map(n).toList();
       expect(lensInkAlpha(v[0], v[1]), closeTo(v[2], 1e-6));
       expect(lensPlainAlpha(v[0], v[1]), closeTo(v[3], 1e-6));
-    }
-    for (final row in fixture['inkZoom'] as List<dynamic>) {
-      final v = (row as List<dynamic>).map(n).toList();
-      expect(lensInkZoom(v[0], v[1]), closeTo(v[2], 1e-6));
     }
   });
   test('the switch thumb zooms its middle out', () {

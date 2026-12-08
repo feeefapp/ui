@@ -197,6 +197,7 @@ vec4 lens(vec2 frag, vec2 p) {
   }
   vec2 offset = shift * uShift * uDpr;
   vec4 sharp = sampleAt(frag + offset);
+  vec4 bent = sharp;
   if (split > 0.01) {
     // A continuous spectrum, as iOS shows (orange, yellow, cyan between): five samples from the
     // red end (+split) to the blue end (-split) along the rim, each channel weighting its own end.
@@ -208,12 +209,18 @@ vec4 lens(vec2 frag, vec2 p) {
     float red = 0.5 * a.r + 0.35 * b.r + 0.15 * sharp.r;
     float green = 0.25 * b.g + 0.5 * sharp.g + 0.25 * c.g;
     float blue = 0.15 * sharp.b + 0.35 * c.b + 0.5 * e.b;
-    return vec4(red, green, blue, sharp.a);
+    bent = vec4(red, green, blue, sharp.a);
+  } else if (thumb) {
+    // lensSoftWeight: 1 at the rim to 0 at lensThumbSoft (5 px) deep; blur lensSoftBlur (2 px).
+    float soft = max(0.0, 1.0 + d / 5.0);
+    if (soft > 0.0) bent = mix(sharp, blurredAt(frag + offset, 2.0 * uDpr), soft);
   }
-  // lensSoftWeight: 1 at the rim to 0 at lensThumbSoft (5 px) deep; blur lensSoftBlur (2 px).
-  float soft = thumb ? max(0.0, 1.0 + d / 5.0) : 0.0;
-  if (soft <= 0.0) return sharp;
-  return mix(sharp, blurredAt(frag + offset, 2.0 * uDpr), soft);
+  if (thumb || switchThumb) return bent;
+  // A pill shows what is under its middle as it is (glass/refraction.dart lensCrisp*): where the
+  // bend or the split moves it less than 1.6 px, blending to the bent copy by 2.4 px, so a tab's icon
+  // and label stay whole and only what crosses the rim bends.
+  float reach = max(length(shift), split);
+  return mix(sampleAt(frag), bent, smoothstep(1.6, 2.4, reach));
 }
 
 vec4 containerGlass(vec2 frag, vec2 p) {

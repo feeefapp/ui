@@ -361,19 +361,20 @@ class GlassMemberRegistry {
 }
 
 /// Marks [child] as answering a press with glass of its own (a segmented control's lens): a press
-/// that starts on it doesn't swell, stretch or glow the bubble around it, unless [swell] (a tab
-/// bar's track: iOS swells the bar while a tab is held, with no glow or stretch, the lens being the
-/// feedback). The twin of the web kit's `data-glass-own-press` (`"swell"`).
+/// that starts on it doesn't swell, stretch or glow the bubble around it, unless [glow] (a tab
+/// bar's track: the bar lights up under the held tab, [glassHeldGlow], but keeps its size and
+/// shape, the lens being the feedback). The twin of the web kit's `data-glass-own-press`
+/// (`"glow"`).
 class GlassOwnPress extends StatelessWidget {
   const GlassOwnPress({
     super.key,
     required this.child,
     this.behavior = HitTestBehavior.deferToChild,
-    this.swell = false,
+    this.glow = false,
   });
   final HitTestBehavior behavior;
   final Widget child;
-  final bool swell;
+  final bool glow;
 
   @override
   Widget build(BuildContext context) {
@@ -383,7 +384,7 @@ class GlassOwnPress extends StatelessWidget {
     return Listener(
       behavior: behavior,
       onPointerDown: (event) =>
-          (swell ? registry._scene._swellPress : registry._scene._ownPress).add(
+          (glow ? registry._scene._glowPress : registry._scene._ownPress).add(
             event.pointer,
           ),
       child: child,
@@ -1573,11 +1574,11 @@ class _GlassScene extends ChangeNotifier {
   Offset? _pointer;
   _Glow? glow;
   final _timers = <Timer>{};
-  ({String id, int pointer, Offset start, bool swellOnly})? _pressed;
+  ({String id, int pointer, Offset start, bool glowOnly})? _pressed;
 
   /// Pointers that went down on a [GlassOwnPress].
   final _ownPress = <int>{};
-  final _swellPress = <int>{};
+  final _glowPress = <int>{};
 
   /// Scroll views that scrolled since the last measure: bubbles inside them follow exactly.
   final _scrolled = <RenderObject>{};
@@ -2137,25 +2138,25 @@ class _GlassScene extends ChangeNotifier {
     final id = _memberAt(local);
     final shape = id == null ? null : _shapes[id];
     if (id == null || shape == null) return;
-    final swellOnly = _swellPress.contains(event.pointer);
+    final glowOnly = _glowPress.contains(event.pointer);
     _pressed = (
       id: id,
       pointer: event.pointer,
       start: event.position,
-      swellOnly: swellOnly,
+      glowOnly: glowOnly,
     );
-    // Large surfaces (docks, panels) glow but don't swell.
-    if (shape.height.get() <= 64) {
-      shape.press.animateTo(glassPressScale, spring: _spring);
-    }
-    if (swellOnly) {
-      // The bar lights up under the held tab (glassHeldGlow), with no stretch.
+    if (glowOnly) {
+      // The bar lights up under the held tab (glassHeldGlow), with no swell or stretch.
       final g = _Glow(local, held: id);
       glow = g;
       g.opacity.subscribe((_) => _changed());
       g.opacity.animateTo(1, spring: Springs.snappy);
       _changed();
       return;
+    }
+    // Large surfaces (docks, panels) glow but don't swell.
+    if (shape.height.get() <= 64) {
+      shape.press.animateTo(glassPressScale, spring: _spring);
     }
     final g = _Glow(local);
     glow = g;
@@ -2174,7 +2175,7 @@ class _GlassScene extends ChangeNotifier {
     final shape = _shapes[pressed.id];
     if (shape == null) return;
     glow?.at = host.globalToLocal(event.position);
-    if (pressed.swellOnly) {
+    if (pressed.glowOnly) {
       _changed();
       return;
     }
@@ -2188,7 +2189,7 @@ class _GlassScene extends ChangeNotifier {
 
   void pressEnd(PointerEvent event) {
     _ownPress.remove(event.pointer);
-    _swellPress.remove(event.pointer);
+    _glowPress.remove(event.pointer);
     final pressed = _pressed;
     if (pressed == null || event.pointer != pressed.pointer) return;
     _pressed = null;

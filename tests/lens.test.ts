@@ -3,12 +3,10 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   lensPillLift,
-  LENS_LABEL_SCALE,
   LENS_THUMB_SCALE,
   SWITCH_OVERDRAG,
   lensCoverage,
   lensInkAlpha,
-  lensInkZoom,
   lensPlainAlpha,
   lensPillShape,
   lensStretch,
@@ -18,7 +16,7 @@ import {
 } from '../src/primitives/lens-model.ts'
 import { GLASS_STRETCH_LIMIT } from '../src/glass/press.ts'
 import { LENS_MATERIAL, LENS_SHADOW, lensMaterial } from '../src/glass/material.ts'
-import { LENS_BEND, lensBend, lensDisplacementMap, lensSplit } from '../src/glass/refraction.ts'
+import { LENS_BEND, LENS_CRISP, lensBend, lensDisplacementMap, lensSplit } from '../src/glass/refraction.ts'
 import { lensFixture } from '../flutter/tool/lens_fixture.ts'
 
 test('the lens stretches with speed, signed and bounded', () => {
@@ -87,21 +85,12 @@ test('a thumb lens is iOS 26.2\'s 57 × 37 over its 37 × 24 thumb', () => {
   assert.ok(Math.abs(37 * LENS_THUMB_SCALE - 57) < 0.5 && Math.abs(24 * LENS_THUMB_SCALE - 37) < 0.5)
 })
 
-test('the selected option grows under the lens, eased in', () => {
-  assert.equal(lensInkZoom(0), 1, 'at rest')
-  assert.equal(lensInkZoom(1), LENS_LABEL_SCALE)
-  assert.equal(lensInkZoom(0.5), 1 + (LENS_LABEL_SCALE - 1) / 2)
-  assert.equal(lensInkZoom(2), LENS_LABEL_SCALE, 'clamped')
-})
-
-test('an option grows by how much of it the pill covers', () => {
+test('how much of an option the pill covers', () => {
   assert.equal(lensCoverage(0, 90, 0, 90), 1, 'centred')
   assert.equal(lensCoverage(90, 90, 0, 90), 0, 'a whole option away')
   assert.equal(lensCoverage(45, 90, 0, 90), 0.5, 'half way (smoothstep is symmetric)')
   assert.ok(lensCoverage(20, 90, 0, 90) > 0.5 && lensCoverage(20, 90, 0, 90) < 1)
   assert.equal(lensCoverage(0, 90, 0, 0), 0, 'no width')
-  assert.equal(lensInkZoom(1, 0), 1, 'an option the lens is not over keeps its size')
-  assert.equal(lensInkZoom(1, 0.5), 1 + (LENS_LABEL_SCALE - 1) / 2)
 })
 
 test('under the lens a label changes colour as one piece, plain and ink crossfading', () => {
@@ -177,6 +166,10 @@ test('the pill map shows the backdrop from outside along its rim; red and blue s
   assert.ok(blue(60, 1.5).dx - green(60, 1.5).dx > 1, 'blue, top')
   assert.ok(red(60, 42.5).dx - green(60, 42.5).dx > 1, 'red, bottom')
   assert.ok(red(60, 1.5).band > 150 && red(60, 22).band === 0, 'the split band')
+  // Its own map's blue: where it bends (the rim), not the middle, where what is under it shows as it is.
+  assert.equal(green(60, 3).band, 255, 'the rim bends')
+  assert.equal(green(60, 22).band, 0, 'the middle shows what is under it as it is')
+  assert.ok(Math.abs(lensBend('pill', 22)) < LENS_CRISP.from, 'past the crisp depth the bend is under LENS_CRISP.from')
   // The middle barely moves and doesn't split.
   assert.ok(Math.abs(green(60, 22).dx) < 0.1 && Math.abs(green(60, 22).dy) < 1)
   assert.ok(Math.abs(red(60, 22).dx - green(60, 22).dx) < 0.1)

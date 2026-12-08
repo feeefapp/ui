@@ -13,7 +13,10 @@ import { LENS_DISPERSION, LENS_SOFT, lensDisplacementMap, rgbaBmpDataUrl, suppor
  * fringes on everything behind the lens. Transparent glass and other browsers keep the clear lens unbent. Solid glass, reduced
  * transparency, more contrast and forced colours show no lens: owners keep their rest paint.
  *
- * The element must sit above what it should bend (the track, the labels).
+ * The element must sit above what it should bend (the track, the labels). A lens over content of
+ * its own (a selection pill over its options) passes a `body` laid under that content: the body
+ * takes the veil, the shade and the shadow, so the content is bent by the glass but never washed
+ * by it, and the element keeps the bend and the rim light (lens.css `[data-lens-split]`).
  */
 
 /** What a lens is under the current theme and system settings. */
@@ -95,8 +98,10 @@ export class GlassLensLayer {
   constructor(
     private readonly el: HTMLElement,
     private readonly kind: LensKind,
-    measure = false
+    measure = false,
+    private readonly body: HTMLElement | null = null
   ) {
+    if (body) el.setAttribute('data-lens-split', '')
     if (measure && typeof ResizeObserver !== 'undefined') {
       this.observer = new ResizeObserver(() => {
         this.measure()
@@ -134,6 +139,7 @@ export class GlassLensLayer {
       return
     }
     el.removeAttribute('data-hidden')
+    this.body?.removeAttribute('data-hidden')
     const tone = el.closest('[data-glass-backdrop]')?.getAttribute('data-glass-backdrop')
     const scheme =
       tone === 'light' || tone === 'dark'
@@ -143,21 +149,25 @@ export class GlassLensLayer {
           : 'light'
     const material = lensMaterial(this.kind, t, scheme)
     const style = el.style
-    setProperty(style, '--lab-lens-veil', material.veil.toFixed(4))
-    setProperty(style, '--lab-lens-shade-top', material.shade.top.toFixed(4))
-    setProperty(style, '--lab-lens-shade-middle', material.shade.middle.toFixed(4))
-    setProperty(style, '--lab-lens-rim-top', material.rim.top.toFixed(4))
-    setProperty(style, '--lab-lens-rim-side', material.rim.side.toFixed(4))
-    setProperty(style, '--lab-lens-rim-bottom', material.rim.bottom.toFixed(4))
-    setProperty(style, '--lab-lens-rim-edge-top', material.rimEdge.top.toFixed(4))
-    setProperty(style, '--lab-lens-rim-edge-side', material.rimEdge.side.toFixed(4))
-    setProperty(style, '--lab-lens-rim-edge-bottom', material.rimEdge.bottom.toFixed(4))
-    setProperty(style, '--lab-lens-line', material.line.inner.toFixed(4))
-    setProperty(style, '--lab-lens-line-outer', material.line.outer.toFixed(4))
-    setProperty(style, '--lab-lens-line-bottom', material.line.bottom.toFixed(4))
-    setProperty(style, '--lab-lens-shadow', material.shadow.toFixed(4))
-    setProperty(style, '--lab-lens-glint', material.glint.line.toFixed(4))
-    setProperty(style, '--lab-lens-glint-bleed', material.glint.bleed.toFixed(4))
+    const values: [string, number][] = [
+      ['--lab-lens-veil', material.veil],
+      ['--lab-lens-shade-top', material.shade.top],
+      ['--lab-lens-shade-middle', material.shade.middle],
+      ['--lab-lens-rim-top', material.rim.top],
+      ['--lab-lens-rim-side', material.rim.side],
+      ['--lab-lens-rim-bottom', material.rim.bottom],
+      ['--lab-lens-rim-edge-top', material.rimEdge.top],
+      ['--lab-lens-rim-edge-side', material.rimEdge.side],
+      ['--lab-lens-rim-edge-bottom', material.rimEdge.bottom],
+      ['--lab-lens-line', material.line.inner],
+      ['--lab-lens-line-outer', material.line.outer],
+      ['--lab-lens-line-bottom', material.line.bottom],
+      ['--lab-lens-shadow', material.shadow],
+      ['--lab-lens-glint', material.glint.line],
+      ['--lab-lens-glint-bleed', material.glint.bleed],
+    ]
+    for (const target of this.body ? [style, this.body.style] : [style])
+      for (const [name, value] of values) setProperty(target, name, value.toFixed(4))
     const radius = Math.min(size.radius, size.width / 2, size.height / 2)
     const value = mode === 'liquid' && lensBends() ? this.refraction(size.width, size.height, radius, t) : null
     if (value) {
@@ -221,6 +231,16 @@ export class GlassLensLayer {
               node('feComposite', { in: 'soft', in2: 'bent', operator: 'over', result: 'bent' }),
             ]
           : []),
+        // A pill shows the backdrop itself where it doesn't bend (the map's blue, LENS_CRISP): the
+        // middle stays exactly as crisp as outside it.
+        ...(this.kind === 'pill'
+          ? [
+              node('feColorMatrix', { in: 'map', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'bends' }),
+              node('feComposite', { in: 'bent', in2: 'bends', operator: 'in', result: 'bentRim' }),
+              node('feComposite', { in: 'SourceGraphic', in2: 'bends', operator: 'out', result: 'still' }),
+              node('feComposite', { in: 'bentRim', in2: 'still', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'bent' }),
+            ]
+          : []),
         // Chromium ignores clip-path on an SVG backdrop filter: the map's alpha cuts the shape.
         node('feComposite', { in: 'bent', in2: 'map', operator: 'in' })
       )
@@ -255,6 +275,7 @@ export class GlassLensLayer {
 
   private hide() {
     if (!this.el.hasAttribute('data-hidden')) this.el.setAttribute('data-hidden', '')
+    if (this.body && !this.body.hasAttribute('data-hidden')) this.body.setAttribute('data-hidden', '')
     const style = this.el.style
     if (style.getPropertyValue('backdrop-filter')) {
       style.removeProperty('backdrop-filter')

@@ -467,8 +467,9 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     );
   }
 
-  /// The glass under the options while the pill is pressed or dragged.
-  Widget _lensGlass() {
+  /// The lens while the pill is pressed or dragged: its [part] under the options (the body) or over
+  /// them (the glass, which bends them at its rim).
+  Widget _lensGlass(LensPart part) {
     if (!_placed || _boxes.isEmpty || _selected < 0) {
       return const SizedBox.shrink();
     }
@@ -482,6 +483,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       rect: glass.rect,
       radius: glass.radius,
       lens: t * fade,
+      part: part,
     );
   }
 
@@ -1133,6 +1135,16 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     final touch = overrides?.touchTarget ?? s.touchTarget;
     final optionHeight = height - 2 * inset;
     final solid = glassStyleOf(context) == GlassStyle.solid;
+    Widget lensPart(LensPart part) => Positioned.fill(
+      child: ExcludeSemantics(
+        child: IgnorePointer(
+          child: ListenableBuilder(
+            listenable: _motion,
+            builder: (context, _) => _lensGlass(part),
+          ),
+        ),
+      ),
+    );
     _lifts = GlassLens.bendsOf(context);
     _radiusScale = s.radiusScale;
     // iOS 26's segmented control (the light tunnel, LENS-MEASURED.md §7): on its own the track is
@@ -1230,19 +1242,10 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // Pressed or dragged, the pill is real glass under the options: their labels, icons
-            // and badges draw crisp above it.
-            if (!solid)
-              Positioned.fill(
-                child: ExcludeSemantics(
-                  child: IgnorePointer(
-                    child: ListenableBuilder(
-                      listenable: _motion,
-                      builder: (context, _) => _lensGlass(),
-                    ),
-                  ),
-                ),
-              ),
+            // Pressed or dragged, the pill turns into real glass over the options: its body (veil,
+            // shade, shadow) under them, its glass over them. Their icons, labels and badges keep
+            // their size and read through it, bent only where they cross its rim (iOS's held tab).
+            if (!solid) lensPart(LensPart.body),
             tab
                 // A tab list holds only its tabs (no scroll or focus nodes between them).
                 ? Semantics(
@@ -1253,6 +1256,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
                     child: row,
                   )
                 : row,
+            if (!solid) lensPart(LensPart.glass),
           ],
         ),
       ),
@@ -1316,10 +1320,10 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: _onKey,
-      // A press here lifts the pill, not the glass bubble around the track; a tab bar's still swells
-      // (iOS: the bar grows a little and reaches into its search bubble while a tab is held).
+      // A press here lifts the pill, not the glass bubble around the track; a tab bar's still glows
+      // under the held tab (the bar keeps its size: only the lens grows).
       child: GlassOwnPress(
-        swell: widget.semantics == SelectionSemantics.tab,
+        glow: widget.semantics == SelectionSemantics.tab,
         child: RawGestureDetector(
           behavior: HitTestBehavior.opaque,
           gestures: widget.disabled || !widget.draggable
@@ -1762,10 +1766,10 @@ class _InkClip {
 
 /// Paints its child, then paints it again in the selected ink inside [ink]'s drop: the selected
 /// ink of an option (the web kit's `.lab-segmented-ink` copy), without a second copy of the label
-/// in the tree. Pressed or dragged ([lens] > 0) its colour turns from [color] to [lensColor], the ink
-/// shows wherever the lens is, and a tab ([grows]; iOS's segment labels keep their size) grows by
-/// [lensInkZoom] around its own centre by how much of it the pill covers ([lensCoverage]). [_InkHole]s below it
-/// (a tab's badge) are drawn over the copy in their own paint, so the badge reads whole.
+/// in the tree. Pressed or dragged ([lens] > 0) its colour turns from [color] to [lensColor] and the
+/// ink shows wherever the lens is; the option keeps its size (iOS's held tab and segment labels
+/// do). [_InkHole]s below it (a tab's badge) are drawn over the copy in their own paint, so the
+/// badge reads whole.
 class _InkOverlay extends SingleChildRenderObjectWidget {
   const _InkOverlay({
     required this.ink,
@@ -1773,15 +1777,11 @@ class _InkOverlay extends SingleChildRenderObjectWidget {
     required this.lensColor,
     required this.lens,
     required this.repaint,
-    required this.grows,
     required super.child,
   });
   final _InkClip ink;
   final Color color, lensColor;
   final double Function() lens;
-
-  /// Whether the option grows under the lens (a tab).
-  final bool grows;
 
   final Listenable repaint;
 
@@ -1799,13 +1799,12 @@ class _InkOverlay extends SingleChildRenderObjectWidget {
       ..add(ColorProperty('color', color))
       ..add(ColorProperty('lensColor', lensColor))
       ..add(DoubleProperty('lens', lens()))
-      ..add(DiagnosticsProperty<Listenable>('repaint', repaint))
-      ..add(FlagProperty('grows', value: grows, ifTrue: 'grows'));
+      ..add(DiagnosticsProperty<Listenable>('repaint', repaint));
   }
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderInkOverlay(ink, color, lensColor, lens, repaint)..grows = grows;
+      _RenderInkOverlay(ink, color, lensColor, lens, repaint);
 
   @override
   void updateRenderObject(
@@ -1817,8 +1816,7 @@ class _InkOverlay extends SingleChildRenderObjectWidget {
       ..color = color
       ..lensColor = lensColor
       ..lens = lens
-      ..repaint = repaint
-      ..grows = grows;
+      ..repaint = repaint;
   }
 }
 
@@ -1832,13 +1830,6 @@ class _RenderInkOverlay extends RenderProxyBox {
   );
   _InkClip ink;
   double Function() lens;
-
-  bool _grows = false;
-  set grows(bool value) {
-    if (value == _grows) return;
-    _grows = value;
-    markNeedsPaint();
-  }
 
   /// Boxes drawn over the ink in their own paint ([_InkHole]).
   final holes = <_RenderInkHole>{};
@@ -1907,48 +1898,21 @@ class _RenderInkOverlay extends RenderProxyBox {
     final bounds = Offset.zero & size;
     final drop = ink.drop();
     final amount = lens().clamp(0.0, 1.0);
-    // The option grows around its own centre by how much of it the pill covers; its plain content
-    // and its ink copy take the same transform, so nothing tears and its badge stays whole.
+    // How much of the option the pill covers.
     final coverage = drop == null || drop.isEmpty
         ? 0.0
         : lensCoverage(drop.left, drop.width, 0, size.width);
-    final zoom = drop == null || drop.isEmpty || !_grows
-        ? 1.0
-        : lensInkZoom(amount, coverage);
-    final centre = bounds.center;
-    final transform = Matrix4.identity()
-      ..translateByDouble(centre.dx, centre.dy, 0, 1)
-      ..scaleByDouble(zoom, zoom, 1, 1)
-      ..translateByDouble(-centre.dx, -centre.dy, 0, 1);
-    void paintScaled(
-      PaintingContext context,
-      Offset offset,
-      PaintingContextCallback paint,
-    ) {
-      if (zoom == 1) {
-        paint(context, offset);
-      } else {
-        context.pushTransform(true, offset, transform, paint);
-      }
-    }
-
     // Under the lens the plain content fades out as its ink fades in ([lensPlainAlpha]).
     final plain = drop == null || drop.isEmpty
         ? 1.0
         : lensPlainAlpha(amount, coverage);
     if (plain >= 0.999) {
-      paintScaled(context, offset, (context, offset) {
-        context.paintChild(child, offset);
-      });
+      context.paintChild(child, offset);
     } else if (plain > 0.001) {
       context.pushOpacity(
         offset,
         (plain * 255).round(),
-        (context, offset) => paintScaled(
-          context,
-          offset,
-          (context, offset) => context.paintChild(child, offset),
-        ),
+        (context, offset) => context.paintChild(child, offset),
       );
     }
 
@@ -1995,13 +1959,9 @@ class _RenderInkOverlay extends RenderProxyBox {
 
     context.pushClipRRect(true, offset, bounds, clip, (context, offset) {
       if (alpha >= 0.999) {
-        paintScaled(context, offset, paintInk);
+        paintInk(context, offset);
       } else {
-        context.pushOpacity(
-          offset,
-          (alpha * 255).round(),
-          (context, offset) => paintScaled(context, offset, paintInk),
-        );
+        context.pushOpacity(offset, (alpha * 255).round(), paintInk);
       }
     });
   }
@@ -2582,9 +2542,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
       color: widget.inkColor,
       lensColor: widget.lensInkColor,
       lens: widget.lens,
-      // A tab bar's selected item grows under the lens (lens() is 0 where none shows).
       repaint: widget.motion,
-      grows: widget.semantics == SelectionSemantics.tab,
       child: Padding(padding: padding, child: content),
     );
     if (foldable) {

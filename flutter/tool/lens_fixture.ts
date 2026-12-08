@@ -3,21 +3,19 @@ import {
   CONTENT_PRESS_SCALE,
   LENS_PILL_LIFT,
   LENS_STRETCH_TIME,
-  LENS_LABEL_SCALE,
   LENS_THUMB_SCALE,
   SWITCH_DECELERATION,
   SWITCH_OVERDRAG,
   SWITCH_SLOP,
   lensCoverage,
   lensInkAlpha,
-  lensInkZoom,
   lensPlainAlpha,
   lensStretch,
   switchDragPosition,
   switchSnap,
   touchOutset,
 } from '../../src/primitives/lens-model'
-import { lensBend, lensSplit } from '../../src/glass/refraction'
+import { LENS_CRISP, lensBend, lensSplit } from '../../src/glass/refraction'
 
 const round = (value: number) => Math.round(value * 1e6) / 1e6
 
@@ -45,7 +43,8 @@ export function lensFixture() {
       contentPressScale: CONTENT_PRESS_SCALE,
       lensPillLiftX: LENS_PILL_LIFT.x,
       lensPillLiftY: LENS_PILL_LIFT.y,
-      lensLabelScale: LENS_LABEL_SCALE,
+      lensCrispFrom: LENS_CRISP.from,
+      lensCrispTo: LENS_CRISP.to,
     },
     stretch: VELOCITIES.map((v) => [v, round(lensStretch(v))]),
     dragPosition: TRAVELS.flatMap((travel) =>
@@ -58,7 +57,6 @@ export function lensFixture() {
     switchBend: DEPTHS.map((d) => [d, round(lensBend('switch', d))]),
     thumbBend: DEPTHS.map((d) => [d, round(lensBend('thumb', d))]),
     coverage: PILLS.map((start) => [start, 90, 0, 90, round(lensCoverage(start, 90, 0, 90))]),
-    inkZoom: AMOUNTS.flatMap((lens) => [0, 0.5, 1].map((coverage) => [lens, coverage, round(lensInkZoom(lens, coverage))])),
     inkAlpha: AMOUNTS.flatMap((lens) => [0, 0.5, 1].map((coverage) => [lens, coverage, round(lensInkAlpha(lens, coverage)), round(lensPlainAlpha(lens, coverage))])),
   }
 }

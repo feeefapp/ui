@@ -3,10 +3,12 @@ turns into glass while pressed or dragged, as iOS 26.2 draws it (research/liquid
 LENS-MEASURED.md; glass/lens-layer.ts writes the bend and the material, Flutter's GlassLens is the
 twin). .lab-lens is the glass: clear, never blurred, lifted or magnified, with the measured veil
 and shade (its background), the rim light and its shadow (its shadows); no touch glow, as on iOS.
-The owner places the lens (a thumb above what it bends, a selection pill under its options) and
-writes --lab-lens (0 rest … 1 glass) on an ancestor. Owners keep their rest paint where the lens is off: reduced transparency, more contrast,
-forced colours and glass: 'solid'. */
-.lab-lens {
+The owner places the lens above what it bends (a thumb over its track, a selection pill over its
+options, with its body under them) and writes --lab-lens (0 rest … 1 glass) on an ancestor. Owners
+keep their rest paint where the lens is off: reduced transparency, more contrast, forced colours
+and glass: 'solid'. */
+.lab-lens,
+.lab-lens-body {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
@@ -15,7 +17,7 @@ forced colours and glass: 'solid'. */
   pointer-events: none;
   /* Over the backdrop: white at --lab-lens-veil, then black from --lab-lens-shade-top at the top
   edge to --lab-lens-shade-middle by half the height (material.ts LENS_MATERIAL). */
-  background:
+  --lab-lens-paint:
     linear-gradient(
       rgb(0 0 0 / var(--lab-lens-shade-top, 0)),
       rgb(0 0 0 / var(--lab-lens-shade-middle, 0)) 50%
@@ -24,9 +26,8 @@ forced colours and glass: 'solid'. */
   /* A thumb's dark top line (--lab-lens-line inside, --lab-lens-line-outer outside) and bottom line
   (--lab-lens-line-bottom), the rim light, white along the inner edge by
   side: its outermost third (--lab-lens-rim-edge-*) and its 1 px (--lab-lens-rim-*), as inset
-  shadows (a masked rim layer would make Chromium sample the backdrop at low resolution). Then
-  material.ts LENS_SHADOW. */
-  box-shadow:
+  shadows (a masked rim layer would make Chromium sample the backdrop at low resolution). */
+  --lab-lens-light:
     /* The glint (material.ts LENS_GLINT): both walls along the light axis, top-left and
     bottom-right, a 1.2 px line and a faint bleed. */
     inset 1.2px 1.2px rgb(255 255 255 / var(--lab-lens-glint, 0)),
@@ -42,18 +43,37 @@ forced colours and glass: 'solid'. */
     inset 0 1px rgb(255 255 255 / var(--lab-lens-rim-top, 0)),
     inset 0 -1px rgb(255 255 255 / var(--lab-lens-rim-bottom, 0)),
     inset 1px 0 rgb(255 255 255 / var(--lab-lens-rim-side, 0)),
-    inset -1px 0 rgb(255 255 255 / var(--lab-lens-rim-side, 0)),
+    inset -1px 0 rgb(255 255 255 / var(--lab-lens-rim-side, 0));
+  /* Outside: the thumb's outer top line, then material.ts LENS_SHADOW. */
+  --lab-lens-drop:
     0 -0.5px rgb(0 0 0 / var(--lab-lens-line-outer, 0)),
     0 6px 11px rgb(0 0 0 / var(--lab-lens-shadow, 0));
 }
-.lab-lens[data-hidden] {
+.lab-lens {
+  background: var(--lab-lens-paint);
+  box-shadow: var(--lab-lens-light), var(--lab-lens-drop);
+}
+/* Split around content it bends (lens-layer.ts `body`): the body under the content takes the veil,
+the shade and the shadow; the lens over it bends the content (its backdrop filter) and lays the rim
+light on top, so what lies under the glass reads through it, bent at the rim but never washed. */
+.lab-lens[data-lens-split] {
+  background: none;
+  box-shadow: var(--lab-lens-light);
+}
+.lab-lens-body {
+  background: var(--lab-lens-paint);
+  box-shadow: var(--lab-lens-drop);
+}
+.lab-lens[data-hidden],
+.lab-lens-body[data-hidden] {
   visibility: hidden;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .lab-lens {
+  .lab-lens,
+  .lab-lens-body {
     display: none;
   }
 }
-html[data-lab-glass='solid'] .lab-lens {
+html[data-lab-glass='solid'] :is(.lab-lens, .lab-lens-body) {
   display: none;
 }

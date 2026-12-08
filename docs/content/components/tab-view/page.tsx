@@ -48,7 +48,8 @@ function Overview() {
           semantics: the same selection, glass lens and physics, with iOS’s quiet pill (the ground a
           shade darker in light, lighter in dark) under accent ink. A tap opens a tab. Press the selected tab and it turns into the switch’s lens:
           with <C>liquid</C> glass a clear drop 8px taller than the pill on each side that sticks out
-          of the bar, and the tab under it grows 1.2× (its icon and label, not the glass). Drag it across the
+          of the bar. The tab under it keeps its size and sits under the glass: crisp in the middle, bent at
+          the rim. The bar never swells when held; it only lights up. Drag it across the
           bar (or press another tab and drag, and the lens comes to you) and the tab under it when you
           let go opens, never one on the way.
           A quick flick carries on to the next tab. Right to left, the bar and the drag mirror.

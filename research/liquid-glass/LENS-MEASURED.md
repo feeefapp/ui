@@ -114,8 +114,9 @@ No touch glow: the pill's interior on black stays 0.00 under the finger.
 ## 4. What changes under the lens
 
 - Segmented control: nothing but the lens (labels keep size and colour rules of the control).
-- Tab bar: the selected item (icon + label) grows ×1.2 (ink 26.7 × 34.7 → 32 × 38.3 pt):
-  `LENS_TAB_SCALE`. Done by the control on its content, not by the glass.
+- Tab bar: the selected item (icon + label) grows ×1.2 in the capture (ink 26.7 × 34.7 → 32 × 38.3 pt).
+  The kit does not copy this (owner's call, 2026-12-08): items keep their size and sit under the
+  glass, flat in the middle and bent at the rim (`LENS_CRISP`).
 
 Raw numbers: `data/lens-ios-{light,dark}.json`, `data/lens-web-{light,dark}.json`. Side by side on the
 stripes backdrop: `reference/lens-stripes-ios-vs-web.png` (iOS left).
@@ -142,7 +143,7 @@ stripes and light over light stripes (`app/controls` lens scene, `badge=5`):
 - Its rim band (≈ 5–8 pt) shows the surroundings: past the bar, the page; the bar's own edge shows
   ~1.5 pt in, soft. In light appearance that band is strongly iridescent; in dark it reads as a
   slightly darker band (0.17 over the bar's 0.24).
-- The middle is flat; the tab item grows ×1.2 (§4) and stays sharp; the badge stays whole and crisp
+- The middle is flat; the tab item stays sharp (the capture grows it ×1.2, the kit does not, §4); the badge stays whole and crisp
   on the icon, with a red smear where the rim bends it.
 
 What the kit keeps from it, and where it departs (owner's call, after the band read as "dark bands
@@ -160,9 +161,11 @@ with notched ends" and a second outline in our renders):
 - **No colour split** on any lens: Chromium samples `feDisplacementMap` at whole device pixels, so
   a 6 % channel split became 1 px RGB fringes over everything behind the lens; iOS 27's regular and
   clear glass show none either. The thumb keeps its measured bend (§2), the switch its measured lip.
-- Each option grows ×1.2 around its own centre by how much of it the pill covers
-  (`lensCoverage`, smoothstep over one option's width), its content and its ink copy together, so a
-  dragged lens never tears a label.
+- Options keep their size under the lens (2026-12-08; the ×1.2 growth was dropped). The lens is
+  split: its body (veil, shade, shadow) under the options, its glass (bend, rim light) over them, so
+  labels bend with the backdrop. The pill map's blue channel marks where it bends (`LENS_CRISP`,
+  1.6 → 2.4 px of shift or split); inside that the source shows unbent, because Chromium samples
+  whole device pixels and map value 128 is not a true zero, which fringed and squashed text.
 - Follow-up (2026-10-31), to match the held capture on web and Flutter alike:
   - The pill's shade is `0.03` at the top and none by the middle (the tab capture: ≈ 2–3 % darker
     than the bar near the top); the segmented pill's measured 0.105 → 0.035 read as grey glass.
@@ -213,8 +216,8 @@ only red and blue left green hard) and the Flutter shader samples five points al
 in (segment); 0.55 at its peak on the larger tab lens. No glint: top, sides and bottom read alike.
 
 **Bar.** Held, the tab bar swells (62 → 65 tall) and grows toward the search circle until they
-neck together, with no stretch. The kit's interactive-glass press (×1.06) on the bar matches. It
-also lights up, and only it (the accessory, the search circle and the page stay put): glass and
+neck together, with no stretch. The kit does not swell the bar (owner's call, 2026-12-08: a held
+tab bar keeps its size, `data-glass-own-press="glow"` / `GlassOwnPress.glow`). It also lights up, and only it (the accessory, the search circle and the page stay put): glass and
 icons rise 11 levels everywhere, more toward the finger (22 at 58 pt from it, 16 at 88, 13 at 118),
 and the lens over the finger shows that lit glass. Full ~100 ms after the press, gone ~330 ms after
 release; dragging pushes it to ~26, settling at ~15 once the finger stops. The kit's
@@ -226,8 +229,7 @@ bubble; the drag boost is not modelled. A held segmented control takes no light.
 Segment lens: in over ~245 ms with no overshoot, out in ~105 ms. The kit's lens springs (snappy in,
 snappy out) land within a frame or two of these.
 
-**Labels under the lens.** A tab's icon and label grow (`LENS_LABEL_SCALE`); a segment's label
-keeps its size.
+**Labels under the lens.** Both keep their size in the kit and bend at the rim (§4, §6).
 
 **Rest.** Unselected tabs and segments are drawn in the label colour (white in dark), not grey.
 Bar 21 pt from the sides and bottom on the phone (the kit floats it one shell gap, 8 pt), search

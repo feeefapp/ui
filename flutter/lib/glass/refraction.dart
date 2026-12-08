@@ -96,6 +96,14 @@ double lensSplit(double d, double minor) {
   return lensSplitPx * f * math.exp(-x * x);
 }
 
+/// Where a pill lens shows what is under it as it is rather than its bent copy: wherever the bend
+/// or the colour split would move it less than [lensCrispFrom] px (the middle: past about 15 px
+/// in), blending to the bent copy by [lensCrispTo] px (`shaders/glass_refraction.frag`). iOS's held
+/// tab keeps its icon and label whole under the lens and bends only what crosses its rim (the
+/// badge); a segment's label keeps its size. The web kit's `LENS_CRISP`.
+const double lensCrispFrom = 1.6;
+const double lensCrispTo = 2.4;
+
 const double lensThumbPeak = 7.1;
 const double lensThumbAt = 1;
 const double lensThumbReach = 6.5;
