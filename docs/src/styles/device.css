@@ -34,6 +34,11 @@
 .docs-device-screen > .lab-nav-stack {
   border-radius: inherit;
 }
+/* An iPhone floats its tab bar and accessory 21pt from the screen's sides and bottom (the kit's
+default is one shell gap, 8). */
+.docs-device[data-kind='phone'] .lab-tab-view {
+  --lab-toolbar-inset: 21px;
+}
 
 /* Sheet demos */
 .demo-sheet-bar {
@@ -150,41 +155,65 @@ html[data-lab-theme='dark'] .demo-map {
   max-width: 100%;
   border-radius: calc(10px * var(--lab-corner-scale, 1));
 }
-.demo-album figcaption,
-.demo-player-text {
+.demo-album figcaption {
   display: grid;
   min-width: 0;
   font-size: 13px;
   line-height: 17px;
 }
-.demo-album figcaption > span,
-.demo-player-text > span {
+.demo-album figcaption > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.demo-album figcaption > span:first-child,
-.demo-player-text > span:first-child {
+.demo-album figcaption > span:first-child {
   font-weight: 600;
 }
-.demo-album figcaption > span + span,
-.demo-player-text > span + span {
+.demo-album figcaption > span + span {
   color: var(--lab-muted);
 }
 .demo-player {
+  /* iOS 26's music accessory (the light tunnel): 32pt art 10pt in, the title in Medium 15, then
+  play and forward 14.7pt apart and from the end. */
   display: flex;
   align-items: center;
-  gap: 10px;
   width: 100%;
   min-width: 0;
-  padding-inline: 13px 6px;
+  padding-inline: 10px 10.7px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
 }
 .demo-player-art {
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: calc(6px * var(--lab-corner-scale, 1));
+  width: 32px;
+  height: 32px;
+  border-radius: calc(7px * var(--lab-corner-scale, 1));
 }
-.demo-player-text {
+.demo-player-title {
   flex: 1;
+  min-width: 0;
+  margin-inline: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-player-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.demo-player-button + .demo-player-button {
+  margin-inline-start: 14.67px;
+}
+.demo-player-button:focus-visible {
+  outline: var(--lab-focus-ring-width) solid var(--lab-focus-ring-color);
+  outline-offset: 4px;
+  border-radius: 4px;
 }

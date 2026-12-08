@@ -108,7 +108,7 @@ class _Device extends StatelessWidget {
   final String label;
   final Widget child;
 
-  static const _width = 390.0;
+  static const _width = 402.0;
   static const _height = 760.0;
 
   @override

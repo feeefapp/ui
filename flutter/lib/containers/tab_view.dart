@@ -729,6 +729,8 @@ const _tabs = SelectionTrackSizes(
   fontWeight: FontWeight.w500,
   lineHeight: 12,
   iconLine: 28,
+  // Lucide at 28 inks 23–26pt, iOS 26's tab symbols (house.fill 27 × 24, the light tunnel).
+  iconSize: 28,
   contentGap: 0.5,
 );
 
@@ -952,10 +954,11 @@ class _SearchButtonState extends State<_SearchButton> {
                 ),
                 alignment: Alignment.center,
                 child: IconTheme(
-                  data: IconThemeData(color: ink, size: 22),
+                  // Lucide's magnifier at 26 inks 22pt, the native magnifyingglass's 22.7.
+                  data: IconThemeData(color: ink, size: 26),
                   child:
                       widget.icon ??
-                      LucideSearch(color: ink, size: 22, strokeWidth: 2.25),
+                      LucideSearch(color: ink, size: 26, strokeWidth: 2.25),
                 ),
               ),
             ),

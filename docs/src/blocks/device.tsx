@@ -3,7 +3,8 @@ import { FloatingBoundary } from '@feeef.dev/ui/menu'
 import '../styles/device.css'
 
 const SIZES = {
-  phone: { width: 390, height: 760 },
+  // iPhone 17 Pro's width (the light tunnel's native frame).
+  phone: { width: 402, height: 760 },
   tablet: { width: 820, height: 640 },
   desktop: { width: 1180, height: 700 },
 } as const

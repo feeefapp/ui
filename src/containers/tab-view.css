@@ -154,8 +154,9 @@ html[data-lab-theme] .lab-tab-search.lab-glass-group {
   transition: background-color var(--lab-duration-fast) var(--lab-ease), color var(--lab-duration-fast) var(--lab-ease);
 }
 .lab-tab-search-button > svg {
-  width: 22px;
-  height: 22px;
+  /* Lucide's magnifier at 26px inks 22pt, the native magnifyingglass's 22.7 (light tunnel). */
+  width: 26px;
+  height: 26px;
   stroke-width: 2.25;
 }
 .lab-tab-search-button[data-selected] {
@@ -228,8 +229,13 @@ html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option
   align-items: center;
 }
 .lab-tab-track[data-layout='stacked'] .lab-segmented-icon > svg {
-  width: 22px;
-  height: 22px;
+  /* A Lucide glyph at 28px inks 23–26pt with a 2.3 stroke, the size and weight of iOS 26's tab
+  symbols (house.fill 27 × 24, square.grid.2x2.fill 21, the light tunnel). */
+  width: 28px;
+  height: 28px;
+}
+html[data-lab-theme] .lab-tab-track .lab-control[data-variant] .lab-segmented-icon > svg.lucide {
+  stroke-width: 2;
 }
 
 /* Wide: icon and label in one row, 44px tall, 14px labels. */
@@ -260,6 +266,10 @@ html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option
   }
   html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option.lab-control[data-variant] + .lab-segmented-option {
     margin-inline-start: 0;
+  }
+  .lab-tab-track[data-layout='stacked'] .lab-segmented-icon > svg {
+    width: 22px;
+    height: 22px;
   }
   .lab-tab-track[data-layout='stacked'] .lab-segmented-content {
     flex-direction: row;

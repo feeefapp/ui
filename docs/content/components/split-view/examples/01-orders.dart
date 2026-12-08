@@ -178,7 +178,7 @@ class _OrdersSplitState extends State<OrdersSplit> {
   }
 }
 
-/// The docs' pretend screen (docs/src/blocks/device.tsx): a phone (390 × 760) or tablet
+/// The docs' pretend screen (docs/src/blocks/device.tsx): a phone (402 × 760) or tablet
 /// (820 × 640) screen, scaled down to fit the column, centred, with rounded corners and a soft
 /// shadow.
 class _Device extends StatelessWidget {
@@ -191,7 +191,7 @@ class _Device extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context);
     final (width, height, corner) = switch (kind) {
-      .phone => (390.0, 760.0, 44.0),
+      .phone => (402.0, 760.0, 44.0),
       .tablet => (820.0, 640.0, 28.0),
     };
     final radius = BorderRadius.circular(corner * theme.config.radiusScale);

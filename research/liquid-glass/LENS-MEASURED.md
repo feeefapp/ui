@@ -254,6 +254,7 @@ mean (42, 185, 255) for #0A84FF; the kit uses the seed lifted by 40 levels (53, 
 - Accessory title: Medium 15, tracked +0.15.
 - Segment label: Regular 13.5, tracked −0.35.
 - SF Symbols, as drawn: ~22.7 pt (tabs), 23.4 (search), 16.2 (accessory controls).
+- Kit stand-ins: Lucide tab icons at 28px (stroke 2) ink 23–26 pt, the magnifier at 26px inks 22; the docs player fills House, LayoutGrid and GalleryVerticalEnd where iOS's symbols are filled.
 - `compare/tunnel.tsx` masks exported symbols (`tools/sf_symbols.swift`, monochrome).
 - Kit glyphs and labels land within ⅔ pt of native, accessory content exactly.
 

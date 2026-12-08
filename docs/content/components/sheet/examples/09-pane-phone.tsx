@@ -73,5 +73,5 @@ export default function PhonePane() {
 export const meta = {
   title: 'Pane on a phone',
   description:
-    'The same pane sheet inside a 390px phone: below the breakpoint it rises from the bottom and fits its content, with the title and close in its header and the dock at the bottom. Drag it down to close.',
+    'The same pane sheet inside a 402px phone: below the breakpoint it rises from the bottom and fits its content, with the title and close in its header and the dock at the bottom. Drag it down to close.',
 }

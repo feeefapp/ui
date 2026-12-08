@@ -102,7 +102,7 @@ class _Device extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context);
-    final width = tablet ? 820.0 : 390.0;
+    final width = tablet ? 820.0 : 402.0;
     final height = tablet ? 640.0 : 760.0;
     return LayoutBuilder(
       builder: (context, constraints) {

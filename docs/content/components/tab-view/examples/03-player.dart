@@ -68,17 +68,19 @@ class _PlayerState extends State<Player> {
         label: 'Search',
         content: _Shelf(title: 'Search'),
       ),
+      // Filled glyphs where iOS's are (house.fill, square.grid.2x2.fill,
+      // music.note.square.stack.fill).
       tabs: const [
         Tab(
           id: 'home',
           label: 'Home',
-          icon: LucideIcon(LucideIcons.house),
+          icon: LucideIcon(LucideIcons.house, fill: true),
           content: _Shelf(title: 'Home'),
         ),
         Tab(
           id: 'new',
           label: 'New',
-          icon: LucideIcon(LucideIcons.layoutGrid),
+          icon: LucideIcon(LucideIcons.layoutGrid, fill: true),
           content: _Shelf(title: 'New'),
         ),
         Tab(
@@ -90,7 +92,7 @@ class _PlayerState extends State<Player> {
         Tab(
           id: 'library',
           label: 'Library',
-          icon: LucideIcon(LucideIcons.library),
+          icon: LucideIcon(LucideIcons.galleryVerticalEnd, fill: true),
           content: _Shelf(title: 'Library'),
         ),
       ],
@@ -217,7 +219,9 @@ class _Lines extends StatelessWidget {
   );
 }
 
-/// `.demo-player`: the accessory: art, the track, play and next.
+/// `.demo-player`: iOS 26's music accessory: 32pt art 10pt in, one line of title in Medium 15,
+/// then bare play and forward glyphs (filled Lucide at the native symbols' ink sizes) 14.67pt
+/// apart and from the end.
 class _NowPlaying extends StatefulWidget {
   const _NowPlaying();
 
@@ -231,36 +235,73 @@ class _NowPlayingState extends State<_NowPlaying> {
 
   @override
   Widget build(BuildContext context) {
-    final c = ThemeProvider.of(context).colors;
     final album = _albums[_track % _albums.length];
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 13, end: 6),
+      padding: const EdgeInsetsDirectional.only(start: 10, end: 10.67),
       child: Row(
-        spacing: 10,
         children: [
-          _Art(album.art, size: 30, radius: 6),
-          Expanded(child: _Lines(album.title, album.artist, muted: c.muted)),
-          IconButton(
-            ariaLabel: _playing ? 'Pause' : 'Play',
-            variant: .ghost,
-            appearance: .toolbar,
-            onClick: () => setState(() => _playing = !_playing),
+          _Art(album.art, size: 32, radius: 7),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                album.title,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.15,
+                ),
+              ),
+            ),
+          ),
+          _Glyph(
+            label: _playing ? 'Pause' : 'Play',
+            onTap: () => setState(() => _playing = !_playing),
             icon: LucideIcon(
               _playing ? LucideIcons.pause : LucideIcons.play,
+              size: 16.4,
               fill: true,
             ),
           ),
-          IconButton(
-            ariaLabel: 'Next track',
-            variant: .ghost,
-            appearance: .toolbar,
-            onClick: () => setState(() => _track++),
-            icon: const LucideIcon(LucideIcons.fastForward, fill: true),
+          const SizedBox(width: 14.67),
+          _Glyph(
+            label: 'Next track',
+            onTap: () => setState(() => _track++),
+            icon: const LucideIcon(
+              LucideIcons.fastForward,
+              size: 24.4,
+              fill: true,
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+/// `.demo-player-button`: a bare glyph that acts as a button.
+class _Glyph extends StatelessWidget {
+  const _Glyph({required this.label, required this.onTap, required this.icon});
+  final String label;
+  final VoidCallback onTap;
+  final Widget icon;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: IconTheme.merge(
+        data: IconThemeData(color: ThemeProvider.of(context).colors.ink),
+        child: icon,
+      ),
+    ),
+  );
 }
 
 /// The docs' pretend phone (docs/src/blocks/device.tsx): lays [child] out at a real phone size and
@@ -270,7 +311,7 @@ class _Device extends StatelessWidget {
   final String label;
   final Widget child;
 
-  static const _width = 390.0;
+  static const _width = 402.0;
   static const height = 760.0;
 
   @override
@@ -313,7 +354,15 @@ class _Device extends StatelessWidget {
                       borderRadius: radius,
                       child: ColoredBox(
                         color: theme.colors.ground,
-                        child: child,
+                        // An iPhone floats its tab bar and accessory 21pt from the screen's sides
+                        // and bottom (the kit's default is one shell gap, 8).
+                        child: ThemeProvider(
+                          config: theme.config.copyWith(
+                            metrics: const Metrics(toolbarInset: 21),
+                          ),
+                          brightness: theme.brightness,
+                          child: child,
+                        ),
                       ),
                     ),
                   ),

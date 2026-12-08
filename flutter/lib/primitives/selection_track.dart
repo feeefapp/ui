@@ -79,6 +79,7 @@ class SelectionTrackSizes {
     this.paddingTop = 0,
     this.paddingBottom = 0,
     this.iconLine = 24,
+    this.iconSize = 22,
     this.contentGap,
   });
 
@@ -111,7 +112,10 @@ class SelectionTrackSizes {
   /// An option's top and bottom padding: its content centres in the height between them.
   final double paddingTop, paddingBottom;
 
-  /// The height of the line the icon sits in (22px icon, 24px wide).
+  /// A stacked option's icon size (a compact tab bar's is 28, iOS 26's tab symbol size).
+  final double iconSize;
+
+  /// The height of the line the icon sits in (at least 24 wide).
   final double iconLine;
 
   /// Between the icon and the label; null: 2 stacked, 8 beside.
@@ -135,6 +139,7 @@ class SelectionTrackSizes {
       other.paddingTop == paddingTop &&
       other.paddingBottom == paddingBottom &&
       other.iconLine == iconLine &&
+      other.iconSize == iconSize &&
       other.contentGap == contentGap;
 
   @override
@@ -154,6 +159,7 @@ class SelectionTrackSizes {
     paddingTop,
     paddingBottom,
     iconLine,
+    iconSize,
     contentGap,
   );
 }
@@ -2446,7 +2452,8 @@ class _SegmentState<T> extends State<_Segment<T>> {
       if (icon != null)
         SizedBox(
           key: widget.iconKey,
-          width: 24,
+          // At least 24 wide; a larger icon widens it, centred (CSS min-width: 24px).
+          width: math.max(24, sizes?.iconSize ?? 22),
           height: sizes?.iconLine ?? 24,
           // A minimizing host moves the selected icon (and its badge) to the option's centre.
           child: Transform.translate(
@@ -2458,7 +2465,10 @@ class _SegmentState<T> extends State<_Segment<T>> {
               alignment: Alignment.center,
               children: [
                 IconTheme.merge(
-                  data: IconThemeData(size: 22, color: tone ?? ink),
+                  data: IconThemeData(
+                    size: sizes?.iconSize ?? 22,
+                    color: tone ?? ink,
+                  ),
                   child: icon,
                 ),
                 if (badge != null)

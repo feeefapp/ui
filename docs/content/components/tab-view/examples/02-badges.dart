@@ -135,7 +135,7 @@ class _Device extends StatelessWidget {
   final String label;
   final Widget child;
 
-  static const _width = 390.0;
+  static const _width = 402.0;
   // `<Device height={480}>`.
   static const height = 480.0;
 
@@ -179,7 +179,15 @@ class _Device extends StatelessWidget {
                       borderRadius: radius,
                       child: ColoredBox(
                         color: theme.colors.ground,
-                        child: child,
+                        // An iPhone floats its tab bar and accessory 21pt from the screen's sides
+                        // and bottom (the kit's default is one shell gap, 8).
+                        child: ThemeProvider(
+                          config: theme.config.copyWith(
+                            metrics: const Metrics(toolbarInset: 21),
+                          ),
+                          brightness: theme.brightness,
+                          child: child,
+                        ),
                       ),
                     ),
                   ),

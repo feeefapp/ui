@@ -229,7 +229,7 @@ class _OrdersStackState extends State<OrdersStack> {
   }
 }
 
-/// The docs' pretend phone (docs/src/blocks/device.tsx): a 390 × 760 screen, scaled down to fit
+/// The docs' pretend phone (docs/src/blocks/device.tsx): a 402 × 760 screen, scaled down to fit
 /// the column, centred, with rounded corners and a soft shadow.
 class _Device extends StatelessWidget {
   const _Device({required this.label, required this.child});
@@ -239,7 +239,7 @@ class _Device extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context);
-    const width = 390.0, height = 760.0;
+    const width = 402.0, height = 760.0;
     final radius = BorderRadius.circular(44 * theme.config.radiusScale);
     return LayoutBuilder(
       builder: (context, constraints) {
