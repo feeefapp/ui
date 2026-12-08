@@ -33,7 +33,7 @@ class MenuTokens {
   });
 
   /// The density's defaults; [pointer] with a mouse on a screen at least 768 wide (`(hover:
-  /// hover) and (pointer: fine) and (min-width: 768px)`), thin keeping its rows there.
+  /// hover) and (pointer: fine) and (min-width: 768px)`), rows as tall as a button there.
   factory MenuTokens.of(BuildContext context) {
     final scoped = context
         .dependOnInheritedWidgetOfExactType<MenuTokensScope>()
@@ -44,8 +44,8 @@ class MenuTokens {
         !theme.coarsePointer(context) &&
         (MediaQuery.maybeSizeOf(context)?.width ?? 0) >= 768;
     return switch (theme.sizes.density) {
-      Density.thin when dense => thinPointer,
-      _ when dense => pointer,
+      Density.thin when dense => thinPointer._rows(theme.sizes.controlHeight),
+      _ when dense => pointer._rows(theme.sizes.controlHeight),
       Density.comfortable => comfortable,
       Density.compact => compact,
       Density.thin => thin,
@@ -77,26 +77,40 @@ class MenuTokens {
     rowInline: 8,
   );
 
-  /// A mouse on a wide screen: 32 rows, 14 corners.
+  /// A mouse on a wide screen: rows as tall as a button (`--lab-control-height`, 36 here), 18
+  /// corners.
   static const pointer = MenuTokens(
     minWidth: 220,
     maxWidth: 360,
-    row: 32,
+    row: 36,
     separator: 13,
     inset: 6,
-    rowInline: 10,
-    radius: 14,
+    rowInline: 12,
+    radius: 18,
   );
 
-  /// [thin] with a mouse on a wide screen: its rows, [pointer]'s corners.
+  /// [thin] with a mouse on a wide screen: its insets, button-high rows (26), [pointer]'s corners.
   static const thinPointer = MenuTokens(
     minWidth: 200,
     maxWidth: 360,
-    row: 28,
+    row: 26,
     separator: 11,
     inset: 4,
     rowInline: 8,
-    radius: 14,
+    radius: 18,
+  );
+
+  /// These tokens with rows [row] high (the theme's button height).
+  MenuTokens _rows(double row) => MenuTokens(
+    minWidth: minWidth,
+    maxWidth: maxWidth,
+    row: row,
+    separator: separator,
+    inset: inset,
+    rowInline: rowInline,
+    radius: radius,
+    fontSize: fontSize,
+    lineHeight: lineHeight,
   );
 
   /// Width bounds, before the room the menu has.

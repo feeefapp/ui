@@ -214,20 +214,20 @@ ActionsMenuAnchor(
 
       <Section title="Tokens">
         <p>
-          Touch gets iOS menus; a mouse on a screen at least 768 px wide gets dense ones: 32 px
-          rows and 14 px corners, so a long menu shows more at once. The
-          switch is <C>(hover: hover) and (pointer: fine) and (min-width: 768px)</C>; thin keeps its
-          rows.
+          Touch gets iOS menus; a mouse on a screen at least 768 px wide gets dense ones: rows as
+          tall as a button (<C>--lab-control-height</C>) and 18 px corners, so a long menu shows more
+          at once. The switch is <C>(hover: hover) and (pointer: fine) and (min-width: 768px)</C>;
+          thin keeps its insets.
         </p>
         <Table
           head={['Token', 'Default', 'Compact · thin', 'Mouse, wide screen']}
           rows={[
             [<C>--lab-menu-min-width</C>, '250px', '220px · 200px', '220px'],
             [<C>--lab-menu-max-width</C>, '360px', '360px', '360px'],
-            [<C>--lab-menu-row</C>, '42px (44px on touch)', '34px · 28px', '32px (thin 28px)'],
+            [<C>--lab-menu-row</C>, '42px (44px on touch)', '34px · 28px', 'the button height: 36px · 30px · 26px'],
             [<C>--lab-menu-separator</C>, '21px band, hairline in the middle', '15px · 11px', '13px'],
-            [<C>--lab-menu-inset</C>, '10px around the rows', '6px · 4px', '6px'],
-            [<C>--lab-menu-radius</C>, <C>--lab-radius-glass</C>, 'same', '14px'],
+            [<C>--lab-menu-inset</C>, '10px around the rows', '6px · 4px', '6px (thin 4px)'],
+            [<C>--lab-menu-radius</C>, <C>--lab-radius-glass</C>, 'same', '18px'],
             [<C>--lab-menu-font-size</C>, '14px (20px lines)', 'same', 'same'],
             [<C>--lab-menu-tint</C>, '1: the full regular material', 'same', 'same'],
             [<C>--lab-menu-veil</C>, 'the large glass veil, at least 88%', 'same', 'same'],

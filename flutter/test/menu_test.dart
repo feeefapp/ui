@@ -1015,9 +1015,9 @@ void main() {
         await tester.pumpWidget(_frame(trigger()));
         await tester.tap(find.byKey(const Key('trigger')));
         await _settle(tester);
-        expect(tester.getSize(find.byType(MenuRow).first).height, 32);
+        expect(tester.getSize(find.byType(MenuRow).first).height, 36);
         final context = tester.element(find.byType(MenuRow).first);
-        expect(MenuTokens.of(context).radiusIn(context), 14);
+        expect(MenuTokens.of(context).radiusIn(context), 18);
         expect(MenuTokens.of(context).fontSize, 14);
       } finally {
         debugDefaultTargetPlatformOverride = null;
