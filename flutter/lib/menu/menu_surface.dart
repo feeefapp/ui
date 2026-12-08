@@ -17,8 +17,8 @@ import 'anchored_panel.dart';
 import 'morph_model.dart';
 
 /// The menu metrics (`--lab-menu-*` in `menu/menu.css`): iOS 26 menus at comfortable density, one
-/// step down for compact and thin. With a mouse on a wide screen menus are dense, like macOS ones
-/// ([pointer]). Override them for a subtree with [MenuTokensScope].
+/// step down for compact and thin. With a mouse on a wide screen menus are dense ([pointer]).
+/// Override them for a subtree with [MenuTokensScope].
 class MenuTokens {
   const MenuTokens({
     required this.minWidth,
@@ -77,20 +77,18 @@ class MenuTokens {
     rowInline: 8,
   );
 
-  /// A mouse on a wide screen (macOS menus): 26 rows, 13/18 text, 12 corners.
+  /// A mouse on a wide screen: 32 rows, 14 corners.
   static const pointer = MenuTokens(
-    minWidth: 200,
+    minWidth: 220,
     maxWidth: 360,
-    row: 26,
-    separator: 11,
-    inset: 5,
-    rowInline: 9,
-    radius: 12,
-    fontSize: 13,
-    lineHeight: 18,
+    row: 32,
+    separator: 13,
+    inset: 6,
+    rowInline: 10,
+    radius: 14,
   );
 
-  /// [thin] with a mouse on a wide screen: its rows, [pointer]'s corners and text.
+  /// [thin] with a mouse on a wide screen: its rows, [pointer]'s corners.
   static const thinPointer = MenuTokens(
     minWidth: 200,
     maxWidth: 360,
@@ -98,9 +96,7 @@ class MenuTokens {
     separator: 11,
     inset: 4,
     rowInline: 8,
-    radius: 12,
-    fontSize: 13,
-    lineHeight: 18,
+    radius: 14,
   );
 
   /// Width bounds, before the room the menu has.

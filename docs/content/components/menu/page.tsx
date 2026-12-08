@@ -214,21 +214,21 @@ ActionsMenuAnchor(
 
       <Section title="Tokens">
         <p>
-          Touch gets iOS menus; a mouse on a screen at least 768 px wide gets dense ones, like
-          macOS: 26 px rows, 13 px text and 12 px corners, so a long menu shows more at once. The
+          Touch gets iOS menus; a mouse on a screen at least 768 px wide gets dense ones: 32 px
+          rows and 14 px corners, so a long menu shows more at once. The
           switch is <C>(hover: hover) and (pointer: fine) and (min-width: 768px)</C>; thin keeps its
           rows.
         </p>
         <Table
           head={['Token', 'Default', 'Compact · thin', 'Mouse, wide screen']}
           rows={[
-            [<C>--lab-menu-min-width</C>, '250px', '220px · 200px', '200px'],
+            [<C>--lab-menu-min-width</C>, '250px', '220px · 200px', '220px'],
             [<C>--lab-menu-max-width</C>, '360px', '360px', '360px'],
-            [<C>--lab-menu-row</C>, '42px (44px on touch)', '34px · 28px', '26px (thin 28px)'],
-            [<C>--lab-menu-separator</C>, '21px band, hairline in the middle', '15px · 11px', '11px'],
-            [<C>--lab-menu-inset</C>, '10px around the rows', '6px · 4px', '5px'],
-            [<C>--lab-menu-radius</C>, <C>--lab-radius-glass</C>, 'same', '12px'],
-            [<C>--lab-menu-font-size</C>, '14px (20px lines)', 'same', '13px (18px lines)'],
+            [<C>--lab-menu-row</C>, '42px (44px on touch)', '34px · 28px', '32px (thin 28px)'],
+            [<C>--lab-menu-separator</C>, '21px band, hairline in the middle', '15px · 11px', '13px'],
+            [<C>--lab-menu-inset</C>, '10px around the rows', '6px · 4px', '6px'],
+            [<C>--lab-menu-radius</C>, <C>--lab-radius-glass</C>, 'same', '14px'],
+            [<C>--lab-menu-font-size</C>, '14px (20px lines)', 'same', 'same'],
             [<C>--lab-menu-tint</C>, '1: the full regular material', 'same', 'same'],
             [<C>--lab-menu-veil</C>, 'the large glass veil, at least 88%', 'same', 'same'],
             [<C>--lab-menu-blur</C>, 'the large glass blur, at least 20px', 'same', 'same'],
@@ -308,7 +308,7 @@ export default definePage({
     import.meta.glob('./examples/*.dart', { eager: true, query: '?raw', import: 'default' })
   ),
   Preview: () => (
-    <MenuSurface aria-label="Order actions" style={{ width: 200, fontSize: 13 }}>
+    <MenuSurface aria-label="Order actions" style={{ width: 220 }}>
       <div className="lab-actions-menu__item">Print label</div>
       <div className="lab-actions-menu__item" data-destructive>
         Cancel order
