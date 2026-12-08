@@ -391,24 +391,21 @@ export class GlassScene {
             return;
         const target = event.target;
         // Fields, and controls that answer a press with glass of their own (a segmented control's lens).
-        // A tab bar's track (`data-glass-own-press="swell"`) has its own lens but still swells its bar
-        // and lights it (GLASS_HELD_GLOW), as iOS's does, with no stretch.
+        // A tab bar's track (`data-glass-own-press="glow"`) has its own lens but still lights its bar
+        // under the held tab (GLASS_HELD_GLOW); the bar neither swells nor stretches, only the lens grows.
         if (!target || target.closest('input, textarea, select, [contenteditable="true"]'))
             return;
         const own = target.closest('[data-glass-own-press]')?.getAttribute('data-glass-own-press');
-        if (own !== undefined && own !== null && own !== 'swell')
+        if (own !== undefined && own !== null && own !== 'glow')
             return;
-        const swellOnly = own === 'swell';
+        const glowOnly = own === 'glow';
         const element = target.closest('[data-glass-member]');
         const id = element && [...this.members].find(([, member]) => member.element === element)?.[0];
         const shape = id ? this.shapes.get(id) : undefined;
         if (!id || !shape || shape.leaving)
             return;
-        this.pressed = { id, pointer: event.pointerId, x: event.clientX, y: event.clientY, swellOnly };
-        // Large surfaces (docks, panels) glow but don't swell.
-        if (shape.height.get() <= 64)
-            void shape.press.animateTo(GLASS_PRESS_SCALE, { spring: SPRING });
-        if (swellOnly) {
+        this.pressed = { id, pointer: event.pointerId, x: event.clientX, y: event.clientY, glowOnly };
+        if (glowOnly) {
             const point = toLocalPoint(this.frame(), event.clientX, event.clientY);
             const glow = { x: point.x, y: point.y, radius: new MotionValue(HELD_GLOW_RADIUS, 0.5), opacity: new MotionValue(0, 0.005), held: id };
             this.glow = glow;
@@ -419,6 +416,9 @@ export class GlassScene {
             this.scheduleDraw();
             return;
         }
+        // Large surfaces (docks, panels) glow but don't swell.
+        if (shape.height.get() <= 64)
+            void shape.press.animateTo(GLASS_PRESS_SCALE, { spring: SPRING });
         const point = toLocalPoint(this.frame(), event.clientX, event.clientY);
         const glow = { x: point.x, y: point.y, radius: new MotionValue(GLASS_GLOW_START, 0.5), opacity: new MotionValue(1, 0.005) };
         this.glow = glow;
@@ -436,7 +436,7 @@ export class GlassScene {
         if (!shape)
             return;
         const frame = this.frame();
-        if (!pressed.swellOnly) {
+        if (!pressed.glowOnly) {
             const stretch = glassStretch((event.clientX - pressed.x) / frame.scaleX, (event.clientY - pressed.y) / frame.scaleY);
             shape.stretchX.track(stretch.x, event.timeStamp);
             shape.stretchY.track(stretch.y, event.timeStamp);
@@ -920,14 +920,15 @@ export class GlassScene {
         const paths = this.cache.paths;
         this.piecePaths = backdropPaths(paths);
         this.syncBackdrops(this.piecePaths);
-        const regularRim = this.highlightProfile === 'rim' && this.refractionProfile === 'regular' &&
-            this.material === 'regular' && this.wantsRefraction();
+        const regularRim = this.regularEdge();
         this.syncHairlines(paths, regularRim);
         const base = regularRim ? { x: 0, y: -1 } : DEFAULT_GLASS_LIGHT;
         const lights = paths.map((p) => this.lightFor(p.bounds, frame, base));
         const glow = this.glow;
         this.surfaceGrey = input.paint.surface;
-        renderPaint(this.paint, paths, lights, this.uid, this.spacing, this.highlightWidth, this.highlightStrength, regularRim ? 'glint' : this.highlightProfile, input.paint, glow ? this.glowPaint(glow) : null);
+        renderPaint(this.paint, paths, lights, this.uid, this.spacing, this.highlightWidth, this.highlightStrength, 
+        // Bent glass lights its own rim (the regular filter's glint); frosted glass paints it.
+        regularRim ? (this.wantsRefraction() ? 'glint' : 'frost') : this.highlightProfile, input.paint, glow ? this.glowPaint(glow) : null);
         // iOS 27 casts the faint shadow under clear glass too. It is a masked, blurred SVG filter, which
         // Safari (and Chrome on many phones) draws on the CPU: redrawn on every frame of a menu opening,
         // bubbles merging or glass scrolling it cost whole frames on an iPhone. A one-off change redraws
@@ -1064,11 +1065,19 @@ export class GlassScene {
         return (this.refraction && this.refractionStrength > 0 &&
             !(supportsRefraction() || (supportsElementRefraction() && !!this.elementSource())));
     }
+    /**
+     * Regular liquid glass with the rim light (iOS 26's toolbar glass) draws one edge, the liquid
+     * hairline and the glint, where this browser bends the backdrop and where it frosts it instead
+     * (Firefox over a scroller): the older edge stroke, directional rim and two-band hairline would
+     * read as a second border there.
+     */
+    regularEdge() {
+        return this.highlightProfile === 'rim' && this.refractionProfile === 'regular' && this.material === 'regular' &&
+            (this.wantsRefraction() || (this.frosted() && liquidAllowed()));
+    }
     wantsRefraction() {
         return this.refraction && (this.refractionStrength > 0 || (this.refractionProfile === 'regular' && this.material === 'regular')) &&
-            (supportsRefraction() || (supportsElementRefraction() && !!this.elementSource())) &&
-            document.documentElement.getAttribute('data-lab-glass') !== 'solid' &&
-            !window.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches;
+            (supportsRefraction() || (supportsElementRefraction() && !!this.elementSource())) && liquidAllowed();
     }
     /** Keep the same optical layer alive through motion, merges and adaptive tone changes. */
     updateRefraction(outline) {
@@ -1336,6 +1345,11 @@ function nativeMap(key, create) {
         nativeMaps.delete(nativeMaps.keys().next().value);
     return map;
 }
+/** Liquid glass may show: not solid glass, reduced transparency or more contrast. */
+function liquidAllowed() {
+    return document.documentElement.getAttribute('data-lab-glass') !== 'solid' &&
+        !window.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches;
+}
 function fadeIn(element) {
     element.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 80, easing: 'ease-out', fill: 'backwards' });
 }
@@ -1419,7 +1433,9 @@ const rimSurfaces = new WeakMap();
 const edgeLayers = new WeakMap();
 const reflectionLayers = new WeakMap();
 /** Edge and light, one clipped group per cluster so each bubble is lit on its own. */
-function renderPaint(svg, paths, lights, uid, spacing, highlightWidth, highlightStrength, highlightProfile, paint, glow) {
+function renderPaint(svg, paths, lights, uid, spacing, highlightWidth, highlightStrength, 
+/** `frost`: regular glass this browser frosts, its rim light painted (`rim`) without the edge stroke. */
+highlightProfile, paint, glow) {
     let layer = reflectionLayers.get(svg);
     if (!layer) {
         layer = document.createElement('div');
@@ -1428,7 +1444,7 @@ function renderPaint(svg, paths, lights, uid, spacing, highlightWidth, highlight
         reflectionLayers.set(svg, layer);
     }
     const { lightColor, lightAlpha, shadowAlpha } = paint;
-    const glint = highlightProfile === 'glint';
+    const glint = highlightProfile === 'glint' || highlightProfile === 'frost';
     const sampleWidth = highlightWidth;
     let surfaces = rimSurfaces.get(svg);
     if (!surfaces) {
@@ -1483,7 +1499,7 @@ function renderPaint(svg, paths, lights, uid, spacing, highlightWidth, highlight
         // Scale colour alpha before clamping; path opacity would cap every strength above one.
         setPropertyIfChanged(edge.gradient.style, '--lab-glass-rim-strength', String(highlightStrength));
         setPropertyIfChanged(edge.rim.style, 'stroke-width', String(2 * highlightWidth));
-        setAttributeIfChanged(edge.rim, 'display', highlightProfile === 'rim' ? '' : 'none');
+        setAttributeIfChanged(edge.rim, 'display', highlightProfile === 'rim' || highlightProfile === 'frost' ? '' : 'none');
         if (edge.visible !== path.visible) {
             edge.outline.setAttribute('d', path.visible);
             edge.visible = path.visible;

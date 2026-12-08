@@ -129,6 +129,18 @@ export declare function lensSplit(d: number, minor: number): number;
 export declare const LENS_SOFT: {
     readonly blur: 2;
 };
+/**
+ * Where a pill lens shows what is under it as it is rather than its bent copy: wherever the bend
+ * would move it less than `from` px (the middle: past about 15 px in), blending to the bent copy by
+ * `to` px. iOS's held tab keeps its icon and label whole under the lens and bends only what crosses
+ * its rim (the badge); a segment's label keeps its size. A bent middle would squash them, and the
+ * map's neutral 128, half a level off true zero by a different amount per channel, would fringe
+ * them (Chromium samples whole device pixels).
+ */
+export declare const LENS_CRISP: {
+    readonly from: 1.6;
+    readonly to: 2.4;
+};
 /** Raster work allowed for one lens map: up to 3 samples per px on a control lens. */
 export declare const LENS_MAP_PIXELS = 65536;
 /** The bend (px, positive inward) of a `kind` lens at depth `d` px inside its outline. */

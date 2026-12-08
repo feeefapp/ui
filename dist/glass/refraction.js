@@ -252,6 +252,15 @@ export function lensSplit(d, minor) {
  * map's blue channel, `1 - d / soft`.
  */
 export const LENS_SOFT = { blur: 2 };
+/**
+ * Where a pill lens shows what is under it as it is rather than its bent copy: wherever the bend
+ * would move it less than `from` px (the middle: past about 15 px in), blending to the bent copy by
+ * `to` px. iOS's held tab keeps its icon and label whole under the lens and bends only what crosses
+ * its rim (the badge); a segment's label keeps its size. A bent middle would squash them, and the
+ * map's neutral 128, half a level off true zero by a different amount per channel, would fringe
+ * them (Chromium samples whole device pixels).
+ */
+export const LENS_CRISP = { from: 1.6, to: 2.4 };
 /** Raster work allowed for one lens map: up to 3 samples per px on a control lens. */
 export const LENS_MAP_PIXELS = 65536;
 /** The bend (px, positive inward) of a `kind` lens at depth `d` px inside its outline. */
@@ -372,6 +381,19 @@ export function lensDisplacementMap(shape, kind, split = 0) {
                     shifts[i * 2 + 1] += (-gx / g) * along;
                 }
                 largest = Math.max(largest, Math.abs(shifts[i * 2]), Math.abs(shifts[i * 2 + 1]));
+            }
+    }
+    // A pill's own map (not a split one): blue is where the lens bends (its bend or a colour's split
+    // reaches LENS_CRISP), so lens-layer shows what is under the middle as it is.
+    if (kind === 'pill' && !split) {
+        const minor = Math.min(logicalWidth, logicalHeight);
+        for (let y = 0; y < h; y++)
+            for (let x = 0; x < w; x++) {
+                const i = y * w + x;
+                const depth = -distance((x + 0.5) * pixelWidth, (y + 0.5) * pixelHeight);
+                const reach = Math.max(Math.hypot(shifts[i * 2], shifts[i * 2 + 1]), lensSplit(depth, minor));
+                const t = Math.min(1, Math.max(0, (reach - LENS_CRISP.from) / (LENS_CRISP.to - LENS_CRISP.from)));
+                data[i * 4 + 2] = Math.round(t * t * (3 - 2 * t) * 255);
             }
     }
     for (let i = 0; i < w * h; i++) {

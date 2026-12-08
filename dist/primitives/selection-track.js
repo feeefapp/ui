@@ -17,7 +17,7 @@ import { GLASS_FOLLOW_ATTRIBUTE } from '../glass/transitions.js';
 import { useMotionValue, useReducedMotion } from '../physics/react.js';
 import { SPRINGS, springTiming } from '../physics/spring.js';
 import { SEGMENTED_FADE, SEGMENTED_SLOP, segmentIndexAt, segmentedAutoScrollSpeed, segmentedDragCenter, segmentedPillWidth, segmentedSnapIndex, selectionKeyTarget, } from './segmented-model.js';
-import { lensCoverage, lensInkAlpha, lensInkZoom, lensPillShape, lensPlainAlpha, lensStretch } from './lens-model.js';
+import { lensCoverage, lensInkAlpha, lensPillShape, lensPlainAlpha, lensStretch } from './lens-model.js';
 import { GlassLensLayer, lensBends, lensMode } from '../glass/lens-layer.js';
 import '../actions/actions.css';
 import './lens.css';
@@ -27,7 +27,7 @@ import './segmented.css';
  * offset* rounds) and the centre the ink copy lays its content out on (its padding-box copy, inside
  * the option's padding). They can differ by a fraction of a pixel, which the copy is moved by, or
  * the two would read as a ghost. Null before the content renders. `scale` is the track's scale on
- * screen; the content's zoom (around its centre) is undone.
+ * screen.
  */
 function contentCentres(button, scale) {
     const plain = button.firstElementChild;
@@ -67,6 +67,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
     const trackRef = useRef(null);
     const pillRef = useRef(null);
     const lensRef = useRef(null);
+    const lensBodyRef = useRef(null);
     const lensLayer = useRef(null);
     const reduced = useReducedMotion();
     // Pill: centre, width and top; press response: swell, stretch, lens (0 filled … 1 glass).
@@ -201,31 +202,30 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         // A tile-shaped pill (e.g. the ladder's shape tiles) is rounder than it is wide: clipping the
         // ink to a full capsule there cut the label off, so the clip follows the pill as drawn.
         const radius = Math.min((Math.min(shape.width, shape.height) / 2) * corner, pillRadius * scale);
-        // Pressed or dragged, the pill turns into glass under the options (their labels, icons and badges
-        // stay crisp above it). One that bends lifts out of the pill (from its rest size: the lift is
-        // iOS's whole growth), past the track, its rim showing what lies just beyond it, split into colour
-        // (iOS 26.2's measured lip, LENS-MEASURED.md §7).
+        // Pressed or dragged, the pill turns into glass over the options: their icons, labels and badges
+        // keep their size and read through it, bent at its rim like the rest of the backdrop (its body,
+        // the veil and the shadow, lies under them). One that bends lifts out of the pill (from its rest
+        // size: the lift is iOS's whole growth), past the track, its rim showing what lies just beyond
+        // it, split into colour (iOS 26.2's measured lip, LENS-MEASURED.md §7).
         const mode = lensMode();
         const lifts = mode === 'liquid' && lensBends();
         const rest = pressedShape({ x: center.get() - w / 2, y: top.get(), width: w, height, radius: 0 }, 1, stretch.get(), 0);
         const glass = lensPillShape(rest, (Math.min(rest.width, rest.height) / 2) * corner, lensAmount, lifts);
-        const lensEl = lensRef.current;
-        if (lensEl) {
-            lensEl.style.transform = `translate(${glass.x}px, ${glass.y}px)`;
-            lensEl.style.width = `${glass.width}px`;
-            lensEl.style.height = `${glass.height}px`;
-            lensEl.style.borderRadius = `${glass.radius}px`;
-            lensLayer.current?.update(lensAmount, glass);
+        for (const part of [lensRef.current, lensBodyRef.current]) {
+            if (!part)
+                continue;
+            part.style.transform = `translate(${glass.x}px, ${glass.y}px)`;
+            part.style.width = `${glass.width}px`;
+            part.style.height = `${glass.height}px`;
+            part.style.borderRadius = `${glass.radius}px`;
         }
+        lensLayer.current?.update(lensAmount, glass);
         // The glass is the press feedback: no focus ring around the option while it shows.
         el.toggleAttribute('data-lens', mode !== 'off' && lensAmount > 0.01);
-        // Selected ink shows exactly where the pill is, so a label turns over as the pill crosses it. Under
-        // the lens a tab grows (lensInkZoom, like iOS's tab item; iOS's segment labels keep their size)
-        // around its own centre by how much of it the pill covers: its content and its ink copy scale together (the copy's clip mapped back so
-        // it still matches the pill), so nothing tears and its badge stays whole.
+        // Selected ink shows exactly where the pill is, so a label turns over as the pill crosses it.
+        // Under the lens the cut opens to the whole option and the ink fades with the lens's coverage
+        // instead (lensInkAlpha), so labels never split.
         const amount = mode === 'off' ? 0 : lensAmount;
-        // The ink is cut to the pill as it passes; under the lens the cut opens to the whole option and
-        // the ink fades with the lens's coverage instead (lensInkAlpha), so labels never split.
         buttons().forEach((button, i) => {
             const box = boxes[i];
             if (!box)
@@ -234,20 +234,14 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
             const innerW = box.w - 2 * b;
             const innerH = box.h - 2 * b;
             const coverage = lensCoverage(shape.x, shape.width, box.x, box.w);
-            const zoom = tab ? lensInkZoom(amount, coverage) : 1;
-            // The copy scales around its content's centre and moves onto the plain content's.
-            const o = box.content?.ink ?? { x: innerW / 2, y: innerH / 2 };
-            const t = box.content ? { x: box.content.plain.x - o.x, y: box.content.plain.y - o.y } : { x: 0, y: 0 };
-            // The pill in the copy's own (unmoved, unscaled) pixels, then the clip there, opened toward the
-            // whole option as the lens comes in.
-            const local = { x: shape.x - (box.x + b) - t.x, y: shape.y - (box.y + b) - t.y, w: shape.width, h: shape.height };
-            const cut = { x: o.x + (local.x - o.x) / zoom, y: o.y + (local.y - o.y) / zoom, w: local.w / zoom, h: local.h / zoom };
+            // The copy moves onto the plain content's pixels; the pill is cut in the copy's own pixels and
+            // opened toward the whole option as the lens comes in.
+            const t = box.content ? { x: box.content.plain.x - box.content.ink.x, y: box.content.plain.y - box.content.ink.y } : { x: 0, y: 0 };
+            const cut = { x: shape.x - (box.x + b) - t.x, y: shape.y - (box.y + b) - t.y, w: shape.width, h: shape.height };
             const inset = [cut.y, innerW - (cut.x + cut.w), innerH - (cut.y + cut.h), cut.x].map((v) => `${Math.max(0, v) * (1 - amount)}px`);
-            button.style.setProperty('--lab-segmented-clip', `inset(${inset.join(' ')} round ${(radius / zoom) * (1 - amount)}px)`);
+            button.style.setProperty('--lab-segmented-clip', `inset(${inset.join(' ')} round ${radius * (1 - amount)}px)`);
             button.style.setProperty('--lab-segmented-ink-alpha', String(lensInkAlpha(amount, coverage)));
             button.style.setProperty('--lab-segmented-plain-alpha', String(lensPlainAlpha(amount, coverage)));
-            button.style.setProperty('--lab-segmented-zoom', String(zoom));
-            button.style.setProperty('--lab-segmented-ink-at', `${o.x}px ${o.y}px`);
             button.style.setProperty('--lab-segmented-ink-shift', `${t.x}px ${t.y}px`);
         });
     };
@@ -255,8 +249,9 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const el = lensRef.current;
         if (!el)
             return;
-        // The selection's own lens: a clear capsule with iOS's measured lip and rim colour split.
-        const layer = new GlassLensLayer(el, 'pill');
+        // The selection's own lens: a clear capsule with iOS's measured lip and rim colour split, its
+        // body under the options.
+        const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current);
         lensLayer.current = layer;
         return () => {
             layer.dispose();
@@ -637,7 +632,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const badge = option.badge ? _jsx("span", { className: "lab-segmented-badge", children: option.badge }) : null;
         return (_jsxs(_Fragment, { children: [option.icon && (_jsxs("span", { className: "lab-segmented-icon", "data-tone": option.tone, "aria-hidden": "true", children: [option.icon, badgeOnIcon && badge] })), _jsx("span", { className: "lab-segmented-label", children: option.label }), !badgeOnIcon && badge, chevron && (_jsx("span", { className: "lab-segmented-chevron", "aria-hidden": "true", children: _jsx(F7ChevronDown, {}) }))] }));
     };
-    return (_jsxs("div", { ref: group, className: cn('lab-segmented', className), "data-equal-width": equalWidth || undefined, "data-layout": layout, "data-overflow-mode": menu ? 'menu' : undefined, "data-menu-folded": folded || undefined, "data-glass-own-press": tab ? 'swell' : '', 
+    return (_jsxs("div", { ref: group, className: cn('lab-segmented', className), "data-equal-width": equalWidth || undefined, "data-layout": layout, "data-overflow-mode": menu ? 'menu' : undefined, "data-menu-folded": folded || undefined, "data-glass-own-press": tab ? 'glow' : '', 
         // Folded, the capsule is a pop-up button; the radios live in its menu.
         role: folded ? 'group' : tab ? 'tablist' : 'radiogroup', "aria-label": label, "aria-disabled": disabled || undefined, style: menu
             ? {
@@ -649,7 +644,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
                 return;
             event.preventDefault();
             event.stopPropagation();
-        }, "data-lab-corners": true, children: [_jsx("div", { ref: scrollerRef, className: "lab-segmented-scroller", children: _jsxs("div", { ref: trackRef, className: "lab-segmented-track", children: [_jsx("span", { ref: pillRef, className: "lab-segmented-pill", "aria-hidden": "true", "data-hidden": "", children: _jsx("span", { className: "lab-segmented-fill" }) }), options.map((option) => {
+        }, "data-lab-corners": true, children: [_jsx("div", { ref: scrollerRef, className: "lab-segmented-scroller", children: _jsxs("div", { ref: trackRef, className: "lab-segmented-track", children: [_jsx("span", { ref: pillRef, className: "lab-segmented-pill", "aria-hidden": "true", "data-hidden": "", children: _jsx("span", { className: "lab-segmented-fill" }) }), _jsx("span", { ref: lensBodyRef, className: "lab-lens-body lab-segmented-lens-body", "aria-hidden": "true", "data-hidden": "" }), options.map((option) => {
                             const isSelected = option.value === value;
                             const content = renderContent(option, menu && isSelected);
                             // Folded: the selected option is the capsule that opens the menu; the rest fold away.

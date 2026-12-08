@@ -11,7 +11,10 @@ import { type LensKind } from './refraction.js';
  * fringes on everything behind the lens. Transparent glass and other browsers keep the clear lens unbent. Solid glass, reduced
  * transparency, more contrast and forced colours show no lens: owners keep their rest paint.
  *
- * The element must sit above what it should bend (the track, the labels).
+ * The element must sit above what it should bend (the track, the labels). A lens over content of
+ * its own (a selection pill over its options) passes a `body` laid under that content: the body
+ * takes the veil, the shade and the shadow, so the content is bent by the glass but never washed
+ * by it, and the element keeps the bend and the rim light (lens.css `[data-lens-split]`).
  */
 /** What a lens is under the current theme and system settings. */
 export type LensMode = 'liquid' | 'transparent' | 'off';
@@ -24,6 +27,7 @@ export declare function lensBends(): boolean;
 export declare class GlassLensLayer {
     private readonly el;
     private readonly kind;
+    private readonly body;
     private filter;
     private readonly id;
     private measured;
@@ -33,7 +37,7 @@ export declare class GlassLensLayer {
      * `measure`: the lens takes its size and corners from the element (a thumb's own box, which CSS
      * sizes), watched with a ResizeObserver. Otherwise every `update` passes the shape.
      */
-    constructor(el: HTMLElement, kind: LensKind, measure?: boolean);
+    constructor(el: HTMLElement, kind: LensKind, measure?: boolean, body?: HTMLElement | null);
     private measure;
     /**
      * Shows the lens at `lens` (0 rest … 1 glass). `shape` is the lens's box in its own pixels (only

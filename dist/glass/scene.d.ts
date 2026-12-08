@@ -154,6 +154,13 @@ export declare class GlassScene {
      * bend the backdrop (no SVG backdrop filters, and no backdrop source for Firefox's lens).
      */
     private frosted;
+    /**
+     * Regular liquid glass with the rim light (iOS 26's toolbar glass) draws one edge, the liquid
+     * hairline and the glint, where this browser bends the backdrop and where it frosts it instead
+     * (Firefox over a scroller): the older edge stroke, directional rim and two-band hairline would
+     * read as a second border there.
+     */
+    private regularEdge;
     private wantsRefraction;
     /** Keep the same optical layer alive through motion, merges and adaptive tone changes. */
     private updateRefraction;

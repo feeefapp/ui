@@ -30,11 +30,6 @@ export declare function lensPillLift(width: number, height: number): {
     x: number;
     y: number;
 };
-/** How much a tab (its icon and label) grows under the lens, like iOS 26.2's tab item (26.7 → 32 pt
- * wide, LENS-MEASURED.md §4). A segment's label keeps its size under the lens (iOS 26.3, the light
- * tunnel, §7). The backdrop itself never grows. Flutter's
- * `lensLabelScale` matches. */
-export declare const LENS_LABEL_SCALE = 1.2;
 /**
  * The glass a pill turns into at `lens` (0 rest … 1 glass): a lens that bends what is behind it
  * (`lifts`: liquid glass where refraction runs) lifts out by `LENS_PILL_LIFT` (corners grow with
@@ -48,12 +43,6 @@ export declare function lensPillShape(pill: {
     width: number;
     height: number;
 }, radius: number, lens: number, lifts: boolean): GlassShape;
-/**
- * The scale of an option under the lens, around the option's own centre: `LENS_LABEL_SCALE` eased in
- * with the lens and by how much of the option it covers (`lensCoverage`; 1 for the option it rests
- * on), so a dragged lens grows the options it passes and never tears their content.
- */
-export declare function lensInkZoom(lens: number, coverage?: number): number;
 /**
  * How strongly an option shows the selected ink, 0 … 1. At rest the ink is cut to the pill as it
  * passes (a label turns over where the opaque pill covers it, 1 inside it); under the lens the cut

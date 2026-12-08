@@ -21,11 +21,6 @@ export const LENS_PILL_LIFT = { x: { share: 0.06, px: 5.8 }, y: { share: 0.09, p
 export function lensPillLift(width, height) {
     return { x: LENS_PILL_LIFT.x.share * width + LENS_PILL_LIFT.x.px, y: LENS_PILL_LIFT.y.share * height + LENS_PILL_LIFT.y.px };
 }
-/** How much a tab (its icon and label) grows under the lens, like iOS 26.2's tab item (26.7 → 32 pt
- * wide, LENS-MEASURED.md §4). A segment's label keeps its size under the lens (iOS 26.3, the light
- * tunnel, §7). The backdrop itself never grows. Flutter's
- * `lensLabelScale` matches. */
-export const LENS_LABEL_SCALE = 1.2;
 /**
  * The glass a pill turns into at `lens` (0 rest … 1 glass): a lens that bends what is behind it
  * (`lifts`: liquid glass where refraction runs) lifts out by `LENS_PILL_LIFT` (corners grow with
@@ -45,14 +40,6 @@ export function lensPillShape(pill, radius, lens, lifts) {
         height: pill.height + 2 * y,
         radius: Math.min(radius, pill.width / 2, pill.height / 2) + y,
     };
-}
-/**
- * The scale of an option under the lens, around the option's own centre: `LENS_LABEL_SCALE` eased in
- * with the lens and by how much of the option it covers (`lensCoverage`; 1 for the option it rests
- * on), so a dragged lens grows the options it passes and never tears their content.
- */
-export function lensInkZoom(lens, coverage = 1) {
-    return 1 + (LENS_LABEL_SCALE - 1) * clampLens(lens) * clampLens(coverage);
 }
 /**
  * How strongly an option shows the selected ink, 0 … 1. At rest the ink is cut to the pill as it
