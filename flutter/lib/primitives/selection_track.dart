@@ -205,20 +205,32 @@ class SelectionPillPaint {
 /// options fade at `1 - 2.2p`, every label at `1 - 2p` and the pill at `1 - p`; the selected icon
 /// moves by [icon] and its plain ink turns to the primary by p; from p ≥ 0.5 the other options
 /// take no pointer. The host moves the track itself.
+///
+/// [compact] (a compacting tab bar) keeps every option, the pill and the lens: only the labels fade
+/// and every icon moves by [icon]; the host scales the track.
 class SelectionMinimize extends ChangeNotifier {
   double _progress = 0;
   Offset _icon = Offset.zero;
+  bool _compact = false;
 
-  /// 0 the full track … 1 only the selected icon.
+  /// 0 the full track … 1 only the selected icon (compact: only the icons).
   double get progress => _progress;
 
-  /// Where the selected icon is moved (the host's geometry, already scaled by the progress).
+  /// Where the selected icon (compact: every icon) is moved (the host's geometry, already scaled
+  /// by the progress).
   Offset get icon => _icon;
 
-  void set(double progress, Offset icon) {
-    if (progress == _progress && icon == _icon) return;
+  /// The host compacts the track rather than folding it to the selected option.
+  bool get compact => _compact;
+
+  /// The fold progress the other options, the pill and the lens follow (0 while compacting).
+  double get fold => _compact ? 0 : _progress;
+
+  void set(double progress, Offset icon, {bool compact = false}) {
+    if (progress == _progress && icon == _icon && compact == _compact) return;
     _progress = progress;
     _icon = icon;
+    _compact = compact;
     notifyListeners();
   }
 
@@ -461,7 +473,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     }
     final t = lens.get().clamp(0.0, 1.0);
     final glass = _glass;
-    final fade = 1 - (widget.minimize?.progress ?? 0).clamp(0.0, 1.0);
+    final fade = 1 - (widget.minimize?.fold ?? 0).clamp(0.0, 1.0);
     return GlassLens(
       // The selection's own lens: a clear capsule whose rim shows the backdrop from just outside it,
       // split into colour (iOS 26.2's measured lip).
@@ -2073,7 +2085,7 @@ class _PillPainter extends CustomPainter {
     final shape = superellipsePath(rect, [radius, radius, radius, radius]);
     final lens = solid ? 0.0 : state.lens.get().clamp(0.0, 1.0);
     // A minimizing host fades the pill out as the track folds to the selected icon.
-    final fade = 1 - (state.widget.minimize?.progress ?? 0).clamp(0.0, 1.0);
+    final fade = 1 - (state.widget.minimize?.fold ?? 0).clamp(0.0, 1.0);
     if (fade <= 0) return;
     final alpha = (disabled ? 0.42 : 1.0) * fade;
     if (alpha < 1) {
@@ -2457,7 +2469,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
           height: sizes?.iconLine ?? 24,
           // A minimizing host moves the selected icon (and its badge) to the option's centre.
           child: Transform.translate(
-            offset: minimize != null && widget.selected
+            offset: minimize != null && (widget.selected || minimize.compact)
                 ? minimize.icon
                 : Offset.zero,
             child: Stack(
@@ -2531,7 +2543,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
     final foldable = widget.foldable;
     // A minimizing host: the selected glyph turns to the primary, the others fade and, past
     // halfway, take no pointer.
-    final p = (widget.minimize?.progress ?? 0).clamp(0.0, 1.0);
+    final p = (widget.minimize?.fold ?? 0).clamp(0.0, 1.0);
     final minimized = widget.minimize != null && !widget.selected && p >= 0.5;
     // Options are border-box buttons with a 1px border.
     final pad = foldable ? math.max(0.0, _pad.get()) : widget.padding;

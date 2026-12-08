@@ -10,7 +10,7 @@ import './tab-view.css'
 import { GlassBar, GlassScope } from '../glass/container'
 import { GlassContext } from '../glass/context'
 import { SPRINGS } from '../physics/spring'
-import { minimizeGeometry, minimizeProgress, type MinimizeBoxes } from './tab-view-minimize'
+import { compactGeometry, compactScroll, minimizeGeometry, minimizeProgress, type CompactScroll, type MinimizeBoxes } from './tab-view-minimize'
 
 export type Tab = {
   /** Stable id; also the value of `value`. */
@@ -41,9 +41,11 @@ export type TabViewProps = {
   onReselect?: (id: string) => void
   /**
    * `scroll` (default): the bar shrinks to the selected tab while content scrolls down and comes
-   * back on scroll up or a tap, like iOS 26. `never` keeps it full.
+   * back on scroll up or a tap, like iOS 26. `compact`: scrolling down shrinks the whole bar a
+   * little (its labels fade, its icons centre, every tab stays tappable) and scrolling up grows it
+   * back, each a spring to the end (phones only: the wide bar keeps its labels). `never` keeps it full.
    */
-  minimize?: 'scroll' | 'never'
+  minimize?: 'scroll' | 'compact' | 'never'
   /** A persistent control beside the tabs (a mini player, a call in progress). Sits above the bar, as
    * wide as the bar and the search bubble together, and between them when minimized. */
   accessory?: React.ReactNode
@@ -154,7 +156,8 @@ export function TabView({
     if (p <= 0) {
       el.style.height = ''
       el.removeAttribute('data-minimizing')
-      for (const name of ['--lab-tab-minimize', '--lab-tab-icon-x', '--lab-tab-icon-y']) el.style.removeProperty(name)
+      el.removeAttribute('data-compacting')
+      for (const name of ['--lab-tab-minimize', '--lab-tab-icon-x', '--lab-tab-icon-y', '--lab-tab-scale']) el.style.removeProperty(name)
       for (const piece of pieces) for (const key of ['position', 'left', 'top', 'width', 'height', 'margin'] as const) piece.style[key] = ''
       if (track) {
         track.style.transform = ''
@@ -167,12 +170,8 @@ export function TabView({
     }
     const at = (boxes.current ??= measureBoxes())
     if (!at) return
-    const g = minimizeGeometry(at, p)
     el.style.height = `${at.chrome.height}px`
-    el.setAttribute('data-minimizing', '')
     el.style.setProperty('--lab-tab-minimize', String(p))
-    el.style.setProperty('--lab-tab-icon-x', `${g.icon.dx}px`)
-    el.style.setProperty('--lab-tab-icon-y', `${g.icon.dy}px`)
     const place = (piece: HTMLElement, box: { x: number; y: number; width: number; height?: number }) => {
       piece.style.position = 'absolute'
       piece.style.margin = '0'
@@ -181,16 +180,41 @@ export function TabView({
       piece.style.width = `${box.width}px`
       if (box.height !== undefined) piece.style.height = `${box.height}px`
     }
+    // The tabs keep their resting widths (equal-width tabs would otherwise shrink with the bar).
+    if (scroller) scroller.style.width = `${at.track}px`
+    if (live.current.minimize === 'compact') {
+      // Compact: the bar's box and its tabs scale together; the labels fade and every icon centres.
+      const g = compactGeometry(at, p)
+      el.setAttribute('data-compacting', '')
+      el.style.setProperty('--lab-tab-scale', String(g.scale))
+      el.style.setProperty('--lab-tab-icon-y', `${g.icon.dy}px`)
+      place(bar, g.bar)
+      if (accessoryEl && g.accessory) place(accessoryEl, g.accessory)
+      if (searchEl && g.search) place(searchEl, g.search)
+      glass.current?.requestMeasure()
+      return
+    }
+    const g = minimizeGeometry(at, p)
+    el.setAttribute('data-minimizing', '')
+    el.style.setProperty('--lab-tab-icon-x', `${g.icon.dx}px`)
+    el.style.setProperty('--lab-tab-icon-y', `${g.icon.dy}px`)
     place(bar, g.bar)
     if (accessoryEl && g.accessory) place(accessoryEl, g.accessory)
     if (searchEl && g.search) place(searchEl, g.search)
-    // The tabs keep their resting widths (equal-width tabs would otherwise shrink with the bar):
-    // the bar clips them as it narrows.
-    if (scroller) scroller.style.width = `${at.track}px`
+    // The bar clips the tabs as it narrows.
     if (track) track.style.transform = `translate(${g.trackShift.x}px, ${g.trackShift.y}px)`
     glass.current?.requestMeasure()
   }
   React.useEffect(() => progress.subscribe(paint), [])
+  // Another minimize mode starts from the full bar.
+  const mode = React.useRef(minimize)
+  React.useEffect(() => {
+    if (mode.current === minimize) return
+    mode.current = minimize
+    progress.stop()
+    progress.set(0)
+    showMinimized(false)
+  }, [minimize])
   // Opening search brings the bar back in full.
   React.useEffect(() => {
     if (searching && progress.get() > 0) settle(0)
@@ -209,7 +233,8 @@ export function TabView({
       progress.set(to)
       return
     }
-    void progress.animateTo(to, { spring: SPRINGS.snappy })
+    // Compact rides Apple's `.smooth` spring (no bounce: the bar never grows past its rest size).
+    void progress.animateTo(to, { spring: live.current.minimize === 'compact' ? SPRINGS.smooth : SPRINGS.snappy })
   }
 
   // Scrolling the visible tab drives the progress: down shrinks, up (or reaching the top) restores.
@@ -218,14 +243,24 @@ export function TabView({
     if (!host) return
     const last = new WeakMap<EventTarget, number>()
     let idle = 0
+    let run: CompactScroll = { target: 0, run: 0 }
     const onScroll = (event: Event) => {
       const target = event.target
-      if (!(target instanceof HTMLElement) || live.current.minimize !== 'scroll' || live.current.searching) return
+      const mode = live.current.minimize
+      if (!(target instanceof HTMLElement) || mode === 'never' || live.current.searching) return
       const panel = panels.current.get(live.current.value)
       if (!panel?.contains(target)) return
       const top = target.scrollTop
       const previous = last.get(target)
       last.set(target, top)
+      if (mode === 'compact') {
+        // The wide bar keeps its labels side by side: nothing to compact.
+        if ((root.current?.clientWidth ?? 0) >= 600) return
+        // A scroller's first event counts from the top, so one long step (a page key) compacts too.
+        run = compactScroll({ target: live.current.minimized ? 1 : 0, run: run.run }, top - (previous ?? 0), top)
+        if (run.target !== (live.current.minimized ? 1 : 0)) settle(run.target)
+        return
+      }
       if (previous === undefined) return
       const next = minimizeProgress(progress.get(), top - previous, top)
       if (prefersReducedMotion()) {
@@ -277,8 +312,8 @@ export function TabView({
   const select = (next: string, source: SelectionSource | 'search') => {
     // Keys activate the tab they reach and leave the bar as it is.
     if (source === 'key') return onChange(next)
-    // A press on the small bar only brings it back.
-    if (minimized && source === 'press') return settle(0)
+    // A press on the small bar only brings it back (compact keeps every tab tappable).
+    if (minimized && source === 'press' && minimize === 'scroll') return settle(0)
     settle(0)
     if (next === value) reselect(next)
     else onChange(next)
@@ -312,7 +347,8 @@ export function TabView({
         <GlassScope
           ref={chrome}
           className="lab-tab-chrome"
-          data-minimized={minimized || undefined}
+          data-minimized={(minimized && minimize === 'scroll') || undefined}
+          data-compact={(minimized && minimize === 'compact') || undefined}
           data-search={search ? '' : undefined}
           style={{ '--lab-tab-count': tabs.length } as React.CSSProperties}
         >
@@ -328,7 +364,7 @@ export function TabView({
               glassMotion="follow"
               className="lab-tab-bar"
               data-lab-tab-piece=""
-              onClick={() => minimized && settle(0)}
+              onClick={() => minimized && minimize === 'scroll' && settle(0)}
             >
               <SelectionTrack
                 semantics="tab"
@@ -338,7 +374,7 @@ export function TabView({
                 label={label}
                 value={value}
                 onSelect={select}
-                draggable={!minimized}
+                draggable={!minimized || minimize === 'compact'}
                 options={tabs.map((tab) => ({
                   value: tab.id,
                   label: tab.label,

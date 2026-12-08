@@ -113,6 +113,29 @@ pill gives way to the tinted icon. Minimized, the hidden tabs take no pointer. *
   pointer-events: none;
 }
 
+/* Compacting (minimize="compact"): the script scales the bar's box about its bottom edge and the
+tabs by --lab-tab-scale from their top-left corner (held at their resting width, so the scaled tabs
+fill the scaled bar exactly); the labels fade and every icon glides to the middle of its tab by
+--lab-tab-icon-y. The pill, the lens and every tab stay: a smaller bar, not a folded one. */
+.lab-tab-chrome[data-compacting] .lab-tab-bar {
+  overflow: hidden;
+}
+.lab-tab-chrome[data-compacting] .lab-tab-bar > .lab-tab-track {
+  flex: none;
+  max-width: none;
+  transform-origin: 0 0;
+  scale: var(--lab-tab-scale, 1);
+}
+.lab-tab-chrome[data-compacting] .lab-tab-bar:dir(rtl) {
+  justify-content: flex-end;
+}
+.lab-tab-chrome[data-compacting] .lab-segmented-label {
+  opacity: calc(1 - var(--lab-tab-minimize) * 2);
+}
+.lab-tab-chrome[data-compacting] .lab-segmented-icon {
+  translate: 0 var(--lab-tab-icon-y);
+}
+
 /* iOS 27's tab bar (FIGMA-27.md): a 62pt capsule as wide as the chrome allows (90pt a tab, like
 Figma's bars), tabs sharing its width equally and overlapping by 8pt. */
 html[data-lab-theme] .lab-tab-bar.lab-glass-group {

@@ -170,3 +170,94 @@ MinimizeFrame minimizeGeometry(MinimizeBoxes at, double t) {
     icon: at.icon * p,
   );
 }
+
+// Compact (`TabMinimize.compact`): the bar keeps every tab and shrinks a little, its labels fading
+// out and its icons gliding to the middle of their tabs, then grows back. Scrolling only picks the
+// end: a run of [compactTrigger] px down compacts it, [restoreTrigger] px up (or the top) restores
+// it, and a spring carries it there, so wheel steps and finger jitter never show in the bar.
+
+/// The compact bar's height: the 62pt bar scaled by 52/62, so its 28pt glyphs ink about 23pt.
+const double compactHeight = 52;
+
+/// Scroll run (px) down that compacts the bar.
+const double compactTrigger = 20;
+
+/// Scroll run (px) up that restores it: shorter, so the bar comes back readily.
+const double restoreTrigger = 10;
+
+/// The scroll state compacting keeps: the end the bar is heading to and the run in one direction.
+typedef CompactScroll = ({int target, double run});
+
+/// The state after the content scrolled by [delta] px to [top].
+CompactScroll compactScroll(CompactScroll state, double delta, double top) {
+  if (delta == 0) return state;
+  final run = delta.sign == state.run.sign ? state.run + delta : delta;
+  if (top <= minimizeTop) return (target: 0, run: run);
+  if (run >= compactTrigger) return (target: 1, run: run);
+  if (run <= -restoreTrigger) return (target: 0, run: run);
+  return (target: state.target, run: run);
+}
+
+/// Where the pieces sit at one compact progress value.
+class CompactFrame {
+  const CompactFrame({
+    required this.bar,
+    required this.accessory,
+    this.search,
+    required this.scale,
+    required this.icon,
+  });
+
+  final Rect bar;
+
+  /// The accessory's left, top and width (it moves down with the bar's top edge; its height stays
+  /// its own): `Rect.fromLTWH(x, y, w, 0)`.
+  final Rect? accessory;
+  final Rect? search;
+
+  /// The tabs' scale (1 at rest), from their top-left corner: the bar's box scales by it too.
+  final double scale;
+
+  /// Moves every icon (in the tabs' own pixels) to the middle of its tab as the labels fade.
+  final Offset icon;
+}
+
+/// Where the pieces sit at compact progress [t]: the bar and the search bubble scale about their
+/// bottom edge and the row stays centred.
+CompactFrame compactGeometry(MinimizeBoxes at, double t) {
+  final p = _clamp01(t);
+  final scale = _lerp(1, math.min(1, compactHeight / at.bar.height), p);
+  final width = at.bar.width * scale;
+  final height = at.bar.height * scale;
+  final s = at.search;
+  final searchWidth = s == null ? 0.0 : s.width * scale;
+  final row = width + (s == null ? 0 : at.gap + searchWidth);
+  final restLeft = s == null ? at.bar.left : math.min(at.bar.left, s.left);
+  final restRight = s == null ? at.bar.right : math.max(at.bar.right, s.right);
+  final left = (restLeft + restRight) / 2 - row / 2;
+  final searchFirst = s != null && s.left < at.bar.left;
+  final bar = Rect.fromLTWH(
+    searchFirst ? left + searchWidth + at.gap : left,
+    at.bar.bottom - height,
+    width,
+    height,
+  );
+  final search = s == null
+      ? null
+      : Rect.fromLTWH(
+          searchFirst ? left : left + width + at.gap,
+          s.top + s.height * (1 - scale),
+          searchWidth,
+          s.height * scale,
+        );
+  final a = at.accessory;
+  return CompactFrame(
+    bar: bar,
+    accessory: a == null
+        ? null
+        : Rect.fromLTWH(a.left, a.top + at.bar.height - height, a.width, 0),
+    search: search,
+    scale: scale,
+    icon: Offset(0, at.icon.dy * p),
+  );
+}

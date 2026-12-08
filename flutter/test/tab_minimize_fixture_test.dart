@@ -90,4 +90,55 @@ void main() {
       }
     });
   }
+
+  test('compactScroll', () {
+    for (final v in fixture['compactScroll'] as List) {
+      final next = compactScroll(
+        (target: (v[0] as num).toInt(), run: n(v[1])),
+        n(v[2]),
+        n(v[3]),
+      );
+      expect(next.target, (v[4] as num).toInt(), reason: '$v');
+      expect(next.run, closeTo(n(v[5]), 1e-6), reason: '$v');
+    }
+  });
+
+  final cases = {
+    for (final c in fixture['geometry'] as List)
+      c['name'] as String: c['at'] as Map<String, dynamic>,
+  };
+  for (final c in fixture['compact'] as List) {
+    final name = c['name'] as String;
+    test('compactGeometry: $name', () {
+      final at = cases[name]!;
+      final icon = at['icon'] as Map<String, dynamic>;
+      final boxes = MinimizeBoxes(
+        chrome: rect(at['chrome'])!,
+        bar: rect(at['bar'])!,
+        track: n(at['track']),
+        option: rect(at['option'])!,
+        icon: Offset(n(icon['dx']), n(icon['dy'])),
+        accessory: rect(at['accessory']),
+        search: rect(at['search']),
+        gap: n(at['gap']),
+        rtl: at['rtl'] as bool,
+      );
+      for (final f in c['frames'] as List) {
+        final t = n(f['t']);
+        final frame = compactGeometry(boxes, t);
+        close(frame.bar, rect(f['bar']), '$name bar at $t');
+        close(frame.search, rect(f['search']), '$name search at $t');
+        final a = f['accessory'] as Map<String, dynamic>?;
+        if (a == null) {
+          expect(frame.accessory, isNull);
+        } else {
+          close(frame.accessory, rect({...a, 'height': 0}), '$name accessory at $t');
+        }
+        expect(frame.scale, closeTo(n(f['scale']), 1e-6));
+        final i = f['icon'] as Map<String, dynamic>;
+        expect(frame.icon.dx, closeTo(n(i['dx']), 1e-6));
+        expect(frame.icon.dy, closeTo(n(i['dy']), 1e-6));
+      }
+    });
+  }
 }

@@ -80,6 +80,11 @@ enum TabMinimize {
   /// or a tap, like iOS 26.
   scroll,
 
+  /// Scrolling down shrinks the whole bar a little (its labels fade, its icons centre, every tab
+  /// stays tappable) and scrolling up grows it back, each a spring to the end. Phones only: the
+  /// wide bar keeps its labels.
+  compact,
+
   /// The bar stays full.
   never,
 }
@@ -121,7 +126,8 @@ class TabView extends StatefulWidget {
   /// or (the default) scroll its content back to the top.
   final ValueChanged<String>? onReselect;
 
-  /// `scroll` (default) minimizes the bar while content scrolls down; `never` keeps it full.
+  /// `scroll` (default) minimizes the bar while content scrolls down; `compact` shrinks it a
+  /// little and hides its labels; `never` keeps it full.
   final TabMinimize minimize;
 
   /// A persistent control beside the tabs (a mini player, a call in progress). Sits above the bar,
@@ -196,6 +202,13 @@ class _TabViewState extends State<TabView> {
   final _minimize = SelectionMinimize();
   final _frame = ValueNotifier<MinimizeFrame?>(null);
   MinimizeBoxes? _boxes;
+
+  /// Compacting: the tabs' scale from their top-left corner (1 otherwise).
+  double _trackScale = 1;
+
+  /// Compacting: the end the bar heads to and the scroll run in one direction.
+  CompactScroll _run = (target: 0, run: 0);
+  bool _wide = false;
   GlassMemberRegistry? _glass;
   Timer? _idle;
 
@@ -245,11 +258,14 @@ class _TabViewState extends State<TabView> {
         (old.search == null) != (widget.search == null)) {
       _boxes = null;
     }
-    // Opening search brings the bar back in full, as does `never`.
-    if ((widget.minimize == TabMinimize.never || _searching) &&
-        _progress.get() > 0) {
-      _settle(0);
+    // Another minimize mode starts from the full bar.
+    if (old.minimize != widget.minimize && _progress.get() > 0) {
+      _progress.stop();
+      _progress.set(0);
+      _setMinimized(false);
     }
+    // Opening search brings the bar back in full.
+    if (_searching && _progress.get() > 0) _settle(0);
   }
 
   @override
@@ -305,6 +321,7 @@ class _TabViewState extends State<TabView> {
     if (!mounted) return;
     if (p <= 0) {
       _boxes = null;
+      _trackScale = 1;
       _minimize.set(0, Offset.zero);
       _frame.value = null;
       _glass?.requestMeasure();
@@ -312,6 +329,22 @@ class _TabViewState extends State<TabView> {
     }
     final at = _boxes ??= _measure();
     if (at == null) return;
+    if (widget.minimize == TabMinimize.compact) {
+      // Compact: the bar's box and its tabs scale together; the labels fade and every icon centres.
+      final compact = compactGeometry(at, p);
+      _trackScale = compact.scale;
+      _minimize.set(p, compact.icon, compact: true);
+      _frame.value = MinimizeFrame(
+        bar: compact.bar,
+        accessory: compact.accessory,
+        search: compact.search,
+        trackShift: Offset.zero,
+        icon: compact.icon,
+      );
+      _glass?.requestMeasure();
+      return;
+    }
+    _trackScale = 1;
     final frame = minimizeGeometry(at, p);
     _minimize.set(p, frame.icon);
     _frame.value = frame;
@@ -328,7 +361,13 @@ class _TabViewState extends State<TabView> {
       _progress.set(to.toDouble());
       return;
     }
-    _progress.animateTo(to.toDouble(), spring: Springs.snappy);
+    // Compact rides Apple's `.smooth` spring (no bounce: the bar never grows past its rest size).
+    _progress.animateTo(
+      to.toDouble(),
+      spring: widget.minimize == TabMinimize.compact
+          ? Springs.smooth
+          : Springs.snappy,
+    );
   }
 
   /// Scrolling the visible tab drives the progress: down shrinks, up (or reaching the top)
@@ -336,7 +375,7 @@ class _TabViewState extends State<TabView> {
   bool _onScroll(String id, ScrollUpdateNotification n) {
     if (!widget.showBar) return false;
     // While search shows the bar stays full: no tab of its own is selected to fold to.
-    if (widget.minimize != TabMinimize.scroll ||
+    if (widget.minimize == TabMinimize.never ||
         id != widget.value ||
         _searching) {
       return false;
@@ -344,6 +383,14 @@ class _TabViewState extends State<TabView> {
     if (n.metrics.axis != Axis.vertical) return false;
     final delta = n.scrollDelta ?? 0;
     final top = n.metrics.pixels;
+    if (widget.minimize == TabMinimize.compact) {
+      // The wide bar keeps its labels side by side: nothing to compact.
+      if (_wide) return false;
+      final current = _minimized ? 1 : 0;
+      _run = compactScroll((target: current, run: _run.run), delta, top);
+      if (_run.target != current) _settle(_run.target);
+      return false;
+    }
     if (reducedMotionOf(context)) {
       // Reduced motion: the bar jumps between its ends, never showing a frame between them.
       _reducedProgress = minimizeProgress(_reducedProgress, delta, top);
@@ -410,8 +457,10 @@ class _TabViewState extends State<TabView> {
       widget.onChange(id);
       return;
     }
-    // A press on the small bar only brings it back.
-    if (_minimized && source == SelectionSource.press) {
+    // A press on the small bar only brings it back (compact keeps every tab tappable).
+    if (_minimized &&
+        source == SelectionSource.press &&
+        widget.minimize == TabMinimize.scroll) {
       _settle(0);
       return;
     }
@@ -433,7 +482,7 @@ class _TabViewState extends State<TabView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Wide (container ≥ 600px): icon and label in one row, the bar as wide as its tabs.
-        final wide = constraints.maxWidth >= 600;
+        final wide = _wide = constraints.maxWidth >= 600;
         final chromeWidth = math.max(0.0, constraints.maxWidth - inset * 2);
         final search = widget.search;
         final panels = [
@@ -460,7 +509,7 @@ class _TabViewState extends State<TabView> {
             label: widget.label,
             value: widget.value,
             onSelect: _select,
-            draggable: !_minimized,
+            draggable: !_minimized || widget.minimize == TabMinimize.compact,
             minimize: _minimize,
             options: [
               for (final tab in widget.tabs)
@@ -508,9 +557,13 @@ class _TabViewState extends State<TabView> {
                   minWidth: at?.track,
                   maxWidth: at?.track,
                   maxHeight: at == null ? null : double.infinity,
-                  child: Transform.translate(
-                    offset: frame?.trackShift ?? Offset.zero,
-                    child: track,
+                  child: Transform.scale(
+                    scale: frame == null ? 1 : _trackScale,
+                    alignment: Alignment.topLeft,
+                    child: Transform.translate(
+                      offset: frame?.trackShift ?? Offset.zero,
+                      child: track,
+                    ),
                   ),
                 ),
               ),
@@ -525,7 +578,9 @@ class _TabViewState extends State<TabView> {
               key: _barKey,
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
-              onTap: _minimized ? () => _settle(0) : null,
+              onTap: _minimized && widget.minimize == TabMinimize.scroll
+                  ? () => _settle(0)
+                  : null,
               child: bar,
             );
             Widget? searchBubble;

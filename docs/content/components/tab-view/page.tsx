@@ -73,6 +73,12 @@ function Overview() {
           The bar’s height is reserved in every scroll area inside the tabs, so the last row and any
           page dock sit above it. <C>{'minimize="never"'}</C> keeps it full.
         </p>
+        <p>
+          <C>{'minimize="compact"'}</C> keeps every tab instead: a 20px run down shrinks the whole bar
+          to 52pt, its labels fading as the icons settle in the middle of their tabs, and a 10px run up
+          (or the top) grows it back. Scrolling only picks the end; Apple’s smooth spring carries the
+          bar there, so wheel steps and finger jitter never show. The wide bar keeps its labels.
+        </p>
       </Section>
 
       <Section title="Search and the accessory">
@@ -120,7 +126,7 @@ export default definePage({
   importLine: "import { TabView } from '@feeef.dev/ui/containers'",
   source: 'src/containers/tab-view.tsx',
   api: ['TabView'],
-  keywords: ['tabs', 'tab bar', 'bottom navigation', 'ios', 'minimize', 'accessory', 'mini player', 'search', 'badge', 'drag', 'lens'],
+  keywords: ['tabs', 'tab bar', 'bottom navigation', 'ios', 'minimize', 'accessory', 'mini player', 'search', 'badge', 'drag', 'lens', 'compact'],
   Overview,
   examples: examplesFrom(
     import.meta.glob('./examples/*.tsx', { eager: true }),

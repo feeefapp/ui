@@ -1,5 +1,5 @@
 /** The tab bar minimize vectors shared by tests/tab-view-minimize.test.ts and the Dart twin's test. */
-import { minimizeGeometry, minimizeProgress, type MinimizeBoxes } from '../../src/containers/tab-view-minimize'
+import { compactGeometry, compactScroll, minimizeGeometry, minimizeProgress, type CompactScroll, type MinimizeBoxes } from '../../src/containers/tab-view-minimize'
 
 const round = (value: number) => Math.round(value * 1e6) / 1e6
 const box = (b: { x: number; y: number; width: number; height?: number } | null) =>
@@ -51,6 +51,27 @@ export function tabMinimizeFixture() {
           trackShift: { x: round(f.trackShift.x), y: round(f.trackShift.y) },
           icon: { dx: round(f.icon.dx), dy: round(f.icon.dy) },
         }
+      }),
+    })),
+    compactScroll: (
+      [
+        [0, 0, 12, 200],
+        [0, 12, 12, 200],
+        [0, 12, -4, 200],
+        [1, 30, -6, 200],
+        [1, -6, -6, 200],
+        [1, 30, 8, 20],
+        [0, -12, 40, 400],
+      ] as [CompactScroll['target'], number, number, number][]
+    ).map(([target, run, delta, top]) => {
+      const next = compactScroll({ target, run }, delta, top)
+      return [target, run, delta, top, next.target, round(next.run)]
+    }),
+    compact: CASES.map(({ name, at }) => ({
+      name,
+      frames: STEPS.map((t) => {
+        const f = compactGeometry(at, t)
+        return { t, bar: box(f.bar), accessory: box(f.accessory), search: box(f.search), scale: round(f.scale), icon: { dx: round(f.icon.dx), dy: round(f.icon.dy) } }
       }),
     })),
   }

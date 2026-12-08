@@ -62,6 +62,7 @@ Widget app({
   double width = 390,
   TextDirection direction = TextDirection.ltr,
   String ordersLabel = 'Orders',
+  TabMinimize minimize = TabMinimize.scroll,
 }) {
   var value = initial ?? 'home';
   return host(
@@ -76,6 +77,7 @@ Widget app({
             setState(() => value = id);
           },
           onReselect: onReselect,
+          minimize: minimize,
           accessory: accessory,
           search: search
               ? SearchTab(
@@ -369,6 +371,66 @@ void main() {
     await scrollTo(tester, 260);
     expect(tester.getRect(bar), full);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'compact: scrolling down shrinks the bar about its bottom and fades the labels',
+    (tester) async {
+      await tester.pumpWidget(app(minimize: TabMinimize.compact));
+      await tester.pumpAndSettle();
+      final full = tester.getRect(bar);
+      final icon = tester.getCenter(find.byType(LucideIcon).at(1));
+      // A short run down changes nothing: scrolling only picks the end.
+      feed(tester).jumpTo(12);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.getRect(bar), full);
+      // A 20px run compacts it, a spring carries it there.
+      feed(tester).jumpTo(40);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      final mid = tester.getRect(bar);
+      expect(mid.height, lessThan(full.height));
+      expect(mid.height, greaterThan(52));
+      await tester.pumpAndSettle();
+      final small = tester.getRect(bar);
+      expect(small.height, closeTo(52, 1e-6));
+      expect(small.width, closeTo(full.width * 52 / full.height, 1e-6));
+      expect(small.bottom, closeTo(full.bottom, 1e-6));
+      expect(small.center.dx, closeTo(full.center.dx, 1e-6));
+      // Every tab is still there and tappable; the labels are transparent.
+      for (final id in ['home', 'orders', 'more']) {
+        expect(button(id).hitTestable(), findsOneWidget);
+      }
+      final label = tester.widget<DefaultTextStyle>(
+        find
+            .ancestor(of: find.text('Orders'), matching: find.byType(DefaultTextStyle))
+            .first,
+      );
+      expect(label.style.color!.a, 0);
+      // The icons sit lower, in the middle of their (smaller) tabs.
+      expect(tester.getCenter(find.byType(LucideIcon).at(1)).dy, greaterThan(icon.dy));
+      // A tap on a tab opens it at once and brings the bar back.
+      await tester.tap(button('orders'));
+      await tester.pumpAndSettle();
+      expect(Counter.built, contains('orders'));
+      expect(tester.getRect(bar), full);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('compact: a short run up keeps it, a longer one restores it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(minimize: TabMinimize.compact));
+    await tester.pumpAndSettle();
+    final full = tester.getRect(bar);
+    await scrollTo(tester, 300);
+    expect(tester.getSize(bar).height, closeTo(52, 1e-6));
+    await scrollTo(tester, 294);
+    expect(tester.getSize(bar).height, closeTo(52, 1e-6));
+    await scrollTo(tester, 280);
+    expect(tester.getRect(bar), full);
   });
 
   testWidgets('the top always restores the bar', (tester) async {
