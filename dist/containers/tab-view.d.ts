@@ -28,9 +28,11 @@ export type TabViewProps = {
     onReselect?: (id: string) => void;
     /**
      * `scroll` (default): the bar shrinks to the selected tab while content scrolls down and comes
-     * back on scroll up or a tap, like iOS 26. `never` keeps it full.
+     * back on scroll up or a tap, like iOS 26. `compact`: scrolling down shrinks the whole bar a
+     * little (its labels fade, its icons centre, every tab stays tappable) and scrolling up grows it
+     * back, each a spring to the end (phones only: the wide bar keeps its labels). `never` keeps it full.
      */
-    minimize?: 'scroll' | 'never';
+    minimize?: 'scroll' | 'compact' | 'never';
     /** A persistent control beside the tabs (a mini player, a call in progress). Sits above the bar, as
      * wide as the bar and the search bubble together, and between them when minimized. */
     accessory?: React.ReactNode;

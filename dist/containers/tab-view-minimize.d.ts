@@ -74,4 +74,47 @@ export declare const MINIMIZE_TOP = 24;
 export declare function minimizeProgress(progress: number, delta: number, top: number): number;
 /** Where the pieces sit at progress `t`. */
 export declare function minimizeGeometry(at: MinimizeBoxes, t: number): MinimizeFrame;
+/** The compact bar's height: the 62pt bar scaled by 52/62, so its 28pt glyphs ink about 23pt. */
+export declare const COMPACT_HEIGHT = 52;
+/** Scroll run (px) down that compacts the bar. */
+export declare const COMPACT_TRIGGER = 20;
+/** Scroll run (px) up that restores it: shorter, so the bar comes back readily. */
+export declare const RESTORE_TRIGGER = 10;
+/** The scroll state compacting keeps: the end the bar is heading to and the run in one direction. */
+export type CompactScroll = {
+    target: 0 | 1;
+    run: number;
+};
+/** The state after the content scrolled by `delta` px to `top`. */
+export declare function compactScroll(state: CompactScroll, delta: number, top: number): CompactScroll;
+export type CompactFrame = {
+    bar: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    };
+    /** The accessory moves down with the bar's top edge; its width stays its own. */
+    accessory: {
+        x: number;
+        y: number;
+        width: number;
+    } | null;
+    search: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    } | null;
+    /** The tabs' scale (1 at rest), from their top-left corner: the bar's box scales by it too. */
+    scale: number;
+    /** Moves every icon (in the tabs' own pixels) to the middle of its tab as the labels fade. */
+    icon: {
+        dx: number;
+        dy: number;
+    };
+};
+/** Where the pieces sit at compact progress `t`: the bar and the search bubble scale about their
+ * bottom edge and the row stays centred. */
+export declare function compactGeometry(at: MinimizeBoxes, t: number): CompactFrame;
 //# sourceMappingURL=tab-view-minimize.d.ts.map

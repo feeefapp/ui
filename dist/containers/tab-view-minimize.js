@@ -94,4 +94,56 @@ export function minimizeGeometry(at, t) {
         icon: { dx: at.icon.dx * p, dy: at.icon.dy * p },
     };
 }
+/*
+ * Compact (`minimize="compact"`): the bar keeps every tab and shrinks a little, its labels fading
+ * out and its icons gliding to the middle of their tabs, then grows back. Scrolling only picks the
+ * end: a run of COMPACT_TRIGGER px down compacts it, RESTORE_TRIGGER px up (or the top) restores it,
+ * and a spring carries it there, so wheel steps and finger jitter never show in the bar.
+ */
+/** The compact bar's height: the 62pt bar scaled by 52/62, so its 28pt glyphs ink about 23pt. */
+export const COMPACT_HEIGHT = 52;
+/** Scroll run (px) down that compacts the bar. */
+export const COMPACT_TRIGGER = 20;
+/** Scroll run (px) up that restores it: shorter, so the bar comes back readily. */
+export const RESTORE_TRIGGER = 10;
+/** The state after the content scrolled by `delta` px to `top`. */
+export function compactScroll(state, delta, top) {
+    if (delta === 0)
+        return state;
+    const run = Math.sign(delta) === Math.sign(state.run) ? state.run + delta : delta;
+    if (top <= MINIMIZE_TOP)
+        return { target: 0, run };
+    if (run >= COMPACT_TRIGGER)
+        return { target: 1, run };
+    if (run <= -RESTORE_TRIGGER)
+        return { target: 0, run };
+    return { target: state.target, run };
+}
+/** Where the pieces sit at compact progress `t`: the bar and the search bubble scale about their
+ * bottom edge and the row stays centred. */
+export function compactGeometry(at, t) {
+    const p = clamp01(t);
+    const scale = lerp(1, Math.min(1, COMPACT_HEIGHT / at.bar.height), p);
+    const width = at.bar.width * scale;
+    const height = at.bar.height * scale;
+    const s = at.search;
+    const searchWidth = s ? s.width * scale : 0;
+    const row = width + (s ? at.gap + searchWidth : 0);
+    const restLeft = s ? Math.min(at.bar.x, s.x) : at.bar.x;
+    const restRight = s ? Math.max(at.bar.x + at.bar.width, s.x + s.width) : at.bar.x + at.bar.width;
+    const left = (restLeft + restRight) / 2 - row / 2;
+    const searchFirst = s !== null && s.x < at.bar.x;
+    const bar = { x: searchFirst ? left + searchWidth + at.gap : left, y: at.bar.y + at.bar.height - height, width, height };
+    const search = s
+        ? { x: searchFirst ? left : left + width + at.gap, y: s.y + s.height * (1 - scale), width: searchWidth, height: s.height * scale }
+        : null;
+    const a = at.accessory;
+    return {
+        bar,
+        accessory: a ? { x: a.x, y: a.y + at.bar.height - height, width: a.width } : null,
+        search,
+        scale,
+        icon: { dx: 0, dy: at.icon.dy * p },
+    };
+}
 //# sourceMappingURL=tab-view-minimize.js.map
