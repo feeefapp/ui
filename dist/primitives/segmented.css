@@ -1,17 +1,18 @@
 /* Selection track (selection-track.tsx): the base of the segmented control and of TabView's tab
-bar. Options and one moving pill in one row. A segmented control is iOS 26's: a 32pt capsule track
-filled with the tertiary system fill (--lab-segmented-track; a className background replaces it),
-never taller than a regular button (--lab-control-height, so a toolbar bubble's control height
-inside one); the pill sits --lab-segmented-inset inside it, and options are --lab-segmented-gap
-apart (twice the inset, so each segment is an equal share of the track with the pill the inset
-inside it, like iOS). A tab bar's track has no fill of its own (its glass is the
-container). The root keeps the capsule radius so the track has the right shape. Root > scroller (the inset; scrolls when the
+bar. Options and one moving pill in one row. A segmented control is a regular button tall
+(--lab-control-height, so a toolbar bubble's control height inside one), so it lines up with the
+actions beside it. On its own its capsule track has iOS 26's tertiary system fill
+(--lab-segmented-track; a className background replaces it); inside a glass bubble (a toolbar
+group, a tab bar) the glass is its container and it draws none, so the bubble keeps one edge. The
+pill sits --lab-segmented-inset inside it, and options are --lab-segmented-gap apart (twice the
+inset, so each segment is an equal share of the track with the pill the inset inside it, like
+iOS). The root keeps the capsule radius so the track has the right shape. Root > scroller (the inset; scrolls when the
 options don't fit, data-overflow) > track (options and pill). Motion, the pill's geometry,
 data-overflow and the edge fades are written by selection-track.tsx; the selected option carries
 data-selected (aria-checked for a radio, aria-selected for a tab). Variants: data-layout
 (inline | stacked), data-overflow-mode / data-menu-folded. */
 .lab-segmented {
-  --lab-segmented-size: min(32px, var(--lab-control-height));
+  --lab-segmented-size: var(--lab-control-height);
   --lab-segmented-option: calc(var(--lab-segmented-size) - 2 * var(--lab-segmented-inset));
   --lab-segmented-gap: calc(2 * var(--lab-segmented-inset));
   /* SEGMENTED_FADE and SEGMENTED_BLEED (segmented-model.ts). */
@@ -48,8 +49,9 @@ html[data-lab-theme='dark'] .lab-segmented {
   --lab-segmented-pill-fill: rgb(235 235 245 / 0.3);
   --lab-segmented-pill-shadow: 0;
 }
-/* The track's fill; :where keeps it as weak as one class, so a className background wins. */
-.lab-segmented:where(:not([role='tablist'])) {
+/* The track's fill, on its own only: inside a glass bubble the glass is its container. :where keeps
+it as weak as one class, so a className background wins. */
+.lab-segmented:where(:not([role='tablist']):not(.lab-glass-group *)) {
   background: var(--lab-segmented-track);
 }
 .lab-segmented[data-equal-width] {

@@ -283,14 +283,14 @@ export declare const LENS_MATERIAL: {
             };
             readonly dark: {
                 readonly band: {
-                    readonly top: 0.25;
-                    readonly side: 0.25;
-                    readonly bottom: 0.25;
+                    readonly top: 0.2;
+                    readonly side: 0.2;
+                    readonly bottom: 0.2;
                 };
                 readonly edge: {
-                    readonly top: 0.35;
-                    readonly side: 0.35;
-                    readonly bottom: 0.35;
+                    readonly top: 1;
+                    readonly side: 1;
+                    readonly bottom: 1;
                 };
             };
         };
@@ -312,8 +312,8 @@ export declare const LENS_MATERIAL: {
                 readonly bleed: 0.14;
             };
             readonly dark: {
-                readonly line: 0;
-                readonly bleed: 0;
+                readonly line: 0.5;
+                readonly bleed: 0.1;
             };
         };
     };
@@ -551,18 +551,8 @@ export declare const LIQUID_FROST: {
  * `LIQUID_FROST.wide` from regular up, growing on panels; never under the Impeller downsample floor
  * at the device scale. */
 export declare function liquidFrost(side: number, tint: number, dpr: number): number;
-/**
- * The rim iOS 26.3 draws inside regular glass in dark appearance (the light tunnel, LENS-MEASURED.md
- * §7): an even white ramp on every side, no glint and no dark hairline outside. `alpha` is the white
- * laid over the glass in each `band`-px step from the outline inward (one device pixel each at 3x).
- */
-export declare const GLASS_DARK_RIM: {
-    readonly band: number;
-    readonly alpha: readonly [0.14, 0.104, 0.068];
-};
 /** Integrated coverage of the reference's 0.75 px exterior border in the
- * kit's half-pixel ring and side bands. Regular glass in dark appearance has none from regular up
- * (iOS 26.3 draws no dark hairline there, GLASS_DARK_RIM); clear glass keeps the reference's. */
+ * kit's half-pixel ring and side bands. A dark regular face has bare poles. */
 export declare function liquidHairline(tint: number, dark: boolean): {
     ring: number;
     sliver: number;

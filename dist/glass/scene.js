@@ -10,7 +10,7 @@ import { liveDisplacementMap, rgbaBmpDataUrl, elementImagePlacement, supportsEle
 import { DecodedRefractionMap } from './decoded-refraction-map.js';
 import { RefractionWork } from './refraction-work.js';
 import { obsoleteRimRegions, rimBufferCapacity } from './rim-buffer.js';
-import { GLASS_DARK_RIM, GLASS_MENU, GLASS_SHADOW, LIQUID_FROST, liquidFrost, liquidHairline, glassEdgeTerms, glassHairline, glassKindBlur, glassMaterial, glassMenuMaterial, glassSize } from './material.js';
+import { GLASS_MENU, GLASS_SHADOW, LIQUID_FROST, liquidFrost, liquidHairline, glassEdgeTerms, glassHairline, glassKindBlur, glassMaterial, glassMenuMaterial, glassSize } from './material.js';
 import { bandPath, hairlineBands } from './hairline.js';
 import { GLASS_CONTENT_FOLLOW, GLASS_GLOW_START, HELD_GLOW_RADIUS, GLASS_HELD_GLOW, GLASS_PRESS_SCALE, glassGlowRadius, glassLayoutRect, glassStretch, heldGlowStops, pressedShape } from './press.js';
 import { cornerFit, cssCornerRadius, cssCornerShape, trueCornerRadius } from '../brand/corner-fit.js';
@@ -1025,24 +1025,19 @@ export class GlassScene {
         }
         if (this.hairlineHost.parentElement !== this.backdrop.parentElement)
             this.backdrop.after(this.hairlineHost);
-        const dark = this.scheme() === 'dark';
-        const strength = regular ? liquidHairline(this.tint, dark) : glassHairline(this.tint, this.scheme());
-        // Regular glass in dark appearance: iOS's even white rim inside the outline (GLASS_DARK_RIM).
-        const rim = regular && dark ? Math.min(1, 2 * this.tint) : 0;
+        const strength = regular ? liquidHairline(this.tint, this.scheme() === 'dark') : glassHairline(this.tint, this.scheme());
         while (this.hairlines.length > paths.length) {
             const gone = this.hairlines.pop();
             gone.ring.remove();
             gone.sliver.remove();
-            for (const band of gone.rim)
-                band.remove();
         }
         paths.forEach((path, i) => {
             let line = this.hairlines[i];
             if (!line) {
                 const make = (kind) => node('path', { 'class': 'lab-glass-hairline', 'fill-rule': 'evenodd', 'data-glass-hairline': kind });
-                line = { ring: make('ring'), sliver: make('sliver'), rim: GLASS_DARK_RIM.alpha.map(() => make('rim')), key: '', bands: { ring: [], sliver: [], rim: [] } };
+                line = { ring: make('ring'), sliver: make('sliver'), key: '', bands: { ring: [], sliver: [] } };
                 this.hairlines[i] = line;
-                this.hairlineHost.append(line.ring, line.sliver, ...line.rim);
+                this.hairlineHost.append(line.ring, line.sliver);
             }
             const clip = path.clip;
             const key = `${this.spacing}|${path.shapes.map((v) => `${v.x.toFixed(2)},${v.y.toFixed(2)},${v.width.toFixed(2)},${v.height.toFixed(2)},${v.radius.toFixed(2)},${v.cornerExponent ?? ''}`).join(';')}|${clip ? `${clip.x.toFixed(1)},${clip.y.toFixed(1)},${clip.width.toFixed(1)},${clip.height.toFixed(1)}` : ''}`;
@@ -1052,15 +1047,13 @@ export class GlassScene {
                 const cut = (loops) => clip
                     ? loops.map((points) => points.map(([px, py]) => [Math.min(clip.x + clip.width, Math.max(clip.x, px)), Math.min(clip.y + clip.height, Math.max(clip.y, py))]))
                     : loops;
-                line.bands = { ring: cut(bands.ring), sliver: cut(bands.sliver), rim: bands.rim.map(cut) };
+                line.bands = { ring: cut(bands.ring), sliver: cut(bands.sliver) };
                 line.key = key;
                 setAttributeIfChanged(line.ring, 'd', bandPath(line.bands.ring));
                 setAttributeIfChanged(line.sliver, 'd', bandPath(line.bands.sliver));
-                line.rim.forEach((band, k) => setAttributeIfChanged(band, 'd', bandPath(line.bands.rim[k] ?? [])));
             }
             setAttributeIfChanged(line.ring, 'fill-opacity', strength.ring.toFixed(4));
             setAttributeIfChanged(line.sliver, 'fill-opacity', strength.sliver.toFixed(4));
-            line.rim.forEach((band, k) => setAttributeIfChanged(band, 'fill-opacity', (rim * GLASS_DARK_RIM.alpha[k]).toFixed(4)));
         });
     }
     /**
