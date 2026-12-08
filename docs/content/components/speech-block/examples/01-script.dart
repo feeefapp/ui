@@ -75,7 +75,7 @@ class _ScriptState extends State<Script> {
                         if (b.id != block.id) b,
                     ],
                   ),
-                  icon: const LucideIcon(LucideIcons.trash2),
+                  icon: const F7Icon(F7Icons.trash),
                 ),
               ],
             ),

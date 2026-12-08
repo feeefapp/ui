@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Heart, Share2, X } from 'lucide-react'
+import { F7Heart, F7SquareArrowUp, F7Xmark } from '@feeef.dev/ui/icons'
 import { GlassContainer, GlassScope } from '@feeef.dev/ui/glass'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -16,15 +16,15 @@ export default function Adaptive() {
         <GlassContainer tint={0} backdropSource={backdropId} className="glass-row">
           <ToolbarGroup label="Close">
             <IconButton variant="text" appearance="toolbar" aria-label="Close">
-              <X />
+              <F7Xmark />
             </IconButton>
           </ToolbarGroup>
           <ToolbarGroup label="Photo actions">
             <IconButton variant="text" appearance="toolbar" aria-label="Save">
-              <Heart />
+              <F7Heart />
             </IconButton>
             <IconButton variant="text" appearance="toolbar" aria-label="Share">
-              <Share2 />
+              <F7SquareArrowUp />
             </IconButton>
           </ToolbarGroup>
         </GlassContainer>

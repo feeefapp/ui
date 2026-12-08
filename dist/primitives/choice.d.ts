@@ -67,7 +67,7 @@ export type RadioGroupProps = Omit<React.FieldsetHTMLAttributes<HTMLFieldSetElem
  * A labelled set of mutually exclusive choices. Native radios own keyboard navigation, form
  * submission and reset; the `<fieldset>` and `<legend>` own the group label.
  */
-export declare const RadioGroup: React.ForwardRefExoticComponent<Omit<React.FieldsetHTMLAttributes<HTMLFieldSetElement>, "defaultValue" | "onChange"> & {
+export declare const RadioGroup: React.ForwardRefExoticComponent<Omit<React.FieldsetHTMLAttributes<HTMLFieldSetElement>, "onChange" | "defaultValue"> & {
     /** The group's question, rendered as the fieldset legend. */
     label: React.ReactNode;
     /** The choices, in order. */

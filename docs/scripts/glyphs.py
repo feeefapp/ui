@@ -1,7 +1,8 @@
 """
-Builds the docs' iOS-style glyphs: Framework7 Icons (MIT) where it has the symbol, our own drawing for
-the library stack, each fitted to the ink box iOS 26 gives its SF Symbol in the same place (measured
-in the light tunnel). Writes
+Builds the docs' iOS-style glyphs where the kit's Framework7 icons at their usual sizes don't land on
+iOS 26's ink: our own library stack (music.note.square.stack.fill) and the mini player's play,
+forward and pause (Framework7 shapes), each fitted to the ink box iOS 26 gives its SF Symbol in the
+same place (measured in the light tunnel). Writes
 docs/src/blocks/glyphs.tsx and glyphs.dart. Run: python3 docs/scripts/glyphs.py
 """
 import math, os, re, urllib.request
@@ -90,10 +91,6 @@ out = {k: (box, d(fit(subs, box, ink))) for k, ((box, ink), subs) in G.items()}
 # Each is scaled uniformly to fit the measured ink box and centred in its box.
 F7 = 'https://cdn.jsdelivr.net/npm/framework7-icons@5.0.5/svg/'
 F7_GLYPHS = {
-    'house': ('house_fill', (28, 28), (27, 24)),
-    'grid': ('square_grid_2x2_fill', (28, 28), (21, 21)),
-    'radio': ('dot_radiowaves_left_right', (28, 28), (29.33, 20)),
-    'search': ('search', (26, 26), (22.67, 22.67)),
     'play': ('play_fill', (12.33, 13.67), (12.33, 13.67)),
     'forward': ('forward_fill', (22.33, 12.67), (22.33, 12.67)),
     'pause': ('pause_fill', (11, 13.67), (11, 13.67)),
@@ -128,7 +125,7 @@ def f7_fit(path, box, ink):
 
 for k, (name, box, ink) in F7_GLYPHS.items():
     out[k] = (box, f7_fit(f7_path(name), box, ink))
-ORDER = ['house', 'grid', 'radio', 'library', 'search', 'play', 'forward', 'pause']
+ORDER = ['library', 'play', 'forward', 'pause']
 out = {k: out[k] for k in ORDER}
 
 def num(v):

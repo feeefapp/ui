@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { F7Plus } from '@feeef.dev/ui/icons'
 import { PromptComposer } from '@feeef.dev/ui/composer/composer'
 import { ModelLadder, type LadderStop } from '@feeef.dev/ui/model-ladder'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -36,7 +36,7 @@ export default function PromptComposerDemo() {
         maxLength={4000}
         leading={
           <IconButton variant="ghost" appearance="toolbar" aria-label="Attach a file">
-            <Plus />
+            <F7Plus />
           </IconButton>
         }
         tools={<ModelLadder variant="compact" stops={STOPS} index={model} defaultIndex={1} onChange={setModel} />}

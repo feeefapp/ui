@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { BookOpen, ChevronDown, Compass, Folder, Layers, LayoutGrid } from 'lucide-react'
+import { F7Book, F7ChevronDown, F7Compass, F7Folder, F7Layers, F7SquareGrid2x2 } from '@feeef.dev/ui/icons'
 import { FoAnimatedLogo } from '@feeef.dev/ui/brand/logo'
 import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
 import { ToolbarSearch } from '@feeef.dev/ui/toolbar-search'
@@ -14,10 +14,10 @@ import { iconFor } from './icons'
 import pkg from '../../../package.json'
 
 const sectionIcons = {
-  'get-started': BookOpen,
-  guidelines: Compass,
-  foundations: Layers,
-  components: LayoutGrid,
+  'get-started': F7Book,
+  guidelines: F7Compass,
+  foundations: F7Layers,
+  components: F7SquareGrid2x2,
 }
 
 function Branch({
@@ -55,7 +55,7 @@ function Branch({
       >
         {icon}
         <span>{title}</span>
-        <ChevronDown className="docs-branch-chevron" size={14} />
+        <F7ChevronDown className="docs-branch-chevron" size={14} />
       </button>
       <ul id={id} hidden={!expanded} className="docs-branch-items">
         {children}
@@ -175,7 +175,7 @@ export function DocsSide({ path }: { path: string }) {
                           <Branch
                             key={group}
                             title={group}
-                            icon={<Folder size={15} />}
+                            icon={<F7Folder size={15} />}
                             filtering={!!q}
                             current={pages.some(active) ? path : undefined}
                           >

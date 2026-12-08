@@ -5,7 +5,7 @@ import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
 import { SlideSwitch } from '@feeef.dev/ui/primitives/slider'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { GlassScope } from '@feeef.dev/ui/glass'
-import { Plus, Share2 } from 'lucide-react'
+import { F7Plus, F7SquareArrowUp } from '@feeef.dev/ui/icons'
 import { definePage } from '../../../src/model'
 import { C, Code } from '../../../src/blocks/code'
 import { Callout, DoDont, Lead, Section, Table } from '../../../src/blocks/prose'
@@ -171,14 +171,14 @@ function Overview() {
           </Measured>
           <Measured label="icon">
             <IconButton variant="outlined" aria-label="Add item">
-              <Plus />
+              <F7Plus />
             </IconButton>
           </Measured>
           <Measured label="toolbar">
             <GlassScope>
               <ToolbarGroup label="Share">
                 <IconButton variant="text" appearance="toolbar" aria-label="Share">
-                  <Share2 />
+                  <F7SquareArrowUp />
                 </IconButton>
               </ToolbarGroup>
             </GlassScope>

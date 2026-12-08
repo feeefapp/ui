@@ -8,7 +8,7 @@ import '../brand/geometry.dart';
 import '../brand/pixel_loader.dart';
 import '../glass/container.dart';
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../physics/layout_group.dart';
 import '../primitives/button.dart';
 import '../primitives/raw_input.dart';
@@ -363,7 +363,7 @@ class ComposerSend extends StatelessWidget {
         disabled: state == ComposerSendState.idle,
         loading: state == ComposerSendState.sending,
         onClick: onSend,
-        icon: const LucideIcon(LucideIcons.arrowUp),
+        icon: const F7Icon(F7Icons.arrowUp),
       ),
     };
     return DecoratedBox(
@@ -764,12 +764,7 @@ class _RemoveBadge extends StatelessWidget {
           variant: ButtonVariant.ghost,
           ariaLabel: label,
           onClick: onRemove,
-          icon: const LucideIcon(
-            LucideIcons.x,
-            size: 12,
-            strokeWidth: 2.5,
-            color: _onScrim,
-          ),
+          icon: const F7Icon(F7Icons.xmark, size: 12, color: _onScrim),
         ),
       ),
     );

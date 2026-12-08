@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { createPortal } from 'react-dom'
 import * as Popover from '@radix-ui/react-popover'
-import { CalendarDays, Clock, ChevronDown, X } from 'lucide-react'
+import { F7CalendarToday, F7ChevronDown, F7Clock, F7Xmark } from '../icons'
 import { FieldShell, type FieldDecorationProps } from './field-shell'
 import { Button, IconButton } from './button'
 import { RawInput } from './raw-input'
@@ -299,7 +299,7 @@ export const TemporalField = React.forwardRef<HTMLButtonElement, TemporalFieldPr
           label={label}
           labelStyle={labelStyle}
           leadingIcon={
-            leadingIcon === undefined ? type.startsWith('time') ? <Clock /> : <CalendarDays /> : leadingIcon
+            leadingIcon === undefined ? type.startsWith('time') ? <F7Clock /> : <F7CalendarToday /> : leadingIcon
           }
           leading={leading}
           trailing={
@@ -316,10 +316,10 @@ export const TemporalField = React.forwardRef<HTMLButtonElement, TemporalFieldPr
                     commit(null)
                   }}
                 >
-                  <X size={16} />
+                  <F7Xmark size={16} />
                 </IconButton>
               )}
-              <ChevronDown size={18} aria-hidden="true" />
+              <F7ChevronDown size={18} aria-hidden="true" />
             </>
           }
           supportingText={supportingText}

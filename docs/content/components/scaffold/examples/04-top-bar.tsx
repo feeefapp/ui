@@ -1,4 +1,4 @@
-import { ArrowLeft, Package, ShoppingBag, Truck } from 'lucide-react'
+import { F7ArrowLeft, F7Bag, F7CubeBox, F7Shippingbox } from '@feeef.dev/ui/icons'
 import {
   Scaffold,
   ScaffoldSide,
@@ -11,9 +11,9 @@ import { IconButton } from '@feeef.dev/ui/primitives/button'
 import '../scaffold-demo.css'
 
 const PAGES = [
-  { label: 'Orders', icon: <ShoppingBag /> },
-  { label: 'Products', icon: <Package /> },
-  { label: 'Deliveries', icon: <Truck /> },
+  { label: 'Orders', icon: <F7Bag /> },
+  { label: 'Products', icon: <F7CubeBox /> },
+  { label: 'Deliveries', icon: <F7Shippingbox /> },
 ]
 
 export default function TopBar() {
@@ -48,7 +48,7 @@ export default function TopBar() {
                     appearance="toolbar"
                     aria-label="Back to products"
                   >
-                    <ArrowLeft className="lab-dir-flip" />
+                    <F7ArrowLeft className="lab-dir-flip" />
                   </IconButton>
                   <ScaffoldToggleButton action="restore" />
                 </ToolbarGroup>

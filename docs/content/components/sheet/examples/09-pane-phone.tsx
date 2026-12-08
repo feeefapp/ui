@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Phone } from 'lucide-react'
+import { F7Phone } from '@feeef.dev/ui/icons'
 import { NavigationPage, NavigationStack } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { Button } from '@feeef.dev/ui/primitives/button'
@@ -50,7 +50,7 @@ export default function PhonePane() {
             dock={
               <PresentationDock>
                 <Button variant="text" onClick={() => setOpen(false)}>
-                  <Phone size={18} /> Call
+                  <F7Phone size={18} /> Call
                 </Button>
                 <Button variant="filled" onClick={() => setOpen(false)}>
                   Confirm order

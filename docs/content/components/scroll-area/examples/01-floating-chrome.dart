@@ -62,7 +62,7 @@ class _FloatingChromeState extends State<FloatingChrome> {
               variant: .filled,
               onClick: () {},
               children: const [
-                LucideIcon(LucideIcons.plus),
+                F7Icon(F7Icons.plus),
                 Text('Add product'),
               ],
             ),

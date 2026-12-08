@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
-import { ChevronRight, GripVertical } from 'lucide-react'
+import { F7ChevronRight, F7LineHorizontal3 } from '../icons'
 import { attachPan } from '../physics/gesture'
 import { animateLayoutFrom, snapshotLayout } from '../physics/layout-group'
 import { MotionValue } from '../physics/motion-value'
@@ -412,7 +412,7 @@ export const ListRow = React.forwardRef<HTMLButtonElement, ListRowProps>(functio
           {trailing}
         </span>
       )}
-      {chevron && <ChevronRight className="lab-list-row-chevron lab-dir-flip" aria-hidden="true" />}
+      {chevron && <F7ChevronRight className="lab-list-row-chevron lab-dir-flip" aria-hidden="true" />}
     </>
   )
   const common = {
@@ -497,7 +497,7 @@ export const ListRow = React.forwardRef<HTMLButtonElement, ListRowProps>(functio
           aria-label={reorderLabel ?? (titleText ? `Reorder ${titleText}` : 'Reorder')}
           aria-description="Drag, or use the up and down arrow keys."
         >
-          <GripVertical aria-hidden="true" />
+          <F7LineHorizontal3 aria-hidden="true" />
         </button>
       )}
     </div>

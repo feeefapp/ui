@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { Check, Minus } from 'lucide-react'
+import { F7Checkmark, F7Minus } from '../icons'
 import { cn } from '../utils'
 import './choice.css'
 
@@ -96,8 +96,8 @@ function Choice({
       <span className="lab-choice-mark" aria-hidden="true">
         {kind === 'checkbox' ? (
           <>
-            <Check className="lab-choice-check" size={14} strokeWidth={2.5} />
-            <Minus className="lab-choice-mixed" size={14} strokeWidth={2.5} />
+            <F7Checkmark className="lab-choice-check" size={14} />
+            <F7Minus className="lab-choice-mixed" size={14} />
           </>
         ) : (
           <span className="lab-choice-dot" />

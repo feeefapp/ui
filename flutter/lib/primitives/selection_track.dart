@@ -14,7 +14,7 @@ import '../glass/container.dart';
 import '../glass/geometry.dart';
 import '../glass/member.dart' show GlassMemberBox;
 import '../glass/press.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../layout/size_reporter.dart';
 import '../menu/anchored_panel.dart';
 import '../menu/menu_surface.dart';
@@ -3019,7 +3019,7 @@ class _FoldChevronState extends _FoldState<_FoldChevron> {
           opacity: t,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(start: 4),
-            child: LucideChevronDown(size: 14, color: widget.color),
+            child: F7ChevronDown(size: 14, color: widget.color),
           ),
         ),
       ),
@@ -3157,7 +3157,7 @@ class _SelectionMenuState<T> extends State<_SelectionMenu<T>> {
                     excludeSemantics: true,
                     child: MenuRow(
                       leading: i == widget.selected
-                          ? const LucideCheck(size: 18)
+                          ? const F7Checkmark(size: 18)
                           : const SizedBox.shrink(),
                       label: Row(
                         spacing: 12,

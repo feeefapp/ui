@@ -2,12 +2,12 @@ import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
 const _places = [
-  (LucideIcons.store, 'Warehouse, Bab Ezzouar', '12 orders to pick up'),
-  (LucideIcons.truck, 'Yalidine hub, Hussein Dey', 'Drop-off until 17:00'),
-  (LucideIcons.house, 'Customer · Amina B.', 'Cité 2068 Logements, Bt 12'),
-  (LucideIcons.mapPin, 'Customer · Yacine K.', 'Rue Didouche Mourad 41'),
-  (LucideIcons.mapPin, 'Customer · Sara M.', 'Kouba, near the market'),
-  (LucideIcons.mapPin, 'Customer · Nadir H.', 'El Biar, Bd Bougara'),
+  (F7Icons.houseAlt, 'Warehouse, Bab Ezzouar', '12 orders to pick up'),
+  (F7Icons.shippingbox, 'Yalidine hub, Hussein Dey', 'Drop-off until 17:00'),
+  (F7Icons.house, 'Customer · Amina B.', 'Cité 2068 Logements, Bt 12'),
+  (F7Icons.mapPin, 'Customer · Yacine K.', 'Rue Didouche Mourad 41'),
+  (F7Icons.mapPin, 'Customer · Sara M.', 'Kouba, near the market'),
+  (F7Icons.mapPin, 'Customer · Nadir H.', 'El Biar, Bd Bougara'),
 ];
 
 class MapsSheet extends StatefulWidget {
@@ -44,7 +44,7 @@ class _MapsSheetState extends State<MapsSheet> {
                   variant: .tonal,
                   placeholder: 'Search deliveries',
                   ariaLabel: 'Search deliveries',
-                  leadingIcon: const LucideIcon(LucideIcons.search, size: 18),
+                  leadingIcon: const F7Icon(F7Icons.search, size: 18),
                   value: _query,
                   onValueChange: (value) => setState(() => _query = value),
                 ),
@@ -57,7 +57,7 @@ class _MapsSheetState extends State<MapsSheet> {
                     children: [
                       for (final (icon, title, subtitle) in places)
                         ListRow(
-                          leading: LucideIcon(icon, size: 18),
+                          leading: F7Icon(icon, size: 18),
                           title: Text(title),
                           subtitle: Text(subtitle),
                           onClick: () {},
@@ -72,7 +72,7 @@ class _MapsSheetState extends State<MapsSheet> {
                     children: [
                       for (final (icon, title, _) in _places.take(4))
                         ListRow(
-                          leading: LucideIcon(icon, size: 18),
+                          leading: F7Icon(icon, size: 18),
                           title: Text(title),
                           subtitle: const Text('Yesterday'),
                           onClick: () {},

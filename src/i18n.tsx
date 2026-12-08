@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { IntlMessageFormat } from 'intl-messageformat'
-import { Check, Globe } from 'lucide-react'
+import { F7Checkmark, F7Globe } from './icons'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Button, Select, Option } from './ui'
 import './actions/actions.css'
@@ -200,7 +200,7 @@ export function LanguageSwitcher({
             aria-label={t('lab.common.language')}
             title={visible.find((language) => language.code === locale)?.name}
           >
-            <Globe size={20} />
+            <F7Globe size={20} />
           </Button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal container={portalContainer}>
@@ -215,7 +215,7 @@ export function LanguageSwitcher({
                   >
                     <span className="lab-actions-menu__leading">
                       <DropdownMenu.ItemIndicator>
-                        <Check size={16} />
+                        <F7Checkmark size={16} />
                       </DropdownMenu.ItemIndicator>
                     </span>
                     <span lang={language.code} dir={language.dir}>
@@ -231,7 +231,7 @@ export function LanguageSwitcher({
     )
   return (
     <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-      <Globe size={16} aria-hidden="true" />
+      <F7Globe size={16} aria-hidden="true" />
       <Select
         hint={t('lab.common.language')}
         aria-label={t('lab.common.language')}

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
 import '../theme/css_text.dart';
@@ -42,7 +42,7 @@ class ProBadge extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 3,
-                children: [LucideLockKeyhole(size: 10), Text('PRO')],
+                children: [F7Lock(size: 10), Text('PRO')],
               ),
             ),
           ),

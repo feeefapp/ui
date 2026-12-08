@@ -1,4 +1,4 @@
-import { Bold, Italic, Underline } from 'lucide-react'
+import { F7Bold, F7Italic, F7Underline } from '@feeef.dev/ui/icons'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 
@@ -10,13 +10,13 @@ export default function ToolbarAppearance() {
       leading={
         <ToolbarGroup label="Text style">
           <IconButton variant="text" appearance="toolbar" aria-label="Bold" aria-pressed="true">
-            <Bold size={18} />
+            <F7Bold size={18} />
           </IconButton>
           <IconButton variant="text" appearance="toolbar" aria-label="Italic">
-            <Italic size={18} />
+            <F7Italic size={18} />
           </IconButton>
           <IconButton variant="text" appearance="toolbar" aria-label="Underline">
-            <Underline size={18} />
+            <F7Underline size={18} />
           </IconButton>
         </ToolbarGroup>
       }

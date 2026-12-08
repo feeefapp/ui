@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ArrowDownUp, Check, Copy, MoreHorizontal, Printer, Trash2 } from 'lucide-react'
+import { F7ArrowUpArrowDown, F7Checkmark, F7DocOnDoc, F7Ellipsis, F7Printer, F7Trash } from '@feeef.dev/ui/icons'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { MenuSurface } from '@feeef.dev/ui/menu'
@@ -21,7 +21,7 @@ export default function MenusAtBothEnds() {
             <DropdownMenu.Root modal={false}>
               <DropdownMenu.Trigger asChild>
                 <IconButton variant="text" appearance="toolbar" aria-label="Sort orders">
-                  <ArrowDownUp />
+                  <F7ArrowUpArrowDown />
                 </IconButton>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -32,7 +32,7 @@ export default function MenusAtBothEnds() {
                         <DropdownMenu.RadioItem key={label} value={label} className={item}>
                           <span className="lab-actions-menu__leading">
                             <DropdownMenu.ItemIndicator>
-                              <Check size={18} />
+                              <F7Checkmark size={18} />
                             </DropdownMenu.ItemIndicator>
                           </span>
                           {label}
@@ -50,22 +50,22 @@ export default function MenusAtBothEnds() {
             <DropdownMenu.Root modal={false}>
               <DropdownMenu.Trigger asChild>
                 <IconButton variant="text" appearance="toolbar" aria-label="More actions">
-                  <MoreHorizontal />
+                  <F7Ellipsis />
                 </IconButton>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
                 <MenuSurface asChild>
                   <DropdownMenu.Content className="lab-actions-menu" aria-label="More actions">
                     <DropdownMenu.Item className={item} onSelect={() => setStatus('Tracking numbers copied.')}>
-                      <Copy size={18} aria-hidden="true" />
+                      <F7DocOnDoc size={18} aria-hidden="true" />
                       Copy tracking numbers
                     </DropdownMenu.Item>
                     <DropdownMenu.Item className={item} onSelect={() => setStatus('Labels sent to the printer.')}>
-                      <Printer size={18} aria-hidden="true" />
+                      <F7Printer size={18} aria-hidden="true" />
                       Print labels
                     </DropdownMenu.Item>
                     <DropdownMenu.Item className={item} data-destructive onSelect={() => setStatus('Orders cancelled.')}>
-                      <Trash2 size={18} aria-hidden="true" />
+                      <F7Trash size={18} aria-hidden="true" />
                       Cancel orders
                     </DropdownMenu.Item>
                   </DropdownMenu.Content>

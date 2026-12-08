@@ -1,4 +1,4 @@
-import { Package, Plus, ShoppingBag, Truck } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Plus, F7Shippingbox } from '@feeef.dev/ui/icons'
 import {
   Scaffold,
   ScaffoldAppBar,
@@ -17,9 +17,9 @@ import { C, Code } from '../../../src/blocks/code'
 import './scaffold-demo.css'
 
 const PAGES = [
-  { label: 'Orders', icon: <ShoppingBag /> },
-  { label: 'Products', icon: <Package /> },
-  { label: 'Deliveries', icon: <Truck /> },
+  { label: 'Orders', icon: <F7Bag /> },
+  { label: 'Products', icon: <F7CubeBox /> },
+  { label: 'Deliveries', icon: <F7Shippingbox /> },
 ]
 
 const controls = {
@@ -97,7 +97,7 @@ function PlaygroundScaffold(v: {
           v.bottom ? (
             <Dock label="Order actions">
               <Button variant="filled">
-                <Plus />
+                <F7Plus />
                 New order
               </Button>
             </Dock>

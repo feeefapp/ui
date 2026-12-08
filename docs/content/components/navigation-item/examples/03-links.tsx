@@ -1,12 +1,12 @@
 import { useState, type MouseEvent } from 'react'
-import { Package, ShoppingBag, Truck } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
 import '../nav-demo.css'
 
 const PAGES = [
-  { label: 'Orders', href: '/orders', icon: <ShoppingBag /> },
-  { label: 'Products', href: '/products', icon: <Package /> },
-  { label: 'Deliveries', href: '/deliveries', icon: <Truck /> },
+  { label: 'Orders', href: '/orders', icon: <F7Bag /> },
+  { label: 'Products', href: '/products', icon: <F7CubeBox /> },
+  { label: 'Deliveries', href: '/deliveries', icon: <F7Shippingbox /> },
 ]
 
 export default function Links() {

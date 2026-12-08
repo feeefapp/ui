@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import { Check, ChevronDown, Search } from 'lucide-react'
+import { F7Checkmark, F7ChevronDown, F7Search } from '@feeef.dev/ui/icons'
 import { useFloatingBoundary } from '@feeef.dev/ui/menu'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { PopoverSurface } from '@feeef.dev/ui/primitives/popover-surface'
@@ -32,7 +32,7 @@ export default function SearchableDropdown() {
     >
       <Popover.Trigger asChild>
         <Button ref={trigger} variant="outlined">
-          {selected ? `Wilaya · ${selected}` : 'Choose a wilaya'} <ChevronDown aria-hidden="true" />
+          {selected ? `Wilaya · ${selected}` : 'Choose a wilaya'} <F7ChevronDown aria-hidden="true" />
         </Button>
       </Popover.Trigger>
       <Popover.Portal container={boundary}>
@@ -54,7 +54,7 @@ export default function SearchableDropdown() {
               top={
                 <TextField
                   hint="Search by name or code"
-                  leadingIcon={<Search aria-hidden="true" />}
+                  leadingIcon={<F7Search aria-hidden="true" />}
                   value={query}
                   onValueChange={setQuery}
                 />
@@ -71,7 +71,7 @@ export default function SearchableDropdown() {
                         onClick={() => setSelected(name)}
                       >
                         {name}
-                        {name === selected && <Check size={18} aria-hidden="true" />}
+                        {name === selected && <F7Checkmark size={18} aria-hidden="true" />}
                       </Button>
                     </Popover.Close>
                   ))}

@@ -2,7 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
-import { ChevronRight, GripVertical } from 'lucide-react';
+import { F7ChevronRight, F7LineHorizontal3 } from '../icons/index.js';
 import { attachPan } from '../physics/gesture.js';
 import { animateLayoutFrom, snapshotLayout } from '../physics/layout-group.js';
 import { MotionValue } from '../physics/motion-value.js';
@@ -283,7 +283,7 @@ export const ListRow = React.forwardRef(function ListRow({ title, subtitle, lead
         void settle(side === 'leading' ? width : -width);
         requestAnimationFrame(() => item.current?.querySelector(`.lab-list-actions[data-side="${side}"] button`)?.focus());
     };
-    const body = (_jsxs(_Fragment, { children: [leading && _jsx(SquareSlot, { className: "lab-list-row-leading", children: leading }), _jsxs("span", { className: "lab-list-row-text", children: [_jsx("span", { className: "lab-list-row-title", children: title }), subtitle && _jsx("span", { className: "lab-list-row-subtitle", children: subtitle })] }), trailing && (_jsx("span", { className: "lab-list-row-trailing", "data-wide": wideTrailing || undefined, children: trailing })), chevron && _jsx(ChevronRight, { className: "lab-list-row-chevron lab-dir-flip", "aria-hidden": "true" })] }));
+    const body = (_jsxs(_Fragment, { children: [leading && _jsx(SquareSlot, { className: "lab-list-row-leading", children: leading }), _jsxs("span", { className: "lab-list-row-text", children: [_jsx("span", { className: "lab-list-row-title", children: title }), subtitle && _jsx("span", { className: "lab-list-row-subtitle", children: subtitle })] }), trailing && (_jsx("span", { className: "lab-list-row-trailing", "data-wide": wideTrailing || undefined, children: trailing })), chevron && _jsx(F7ChevronRight, { className: "lab-list-row-chevron lab-dir-flip", "aria-hidden": "true" })] }));
     const common = {
         'className': cn('lab-list-row', className),
         'data-selected': selected || undefined,
@@ -304,6 +304,6 @@ export const ListRow = React.forwardRef(function ListRow({ title, subtitle, lead
                         event.stopPropagation();
                         close();
                     }
-                }, children: body })), reorder.enabled && (_jsx("button", { type: "button", className: "lab-list-grip", "data-lab-reorder-handle": "", "aria-label": reorderLabel ?? (titleText ? `Reorder ${titleText}` : 'Reorder'), "aria-description": "Drag, or use the up and down arrow keys.", children: _jsx(GripVertical, { "aria-hidden": "true" }) }))] }));
+                }, children: body })), reorder.enabled && (_jsx("button", { type: "button", className: "lab-list-grip", "data-lab-reorder-handle": "", "aria-label": reorderLabel ?? (titleText ? `Reorder ${titleText}` : 'Reorder'), "aria-description": "Drag, or use the up and down arrow keys.", children: _jsx(F7LineHorizontal3, { "aria-hidden": "true" }) }))] }));
 });
 //# sourceMappingURL=list.js.map

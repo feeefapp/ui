@@ -2,18 +2,18 @@ import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
 const _pages = [
-  (label: 'Products', icon: LucideIcons.package),
-  (label: 'Deliveries', icon: LucideIcons.truck),
-  (label: 'Customers', icon: LucideIcons.users),
+  (label: 'Products', icon: F7Icons.cubeBox),
+  (label: 'Deliveries', icon: F7Icons.shippingbox),
+  (label: 'Customers', icon: F7Icons.person2),
 ];
 
 /// Order rooms: the expandable Orders group. `null` is every order.
 const _rooms = [
-  (id: null, label: 'All orders', icon: LucideIcons.listChecks),
-  (id: 'open', label: 'Open', icon: LucideIcons.inbox),
-  (id: 'confirmed', label: 'Confirmed', icon: LucideIcons.phoneCall),
-  (id: 'shipped', label: 'Shipped', icon: LucideIcons.send),
-  (id: 'delivered', label: 'Delivered', icon: LucideIcons.packageCheck),
+  (id: null, label: 'All orders', icon: F7Icons.checkmarkSquare),
+  (id: 'open', label: 'Open', icon: F7Icons.tray),
+  (id: 'confirmed', label: 'Confirmed', icon: F7Icons.phoneArrowUpRight),
+  (id: 'shipped', label: 'Shipped', icon: F7Icons.paperplane),
+  (id: 'delivered', label: 'Delivered', icon: F7Icons.shippingbox),
 ];
 
 const _orders = [
@@ -181,7 +181,7 @@ class _WorkspaceState extends State<Workspace> {
                             child: NavigationItem(
                               compact: rail,
                               label: item.label,
-                              icon: LucideIcon(item.icon),
+                              icon: F7Icon(item.icon),
                               active: _page == item.label,
                               onSelect: () => select(item.label),
                             ),
@@ -213,7 +213,7 @@ class _WorkspaceState extends State<Workspace> {
                     appearance: .toolbar,
                     ariaLabel: 'Search orders',
                     onClick: () {},
-                    icon: const LucideIcon(LucideIcons.search),
+                    icon: const F7Icon(F7Icons.search),
                   ),
                 ],
               ),
@@ -242,7 +242,7 @@ class _WorkspaceState extends State<Workspace> {
             Button(
               variant: .filled,
               onClick: () {},
-              children: const [LucideIcon(LucideIcons.plus), Text('New order')],
+              children: const [F7Icon(F7Icons.plus), Text('New order')],
             ),
           ],
         ),
@@ -371,7 +371,7 @@ class _OrdersGroup extends StatelessWidget {
         child: NavigationItem(
           compact: true,
           label: 'Orders',
-          icon: const LucideIcon(LucideIcons.shoppingBag),
+          icon: const F7Icon(F7Icons.bag),
           active: active,
           onSelect: () => onRoom(null),
         ),
@@ -397,13 +397,13 @@ class _OrdersGroup extends StatelessWidget {
           NavigationItem(
             compact: false,
             label: 'Orders',
-            icon: const LucideIcon(LucideIcons.shoppingBag),
+            icon: const F7Icon(F7Icons.bag),
             onSelect: onToggle,
             // animation_level: 1 — the chevron turns with the group.
             trailing: AnimatedRotation(
               turns: open ? 0.25 : 0,
               duration: duration,
-              child: const LucideIcon(LucideIcons.chevronDown, size: 16),
+              child: const F7Icon(F7Icons.chevronDown, size: 16),
             ),
           ),
           // animation_level: 2 — the rooms fold in and out under the header.
@@ -427,7 +427,7 @@ class _OrdersGroup extends StatelessWidget {
                         child: NavigationItem(
                           compact: false,
                           label: r.label,
-                          icon: LucideIcon(
+                          icon: F7Icon(
                             r.icon,
                             color: active && room == r.id
                                 ? accents[r.id]
@@ -562,7 +562,7 @@ class _AccountRow extends StatelessWidget {
             appearance: .toolbar,
             ariaLabel: 'Account',
             onClick: () {},
-            icon: const LucideIcon(LucideIcons.user),
+            icon: const F7Icon(F7Icons.person),
           ),
         ),
       ),
@@ -583,7 +583,7 @@ class _AccountRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 11, end: 15),
             gap: 8,
             children: [
-              LucideIcon(LucideIcons.wallet, color: c.primary),
+              F7Icon(F7Icons.wallet, color: c.primary),
               Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

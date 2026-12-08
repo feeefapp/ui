@@ -90,7 +90,7 @@ class _FormDialogState extends State<FormDialog> {
           variant: .elevated,
           onClick: _edit,
           children: [
-            const LucideIcon(LucideIcons.mapPin),
+            const F7Icon(F7Icons.mapPin),
             Text('${_address.commune}, ${_address.wilaya}'),
           ],
         ),

@@ -19,7 +19,7 @@ class _AsyncState extends State<Async> {
     CommandAction(
       id: 'sync',
       label: 'Sync with courier',
-      icon: const LucideIcon(LucideIcons.refreshCw),
+      icon: const F7Icon(F7Icons.arrowClockwise),
       onAction: () async {
         await _wait(1500);
         if (mounted) setState(() => _log = 'Statuses updated from ZR Express.');
@@ -28,7 +28,7 @@ class _AsyncState extends State<Async> {
     CommandAction(
       id: 'print',
       label: 'Print labels',
-      icon: const LucideIcon(LucideIcons.printer),
+      icon: const F7Icon(F7Icons.printer),
       variant: .filled,
       onAction: () async {
         await _wait(800);

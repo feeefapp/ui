@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Truck, X } from 'lucide-react'
+import { F7Plus, F7Shippingbox, F7Xmark } from '@feeef.dev/ui/icons'
 import { FilterBar, type FilterOption, type FilterValue } from '@feeef.dev/ui/filter-bar'
 import { ToolbarSearch } from '@feeef.dev/ui/toolbar-search'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
@@ -94,10 +94,10 @@ export default function OrdersList() {
             >
               <div className="pt-dock-row">
                 <IconButton variant="text" appearance="toolbar" aria-label="Clear selection" onClick={() => setSelected([])}>
-                  <X />
+                  <F7Xmark />
                 </IconButton>
                 <Button variant="tonal">
-                  <Truck />
+                  <F7Shippingbox />
                   Assign courier
                 </Button>
                 <Button variant="filled" onClick={confirmSelected}>
@@ -108,7 +108,7 @@ export default function OrdersList() {
           ) : (
             <Dock label="Order actions" swapKey="idle">
               <Button variant="filled">
-                <Plus />
+                <F7Plus />
                 New order
               </Button>
             </Dock>

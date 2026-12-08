@@ -57,7 +57,7 @@ class _OrderBoardState extends State<OrderBoard> {
                 () => _orders = [..._orders]..shuffle(math.Random()),
               ),
               children: const [
-                LucideIcon(LucideIcons.shuffle),
+                F7Icon(F7Icons.shuffle),
                 Text('Shuffle'),
               ],
             ),
@@ -194,7 +194,7 @@ class _Card extends StatelessWidget {
             // `lab-dir-flip`: the arrow points forward in right-to-left text too.
             icon: Transform.flip(
               flipX: rtl,
-              child: const LucideIcon(LucideIcons.arrowRight),
+              child: const F7Icon(F7Icons.arrowRight),
             ),
           ),
         ],

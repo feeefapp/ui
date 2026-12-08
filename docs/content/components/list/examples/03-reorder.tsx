@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { F7MapPin } from '@feeef.dev/ui/icons'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 
 export default function DeliveryRoute() {
@@ -25,7 +25,7 @@ export default function DeliveryRoute() {
         }
       >
         {stops.map((s, i) => (
-          <ListRow key={s.id} static leading={<MapPin />} title={`${i + 1}. ${s.name}`} subtitle={s.place} reorderLabel={`Reorder ${s.name}`} />
+          <ListRow key={s.id} static leading={<F7MapPin />} title={`${i + 1}. ${s.name}`} subtitle={s.place} reorderLabel={`Reorder ${s.name}`} />
         ))}
       </ListSection>
     </div>

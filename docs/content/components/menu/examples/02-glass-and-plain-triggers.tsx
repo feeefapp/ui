@@ -1,5 +1,5 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ArrowDownUp, Copy, MoreHorizontal, Printer, Trash2 } from 'lucide-react'
+import { F7ArrowUpArrowDown, F7DocOnDoc, F7Ellipsis, F7Printer, F7Trash } from '@feeef.dev/ui/icons'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { GlassScope } from '@feeef.dev/ui/glass'
@@ -35,7 +35,7 @@ export default function GlassAndPlainTriggers() {
           <OrderMenu
             trigger={
               <IconButton variant="text" appearance="toolbar" aria-label="Order actions">
-                <MoreHorizontal />
+                <F7Ellipsis />
               </IconButton>
             }
           />
@@ -45,7 +45,7 @@ export default function GlassAndPlainTriggers() {
         <OrderMenu
           trigger={
             <Button variant="tonal">
-              <ArrowDownUp size={16} aria-hidden="true" /> Sort
+              <F7ArrowUpArrowDown size={16} aria-hidden="true" /> Sort
             </Button>
           }
         />
@@ -62,16 +62,16 @@ function OrderMenu({ trigger }: { trigger: React.ReactNode }) {
         <MenuSurface asChild>
           <DropdownMenu.Content className="lab-actions-menu" aria-label="Order actions">
             <DropdownMenu.Item className={item}>
-              <Copy size={18} aria-hidden="true" />
+              <F7DocOnDoc size={18} aria-hidden="true" />
               Copy tracking number
             </DropdownMenu.Item>
             <DropdownMenu.Item className={item}>
-              <Printer size={18} aria-hidden="true" />
+              <F7Printer size={18} aria-hidden="true" />
               Print shipping label
             </DropdownMenu.Item>
             <DropdownMenu.Separator className="lab-menu__separator" />
             <DropdownMenu.Item className={item} data-destructive>
-              <Trash2 size={18} aria-hidden="true" />
+              <F7Trash size={18} aria-hidden="true" />
               Cancel order
             </DropdownMenu.Item>
           </DropdownMenu.Content>

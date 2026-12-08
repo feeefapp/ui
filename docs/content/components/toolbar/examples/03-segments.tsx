@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bold, Italic, Link2, Redo2, Undo2 } from 'lucide-react'
+import { F7ArrowUturnLeft, F7ArrowUturnRight, F7Bold, F7Italic, F7Link } from '@feeef.dev/ui/icons'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import '../toolbar-demo.css'
@@ -15,10 +15,10 @@ export default function Segments() {
           <>
             <ToolbarGroup label="History">
               <IconButton variant="text" appearance="toolbar" aria-label="Undo">
-                <Undo2 />
+                <F7ArrowUturnLeft />
               </IconButton>
               <IconButton variant="text" appearance="toolbar" aria-label="Redo" disabled>
-                <Redo2 />
+                <F7ArrowUturnRight />
               </IconButton>
             </ToolbarGroup>
             <ToolbarGroup label="Text style" style={{ marginInlineStart: 8 }}>
@@ -29,7 +29,7 @@ export default function Segments() {
                 aria-pressed={bold}
                 onClick={() => setBold(!bold)}
               >
-                <Bold />
+                <F7Bold />
               </IconButton>
               <IconButton
                 variant="text"
@@ -38,10 +38,10 @@ export default function Segments() {
                 aria-pressed={italic}
                 onClick={() => setItalic(!italic)}
               >
-                <Italic />
+                <F7Italic />
               </IconButton>
               <IconButton variant="text" appearance="toolbar" aria-label="Insert link">
-                <Link2 />
+                <F7Link />
               </IconButton>
             </ToolbarGroup>
           </>

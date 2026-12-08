@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LayoutGrid, List, Columns3 } from 'lucide-react'
+import { F7ListBullet, F7RectangleSplit3x1, F7SquareGrid2x2 } from '@feeef.dev/ui/icons'
 import { GlassScope } from '@feeef.dev/ui/glass'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
@@ -29,9 +29,9 @@ function PlaygroundControl(props: { surface: Surface; icons: boolean; disabled: 
       onChange={setView}
       disabled={props.disabled}
       options={[
-        { value: 'list', label: 'List', icon: props.icons ? <List /> : undefined },
-        { value: 'board', label: 'Board', icon: props.icons ? <Columns3 /> : undefined, disabled: props.disableBoard },
-        { value: 'grid', label: 'Grid', icon: props.icons ? <LayoutGrid /> : undefined },
+        { value: 'list', label: 'List', icon: props.icons ? <F7ListBullet /> : undefined },
+        { value: 'board', label: 'Board', icon: props.icons ? <F7RectangleSplit3x1 /> : undefined, disabled: props.disableBoard },
+        { value: 'grid', label: 'Grid', icon: props.icons ? <F7SquareGrid2x2 /> : undefined },
       ]}
     />
   )

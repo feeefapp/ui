@@ -35,7 +35,7 @@ class _DeliveryRouteState extends State<DeliveryRoute> {
         for (final (i, s) in stops.indexed)
           ListRow(
             key: ValueKey(s.id),
-            leading: const LucideIcon(LucideIcons.mapPin),
+            leading: const F7Icon(F7Icons.mapPin),
             title: Text('${i + 1}. ${s.name}'),
             subtitle: Text(s.place),
             reorderLabel: 'Reorder ${s.name}',

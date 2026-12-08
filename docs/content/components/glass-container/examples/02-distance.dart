@@ -29,7 +29,7 @@ class _DistanceState extends State<Distance> {
                 appearance: .toolbar,
                 ariaLabel: 'Previous take',
                 onClick: () {},
-                icon: const LucideIcon(LucideIcons.skipBack),
+                icon: const F7Icon(F7Icons.backwardEndFill),
               ),
             ],
           ),
@@ -41,8 +41,8 @@ class _DistanceState extends State<Distance> {
                 appearance: .toolbar,
                 ariaLabel: _playing ? 'Pause' : 'Play',
                 onClick: () => setState(() => _playing = !_playing),
-                icon: LucideIcon(
-                  _playing ? LucideIcons.pause : LucideIcons.play,
+                icon: F7Icon(
+                  _playing ? F7Icons.pauseFill : F7Icons.playFill,
                 ),
               ),
             ],
@@ -55,7 +55,7 @@ class _DistanceState extends State<Distance> {
                 appearance: .toolbar,
                 ariaLabel: 'Next take',
                 onClick: () {},
-                icon: const LucideIcon(LucideIcons.skipForward),
+                icon: const F7Icon(F7Icons.forwardEndFill),
               ),
             ],
           ),

@@ -33,15 +33,15 @@ class _CompactState extends State<Compact> {
       onChange: (tab) => setState(() => _tab = tab),
       tabs: [
         for (final (id, label, icon) in const [
-          ('orders', 'Orders', LucideIcons.shoppingBag),
-          ('inbox', 'Inbox', LucideIcons.messageSquare),
-          ('products', 'Products', LucideIcons.package),
-          ('settings', 'Settings', LucideIcons.settings),
+          ('orders', 'Orders', F7Icons.bag),
+          ('inbox', 'Inbox', F7Icons.textBubble),
+          ('products', 'Products', F7Icons.cubeBox),
+          ('settings', 'Settings', F7Icons.gear),
         ])
           Tab(
             id: id,
             label: label,
-            icon: LucideIcon(icon),
+            icon: F7Icon(icon),
             content: _Page(title: label, child: const _Rows()),
           ),
       ],

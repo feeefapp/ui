@@ -34,7 +34,7 @@ class Landmark extends StatelessWidget {
                   controlSize: .small,
                   ariaLabel: 'Share store link',
                   onClick: () {},
-                  icon: const LucideIcon(LucideIcons.share2),
+                  icon: const F7Icon(F7Icons.squareArrowUp),
                 ),
                 Button(
                   variant: .filled,

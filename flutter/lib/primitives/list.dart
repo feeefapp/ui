@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../i18n/i18n.dart';
 import '../physics/motion_value.dart';
 import '../physics/spring.dart';
@@ -499,9 +499,7 @@ class _GripState extends State<_Grip> {
               visible: _focus,
               inside: true,
               radius: theme.sizes.radiusControlSmall,
-              child: Center(
-                child: LucideGripVertical(size: 20, color: c.muted),
-              ),
+              child: Center(child: F7LineHorizontal3(size: 20, color: c.muted)),
             ),
           ),
         ),
@@ -877,7 +875,7 @@ class _ListRowState extends State<ListRow> {
               alignment: AlignmentDirectional.centerEnd,
               child: Transform.flip(
                 flipX: _rtl,
-                child: LucideChevronRight(
+                child: F7ChevronRight(
                   size: 18,
                   color: mixSrgb(c.muted, 0.7, const Color(0x00000000)),
                 ),

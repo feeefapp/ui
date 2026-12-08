@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Check, X } from 'lucide-react'
+import { F7Checkmark, F7Xmark } from '@feeef.dev/ui/icons'
 import { Stage } from '../../../src/blocks/example'
 import './compare.css'
 
@@ -23,7 +23,7 @@ export function Compare({
       <figure data-kind="do">
         <Stage>{good}</Stage>
         <figcaption>
-          <Check size={16} aria-hidden="true" />
+          <F7Checkmark size={16} aria-hidden="true" />
           <span>
             <strong>Do</strong> {goodNote}
           </span>
@@ -32,7 +32,7 @@ export function Compare({
       <figure data-kind="dont">
         <Stage>{bad}</Stage>
         <figcaption>
-          <X size={16} aria-hidden="true" />
+          <F7Xmark size={16} aria-hidden="true" />
           <span>
             <strong>Don’t</strong> {badNote}
           </span>

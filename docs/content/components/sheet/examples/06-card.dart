@@ -26,26 +26,26 @@ class CardSheet extends StatelessWidget {
                 variant: .tonal,
                 placeholder: 'Search hubs',
                 ariaLabel: 'Search hubs',
-                leadingIcon: LucideIcon(LucideIcons.search, size: 18),
+                leadingIcon: F7Icon(F7Icons.search, size: 18),
               ),
             ),
             child: ListSection(
               header: const Text('Nearby'),
               children: [
                 ListRow(
-                  leading: const LucideIcon(LucideIcons.store, size: 18),
+                  leading: const F7Icon(F7Icons.houseAlt, size: 18),
                   title: const Text('Warehouse, Bab Ezzouar'),
                   subtitle: const Text('Open until 20:00'),
                   onClick: () {},
                 ),
                 ListRow(
-                  leading: const LucideIcon(LucideIcons.truck, size: 18),
+                  leading: const F7Icon(F7Icons.shippingbox, size: 18),
                   title: const Text('Yalidine hub, Hussein Dey'),
                   subtitle: const Text('Drop-off until 17:00'),
                   onClick: () {},
                 ),
                 ListRow(
-                  leading: const LucideIcon(LucideIcons.truck, size: 18),
+                  leading: const F7Icon(F7Icons.shippingbox, size: 18),
                   title: const Text('ZR Express, Kouba'),
                   subtitle: const Text('Drop-off until 16:30'),
                   onClick: () {},

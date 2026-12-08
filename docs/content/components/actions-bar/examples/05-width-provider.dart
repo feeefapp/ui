@@ -8,7 +8,7 @@ class WidthProvider extends StatelessWidget {
     CommandAction(
       id: 'delete',
       label: 'Delete',
-      icon: const LucideIcon(LucideIcons.trash2),
+      icon: const F7Icon(F7Icons.trash),
       destructive: true,
       priority: -1,
       onAction: () {},
@@ -16,20 +16,20 @@ class WidthProvider extends StatelessWidget {
     CommandAction(
       id: 'copy',
       label: 'Copy link',
-      icon: const LucideIcon(LucideIcons.copy),
+      icon: const F7Icon(F7Icons.docOnDoc),
       onAction: () {},
     ),
     CommandAction(
       id: 'share',
       label: 'Share',
-      icon: const LucideIcon(LucideIcons.share2),
+      icon: const F7Icon(F7Icons.squareArrowUp),
       priority: 1,
       onAction: () {},
     ),
     CommandAction(
       id: 'edit',
       label: 'Edit',
-      icon: const LucideIcon(LucideIcons.pencil),
+      icon: const F7Icon(F7Icons.pencil),
       variant: .tonal,
       priority: 5,
       onAction: () {},

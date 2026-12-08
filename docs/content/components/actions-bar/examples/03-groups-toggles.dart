@@ -21,14 +21,14 @@ class _GroupsAndTogglesState extends State<GroupsAndToggles> {
       ToggleAction(
         id: 'urgent',
         label: 'Urgent',
-        icon: const LucideIcon(LucideIcons.flag),
+        icon: const F7Icon(F7Icons.flag),
         checked: _urgent,
         onCheckedChange: (value) => setState(() => _urgent = value),
       ),
       ToggleAction(
         id: 'hide-paid',
         label: 'Hide paid',
-        icon: const LucideIcon(LucideIcons.eye),
+        icon: const F7Icon(F7Icons.eye),
         display: .icon,
         checked: _hidePaid,
         onCheckedChange: (value) => setState(() => _hidePaid = value),
@@ -36,7 +36,7 @@ class _GroupsAndTogglesState extends State<GroupsAndToggles> {
       GroupAction(
         id: 'tag',
         label: 'Tag',
-        icon: const LucideIcon(LucideIcons.tag),
+        icon: const F7Icon(F7Icons.tag),
         actions: [
           CommandAction(
             id: 'tag-vip',
@@ -53,18 +53,18 @@ class _GroupsAndTogglesState extends State<GroupsAndToggles> {
       GroupAction(
         id: 'export',
         label: 'Export',
-        icon: const LucideIcon(LucideIcons.download),
+        icon: const F7Icon(F7Icons.arrowDownToLine),
         actions: [
           CommandAction(
             id: 'export-csv',
             label: 'CSV',
-            icon: const LucideIcon(LucideIcons.fileText),
+            icon: const F7Icon(F7Icons.docText),
             onAction: () => _set('Exported CSV'),
           ),
           GroupAction(
             id: 'export-sheet',
             label: 'Spreadsheet',
-            icon: const LucideIcon(LucideIcons.fileSpreadsheet),
+            icon: const F7Icon(F7Icons.table),
             actions: [
               CommandAction(
                 id: 'export-xlsx',

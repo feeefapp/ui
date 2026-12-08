@@ -44,7 +44,7 @@ class _SwipeInboxState extends State<SwipeInbox> {
               for (final o in orders)
                 ListRow(
                   key: ValueKey(o.id),
-                  leading: const LucideIcon(LucideIcons.package),
+                  leading: const F7Icon(F7Icons.cubeBox),
                   title: Text('#${o.id} · ${o.customer}'),
                   subtitle: Text(o.city),
                   trailing: confirmed.contains(o.id)
@@ -55,7 +55,7 @@ class _SwipeInboxState extends State<SwipeInbox> {
                     RowAction(
                       label: 'Confirm',
                       tone: .primary,
-                      icon: const LucideIcon(LucideIcons.check),
+                      icon: const F7Icon(F7Icons.checkmark),
                       onAction: () => setState(() {
                         confirmed = [...confirmed, o.id];
                         log = '#${o.id} confirmed.';
@@ -66,12 +66,12 @@ class _SwipeInboxState extends State<SwipeInbox> {
                     RowAction(
                       label: 'Delete',
                       tone: .destructive,
-                      icon: const LucideIcon(LucideIcons.trash2),
+                      icon: const F7Icon(F7Icons.trash),
                       onAction: () => _remove(o.id, 'deleted'),
                     ),
                     RowAction(
                       label: 'Archive',
-                      icon: const LucideIcon(LucideIcons.archive),
+                      icon: const F7Icon(F7Icons.archivebox),
                       onAction: () => _remove(o.id, 'archived'),
                     ),
                   ],

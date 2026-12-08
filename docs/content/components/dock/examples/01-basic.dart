@@ -36,7 +36,7 @@ class Basic extends StatelessWidget {
               variant: .text,
               onClick: () {},
               children: const [
-                LucideIcon(LucideIcons.printer),
+                F7Icon(F7Icons.printer),
                 Text('Print label'),
               ],
             ),
@@ -44,7 +44,7 @@ class Basic extends StatelessWidget {
               variant: .filled,
               onClick: () {},
               children: const [
-                LucideIcon(LucideIcons.truck),
+                F7Icon(F7Icons.shippingbox),
                 Text('Ship order'),
               ],
             ),

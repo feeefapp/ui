@@ -13,7 +13,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { Maximize, Minus, Plus, RefreshCw, Trash2, X, Star } from 'lucide-react'
+import { F7ArrowClockwise, F7ArrowUpLeftArrowDownRight, F7Minus, F7Plus, F7StarFill, F7Trash, F7Xmark } from '../icons'
 import { PixelArtwork, PixelLoader } from '../pixel-art'
 import { revealCovered } from './freeform-frame'
 import { elapsed, stageRatio, takeErrorText } from './board-utils'
@@ -427,7 +427,7 @@ export function FreeformBoard({
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => onRetry(take)}
                     >
-                      <RefreshCw size={18} /> {t('lab.canvas.tryAgain')}
+                      <F7ArrowClockwise size={18} /> {t('lab.canvas.tryAgain')}
                     </Button>
                     <Button
                       type="button"
@@ -435,7 +435,7 @@ export function FreeformBoard({
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => onRemove(take)}
                     >
-                      <Trash2 size={18} /> {t('lab.canvas.remove')}
+                      <F7Trash size={18} /> {t('lab.canvas.remove')}
                     </Button>
                   </span>
                 </div>
@@ -444,13 +444,13 @@ export function FreeformBoard({
                 className="lab-ff-label"
                 style={{ transform: `scale(${1 / view.scale})` }}
               >
-                {take.starred && <Star size={11} fill="currentColor" />}
+                {take.starred && <F7StarFill size={11} />}
                 <span className="lab-ff-label-text">
                   {(take.model && (modelLabel?.(take.model) || humanModel(take.model))) ||
                     t(`lab.canvas.op_${take.operation}`)}{' '}
                   #{card.number}
                 </span>
-                {take.status === 'failed' && <X size={11} />}
+                {take.status === 'failed' && <F7Xmark size={11} />}
               </figcaption>
             </figure>
           )
@@ -509,7 +509,7 @@ export function FreeformBoard({
             aria-label={t('lab.board.zoomOut')}
             onClick={() => zoomCentre(1 / 1.25)}
           >
-            <Minus size={20} />
+            <F7Minus size={20} />
           </Button>
           <Button
             type="button"
@@ -531,7 +531,7 @@ export function FreeformBoard({
             aria-label={t('lab.board.zoomIn')}
             onClick={() => zoomCentre(1.25)}
           >
-            <Plus size={20} />
+            <F7Plus size={20} />
           </Button>
           <Button
             type="button"
@@ -543,7 +543,7 @@ export function FreeformBoard({
             onClick={fitAll}
             disabled={cards.length < 2}
           >
-            <Maximize size={20} />
+            <F7ArrowUpLeftArrowDownRight size={20} />
           </Button>
         </GlassGroup>
         </GlassScope>

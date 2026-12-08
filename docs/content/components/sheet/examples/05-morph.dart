@@ -36,7 +36,7 @@ class _MorphSheetState extends State<MorphSheet> {
                       appearance: .toolbar,
                       onClick: () => setState(() => _open = true),
                       children: const [
-                        LucideIcon(LucideIcons.plus, size: 18),
+                        F7Icon(F7Icons.plus, size: 18),
                         Text('New stop'),
                       ],
                     ),

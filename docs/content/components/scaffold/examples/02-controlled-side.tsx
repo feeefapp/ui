@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Package, ShoppingBag, Truck } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Shippingbox } from '@feeef.dev/ui/icons'
 import {
   Scaffold,
   ScaffoldSide,
@@ -11,9 +11,9 @@ import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
 import '../scaffold-demo.css'
 
 const PAGES = [
-  { label: 'Orders', icon: <ShoppingBag /> },
-  { label: 'Products', icon: <Package /> },
-  { label: 'Deliveries', icon: <Truck /> },
+  { label: 'Orders', icon: <F7Bag /> },
+  { label: 'Products', icon: <F7CubeBox /> },
+  { label: 'Deliveries', icon: <F7Shippingbox /> },
 ]
 
 export default function ControlledSide() {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavigationPage, NavigationStack, TabView } from '@feeef.dev/ui/containers'
+import { F7DotRadiowavesLeftRight, F7HouseFill, F7SquareGrid2x2Fill } from '@feeef.dev/ui/icons'
 import { Device } from '../../../../src/blocks/device'
 import { Glyph } from '../../../../src/blocks/glyphs'
 
@@ -61,7 +62,7 @@ function NowPlaying() {
 export default function Player() {
   const [tab, setTab] = useState('home')
   return (
-    // Glyphs drawn to iOS's tab symbols (src/blocks/glyphs.tsx).
+    // Filled Framework7 icons, like iOS's tab symbols; Library is drawn (src/blocks/glyphs.tsx).
     <Device label="A phone showing a music app with a mini player above its tab bar" height={874}>
       <div className="demo-fill">
         <TabView
@@ -69,11 +70,11 @@ export default function Player() {
           value={tab}
           onChange={setTab}
           accessory={<NowPlaying />}
-          search={{ id: 'search', label: 'Search', icon: <Glyph name="search" />, content: <Shelf title="Search" /> }}
+          search={{ id: 'search', label: 'Search', content: <Shelf title="Search" /> }}
           tabs={[
-            { id: 'home', label: 'Home', icon: <Glyph name="house" />, content: <Shelf title="Home" /> },
-            { id: 'new', label: 'New', icon: <Glyph name="grid" />, content: <Shelf title="New" /> },
-            { id: 'radio', label: 'Radio', icon: <Glyph name="radio" />, content: <Shelf title="Radio" /> },
+            { id: 'home', label: 'Home', icon: <F7HouseFill />, content: <Shelf title="Home" /> },
+            { id: 'new', label: 'New', icon: <F7SquareGrid2x2Fill />, content: <Shelf title="New" /> },
+            { id: 'radio', label: 'Radio', icon: <F7DotRadiowavesLeftRight />, content: <Shelf title="Radio" /> },
             { id: 'library', label: 'Library', icon: <Glyph name="library" />, content: <Shelf title="Library" /> },
           ]}
         />

@@ -18,22 +18,22 @@ class _CountsState extends State<Counts> {
     final pages = [
       (
         label: 'Orders',
-        icon: LucideIcons.shoppingBag,
+        icon: F7Icons.bag,
         trailing: const Text('12') as Widget?,
       ),
       (
         label: 'Deliveries',
-        icon: LucideIcons.truck,
+        icon: F7Icons.shippingbox,
         trailing: const Text('3') as Widget?,
       ),
-      (label: 'Products', icon: LucideIcons.package, trailing: null),
+      (label: 'Products', icon: F7Icons.cubeBox, trailing: null),
       (
         label: 'Inbox',
-        icon: LucideIcons.inbox,
+        icon: F7Icons.tray,
         // `.lab-dir-flip`: the chevron points to the reading end.
         trailing: Transform.flip(
           flipX: Directionality.of(context) == TextDirection.rtl,
-          child: const LucideIcon(LucideIcons.chevronRight),
+          child: const F7Icon(F7Icons.chevronRight),
         ) as Widget?,
       ),
     ];
@@ -57,7 +57,7 @@ class _CountsState extends State<Counts> {
               NavigationItem(
                 compact: false,
                 label: item.label,
-                icon: LucideIcon(item.icon),
+                icon: F7Icon(item.icon),
                 trailing: item.trailing,
                 active: _page == item.label,
                 onSelect: () => setState(() => _page = item.label),

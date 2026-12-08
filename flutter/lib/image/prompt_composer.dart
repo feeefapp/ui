@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../composer/composer.dart';
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../brand/geometry.dart' show SuperellipseBorder;
 import '../menu/anchored_panel.dart';
 import '../menu/menu_surface.dart';
@@ -46,7 +46,7 @@ class ComposerMenuAction {
     required this.onSelect,
   });
   final String label;
-  final LucideIconData icon;
+  final F7IconData icon;
   final VoidCallback onSelect;
 }
 
@@ -516,10 +516,10 @@ class _ImagePromptComposerState extends State<ImagePromptComposer> {
                     : t('lab.imgcomposer.suggestIdeas')),
             loading: widget.enhancing != null,
             onClick: () => widget.onEnhance?.call(wandMode),
-            icon: LucideIcon(
+            icon: F7Icon(
               wandMode == EnhanceMode.enhance
-                  ? LucideIcons.wandSparkles
-                  : LucideIcons.lightbulb,
+                  ? F7Icons.wandStars
+                  : F7Icons.lightbulb,
             ),
           );
 
@@ -536,7 +536,7 @@ class _ImagePromptComposerState extends State<ImagePromptComposer> {
       disabled: widget.settingsDisabled,
       onClick: onClick,
       children: [
-        const LucideIcon(LucideIcons.slidersHorizontal),
+        const F7Icon(F7Icons.sliderHorizontal3),
         Text(
           widget.settingsLabel,
           maxLines: 1,
@@ -580,7 +580,7 @@ class _ImagePromptComposerState extends State<ImagePromptComposer> {
         appearance: ButtonAppearance.toolbar,
         ariaLabel: t('lab.imgcomposer.add'),
         onClick: toggle,
-        icon: const LucideIcon(LucideIcons.plus),
+        icon: const F7Icon(F7Icons.plus),
       ),
       onUpload: _upload,
       onPaste: _paste,
@@ -600,7 +600,7 @@ class _ImagePromptComposerState extends State<ImagePromptComposer> {
                 ComposerAttachment(
                   key: const ValueKey('template'),
                   id: 'template',
-                  icon: const LucideIcon(LucideIcons.sparkle),
+                  icon: const F7Icon(F7Icons.sparkles),
                   title: widget.templateName,
                   label: widget.templateName!,
                   onRemove: widget.onClearTemplate,
@@ -868,7 +868,7 @@ class _MenuItem extends StatefulWidget {
   final FocusNode focusNode;
   final VoidCallback onSelect;
   final Widget child;
-  final LucideIconData? icon;
+  final F7IconData? icon;
   final bool disabled, submenu, open, autoHeight;
   final VoidCallback? onHover;
 
@@ -882,9 +882,7 @@ class _MenuItem extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<FocusNode>('focusNode', focusNode))
       ..add(ObjectFlagProperty<VoidCallback>.has('onSelect', onSelect))
-      ..add(
-        DiagnosticsProperty<LucideIconData>('icon', icon, defaultValue: null),
-      )
+      ..add(DiagnosticsProperty<F7IconData>('icon', icon, defaultValue: null))
       ..add(
         FlagProperty(
           'disabled',
@@ -989,7 +987,7 @@ class _MenuItemState extends State<_MenuItem> {
                       spacing: 9,
                       children: [
                         if (widget.icon != null)
-                          LucideIcon(widget.icon!, size: 15, color: c.ink),
+                          F7Icon(widget.icon!, size: 15, color: c.ink),
                         Expanded(child: widget.child),
                       ],
                     ),
@@ -1267,14 +1265,14 @@ class _AddMenuState extends State<_AddMenu> {
                 ),
                 _MenuItem(
                   focusNode: _upload,
-                  icon: LucideIcons.upload,
+                  icon: F7Icons.arrowUpToLine,
                   disabled: blocked || !picking,
                   onSelect: () => _select(widget.onUpload),
                   child: Text(t('lab.imgcomposer.uploadImages')),
                 ),
                 _MenuItem(
                   focusNode: _paste,
-                  icon: LucideIcons.clipboardPaste,
+                  icon: F7Icons.docOnClipboard,
                   disabled: blocked || composer.readClipboard == null,
                   onSelect: () => _select(widget.onPaste),
                   child: Text(t('lab.imgcomposer.pasteClipboard')),
@@ -1285,7 +1283,7 @@ class _AddMenuState extends State<_AddMenu> {
                     context,
                     sub: _Sub.recent,
                     node: _recent,
-                    icon: LucideIcons.history,
+                    icon: F7Icons.clock,
                     label: t('lab.imgcomposer.fromYourImages'),
                     disabled: blocked,
                     width: null,
@@ -1299,7 +1297,7 @@ class _AddMenuState extends State<_AddMenu> {
                 if (composer.onBrowseTemplates != null)
                   _MenuItem(
                     focusNode: _ideas,
-                    icon: LucideIcons.layoutTemplate,
+                    icon: F7Icons.rectangleGrid1x2,
                     onSelect: () => _select(composer.onBrowseTemplates!),
                     child: Text('$ideasLabel…'),
                   )
@@ -1308,7 +1306,7 @@ class _AddMenuState extends State<_AddMenu> {
                     context,
                     sub: _Sub.ideas,
                     node: _ideas,
-                    icon: LucideIcons.sparkle,
+                    icon: F7Icons.sparkles,
                     label: ideasLabel,
                     disabled: false,
                     width: 300,
@@ -1360,7 +1358,7 @@ class _AddMenuState extends State<_AddMenu> {
                 separator(),
                 _MenuItem(
                   focusNode: _edit,
-                  icon: LucideIcons.brush,
+                  icon: F7Icons.paintbrush,
                   disabled: !picking,
                   onSelect: () => _select(widget.onEditPhoto),
                   child: Text(t('lab.imgcomposer.editPhoto')),
@@ -1386,7 +1384,7 @@ class _AddMenuState extends State<_AddMenu> {
     BuildContext context, {
     required _Sub sub,
     required FocusNode node,
-    required LucideIconData icon,
+    required F7IconData icon,
     required String label,
     required bool disabled,
     required double? width,
@@ -1416,10 +1414,7 @@ class _AddMenuState extends State<_AddMenu> {
         child: Row(
           children: [
             Expanded(child: Text(label)),
-            LucideIcon(
-              rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-              size: 15,
-            ),
+            F7Icon(rtl ? F7Icons.chevronLeft : F7Icons.chevronRight, size: 15),
           ],
         ),
       ),

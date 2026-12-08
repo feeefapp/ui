@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Languages, Paintbrush, Accessibility, Boxes, Search } from 'lucide-react'
+import { F7ArrowRight, F7CubeBox, F7Globe, F7Paintbrush, F7PersonCropCircle, F7Search } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
@@ -19,22 +19,22 @@ feeef_ui:
 
 const FEATURES = [
   {
-    icon: Paintbrush,
+    icon: F7Paintbrush,
     title: 'Themed by configuration',
     text: 'Palette, density and corner radius are one ThemeConfig. Components read tokens, never literals.',
   },
   {
-    icon: Languages,
+    icon: F7Globe,
     title: 'Arabic, French and English',
     text: 'Built-in strings in three languages and logical CSS throughout, so right-to-left just works.',
   },
   {
-    icon: Accessibility,
+    icon: F7PersonCropCircle,
     title: 'Accessible by default',
     text: 'Native elements own their semantics: real inputs, labelled hit areas, focus that returns where it came from.',
   },
   {
-    icon: Boxes,
+    icon: F7CubeBox,
     title: 'React and Flutter',
     text: 'Every component has a Flutter twin with the same name and props. Each example shows both, and the two are compared pixel by pixel.',
   },
@@ -57,7 +57,7 @@ export function HomePage() {
           </p>
           <div className="docs-hero-actions">
             <Button variant="filled" onClick={() => navigate('/get-started/introduction')}>
-              Get started <ArrowRight size={18} className="docs-dir-flip" />
+              Get started <F7ArrowRight size={18} className="docs-dir-flip" />
             </Button>
             <Button variant="elevated" onClick={() => navigate('/components')}>
               Browse components
@@ -91,7 +91,7 @@ function HeroDemo() {
   const [notify, setNotify] = useState(true)
   return (
     <div className="docs-hero-demo" aria-label="Live components">
-      <TextField hint="Search orders" leadingIcon={<Search size={18} />} />
+      <TextField hint="Search orders" leadingIcon={<F7Search size={18} />} />
       <SegmentedControl
         label="Billing"
         className="demo-segmented-box"

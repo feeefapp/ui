@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { F7Trash } from '@feeef.dev/ui/icons'
 import { SpeechBlock } from '@feeef.dev/ui/speech/block'
 import { moveSpeechBlock } from '@feeef.dev/ui/speech/block-order'
 import { PixelArtwork } from '@feeef.dev/ui/pixel-art'
@@ -39,7 +39,7 @@ export default function Script() {
                 disabled={blocks.length === 1}
                 onClick={() => setBlocks((old) => old.filter((b) => b.id !== block.id))}
               >
-                <Trash2 size={18} />
+                <F7Trash size={18} />
               </IconButton>
             </>
           }

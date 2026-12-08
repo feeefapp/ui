@@ -73,7 +73,7 @@ class _PromptComposerDemoState extends State<PromptComposerDemo> {
           appearance: .toolbar,
           ariaLabel: 'Attach a file',
           onClick: () {},
-          icon: const LucideIcon(LucideIcons.plus),
+          icon: const F7Icon(F7Icons.plus),
         ),
         tools: [
           ModelLadder(

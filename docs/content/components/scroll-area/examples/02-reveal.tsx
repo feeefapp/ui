@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { F7ArrowDown, F7ArrowUp } from '@feeef.dev/ui/icons'
 import { ScrollArea, revealScrollChild } from '@feeef.dev/ui/scroll'
 import { Dock } from '@feeef.dev/ui/dock'
 import { Button } from '@feeef.dev/ui/primitives/button'
@@ -30,7 +30,7 @@ export default function Reveal() {
         bottom={
           <Dock label="Order navigation" content={<strong>Order {ORDERS[selected].id}</strong>}>
             <Button variant="tonal" disabled={selected === 0} onClick={() => select(selected - 1)}>
-              <ArrowUp />
+              <F7ArrowUp />
               Previous
             </Button>
             <Button
@@ -38,7 +38,7 @@ export default function Reveal() {
               disabled={selected === ORDERS.length - 1}
               onClick={() => select(selected + 1)}
             >
-              <ArrowDown />
+              <F7ArrowDown />
               Next
             </Button>
           </Dock>

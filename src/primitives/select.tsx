@@ -5,7 +5,7 @@ import { useFloatingBoundary } from '../menu/boundary'
 import { menuCloseDuration } from '../menu/morph-model'
 import * as React from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
-import { Check, ChevronDown } from 'lucide-react'
+import { F7Checkmark, F7ChevronDown } from '../icons'
 import { cn } from '../utils'
 import { FieldShell, type FieldDecorationProps } from './field-shell'
 import { RawInput, type InputValidator } from './raw-input'
@@ -238,7 +238,7 @@ export function Select({
                 </SelectPrimitive.Value>
               </span>
               <SelectPrimitive.Icon>
-                <ChevronDown size={18} aria-hidden="true" />
+                <F7ChevronDown size={18} aria-hidden="true" />
               </SelectPrimitive.Icon>
             </SelectPrimitive.Trigger>
           )}
@@ -268,7 +268,7 @@ export function Select({
             {!value && !floatingHint && placeholder ? placeholder : undefined}
           </SelectPrimitive.Value>
           <SelectPrimitive.Icon>
-            <ChevronDown size={18} aria-hidden="true" />
+            <F7ChevronDown size={18} aria-hidden="true" />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
       )}
@@ -328,7 +328,7 @@ export function Option({
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator>
-        <Check size={18} aria-hidden="true" />
+        <F7Checkmark size={18} aria-hidden="true" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )

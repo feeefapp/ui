@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import { Check, Palette as PaletteIcon, Pipette } from 'lucide-react'
+import { F7Checkmark, F7Eyedropper, F7Paintbrush } from '@feeef.dev/ui/icons'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { NumberField } from '@feeef.dev/ui/primitives/number-field'
 import { PopoverSurface } from '@feeef.dev/ui/primitives/popover-surface'
@@ -131,7 +131,7 @@ function ColorPicker() {
           onClick={() => update({ theme: { primary: color.value ?? undefined } })}
         >
           <span className="docs-swatch-dot" data-default={color.value === null || undefined} style={{ background: color.value ?? undefined }}>
-            {current === color.value && <Check size={14} />}
+            {current === color.value && <F7Checkmark size={14} />}
           </span>
         </IconButton>
       ))}
@@ -145,7 +145,7 @@ function ColorPicker() {
         onClick={() => picker.current?.click()}
       >
         <span className="docs-swatch-dot" data-custom style={custom ? { background: current! } : undefined}>
-          {custom ? <Check size={14} /> : <Pipette size={14} />}
+          {custom ? <F7Checkmark size={14} /> : <F7Eyedropper size={14} />}
         </span>
       </IconButton>
       <input
@@ -180,7 +180,7 @@ export function Customize() {
           aria-label="Customize theme"
           title="Customize theme"
         >
-          <PaletteIcon size={20} />
+          <F7Paintbrush size={20} />
         </IconButton>
       </Popover.Trigger>
       <Popover.Portal container={layer ?? undefined}>

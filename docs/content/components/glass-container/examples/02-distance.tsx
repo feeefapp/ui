@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Pause, Play, SkipBack, SkipForward } from 'lucide-react'
+import { F7BackwardEndFill, F7ForwardEndFill, F7PauseFill, F7PlayFill } from '@feeef.dev/ui/icons'
 import { GlassContainer } from '@feeef.dev/ui/glass'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -16,7 +16,7 @@ export default function Distance() {
       <GlassContainer tint={0} backdropSource={backdropId} className="glass-row" spacing={20} style={{ gap }}>
         <ToolbarGroup label="Previous">
           <IconButton variant="text" appearance="toolbar" aria-label="Previous take">
-            <SkipBack />
+            <F7BackwardEndFill />
           </IconButton>
         </ToolbarGroup>
         <ToolbarGroup label="Playback">
@@ -26,12 +26,12 @@ export default function Distance() {
             aria-label={playing ? 'Pause' : 'Play'}
             onClick={() => setPlaying(!playing)}
           >
-            {playing ? <Pause /> : <Play />}
+            {playing ? <F7PauseFill /> : <F7PlayFill />}
           </IconButton>
         </ToolbarGroup>
         <ToolbarGroup label="Next">
           <IconButton variant="text" appearance="toolbar" aria-label="Next take">
-            <SkipForward />
+            <F7ForwardEndFill />
           </IconButton>
         </ToolbarGroup>
       </GlassContainer>

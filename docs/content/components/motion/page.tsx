@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { F7Checkmark, F7DocOnDoc } from '@feeef.dev/ui/icons'
 import { StableText, Swap } from '@feeef.dev/ui/motion'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { definePage, examplesFrom } from '../../../src/model'
@@ -35,7 +35,7 @@ function CopyLinkButton() {
       }}
     >
       <Swap swapKey={copied ? 'done' : 'copy'}>
-        {copied ? <Check size={18} /> : <Copy size={18} />}
+        {copied ? <F7Checkmark size={18} /> : <F7DocOnDoc size={18} />}
       </Swap>
       <StableText value={copied ? 'Copied' : 'Copy link'} options={['Copy link', 'Copied']} />
     </Button>
@@ -170,7 +170,7 @@ export default definePage({
   Preview: () => (
     <Button variant="tonal">
       <Swap swapKey="done">
-        <Check size={18} />
+        <F7Checkmark size={18} />
       </Swap>
       <StableText value="Copied" options={['Copy link', 'Copied']} />
     </Button>

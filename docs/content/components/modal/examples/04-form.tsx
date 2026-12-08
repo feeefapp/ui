@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { F7MapPin } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { Modal, PresentationDock } from '@feeef.dev/ui/presentation'
@@ -20,7 +20,7 @@ export default function FormDialog() {
           setOpen(true)
         }}
       >
-        <MapPin size={18} /> {address.commune}, {address.wilaya}
+        <F7MapPin size={18} /> {address.commune}, {address.wilaya}
       </Button>
       <Modal
         open={open}

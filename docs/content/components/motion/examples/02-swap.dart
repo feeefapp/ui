@@ -25,7 +25,7 @@ class _SwapExampleState extends State<SwapExample> {
         onClick: () => setState(() => _playing = !_playing),
         icon: Swap(
           swapKey: _playing ? 'pause' : 'play',
-          child: LucideIcon(_playing ? LucideIcons.pause : LucideIcons.play),
+          child: F7Icon(_playing ? F7Icons.pauseFill : F7Icons.playFill),
         ),
       ),
       Text(_playing ? 'Playing take 3' : 'Take 3 · 0:42'),

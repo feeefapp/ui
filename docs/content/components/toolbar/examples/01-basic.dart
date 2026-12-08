@@ -19,7 +19,7 @@ class Basic extends StatelessWidget {
             // `lab-dir-flip`: points toward the inline start in both directions.
             icon: Transform.flip(
               flipX: Directionality.of(context) == TextDirection.rtl,
-              child: const LucideIcon(LucideIcons.arrowLeft),
+              child: const F7Icon(F7Icons.arrowLeft),
             ),
           ),
           const Flexible(
@@ -44,20 +44,20 @@ class Basic extends StatelessWidget {
             appearance: .toolbar,
             ariaLabel: 'Export CSV',
             onClick: () {},
-            icon: const LucideIcon(LucideIcons.download),
+            icon: const F7Icon(F7Icons.arrowDownToLine),
           ),
           IconButton(
             variant: .text,
             appearance: .toolbar,
             ariaLabel: 'More actions',
             onClick: () {},
-            icon: const LucideIcon(LucideIcons.moreHorizontal),
+            icon: const F7Icon(F7Icons.ellipsis),
           ),
           Button(
             variant: .filled,
             appearance: .toolbar,
             onClick: () {},
-            children: const [LucideIcon(LucideIcons.plus), Text('Add product')],
+            children: const [F7Icon(F7Icons.plus), Text('Add product')],
           ),
         ],
       ),

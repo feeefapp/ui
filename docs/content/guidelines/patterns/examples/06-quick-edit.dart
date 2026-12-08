@@ -40,7 +40,7 @@ class QuickEdit extends StatelessWidget {
                   const Text('Edit order'),
                   Transform.flip(
                     flipX: rtl,
-                    child: const LucideIcon(LucideIcons.arrowRight),
+                    child: const F7Icon(F7Icons.arrowRight),
                   ),
                 ],
               ),
@@ -98,7 +98,7 @@ class _PhoneRowState extends State<_PhoneRow> {
             variant: .text,
             ariaLabel: 'Edit phone',
             onClick: () => setState(() => _draft = _phone),
-            icon: const LucideIcon(LucideIcons.pencil),
+            icon: const F7Icon(F7Icons.pencil),
           ),
         ],
       );

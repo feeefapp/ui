@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
 import '../theme/css_text.dart';
@@ -590,8 +590,8 @@ class _ChoiceState extends State<_Choice> {
             ),
           )
         : (widget.indeterminate
-              ? const LucideMinus(size: 14, strokeWidth: 2.5)
-              : const LucideCheck(size: 14, strokeWidth: 2.5));
+              ? const F7Minus(size: 14)
+              : const F7Checkmark(size: 14));
 
     final mark = AnimatedScale(
       scale: _down && enabled && !reduced ? 0.9 : 1,

@@ -177,9 +177,10 @@ html[data-lab-theme] .lab-tab-search.lab-glass-group {
   transition: background-color var(--lab-duration-fast) var(--lab-ease), color var(--lab-duration-fast) var(--lab-ease);
 }
 .lab-tab-search-button > svg {
-  /* Lucide's magnifier at 26px inks 22pt, the native magnifyingglass's 22.7 (light tunnel). */
-  width: 26px;
-  height: 26px;
+  /* F7Search at 28px inks 22pt, the native magnifyingglass's 22.7 (light tunnel); a Lucide
+  magnifier gets a 2.25 stroke. */
+  width: 28px;
+  height: 28px;
   stroke-width: 2.25;
 }
 .lab-tab-search-button[data-selected] {
@@ -252,8 +253,8 @@ html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option
   align-items: center;
 }
 .lab-tab-track[data-layout='stacked'] .lab-segmented-icon > svg {
-  /* A Lucide glyph at 28px inks 23–26pt with a 2.3 stroke, the size and weight of iOS 26's tab
-  symbols (house.fill 27 × 24, square.grid.2x2.fill 21, the light tunnel). */
+  /* Framework7 glyphs at 28px ink within ⅔pt of iOS 26's tab symbols (F7HouseFill 27.4 × 24.6
+  vs house.fill 27 × 24, F7SquareGrid2x2Fill 21.6 vs 21, the light tunnel); Lucide inks 23–26. */
   width: 28px;
   height: 28px;
 }

@@ -61,7 +61,7 @@ class _FilterSheetState extends State<FilterSheet> {
                           appearance: .toolbar,
                           onClick: () => setState(() => _open = true),
                           children: const [
-                            LucideIcon(LucideIcons.slidersHorizontal, size: 18),
+                            F7Icon(F7Icons.sliderHorizontal3, size: 18),
                             Text('Filters'),
                           ],
                         ),
@@ -126,8 +126,8 @@ class _FilterSheetState extends State<FilterSheet> {
                         ListRow(
                           title: Text(s),
                           trailing: s == _status
-                              ? const LucideIcon(
-                                  LucideIcons.check,
+                              ? const F7Icon(
+                                  F7Icons.checkmark,
                                   size: 18,
                                   semanticLabel: 'Selected',
                                 )
@@ -146,8 +146,8 @@ class _FilterSheetState extends State<FilterSheet> {
                         ListRow(
                           title: Text(w),
                           trailing: picked.contains(w)
-                              ? const LucideIcon(
-                                  LucideIcons.check,
+                              ? const F7Icon(
+                                  F7Icons.checkmark,
                                   size: 18,
                                   semanticLabel: 'Selected',
                                 )

@@ -23,7 +23,7 @@ class _IconsAndAffixesState extends State<IconsAndAffixes> {
           ariaLabel: 'Search products',
           placeholder: 'Search products',
           textInputAction: TextInputAction.search,
-          leadingIcon: const LucideIcon(LucideIcons.search),
+          leadingIcon: const F7Icon(F7Icons.search),
           value: query,
           onValueChange: (value) => setState(() => query = value),
           trailing: query.isEmpty
@@ -33,13 +33,13 @@ class _IconsAndAffixesState extends State<IconsAndAffixes> {
                   controlSize: .small,
                   ariaLabel: 'Clear search',
                   onClick: () => setState(() => query = ''),
-                  icon: const LucideIcon(LucideIcons.x),
+                  icon: const F7Icon(F7Icons.xmark),
                 ),
         ),
         const TextField(
           hint: 'Phone number',
           keyboardType: TextInputType.phone,
-          leadingIcon: LucideIcon(LucideIcons.phone),
+          leadingIcon: F7Icon(F7Icons.phone),
           leading: Text('+213'),
         ),
         const TextField(

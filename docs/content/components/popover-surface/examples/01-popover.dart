@@ -22,7 +22,7 @@ class _PopoverExampleState extends State<PopoverExample> {
       variant: .tonal,
       onClick: toggle,
       children: const [
-        LucideIcon(LucideIcons.stickyNote),
+        F7Icon(F7Icons.docPlaintext),
         Text('Delivery note'),
       ],
     ),

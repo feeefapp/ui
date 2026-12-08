@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Archive, Check, Package, Trash2 } from 'lucide-react'
+import { F7Archivebox, F7Checkmark, F7CubeBox, F7Trash } from '@feeef.dev/ui/icons'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { Button } from '@feeef.dev/ui/primitives/button'
 
@@ -24,7 +24,7 @@ export default function SwipeInbox() {
         {orders.map((o) => (
           <ListRow
             key={o.id}
-            leading={<Package />}
+            leading={<F7CubeBox />}
             title={`#${o.id} · ${o.customer}`}
             subtitle={o.city}
             trailing={confirmed.includes(o.id) ? 'Confirmed' : undefined}
@@ -33,7 +33,7 @@ export default function SwipeInbox() {
               {
                 label: 'Confirm',
                 tone: 'primary',
-                icon: <Check />,
+                icon: <F7Checkmark />,
                 onAction: () => {
                   setConfirmed((c) => [...c, o.id])
                   setLog(`#${o.id} confirmed.`)
@@ -41,8 +41,8 @@ export default function SwipeInbox() {
               },
             ]}
             trailingActions={[
-              { label: 'Delete', tone: 'destructive', icon: <Trash2 />, onAction: () => remove(o.id, 'deleted') },
-              { label: 'Archive', icon: <Archive />, onAction: () => remove(o.id, 'archived') },
+              { label: 'Delete', tone: 'destructive', icon: <F7Trash />, onAction: () => remove(o.id, 'deleted') },
+              { label: 'Archive', icon: <F7Archivebox />, onAction: () => remove(o.id, 'archived') },
             ]}
           />
         ))}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ChevronRight, Copy, MoreHorizontal, Printer, Trash2, Truck } from 'lucide-react'
+import { F7ChevronRight, F7DocOnDoc, F7Ellipsis, F7Printer, F7Shippingbox, F7Trash } from '@feeef.dev/ui/icons'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { MenuSurface } from '@feeef.dev/ui/menu'
 import '@feeef.dev/ui/actions/actions.css'
@@ -15,25 +15,25 @@ export default function DropdownMenuExample() {
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger asChild>
           <IconButton variant="text" aria-label="Order actions">
-            <MoreHorizontal size={20} />
+            <F7Ellipsis size={20} />
           </IconButton>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <MenuSurface asChild>
             <DropdownMenu.Content className="lab-actions-menu" aria-label="Order actions">
               <DropdownMenu.Item className={item} onSelect={() => setStatus('Tracking number copied.')}>
-                <Copy size={18} aria-hidden="true" />
+                <F7DocOnDoc size={18} aria-hidden="true" />
                 Copy tracking number
               </DropdownMenu.Item>
               <DropdownMenu.Item className={item} onSelect={() => setStatus('Label sent to printer.')}>
-                <Printer size={18} aria-hidden="true" />
+                <F7Printer size={18} aria-hidden="true" />
                 Print shipping label
               </DropdownMenu.Item>
               <DropdownMenu.Sub>
                 <DropdownMenu.SubTrigger className={item}>
-                  <Truck size={18} aria-hidden="true" />
+                  <F7Shippingbox size={18} aria-hidden="true" />
                   <span style={{ flex: 1 }}>Send with</span>
-                  <ChevronRight size={16} aria-hidden="true" className="lab-dir-flip" />
+                  <F7ChevronRight size={16} aria-hidden="true" className="lab-dir-flip" />
                 </DropdownMenu.SubTrigger>
                 <DropdownMenu.Portal>
                   <MenuSurface asChild cover={false}>
@@ -56,7 +56,7 @@ export default function DropdownMenuExample() {
                 data-destructive
                 onSelect={() => setStatus('Order #10482 · Cancelled')}
               >
-                <Trash2 size={18} aria-hidden="true" />
+                <F7Trash size={18} aria-hidden="true" />
                 Cancel order
               </DropdownMenu.Item>
             </DropdownMenu.Content>

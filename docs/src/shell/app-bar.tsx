@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { Search } from 'lucide-react'
+import { F7Search } from '@feeef.dev/ui/icons'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
@@ -52,7 +52,7 @@ function SearchButton({ onSearch }: { onSearch: () => void }) {
     <Tooltip.Root>
       <Tooltip.Trigger asChild>
         <IconButton variant="text" appearance="toolbar" aria-label="Search the docs" onClick={onSearch}>
-          <Search size={20} />
+          <F7Search size={20} />
         </IconButton>
       </Tooltip.Trigger>
       <Tooltip.Portal>

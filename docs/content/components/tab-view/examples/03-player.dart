@@ -68,27 +68,27 @@ class _PlayerState extends State<Player> {
       search: const SearchTab(
         id: 'search',
         label: 'Search',
-        icon: Glyph(GlyphName.search),
         content: _Shelf(title: 'Search'),
       ),
-      // Glyphs drawn to iOS's tab symbols (src/blocks/glyphs.dart).
+      // Filled Framework7 icons, like iOS's tab symbols; Library is drawn
+      // (src/blocks/glyphs.dart).
       tabs: const [
         Tab(
           id: 'home',
           label: 'Home',
-          icon: Glyph(GlyphName.house),
+          icon: F7HouseFill(),
           content: _Shelf(title: 'Home'),
         ),
         Tab(
           id: 'new',
           label: 'New',
-          icon: Glyph(GlyphName.grid),
+          icon: F7SquareGrid2x2Fill(),
           content: _Shelf(title: 'New'),
         ),
         Tab(
           id: 'radio',
           label: 'Radio',
-          icon: Glyph(GlyphName.radio),
+          icon: F7DotRadiowavesLeftRight(),
           content: _Shelf(title: 'Radio'),
         ),
         Tab(

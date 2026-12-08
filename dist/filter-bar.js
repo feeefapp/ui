@@ -2,7 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useRef, useState, useId } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { ArrowLeft, ListFilter, Sparkles, Pin, PinOff, SlidersHorizontal, CalendarDays, ToggleLeft, } from 'lucide-react';
+import { F7ArrowLeft, F7CalendarToday, F7CircleLefthalfFill, F7LineHorizontal3Decrease, F7Pin, F7PinSlash, F7SliderHorizontal3, F7Sparkles } from './icons/index.js';
 import { ToolbarSearch } from './toolbar-search.js';
 import { ToolbarGroup } from './toolbar.js';
 import { IconButton, Button } from './primitives/button.js';
@@ -131,7 +131,7 @@ export function FilterBar({ label, options, value, onChange, values: controlledV
         setPins(pins.filter((id) => id !== option.id));
         setEditing(null);
     };
-    const unpinButton = (option, appearance) => option && pins.includes(option.id) ? (_jsxs(Button, { variant: "text", appearance: appearance, controlSize: "regular", "aria-label": t('lab.filter.unpinNamed', { name: option.label }), "data-filter-unpin": "", onClick: () => unpin(option), children: [_jsx(PinOff, {}), t('lab.filter.unpin')] })) : null;
+    const unpinButton = (option, appearance) => option && pins.includes(option.id) ? (_jsxs(Button, { variant: "text", appearance: appearance, controlSize: "regular", "aria-label": t('lab.filter.unpinNamed', { name: option.label }), "data-filter-unpin": "", onClick: () => unpin(option), children: [_jsx(F7PinSlash, {}), t('lab.filter.unpin')] })) : null;
     // One short text per chip: the value when set ("Last 7 days"), the filter's name when not
     // ("Status"). On/off filters always show their name; set chips are tinted. The full
     // "name: value" stays in the accessible name and the tooltip.
@@ -142,12 +142,12 @@ export function FilterBar({ label, options, value, onChange, values: controlledV
         const full = set ? `${option.label}: ${summary(option, current, i18n.locale, t)}` : option.label;
         return (_jsx(Button, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": t('lab.filter.edit', { name: option.label }), "aria-description": set ? full : undefined, title: full, "data-filter-edit": option.id, "data-filter-set": set || undefined, onClick: (event) => edit(option, event.currentTarget), children: _jsx("span", { className: "lab-filter-chip-value", dir: "auto", children: text }) }));
     };
-    return (_jsxs(GlassScope, { ref: host, className: "lab-filter-bar", role: "group", "aria-label": label, children: [onBack && (_jsx(ToolbarGroup, { label: t('lab.filter.navigation'), children: _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": t('lab.filter.back'), onClick: onBack, children: _jsx(ArrowLeft, { className: "lab-dir-flip" }) }) })), _jsxs(ToolbarGroup, { label: t('lab.filter.controls'), children: [_jsxs(Popover.Root, { open: catalog, onOpenChange: (open) => {
+    return (_jsxs(GlassScope, { ref: host, className: "lab-filter-bar", role: "group", "aria-label": label, children: [onBack && (_jsx(ToolbarGroup, { label: t('lab.filter.navigation'), children: _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": t('lab.filter.back'), onClick: onBack, children: _jsx(F7ArrowLeft, { className: "lab-dir-flip" }) }) })), _jsxs(ToolbarGroup, { label: t('lab.filter.controls'), children: [_jsxs(Popover.Root, { open: catalog, onOpenChange: (open) => {
                             prepare(open);
                             setCatalog(open);
                             if (open)
                                 setQuery('');
-                        }, children: [_jsx(Popover.Trigger, { asChild: true, children: _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": active ? t('lab.filter.chooseActive', { count: active }) : t('lab.filter.choose'), children: _jsx(ListFilter, {}) }) }), _jsx(Popover.Portal, { container: container, children: _jsx(PopoverSurface, { asChild: true, children: _jsx(Popover.Content, { dir: dir, className: "lab-filter-panel lab-filter-catalog", "aria-label": t('lab.filter.available'), sideOffset: 8, collisionPadding: 12, collisionBoundary: container, align: "start", onOpenAutoFocus: (event) => {
+                        }, children: [_jsx(Popover.Trigger, { asChild: true, children: _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": active ? t('lab.filter.chooseActive', { count: active }) : t('lab.filter.choose'), children: _jsx(F7LineHorizontal3Decrease, {}) }) }), _jsx(Popover.Portal, { container: container, children: _jsx(PopoverSurface, { asChild: true, children: _jsx(Popover.Content, { dir: dir, className: "lab-filter-panel lab-filter-catalog", "aria-label": t('lab.filter.available'), sideOffset: 8, collisionPadding: 12, collisionBoundary: container, align: "start", onOpenAutoFocus: (event) => {
                                             event.preventDefault();
                                             search.current?.focus();
                                         }, onCloseAutoFocus: (event) => {
@@ -165,20 +165,20 @@ export function FilterBar({ label, options, value, onChange, values: controlledV
                                                                     else
                                                                         edit(option);
                                                                 }, children: [option.icon ??
-                                                                        (option.type === 'enum' ? (_jsx(SlidersHorizontal, {})) : option.type?.startsWith('date') ? (_jsx(CalendarDays, {})) : (_jsx(ToggleLeft, {}))), _jsxs("span", { children: [_jsx("strong", { children: option.label }), _jsx("small", { children: option.description ||
+                                                                        (option.type === 'enum' ? (_jsx(F7SliderHorizontal3, {})) : option.type?.startsWith('date') ? (_jsx(F7CalendarToday, {})) : (_jsx(F7CircleLefthalfFill, {}))), _jsxs("span", { children: [_jsx("strong", { children: option.label }), _jsx("small", { children: option.description ||
                                                                                     (!option.type || option.type === 'boolean'
                                                                                         ? t('lab.filter.kindBoolean')
                                                                                         : option.type === 'enum'
                                                                                             ? t('lab.filter.kindEnum')
                                                                                             : t('lab.filter.kindEditor')) })] }), _jsx("span", { className: "lab-filter-row-value", children: summary(option, read(option), i18n.locale, t) })] }), _jsx(IconButton, { variant: "text", controlSize: "regular", "aria-label": t(pins.includes(option.id) ? 'lab.filter.unpinNamed' : 'lab.filter.pinNamed', { name: option.label }), "aria-pressed": pins.includes(option.id), onClick: () => pins.includes(option.id)
                                                                     ? setPins(pins.filter((id) => id !== option.id))
-                                                                    : pin(option.id), children: pins.includes(option.id) ? _jsx(PinOff, {}) : _jsx(Pin, {}) })] }, option.id))), !options.some((option) => `${option.label} ${option.description || ''} ${option.keywords?.join(' ') || ''}`
+                                                                    : pin(option.id), children: pins.includes(option.id) ? _jsx(F7PinSlash, {}) : _jsx(F7Pin, {}) })] }, option.id))), !options.some((option) => `${option.label} ${option.description || ''} ${option.keywords?.join(' ') || ''}`
                                                         .toLowerCase()
                                                         .includes(query.toLowerCase())) && _jsx("p", { role: "status", children: t('lab.filter.noFilters') })] }) }) }) }) })] }), onNaturalFilter && (_jsxs(Popover.Root, { open: natural, onOpenChange: (open) => {
                             prepare(open);
                             setNatural(open);
                             setError('');
-                        }, children: [_jsx(Popover.Trigger, { asChild: true, children: _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": t('lab.filter.naturalOpen'), children: _jsx(Sparkles, {}) }) }), _jsx(Popover.Portal, { container: container, children: _jsx(PopoverSurface, { asChild: true, children: _jsx(Popover.Content, { dir: dir, className: "lab-filter-panel lab-filter-natural", "aria-label": t('lab.filter.naturalTitle'), sideOffset: 8, collisionPadding: 12, collisionBoundary: container, align: "start", onOpenAutoFocus: (event) => {
+                        }, children: [_jsx(Popover.Trigger, { asChild: true, children: _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": t('lab.filter.naturalOpen'), children: _jsx(F7Sparkles, {}) }) }), _jsx(Popover.Portal, { container: container, children: _jsx(PopoverSurface, { asChild: true, children: _jsx(Popover.Content, { dir: dir, className: "lab-filter-panel lab-filter-natural", "aria-label": t('lab.filter.naturalTitle'), sideOffset: 8, collisionPadding: 12, collisionBoundary: container, align: "start", onOpenAutoFocus: (event) => {
                                             // Start in the description field, not on the scroll region.
                                             event.preventDefault();
                                             naturalInput.current?.focus();
@@ -207,7 +207,7 @@ export function FilterBar({ label, options, value, onChange, values: controlledV
                                                     finally {
                                                         setBusy(false);
                                                     }
-                                                }, children: [_jsx("strong", { children: t('lab.filter.naturalPrompt') }), _jsx(TextField, { ref: naturalInput, hint: t('lab.filter.naturalHint'), leadingIcon: _jsx(Sparkles, {}), value: text, onChange: (event) => setText(event.target.value), error: error, 
+                                                }, children: [_jsx("strong", { children: t('lab.filter.naturalPrompt') }), _jsx(TextField, { ref: naturalInput, hint: t('lab.filter.naturalHint'), leadingIcon: _jsx(F7Sparkles, {}), value: text, onChange: (event) => setText(event.target.value), error: error, 
                                                         // Examples say more than the list of switches, so they replace it.
                                                         supportingText: naturalSuggestions?.length
                                                             ? undefined

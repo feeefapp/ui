@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
+import { F7ListBullet, F7SliderHorizontal3, F7SquareGrid2x2 } from '@feeef.dev/ui/icons'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { ToolbarSearch } from '@feeef.dev/ui/toolbar-search'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -27,7 +27,7 @@ export default function Search() {
               aria-label={grid ? 'Show as list' : 'Show as grid'}
               onClick={() => setGrid(!grid)}
             >
-              {grid ? <List /> : <LayoutGrid />}
+              {grid ? <F7ListBullet /> : <F7SquareGrid2x2 />}
             </IconButton>
           </ToolbarGroup>
         }
@@ -35,7 +35,7 @@ export default function Search() {
         {/* Children start the row; their glass (and trailing's) is absorbed while the field is open. */}
         <ToolbarGroup label="Filters">
           <IconButton variant="text" appearance="toolbar" aria-label="Filters">
-            <SlidersHorizontal />
+            <F7SliderHorizontal3 />
           </IconButton>
         </ToolbarGroup>
       </ToolbarSearch>

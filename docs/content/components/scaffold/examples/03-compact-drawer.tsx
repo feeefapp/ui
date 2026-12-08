@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Package, ShoppingBag, Truck, Users } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Person2, F7Shippingbox } from '@feeef.dev/ui/icons'
 import {
   Scaffold,
   ScaffoldAppBar,
@@ -11,10 +11,10 @@ import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import '../scaffold-demo.css'
 
 const PAGES = [
-  { label: 'Orders', icon: <ShoppingBag /> },
-  { label: 'Products', icon: <Package /> },
-  { label: 'Deliveries', icon: <Truck /> },
-  { label: 'Customers', icon: <Users /> },
+  { label: 'Orders', icon: <F7Bag /> },
+  { label: 'Products', icon: <F7CubeBox /> },
+  { label: 'Deliveries', icon: <F7Shippingbox /> },
+  { label: 'Customers', icon: <F7Person2 /> },
 ]
 
 export default function CompactDrawer() {

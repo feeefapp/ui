@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { Package, ShoppingBag, Truck, Users } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Person2, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
 import { SlideSwitch } from '@feeef.dev/ui/primitives/slider'
 import '../nav-demo.css'
 
 const PAGES = [
-  { label: 'Orders', icon: <ShoppingBag /> },
-  { label: 'Products', icon: <Package /> },
-  { label: 'Deliveries', icon: <Truck /> },
-  { label: 'Customers', icon: <Users /> },
+  { label: 'Orders', icon: <F7Bag /> },
+  { label: 'Products', icon: <F7CubeBox /> },
+  { label: 'Deliveries', icon: <F7Shippingbox /> },
+  { label: 'Customers', icon: <F7Person2 /> },
 ]
 
 export default function Rail() {

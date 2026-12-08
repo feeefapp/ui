@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, Printer, Trash2, Truck, UserRound } from 'lucide-react'
+import { F7Checkmark, F7PersonCropCircle, F7Printer, F7Shippingbox, F7Trash } from '@feeef.dev/ui/icons'
 import { ActionsBar, type Action } from '@feeef.dev/ui/actions'
 import { Dock } from '@feeef.dev/ui/dock'
 
@@ -7,11 +7,11 @@ export default function InADock() {
   const [status, setStatus] = useState('3 selected')
   const actions = useMemo<Action[]>(
     () => [
-      { id: 'delete', type: 'action', label: 'Delete', icon: <Trash2 />, destructive: true, priority: -1, onAction: () => setStatus('3 orders deleted') },
-      { id: 'print', type: 'action', label: 'Print labels', icon: <Printer />, onAction: () => setStatus('Labels sent to the printer') },
-      { id: 'assign', type: 'action', label: 'Assign agent', icon: <UserRound />, priority: 1, onAction: () => setStatus('Assigned to Amina') },
-      { id: 'ship', type: 'action', label: 'Ship', icon: <Truck />, priority: 2, onAction: () => setStatus('3 orders sent to Yalidine') },
-      { id: 'confirm', type: 'action', label: 'Confirm', icon: <Check />, variant: 'filled', priority: 10, onAction: () => setStatus('3 orders confirmed') },
+      { id: 'delete', type: 'action', label: 'Delete', icon: <F7Trash />, destructive: true, priority: -1, onAction: () => setStatus('3 orders deleted') },
+      { id: 'print', type: 'action', label: 'Print labels', icon: <F7Printer />, onAction: () => setStatus('Labels sent to the printer') },
+      { id: 'assign', type: 'action', label: 'Assign agent', icon: <F7PersonCropCircle />, priority: 1, onAction: () => setStatus('Assigned to Amina') },
+      { id: 'ship', type: 'action', label: 'Ship', icon: <F7Shippingbox />, priority: 2, onAction: () => setStatus('3 orders sent to Yalidine') },
+      { id: 'confirm', type: 'action', label: 'Confirm', icon: <F7Checkmark />, variant: 'filled', priority: 10, onAction: () => setStatus('3 orders confirmed') },
     ],
     []
   )

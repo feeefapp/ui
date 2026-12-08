@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, ChevronDown, Clock, MessageSquareOff, Truck } from 'lucide-react'
+import { F7BubbleLeft, F7Checkmark, F7ChevronDown, F7Clock, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { ActionsBar, type Action } from '@feeef.dev/ui/actions'
 import { Dock } from '@feeef.dev/ui/dock'
 
@@ -11,7 +11,7 @@ export default function SplitButton() {
         id: 'confirm',
         type: 'action',
         label: 'Confirm order',
-        icon: <Check />,
+        icon: <F7Checkmark />,
         variant: 'filled',
         priority: 100,
         onAction: () => setStatus('Order #10482 confirmed'),
@@ -20,14 +20,14 @@ export default function SplitButton() {
         id: 'confirm-options',
         type: 'group',
         label: 'More ways to confirm',
-        icon: <ChevronDown />,
+        icon: <F7ChevronDown />,
         display: 'icon',
         // Same priority as the main action: the two halves never split up when the bar runs out of room.
         priority: 100,
         actions: [
-          { id: 'confirm-ship', type: 'action', label: 'Confirm and ship', icon: <Truck />, onAction: () => setStatus('Confirmed and sent to the courier') },
-          { id: 'confirm-quiet', type: 'action', label: 'Confirm without SMS', icon: <MessageSquareOff />, onAction: () => setStatus('Confirmed, no SMS sent') },
-          { id: 'call-back', type: 'action', label: 'Call back later', icon: <Clock />, onAction: () => setStatus('Call back scheduled') },
+          { id: 'confirm-ship', type: 'action', label: 'Confirm and ship', icon: <F7Shippingbox />, onAction: () => setStatus('Confirmed and sent to the courier') },
+          { id: 'confirm-quiet', type: 'action', label: 'Confirm without SMS', icon: <F7BubbleLeft />, onAction: () => setStatus('Confirmed, no SMS sent') },
+          { id: 'call-back', type: 'action', label: 'Call back later', icon: <F7Clock />, onAction: () => setStatus('Call back scheduled') },
         ],
       },
     ],

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, UserRound } from 'lucide-react'
+import { F7Pencil, F7PersonCropCircle } from '@feeef.dev/ui/icons'
 import { Panel, PanelHost, usePanelStack, type PanelEntry } from '@feeef.dev/ui/containers'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
@@ -15,14 +15,14 @@ function AppDetails({ name = 'Feeef lite', id = 'app:feeef-lite' }: { name?: str
     <Panel label={name} title="OAuth app" trailing={
       <ToolbarGroup label="App tools">
         <IconButton variant="text" appearance="toolbar" aria-label="Edit app" onClick={() => setEditing(!editing)}>
-          <Pencil size={18} />
+          <F7Pencil size={18} />
         </IconButton>
       </ToolbarGroup>
     }>
       <h2>{name}</h2>
       <p>Confidential client · On</p>
       <ListSection header="Details">
-        <ListRow title="Owner" subtitle="mohamad" leading={<UserRound size={18} />} onClick={() => {
+        <ListRow title="Owner" subtitle="mohamad" leading={<F7PersonCropCircle size={18} />} onClick={() => {
           void stack.push({ id: 'owner:mohamad', minWidth: 220, preferredWidth: 300, panel: <OwnerDetails /> }, id)
         }} />
         <ListRow title="Created" trailing="16 Aug 2026" />

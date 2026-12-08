@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Notice } from '@feeef.dev/ui/primitives/notice'
-import { X } from 'lucide-react'
+import { F7Xmark } from '@feeef.dev/ui/icons'
 
 export function Heading({
   level = 2,
@@ -88,7 +88,7 @@ export function DoDont({
           ))}
         </ul>
       </Notice>
-      <Notice tone="danger" title={dontTitle} icon={<X size={16} />}>
+      <Notice tone="danger" title={dontTitle} icon={<F7Xmark size={16} />}>
         <ul>
           {dontItems.map((item, i) => (
             <li key={i}>{item}</li>

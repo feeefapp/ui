@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
-import { Search } from 'lucide-react';
+import { F7Search } from '../icons/index.js';
 import { GlassGroup } from '../scaffold.js';
 import { MotionValue, prefersReducedMotion } from '../physics/motion-value.js';
 import { SelectionTrack } from '../primitives/selection-track.js';
@@ -301,7 +301,7 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
                                             badge: tab.badge,
                                             id: `${id}-tab-${tab.id}`,
                                             controls: `${id}-panel-${tab.id}`,
-                                        })) }) }), search && (_jsx(GlassGroup, { glassId: "search", glassMotion: "follow", className: "lab-tab-search", "data-lab-tab-piece": "", children: _jsx("button", { type: "button", id: `${id}-tab-${search.id}`, className: "lab-tab-search-button", "aria-label": search.label, "aria-controls": `${id}-panel-${search.id}`, "aria-current": searching ? 'page' : undefined, "data-selected": searching || undefined, onClick: () => select(search.id, 'search'), children: search.icon ?? _jsx(Search, { "aria-hidden": "true" }) }) }))] })] }) })] }));
+                                        })) }) }), search && (_jsx(GlassGroup, { glassId: "search", glassMotion: "follow", className: "lab-tab-search", "data-lab-tab-piece": "", children: _jsx("button", { type: "button", id: `${id}-tab-${search.id}`, className: "lab-tab-search-button", "aria-label": search.label, "aria-controls": `${id}-panel-${search.id}`, "aria-current": searching ? 'page' : undefined, "data-selected": searching || undefined, onClick: () => select(search.id, 'search'), children: search.icon ?? _jsx(F7Search, { "aria-hidden": "true" }) }) }))] })] }) })] }));
 }
 /** Hands the chrome's glass registry to TabView, which re-measures it on every minimize frame. */
 function GlassHandle({ handle }) {

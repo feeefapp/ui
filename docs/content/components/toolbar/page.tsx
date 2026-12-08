@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Download, Plus, SlidersHorizontal } from 'lucide-react'
+import { F7ArrowDownToLine, F7ArrowLeft, F7Plus, F7SliderHorizontal3 } from '@feeef.dev/ui/icons'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { ToolbarSearch } from '@feeef.dev/ui/toolbar-search'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
@@ -21,10 +21,10 @@ function PlaygroundToolbar(v: { search: boolean; back: boolean; trailing: boolea
   const actions = v.trailing ? (
     <ToolbarGroup label="Actions">
       <IconButton variant="text" appearance="toolbar" aria-label="Export CSV">
-        <Download />
+        <F7ArrowDownToLine />
       </IconButton>
       <Button variant="filled" appearance="toolbar">
-        <Plus />
+        <F7Plus />
         Add
       </Button>
     </ToolbarGroup>
@@ -40,7 +40,7 @@ function PlaygroundToolbar(v: { search: boolean; back: boolean; trailing: boolea
         >
           <ToolbarGroup label="Filters">
             <IconButton variant="text" appearance="toolbar" aria-label="Filters">
-              <SlidersHorizontal />
+              <F7SliderHorizontal3 />
             </IconButton>
           </ToolbarGroup>
         </ToolbarSearch>
@@ -54,7 +54,7 @@ function PlaygroundToolbar(v: { search: boolean; back: boolean; trailing: boolea
           <ToolbarGroup label="Navigation">
             {v.back && (
               <IconButton variant="text" appearance="toolbar" aria-label="Back">
-                <ArrowLeft className="lab-dir-flip" />
+                <F7ArrowLeft className="lab-dir-flip" />
               </IconButton>
             )}
             <span className="toolbar-demo-title">{v.title}</span>
@@ -199,7 +199,7 @@ export default definePage({
   Preview: () => (
     <ToolbarGroup label="Preview">
       <IconButton variant="text" appearance="toolbar" aria-label="Back">
-        <ArrowLeft />
+        <F7ArrowLeft />
       </IconButton>
       <span className="toolbar-demo-title">Products</span>
       <Button variant="filled" appearance="toolbar">

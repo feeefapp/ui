@@ -22,7 +22,7 @@ class _AlertDemoState extends State<AlertDemo> {
           variant: .tonal,
           onClick: () => setState(() => _open = true),
           children: const [
-            LucideIcon(LucideIcons.bell),
+            F7Icon(F7Icons.bell),
             Text('Notify me about new orders'),
           ],
         ),

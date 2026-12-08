@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { F7Plus } from '@feeef.dev/ui/icons'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { ToolbarSearch } from '@feeef.dev/ui/toolbar-search'
@@ -46,7 +46,7 @@ export default function FloatingChrome() {
         bottom={
           <Dock label="Product actions">
             <Button variant="filled">
-              <Plus />
+              <F7Plus />
               Add product
             </Button>
           </Dock>

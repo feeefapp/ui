@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download } from 'lucide-react'
+import { F7ArrowDownToLine } from '@feeef.dev/ui/icons'
 import { FilterBar, type FilterOption, type FilterValue } from '@feeef.dev/ui/filter-bar'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
@@ -58,7 +58,7 @@ export default function CustomEditor() {
             trailing={
               <ToolbarGroup label="Order list actions">
                 <IconButton variant="text" appearance="toolbar" aria-label="Export CSV">
-                  <Download />
+                  <F7ArrowDownToLine />
                 </IconButton>
               </ToolbarGroup>
             }

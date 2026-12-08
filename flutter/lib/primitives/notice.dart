@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
 
@@ -39,10 +39,13 @@ class Notice extends StatelessWidget {
     final theme = ThemeProvider.of(context);
     final c = theme.colors;
     final (accent, glyph) = switch (tone) {
-      NoticeTone.info => (c.primary, const LucideInfo(size: 16)),
-      NoticeTone.success => (c.success, const LucideCheck(size: 16)),
-      NoticeTone.warning => (c.warning, const LucideTriangleAlert(size: 16)),
-      NoticeTone.danger => (c.danger, const LucideCircleAlert(size: 16)),
+      NoticeTone.info => (c.primary, const F7InfoCircle(size: 16)),
+      NoticeTone.success => (c.success, const F7Checkmark(size: 16)),
+      NoticeTone.warning => (
+        c.warning,
+        const F7ExclamationmarkTriangle(size: 16),
+      ),
+      NoticeTone.danger => (c.danger, const F7ExclamationmarkCircle(size: 16)),
     };
     final pad = theme.sizes.shellGap + 10;
     final label = title;

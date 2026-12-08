@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { Search } from 'lucide-react'
+import { F7Search } from '../icons'
 import { GlassGroup } from '../scaffold'
 import { MotionValue, prefersReducedMotion } from '../physics/motion-value'
 import { SelectionTrack, type SelectionSource } from '../primitives/selection-track'
@@ -397,7 +397,7 @@ export function TabView({
                   data-selected={searching || undefined}
                   onClick={() => select(search.id, 'search')}
                 >
-                  {search.icon ?? <Search aria-hidden="true" />}
+                  {search.icon ?? <F7Search aria-hidden="true" />}
                 </button>
               </GlassGroup>
             )}

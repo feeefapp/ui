@@ -18,7 +18,7 @@ class _ThinState extends State<Thin> {
       spacing: 12,
       children: [
         const ExcludeSemantics(
-          child: LucideIcon(LucideIcons.volume1, size: 18),
+          child: F7Icon(F7Icons.speaker1, size: 18),
         ),
         Expanded(
           child: Slider(
@@ -30,7 +30,7 @@ class _ThinState extends State<Thin> {
           ),
         ),
         const ExcludeSemantics(
-          child: LucideIcon(LucideIcons.volume2, size: 18),
+          child: F7Icon(F7Icons.speaker3, size: 18),
         ),
       ],
     ),

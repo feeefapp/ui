@@ -22,7 +22,7 @@ npm install github:feeefapp/ui#v0.2.0
 The installing machine (and CI / Docker builds) needs read access to `feeefapp/ui` — an SSH key
 or a token in the git URL (`git+https://<token>@github.com/feeefapp/ui.git#v0.2.0`).
 
-Peer dependencies: `react`, `react-dom` (19), `lucide-react`, `intl-messageformat` and the Radix
+Peer dependencies: `react`, `react-dom` (19), `intl-messageformat` and the Radix
 `dropdown-menu`, `popover`, `select`, `slot`, `tooltip` packages.
 
 ## Use

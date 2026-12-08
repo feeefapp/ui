@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { F7Desktopcomputer, F7Moon, F7SunMax } from './icons'
 import { Swap } from './motion'
 import { Button } from './ui'
 import './theme.css'
@@ -119,7 +119,7 @@ export function ThemeSwitch() {
   const context = useTheme()
   const next: Mode =
     context.mode === 'system' ? 'light' : context.mode === 'light' ? 'dark' : 'system'
-  const Icon = context.mode === 'system' ? Monitor : context.mode === 'dark' ? Moon : Sun
+  const Icon = context.mode === 'system' ? F7Desktopcomputer : context.mode === 'dark' ? F7Moon : F7SunMax
   return (
     <Button
       className="lab-theme-switch"

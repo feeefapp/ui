@@ -1,4 +1,4 @@
-import { Share2 } from 'lucide-react'
+import { F7SquareArrowUp } from '@feeef.dev/ui/icons'
 import { GlassGroup } from '@feeef.dev/ui/scaffold'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import '../glass-demo.css'
@@ -10,7 +10,7 @@ export default function Landmark() {
         <strong>Store preview</strong>
         <span className="demo-row">
           <IconButton variant="text" appearance="toolbar" controlSize="small" aria-label="Share store link">
-            <Share2 />
+            <F7SquareArrowUp />
           </IconButton>
           <Button variant="filled" controlSize="small">
             Publish

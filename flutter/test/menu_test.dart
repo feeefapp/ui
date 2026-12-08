@@ -886,7 +886,7 @@ void main() {
         final flip = tester.widget<Transform>(
           find
               .ancestor(
-                of: find.byType(LucideChevronRight),
+                of: find.byType(F7ChevronRight),
                 matching: find.byType(Transform),
               )
               .first,

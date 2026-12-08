@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type KeyboardEventHandler } from 'react'
-import { ArrowLeft, Search, X } from 'lucide-react'
+import { F7ArrowLeft, F7Search, F7Xmark } from './icons'
 import { ToolbarGroup } from './toolbar'
 import { GlassScope } from './glass/container'
 import { IconButton } from './primitives/button'
@@ -169,11 +169,11 @@ export function ToolbarSearch({ label, value, onValueChange, placeholder, childr
       </div>
       <ToolbarGroup ref={surface} label={label} className="lab-toolbar-search-surface" glassMotion="follow">
         <IconButton ref={trigger} variant="text" appearance="toolbar" controlSize="regular" aria-label={expanded ? t('lab.search.collapse') : label} aria-expanded={expanded} aria-controls={id} disabled={disabled} onClick={() => change(!expanded)}>
-          <span className="lab-toolbar-search-glyph" data-expanded={expanded}><Search/><ArrowLeft className="lab-dir-flip"/></span>
+          <span className="lab-toolbar-search-glyph" data-expanded={expanded}><F7Search/><F7ArrowLeft className="lab-dir-flip"/></span>
         </IconButton>
         <div className="lab-toolbar-search-editor" inert={!expanded} aria-hidden={!expanded}>
           {renderInput ? renderInput(input) : <RawInput {...input}/>}
-          <IconButton variant="text" appearance="toolbar" controlSize="regular" aria-label={t('lab.search.clear')} disabled={!value || disabled} onClick={() => { if (value) onValueChange(''); field.current?.focus({preventScroll:true}) }}><X/></IconButton>
+          <IconButton variant="text" appearance="toolbar" controlSize="regular" aria-label={t('lab.search.clear')} disabled={!value || disabled} onClick={() => { if (value) onValueChange(''); field.current?.focus({preventScroll:true}) }}><F7Xmark/></IconButton>
         </div>
       </ToolbarGroup>
     </div>

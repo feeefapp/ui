@@ -67,7 +67,7 @@ class _PhonePaneState extends State<PhonePane> {
                   variant: .text,
                   onClick: _close,
                   children: const [
-                    LucideIcon(LucideIcons.phone),
+                    F7Icon(F7Icons.phone),
                     Text('Call'),
                   ],
                 ),

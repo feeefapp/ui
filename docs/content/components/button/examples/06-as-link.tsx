@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { F7ArrowUpRightSquare } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 
 export default function AsLink() {
@@ -10,7 +10,7 @@ export default function AsLink() {
       <Button variant="text" asChild>
         <a href="https://feeef.org" target="_blank" rel="noreferrer">
           feeef.org
-          <ExternalLink size={16} />
+          <F7ArrowUpRightSquare size={16} />
         </a>
       </Button>
     </div>

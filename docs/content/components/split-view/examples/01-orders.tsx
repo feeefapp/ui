@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Inbox, MapPin, Package, Phone, User } from 'lucide-react'
+import { F7CubeBox, F7MapPin, F7Person, F7Phone, F7Tray } from '@feeef.dev/ui/icons'
 import { NavigationPage, SplitPlaceholder, SplitView } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { Button } from '@feeef.dev/ui/primitives/button'
@@ -40,14 +40,14 @@ export default function OrdersSplit() {
           <SplitView
             label="Orders"
             onBack={back}
-            placeholder={<SplitPlaceholder icon={<Inbox />} title="Select an order" />}
+            placeholder={<SplitPlaceholder icon={<F7Tray />} title="Select an order" />}
             list={
               <NavigationPage key="orders" title="Orders" subtitle="6 to confirm">
                 <ListSection label="Orders">
                   {ORDERS.map((o) => (
                     <ListRow
                       key={o.id}
-                      leading={<Package />}
+                      leading={<F7CubeBox />}
                       title={`#${o.id} · ${o.customer}`}
                       subtitle={o.city}
                       trailing={o.total}
@@ -72,7 +72,7 @@ export default function OrdersSplit() {
                     bottom={
                       <Dock label="Order actions">
                         <Button variant="tonal">
-                          <Phone size={18} /> Call
+                          <F7Phone size={18} /> Call
                         </Button>
                         <Button variant="filled">Confirm order</Button>
                       </Dock>
@@ -81,12 +81,12 @@ export default function OrdersSplit() {
                     <ListSection header="Customer">
                       <ListRow
                         chevron
-                        leading={<User />}
+                        leading={<F7Person />}
                         title={order.customer}
                         subtitle="0555 12 34 56"
                         onClick={() => setShowCustomer(true)}
                       />
-                      <ListRow static leading={<MapPin />} title={order.city} subtitle="Home delivery" />
+                      <ListRow static leading={<F7MapPin />} title={order.city} subtitle="Home delivery" />
                     </ListSection>
                     <ListSection header="Order">
                       <ListRow static title="Total" trailing={order.total} />
@@ -96,8 +96,8 @@ export default function OrdersSplit() {
                   {showCustomer && (
                     <NavigationPage key={`customer-${order.id}`} title={order.customer}>
                       <ListSection header="Contact">
-                        <ListRow static leading={<Phone />} title="0555 12 34 56" />
-                        <ListRow static leading={<MapPin />} title={order.city} />
+                        <ListRow static leading={<F7Phone />} title="0555 12 34 56" />
+                        <ListRow static leading={<F7MapPin />} title={order.city} />
                       </ListSection>
                     </NavigationPage>
                   )}

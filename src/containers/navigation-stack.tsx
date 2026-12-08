@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { ChevronLeft } from 'lucide-react'
+import { F7ChevronLeft } from '../icons'
 import { Button } from '../primitives/button'
 import { ScrollArea } from '../scroll'
 import { ToolbarGroup } from '../toolbar'
@@ -725,7 +725,7 @@ export function NavigationPage({
                 aria-label={backLabel}
                 onClick={page.back}
               >
-                <ChevronLeft className="lab-dir-flip" aria-hidden="true" />
+                <F7ChevronLeft className="lab-dir-flip" aria-hidden="true" />
                 <span className="lab-nav-back-label">{page.previousTitle ?? t('lab.nav.back')}</span>
               </Button>
             )}

@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { F7Checkmark, F7DocOnDoc } from '@feeef.dev/ui/icons'
 import type { HighlighterCore } from 'shiki/core'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
@@ -80,7 +80,7 @@ export function CopyButton({
       title={done ? 'Copied' : label}
       onClick={() => copyText(text).then(() => setDone(true), () => {})}
     >
-      {done ? <Check size={18} /> : <Copy size={18} />}
+      {done ? <F7Checkmark size={18} /> : <F7DocOnDoc size={18} />}
     </IconButton>
   )
 }

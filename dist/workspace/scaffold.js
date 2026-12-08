@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
-import { PanelLeftClose, PanelLeftOpen, Menu, X } from 'lucide-react';
+import { F7LineHorizontal3, F7SidebarLeft, F7Xmark } from '../icons/index.js';
 import { PixelShader, PixelTexture } from '../pixel-art.js';
 import { IconButton } from '../primitives/button.js';
 import { ScrollArea } from '../scroll/index.js';
@@ -208,7 +208,7 @@ export function ScaffoldToggleButton({ action = 'cycle', label, }) {
             ? state.setDrawerOpen(true)
             : action === 'restore'
                 ? state.setSideMode('expanded')
-                : state.cycleSide(), children: drawer ? (_jsx(Menu, {})) : state.sideMode === 'expanded' ? (_jsx(PanelLeftClose, { className: "lab-dir-flip" })) : (_jsx(PanelLeftOpen, { className: "lab-dir-flip" })) }));
+                : state.cycleSide(), children: drawer ? (_jsx(F7LineHorizontal3, {})) : state.sideMode === 'expanded' ? (_jsx(F7SidebarLeft, { className: "lab-dir-flip" })) : (_jsx(F7SidebarLeft, { className: "lab-dir-flip" })) }));
 }
 // Keep the stationary material behind navigation. Its links, search and floating
 // controls retain their own focus, press feedback and glass membership.
@@ -236,6 +236,6 @@ function WorkspaceDrawer({ glassSidebar, open, label, returnFocusRef, onClose, c
         if (state === 'open')
             onClose();
     };
-    return (_jsxs(PresentationHost, { kind: "drawer", label: label, returnFocusRef: returnFocusRef, onEscape: close, children: [_jsx("div", { className: "lab-presentation-scrim lab-workspace-drawer-scrim", "data-state": state, "aria-hidden": "true", onClick: close }), _jsxs("div", { className: "lab-workspace-drawer", "data-state": state, "data-glass-sidebar": glassSidebar || undefined, children: [glassSidebar ? _jsx(SidebarGlass, { drawer: true }) : (_jsx("span", { className: "lab-workspace-drawer-paint", "aria-hidden": "true", children: _jsx(PixelTexture, { variant: "grain", seed: "workspace-drawer", density: "sparse" }) })), _jsx(IconButton, { variant: "ghost", controlSize: "regular", className: "lab-workspace-drawer-close", "aria-label": t('lab.common.close'), onClick: close, children: _jsx(X, { size: 18 }) }), children] })] }));
+    return (_jsxs(PresentationHost, { kind: "drawer", label: label, returnFocusRef: returnFocusRef, onEscape: close, children: [_jsx("div", { className: "lab-presentation-scrim lab-workspace-drawer-scrim", "data-state": state, "aria-hidden": "true", onClick: close }), _jsxs("div", { className: "lab-workspace-drawer", "data-state": state, "data-glass-sidebar": glassSidebar || undefined, children: [glassSidebar ? _jsx(SidebarGlass, { drawer: true }) : (_jsx("span", { className: "lab-workspace-drawer-paint", "aria-hidden": "true", children: _jsx(PixelTexture, { variant: "grain", seed: "workspace-drawer", density: "sparse" }) })), _jsx(IconButton, { variant: "ghost", controlSize: "regular", className: "lab-workspace-drawer-close", "aria-label": t('lab.common.close'), onClick: close, children: _jsx(F7Xmark, { size: 18 }) }), children] })] }));
 }
 //# sourceMappingURL=scaffold.js.map

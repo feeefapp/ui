@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { F7ChevronLeft, F7ChevronRight } from '../icons'
 import { cn } from '../utils'
 import { GlassScope } from '../glass/container'
 import { GlassContext } from '../glass/context'
@@ -333,7 +333,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
             disabled={disabled || (min !== undefined && value <= min)}
             onClick={() => stepBy(-1)}
           >
-            <ChevronLeft size={16} className="lab-dir-flip" />
+            <F7ChevronLeft size={16} className="lab-dir-flip" />
           </IconButton>
         )}
         {editing === null ? (
@@ -380,7 +380,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
             disabled={disabled || (max !== undefined && value >= max)}
             onClick={() => stepBy(1)}
           >
-            <ChevronRight size={16} className="lab-dir-flip" />
+            <F7ChevronRight size={16} className="lab-dir-flip" />
           </IconButton>
         )}
       </GlassMemberDiv>

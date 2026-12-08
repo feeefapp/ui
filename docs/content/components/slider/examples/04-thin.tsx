@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Volume1, Volume2 } from 'lucide-react'
+import { F7Speaker1, F7Speaker3 } from '@feeef.dev/ui/icons'
 import { Slider } from '@feeef.dev/ui/primitives/slider'
 
 export default function Thin() {
   const [volume, setVolume] = useState(60)
   return (
     <div className="demo-wide" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <Volume1 size={18} aria-hidden="true" />
+      <F7Speaker1 size={18} aria-hidden="true" />
       <div style={{ flex: 1 }}>
         <Slider
           label="Notification volume"
@@ -16,7 +16,7 @@ export default function Thin() {
           getValueText={(value) => `${value}%`}
         />
       </div>
-      <Volume2 size={18} aria-hidden="true" />
+      <F7Speaker3 size={18} aria-hidden="true" />
     </div>
   )
 }

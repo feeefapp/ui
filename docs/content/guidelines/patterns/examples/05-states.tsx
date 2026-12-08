@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link2, Plus, RotateCw } from 'lucide-react'
+import { F7ArrowClockwise, F7Link, F7Plus } from '@feeef.dev/ui/icons'
 import { PixelLoader } from '@feeef.dev/ui/pixel-art'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
@@ -25,11 +25,11 @@ function OrdersEmpty() {
       <p>Orders from your store, Instagram and Facebook land here. Share your store link to get the first one.</p>
       <div className="pt-state-actions">
         <Button variant="tonal">
-          <Link2 />
+          <F7Link />
           Copy store link
         </Button>
         <Button variant="text">
-          <Plus />
+          <F7Plus />
           Add an order by hand
         </Button>
       </div>
@@ -44,7 +44,7 @@ function OrdersError({ onRetry }: { onRetry: () => void }) {
       <h4>Orders didn’t load</h4>
       <p>The connection dropped before we got your orders. Nothing was lost; try again.</p>
       <Button variant="tonal" onClick={onRetry}>
-        <RotateCw />
+        <F7ArrowClockwise />
         Try again
       </Button>
     </div>

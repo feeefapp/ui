@@ -13,17 +13,17 @@ class WithIcons extends StatelessWidget {
       Button(
         variant: .filled,
         onClick: () {},
-        children: const [LucideIcon(LucideIcons.plus), Text('New order')],
+        children: const [F7Icon(F7Icons.plus), Text('New order')],
       ),
       Button(
         variant: .elevated,
         onClick: () {},
-        children: const [LucideIcon(LucideIcons.download), Text('Export CSV')],
+        children: const [F7Icon(F7Icons.arrowDownToLine), Text('Export CSV')],
       ),
       Button(
         variant: .text,
         onClick: () {},
-        children: const [Text('Continue'), LucideIcon(LucideIcons.arrowRight)],
+        children: const [Text('Continue'), F7Icon(F7Icons.arrowRight)],
       ),
     ],
   );

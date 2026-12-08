@@ -1,7 +1,7 @@
 'use client'
 
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { F7Xmark } from '../icons'
 import { Button } from '../ui'
 import { ScrollArea } from '../scroll'
 import { scrollContentReserve } from '../scroll/metrics'
@@ -61,7 +61,7 @@ export const PromptSettingsPanel = forwardRef<
               aria-label={t('lab.imgcomposer.closeSettings')}
               onClick={onClose}
             >
-              <X size={20} aria-hidden="true" />
+              <F7Xmark size={20} aria-hidden="true" />
             </Button>
           </div>
         }

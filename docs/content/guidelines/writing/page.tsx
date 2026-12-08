@@ -1,4 +1,4 @@
-import { PackageOpen } from 'lucide-react'
+import { F7Cube } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { formatMessage } from '@feeef.dev/ui/i18n-core'
@@ -266,7 +266,7 @@ function Overview() {
           good={
             <div className="gw-empty">
               <span className="gw-empty-mark" aria-hidden="true">
-                <PackageOpen size={22} />
+                <F7Cube size={22} />
               </span>
               <h4>No orders yet</h4>
               <p>Orders from your store appear here as soon as a customer checks out.</p>

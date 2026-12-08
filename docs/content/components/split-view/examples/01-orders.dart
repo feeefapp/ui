@@ -62,7 +62,7 @@ class _OrdersSplitState extends State<OrdersSplit> {
             label: 'Orders',
             onBack: _back,
             placeholder: const SplitPlaceholder(
-              icon: LucideIcon(LucideIcons.inbox),
+              icon: F7Icon(F7Icons.tray),
               title: Text('Select an order'),
             ),
             list: NavigationPage(
@@ -75,7 +75,7 @@ class _OrdersSplitState extends State<OrdersSplit> {
                   for (final o in _orders)
                     ListRow(
                       key: ValueKey(o.id),
-                      leading: const LucideIcon(LucideIcons.package),
+                      leading: const F7Icon(F7Icons.cubeBox),
                       title: Text('#${o.id} · ${o.customer}'),
                       subtitle: Text(o.city),
                       trailing: Text(o.total),
@@ -102,7 +102,7 @@ class _OrdersSplitState extends State<OrdersSplit> {
                         variant: .tonal,
                         onClick: () {},
                         children: const [
-                          LucideIcon(LucideIcons.phone),
+                          F7Icon(F7Icons.phone),
                           Text('Call'),
                         ],
                       ),
@@ -123,13 +123,13 @@ class _OrdersSplitState extends State<OrdersSplit> {
                         children: [
                           ListRow(
                             chevron: true,
-                            leading: const LucideIcon(LucideIcons.user),
+                            leading: const F7Icon(F7Icons.person),
                             title: Text(order.customer),
                             subtitle: const Text('0555 12 34 56'),
                             onClick: () => setState(() => _showCustomer = true),
                           ),
                           ListRow(
-                            leading: const LucideIcon(LucideIcons.mapPin),
+                            leading: const F7Icon(F7Icons.mapPin),
                             title: Text(order.city),
                             subtitle: const Text('Home delivery'),
                           ),
@@ -159,11 +159,11 @@ class _OrdersSplitState extends State<OrdersSplit> {
                       header: const Text('Contact'),
                       children: [
                         const ListRow(
-                          leading: LucideIcon(LucideIcons.phone),
+                          leading: F7Icon(F7Icons.phone),
                           title: Text('0555 12 34 56'),
                         ),
                         ListRow(
-                          leading: const LucideIcon(LucideIcons.mapPin),
+                          leading: const F7Icon(F7Icons.mapPin),
                           title: Text(order.city),
                         ),
                       ],

@@ -16,12 +16,12 @@ class Adaptive extends StatefulWidget {
 class _AdaptiveState extends State<Adaptive> {
   _Backdrop _backdrop = .photo;
 
-  Widget _icon(String label, LucideIconData icon) => IconButton(
+  Widget _icon(String label, F7IconData icon) => IconButton(
     variant: .text,
     appearance: .toolbar,
     ariaLabel: label,
     onClick: () {},
-    icon: LucideIcon(icon),
+    icon: F7Icon(icon),
   );
 
   @override
@@ -32,12 +32,12 @@ class _AdaptiveState extends State<Adaptive> {
     final photo = _backdrop == _Backdrop.photo;
     final glass = GlassContainer(
       child: _glassRow([
-        ToolbarGroup(label: 'Close', children: [_icon('Close', LucideIcons.x)]),
+        ToolbarGroup(label: 'Close', children: [_icon('Close', F7Icons.xmark)]),
         ToolbarGroup(
           label: 'Photo actions',
           children: [
-            _icon('Save', LucideIcons.heart),
-            _icon('Share', LucideIcons.share2),
+            _icon('Save', F7Icons.heart),
+            _icon('Share', F7Icons.squareArrowUp),
           ],
         ),
       ]),

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Code as CodeIcon } from 'lucide-react'
+import { F7ChevronLeftSlashChevronRight } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
@@ -52,7 +52,7 @@ export function Example({ example, headingLevel = 2 }: { example: DocExample; he
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
               >
-                <CodeIcon size={18} />
+                <F7ChevronLeftSlashChevronRight size={18} />
                 {open ? 'Hide code' : 'Show code'}
               </Button>
               <CopyButton text={shown} label="Copy example code" onGlass />

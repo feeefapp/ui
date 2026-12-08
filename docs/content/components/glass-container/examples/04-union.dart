@@ -7,12 +7,12 @@ import 'package:flutter/widgets.dart';
 class Union extends StatelessWidget {
   const Union({super.key});
 
-  Widget _icon(String label, LucideIconData icon) => IconButton(
+  Widget _icon(String label, F7IconData icon) => IconButton(
     variant: .text,
     appearance: .toolbar,
     ariaLabel: label,
     onClick: () {},
-    icon: LucideIcon(icon),
+    icon: F7Icon(icon),
   );
 
   @override
@@ -24,18 +24,18 @@ class Union extends StatelessWidget {
             label: 'Text style',
             glassUnion: 'format',
             children: [
-              _icon('Bold', LucideIcons.bold),
-              _icon('Italic', LucideIcons.italic),
+              _icon('Bold', F7Icons.bold),
+              _icon('Italic', F7Icons.italic),
             ],
           ),
           ToolbarGroup(
             label: 'Text decoration',
             glassUnion: 'format',
-            children: [_icon('Underline', LucideIcons.underline)],
+            children: [_icon('Underline', F7Icons.underline)],
           ),
           ToolbarGroup(
             label: 'Link',
-            children: [_icon('Add link', LucideIcons.link)],
+            children: [_icon('Add link', F7Icons.link)],
           ),
         ]),
       ),

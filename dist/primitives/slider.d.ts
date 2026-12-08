@@ -64,7 +64,7 @@ export type SliderProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' 
  * marks, and render slots for custom track, fill and thumb decoration. While dragged the thumb turns
  * into a larger glass lens that stretches with its speed and springs back.
  */
-export declare const Slider: React.ForwardRefExoticComponent<Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "role" | "aria-checked" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "onChange"> & {
+export declare const Slider: React.ForwardRefExoticComponent<Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-checked" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "onChange" | "defaultValue"> & {
     /** Control height: `regular` (36px) or `small` (30px). A switch has one size and ignores it. */
     controlSize?: "small" | "regular";
     /** `thick`: the track is the control surface. `thin`: the iOS slider, a 6px rail with a 37 × 24 capsule thumb. */
@@ -127,7 +127,7 @@ export type SlideSwitchProps = Omit<SliderProps, 'controlSize' | 'value' | 'defa
  * larger glass lens that stretches as it moves and springs back. It shares
  * the slider's track, thumb and spring; the state maps to 0 and 1.
  */
-export declare const SlideSwitch: React.ForwardRefExoticComponent<Omit<SliderProps, "value" | "min" | "max" | "defaultValue" | "step" | "onValueChange" | "controlSize" | "onValueCommit" | "getValueText" | "showStops" | "marks"> & {
+export declare const SlideSwitch: React.ForwardRefExoticComponent<Omit<SliderProps, "value" | "max" | "min" | "step" | "defaultValue" | "onValueChange" | "controlSize" | "onValueCommit" | "getValueText" | "showStops" | "marks"> & {
     /** Disables the switch and marks it busy while a change is saving. */
     loading?: boolean;
     /** The state, for a controlled switch. */

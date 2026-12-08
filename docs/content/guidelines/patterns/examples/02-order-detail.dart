@@ -36,7 +36,7 @@ class _OrderDetailState extends State<OrderDetail> {
                         onClick: () {},
                         icon: Transform.flip(
                           flipX: rtl,
-                          child: const LucideIcon(LucideIcons.arrowLeft),
+                          child: const F7Icon(F7Icons.arrowLeft),
                         ),
                       ),
                       // `.pt-title`: up to 200px, 10px inline padding, 600 weight, ellipsis.
@@ -63,14 +63,14 @@ class _OrderDetailState extends State<OrderDetail> {
                         appearance: .toolbar,
                         ariaLabel: 'Call Amina Benali',
                         onClick: () {},
-                        icon: const LucideIcon(LucideIcons.phone),
+                        icon: const F7Icon(F7Icons.phone),
                       ),
                       IconButton(
                         variant: .text,
                         appearance: .toolbar,
                         ariaLabel: 'Print shipping label',
                         onClick: () {},
-                        icon: const LucideIcon(LucideIcons.printer),
+                        icon: const F7Icon(F7Icons.printer),
                       ),
                       if (narrow)
                         IconButton(
@@ -78,7 +78,7 @@ class _OrderDetailState extends State<OrderDetail> {
                           appearance: .toolbar,
                           ariaLabel: 'Order details',
                           onClick: () => setState(() => _detailsOpen = true),
-                          icon: const LucideIcon(LucideIcons.panelRight),
+                          icon: const F7Icon(F7Icons.sidebarRight),
                         ),
                     ],
                   ),

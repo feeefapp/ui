@@ -103,7 +103,7 @@ function ReactSteps() {
         <p>It expects these peer dependencies, which most Feeef apps already have:</p>
         <Code
           lang="bash"
-          code={`npm install react@19 react-dom@19 lucide-react intl-messageformat \\
+          code={`npm install react@19 react-dom@19 intl-messageformat \\
   @radix-ui/react-dropdown-menu @radix-ui/react-popover @radix-ui/react-select \\
   @radix-ui/react-slot @radix-ui/react-tooltip`}
         />

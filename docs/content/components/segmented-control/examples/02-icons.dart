@@ -24,17 +24,17 @@ class _WithIconsState extends State<WithIcons> {
             SegmentOption(
               value: 'list',
               label: 'List',
-              icon: LucideIcon(LucideIcons.list),
+              icon: F7Icon(F7Icons.listBullet),
             ),
             SegmentOption(
               value: 'board',
               label: 'Board',
-              icon: LucideIcon(LucideIcons.columns3),
+              icon: F7Icon(F7Icons.rectangleSplit3x1),
             ),
             SegmentOption(
               value: 'grid',
               label: 'Grid',
-              icon: LucideIcon(LucideIcons.layoutGrid),
+              icon: F7Icon(F7Icons.squareGrid2x2),
             ),
           ],
         ),

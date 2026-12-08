@@ -1,4 +1,4 @@
-import { Mic, Sparkles } from 'lucide-react'
+import { F7Mic, F7Sparkles } from '@feeef.dev/ui/icons'
 import { ProBadge } from '@feeef.dev/ui/primitives/badge'
 import { Button } from '@feeef.dev/ui/primitives/button'
 
@@ -7,12 +7,12 @@ export default function OnAButton() {
   return (
     <div className="demo-row">
       <Button variant="outlined">
-        <Mic size={18} />
+        <F7Mic size={18} />
         Clone a voice
         {!paid && <ProBadge />}
       </Button>
       <Button variant="outlined">
-        <Sparkles size={18} />
+        <F7Sparkles size={18} />
         Design a voice
         {!paid && <ProBadge />}
       </Button>

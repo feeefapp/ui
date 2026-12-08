@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Truck } from 'lucide-react'
+import { F7Shippingbox } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { Option, Select } from '@feeef.dev/ui/primitives/select'
 
@@ -20,7 +20,7 @@ export default function Validation() {
         name="method"
         required
         requiredMessage="Choose how the order is delivered."
-        leadingIcon={<Truck size={18} />}
+        leadingIcon={<F7Shippingbox size={18} />}
         value={method}
         onValueChange={setMethod}
       >

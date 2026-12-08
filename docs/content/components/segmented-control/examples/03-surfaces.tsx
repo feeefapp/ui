@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download } from 'lucide-react'
+import { F7ArrowDownToLine } from '@feeef.dev/ui/icons'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
@@ -26,7 +26,7 @@ export default function Surfaces() {
         trailing={
           <ToolbarGroup label="Export">
             <IconButton variant="text" appearance="toolbar" aria-label="Export report">
-              <Download size={20} />
+              <F7ArrowDownToLine size={20} />
             </IconButton>
           </ToolbarGroup>
         }

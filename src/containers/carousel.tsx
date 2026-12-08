@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { F7ChevronLeft, F7ChevronRight } from '../icons'
 import { IconButton } from '../primitives/button'
 import { ToolbarGroup } from '../toolbar'
 import { attachPan } from '../physics/gesture'
@@ -233,7 +233,7 @@ export function Carousel({
               data-glass-hidden={concealed || current === 0 ? '' : undefined}
             >
               <IconButton variant="text" appearance="toolbar" aria-label="Previous slide" disabled={current === 0} onClick={() => go(current - 1)}>
-                <ChevronLeft className="lab-dir-flip" />
+                <F7ChevronLeft className="lab-dir-flip" />
               </IconButton>
             </ToolbarGroup>
             <ToolbarGroup
@@ -249,7 +249,7 @@ export function Carousel({
                 disabled={current === slides.length - 1}
                 onClick={() => go(current + 1)}
               >
-                <ChevronRight className="lab-dir-flip" />
+                <F7ChevronRight className="lab-dir-flip" />
               </IconButton>
             </ToolbarGroup>
           </GlassScope>

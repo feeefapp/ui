@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { X } from 'lucide-react'
+import { F7Xmark } from '../icons'
 import { useI18n } from '../i18n'
 import { cn } from '../utils'
 import { IconButton } from '../primitives/button'
@@ -86,7 +86,7 @@ export function CloseBubble({
         disabled={disabled}
         onClick={onClose}
       >
-        <X size={20} aria-hidden="true" />
+        <F7Xmark size={20} aria-hidden="true" />
       </IconButton>
     </ToolbarGroup>
   )

@@ -1,6 +1,6 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { X } from 'lucide-react';
+import { F7Xmark } from '../icons/index.js';
 import { useI18n } from '../i18n.js';
 import { cn } from '../utils.js';
 import { IconButton } from '../primitives/button.js';
@@ -24,6 +24,6 @@ export function PresentationHeader({ title, leading, titleId, trailing, onClose,
 }
 /** The close bubble: one glass group holding the close button. Kit-internal (header and a sheet's pane). */
 export function CloseBubble({ label, disabled = false, onClose, className, }) {
-    return (_jsx(ToolbarGroup, { label: label, className: cn('lab-presentation-close', className), children: _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": label, disabled: disabled, onClick: onClose, children: _jsx(X, { size: 20, "aria-hidden": "true" }) }) }));
+    return (_jsx(ToolbarGroup, { label: label, className: cn('lab-presentation-close', className), children: _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": label, disabled: disabled, onClick: onClose, children: _jsx(F7Xmark, { size: 20, "aria-hidden": "true" }) }) }));
 }
 //# sourceMappingURL=header.js.map

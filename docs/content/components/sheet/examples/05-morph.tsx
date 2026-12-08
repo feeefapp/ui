@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { F7Plus } from '@feeef.dev/ui/icons'
 import { Sheet } from '@feeef.dev/ui/containers'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
@@ -21,7 +21,7 @@ export default function MorphSheet() {
             <GlassScope>
               <ToolbarGroup label="Map actions">
                 <Button ref={button} variant="text" appearance="toolbar" onClick={() => setOpen(true)}>
-                  <Plus size={18} /> New stop
+                  <F7Plus size={18} /> New stop
                 </Button>
               </ToolbarGroup>
             </GlassScope>

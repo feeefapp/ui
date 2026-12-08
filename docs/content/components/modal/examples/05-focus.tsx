@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Phone } from 'lucide-react'
+import { F7Phone } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { Modal, PresentationDock } from '@feeef.dev/ui/presentation'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
@@ -13,7 +13,7 @@ export default function Focus() {
   return (
     <>
       <Button ref={row} variant="elevated" onClick={() => setOpen(true)}>
-        <Phone size={18} />
+        <F7Phone size={18} />
         {phone}
       </Button>
       <Modal

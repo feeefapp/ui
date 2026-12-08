@@ -62,7 +62,7 @@ class _OrdersState extends State<Orders> {
               ariaLabel: 'Refresh',
               appearance: .toolbar,
               onClick: refresh.refresh,
-              icon: const LucideIcon(LucideIcons.refreshCw),
+              icon: const F7Icon(F7Icons.arrowClockwise),
             ),
           ],
         ),

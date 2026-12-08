@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
+import { F7ArrowLeft, F7ArrowRight, F7ArrowUpRightSquare } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { SECTIONS, type DocPage } from '../model'
 import { Link } from '../router'
@@ -46,7 +46,7 @@ export function DocPageView({ route }: { route: Extract<Route, { kind: 'page' }>
               {source && (
                 <Button variant="text" controlSize="small" asChild>
                   <a href={REPO + source} target="_blank" rel="noreferrer">
-                    View source <ExternalLink size={16} />
+                    View source <F7ArrowUpRightSquare size={16} />
                   </a>
                 </Button>
               )}
@@ -77,7 +77,7 @@ function PageFooter({ page }: { page: DocPage }) {
       {prev ? (
         <Button variant="outlined" asChild>
           <Link to={pageHref(prev)} data-dir="prev">
-            <ArrowLeft size={18} />
+            <F7ArrowLeft size={18} />
             <span>
               <small>Previous</small>
               {prev.title}
@@ -94,7 +94,7 @@ function PageFooter({ page }: { page: DocPage }) {
               <small>Next</small>
               {next.title}
             </span>
-            <ArrowRight size={18} />
+            <F7ArrowRight size={18} />
           </Link>
         </Button>
       )}

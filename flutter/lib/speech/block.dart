@@ -11,7 +11,7 @@ import '../brand/geometry.dart';
 import '../brand/pixel_noise.dart';
 import '../brand/pixel_texture.dart';
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../primitives/button.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
@@ -288,7 +288,7 @@ class _Handle extends StatelessWidget {
         disabled: !enabled,
         focusNode: focusNode,
         onClick: () {},
-        children: const [LucideGripVertical(size: 20)],
+        children: const [F7LineHorizontal3(size: 20)],
       ),
     );
     if (!enabled) return button;

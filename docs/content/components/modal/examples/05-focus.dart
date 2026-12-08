@@ -31,7 +31,7 @@ class _FocusState extends State<Focus> {
         focusNode: _row,
         variant: .elevated,
         onClick: () => setState(() => _open = true),
-        children: [const LucideIcon(LucideIcons.phone), Text(_phone)],
+        children: [const F7Icon(F7Icons.phone), Text(_phone)],
       ),
       Modal(
         open: _open,

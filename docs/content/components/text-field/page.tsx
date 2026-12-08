@@ -1,5 +1,5 @@
 import { Link } from '../../../src/router'
-import { Search } from 'lucide-react'
+import { F7Search } from '@feeef.dev/ui/icons'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { definePage, examplesFrom } from '../../../src/model'
 import { Playground, jsx } from '../../../src/blocks/playground'
@@ -40,7 +40,7 @@ function Overview() {
             variant: v.variant as (typeof VARIANTS)[number],
             controlSize: v.controlSize as 'small' | 'regular',
             supportingText: v.supportingText || undefined,
-            leadingIcon: v.leadingIcon ? <Search size={18} /> : undefined,
+            leadingIcon: v.leadingIcon ? <F7Search size={18} /> : undefined,
             showCounter: v.showCounter,
             maxLength: v.showCounter ? 60 : undefined,
             error: v.error ? 'Enter the customer’s full name.' : undefined,

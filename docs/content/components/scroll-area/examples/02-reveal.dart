@@ -69,7 +69,7 @@ class _RevealState extends State<Reveal> {
                     disabled: _selected == 0,
                     onClick: () => _select(_selected - 1),
                     children: const [
-                      LucideIcon(LucideIcons.arrowUp),
+                      F7Icon(F7Icons.arrowUp),
                       Text('Previous'),
                     ],
                   ),
@@ -78,7 +78,7 @@ class _RevealState extends State<Reveal> {
                     disabled: _selected == _orders.length - 1,
                     onClick: () => _select(_selected + 1),
                     children: const [
-                      LucideIcon(LucideIcons.arrowDown),
+                      F7Icon(F7Icons.arrowDown),
                       Text('Next'),
                     ],
                   ),

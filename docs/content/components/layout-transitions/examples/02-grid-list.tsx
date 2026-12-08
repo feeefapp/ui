@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LayoutGrid, List } from 'lucide-react'
+import { F7ListBullet, F7SquareGrid2x2 } from '@feeef.dev/ui/icons'
 import { LayoutGroup } from '@feeef.dev/ui/physics'
 import { GlassScope } from '@feeef.dev/ui/glass'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
@@ -26,8 +26,8 @@ export default function GridOrList() {
             value={view}
             onChange={setView}
             options={[
-              { value: 'grid', label: 'Grid', icon: <LayoutGrid size={16} /> },
-              { value: 'list', label: 'List', icon: <List size={16} /> },
+              { value: 'grid', label: 'Grid', icon: <F7SquareGrid2x2 size={16} /> },
+              { value: 'list', label: 'List', icon: <F7ListBullet size={16} /> },
             ]}
           />
         </ToolbarGroup>

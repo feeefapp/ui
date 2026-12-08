@@ -1,4 +1,4 @@
-import { Copy, Printer, Trash2 } from 'lucide-react'
+import { F7DocOnDoc, F7Printer, F7Trash } from '@feeef.dev/ui/icons'
 import { MenuSurface } from '@feeef.dev/ui/menu'
 import '@feeef.dev/ui/actions/actions.css'
 import { definePage, examplesFrom } from '../../../src/model'
@@ -12,20 +12,20 @@ function StaticMenu() {
     <MenuSurface role="menu" aria-label="Order actions" style={{ width: 260 }}>
       <div className="lab-actions-menu__item" role="menuitem">
         <span className="lab-actions-menu__leading">
-          <Copy aria-hidden="true" />
+          <F7DocOnDoc aria-hidden="true" />
         </span>
         Copy tracking number
       </div>
       <div className="lab-actions-menu__item" role="menuitem">
         <span className="lab-actions-menu__leading">
-          <Printer aria-hidden="true" />
+          <F7Printer aria-hidden="true" />
         </span>
         Print shipping label
       </div>
       <div className="lab-menu__separator" role="separator" />
       <div className="lab-actions-menu__item" role="menuitem" data-destructive>
         <span className="lab-actions-menu__leading">
-          <Trash2 aria-hidden="true" />
+          <F7Trash aria-hidden="true" />
         </span>
         Cancel order
       </div>
@@ -172,7 +172,7 @@ ActionsMenuAnchor(
   builder: (open) => IconButton(
     ariaLabel: 'Orders',
     onClick: open ?? () {},
-    icon: const LucideIcon(LucideIcons.package),
+    icon: const F7Icon(F7Icons.cubeBox),
   ),
 )`}
         />

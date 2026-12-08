@@ -11,7 +11,7 @@ import '../brand/geometry.dart';
 import '../pixel_art.dart';
 import '../glass/container.dart';
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../layout/size_reporter.dart';
 import '../primitives/button.dart';
 import '../scaffold.dart';
@@ -795,7 +795,7 @@ class _FreeformBoardState extends State<FreeformBoard>
                               appearance: ButtonAppearance.toolbar,
                               ariaLabel: t('lab.board.zoomOut'),
                               onClick: () => _zoomCentre(1 / 1.25),
-                              icon: const LucideIcon(LucideIcons.minus),
+                              icon: const F7Icon(F7Icons.minus),
                             ),
                             Button(
                               variant: ButtonVariant.ghost,
@@ -827,7 +827,7 @@ class _FreeformBoardState extends State<FreeformBoard>
                               appearance: ButtonAppearance.toolbar,
                               ariaLabel: t('lab.board.zoomIn'),
                               onClick: () => _zoomCentre(1.25),
-                              icon: const LucideIcon(LucideIcons.plus),
+                              icon: const F7Icon(F7Icons.plus),
                             ),
                             IconButton(
                               variant: ButtonVariant.ghost,
@@ -835,7 +835,9 @@ class _FreeformBoardState extends State<FreeformBoard>
                               ariaLabel: t('lab.board.showAllVersions'),
                               disabled: _cards.length < 2,
                               onClick: _fitAll,
-                              icon: const LucideIcon(LucideIcons.maximize),
+                              icon: const F7Icon(
+                                F7Icons.arrowUpLeftArrowDownRight,
+                              ),
                             ),
                           ],
                         ),
@@ -956,10 +958,9 @@ class _CardLabel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 5,
           children: [
-            if (take.starred) _FilledStar(color: ink),
+            if (take.starred) F7StarFill(size: 11, color: ink),
             Text('${t('lab.canvas.op_${take.operation.name}')} #$number'),
-            if (take.status == TakeStatus.failed)
-              const LucideIcon(LucideIcons.x),
+            if (take.status == TakeStatus.failed) const F7Icon(F7Icons.xmark),
           ],
         ),
       ),
@@ -1386,7 +1387,7 @@ class _StateView extends StatelessWidget {
                       variant: ButtonVariant.elevated,
                       onClick: onRetry,
                       children: [
-                        const LucideIcon(LucideIcons.refreshCw),
+                        const F7Icon(F7Icons.arrowClockwise),
                         Text(t('lab.canvas.tryAgain')),
                       ],
                     ),
@@ -1394,7 +1395,7 @@ class _StateView extends StatelessWidget {
                       variant: ButtonVariant.destructive,
                       onClick: onRemove,
                       children: [
-                        const LucideIcon(LucideIcons.trash2),
+                        const F7Icon(F7Icons.trash),
                         Text(t('lab.canvas.remove')),
                       ],
                     ),
@@ -1515,63 +1516,4 @@ class _Welcome extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Lucide's star, filled (`<Star fill="currentColor">`).
-class _FilledStar extends StatelessWidget {
-  const _FilledStar({required this.color});
-  final Color color;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(ColorProperty('color', color));
-  }
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: IconTheme.of(context).size ?? 11,
-    child: CustomPaint(painter: _StarPainter(color)),
-  );
-}
-
-class _StarPainter extends CustomPainter {
-  _StarPainter(this.color);
-  final Color color;
-  static const _points = [
-    (12.0, 2.0),
-    (15.09, 8.26),
-    (22.0, 9.27),
-    (17.0, 14.14),
-    (18.18, 21.02),
-    (12.0, 17.77),
-    (5.82, 21.02),
-    (7.0, 14.14),
-    (2.0, 9.27),
-    (8.91, 8.26),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = size.width / 24;
-    final path = Path()
-      ..addPolygon([for (final (x, y) in _points) Offset(x * k, y * k)], true);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.fill,
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2 * k
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_StarPainter old) => old.color != color;
 }

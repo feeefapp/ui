@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { GripVertical } from 'lucide-react';
+import { F7LineHorizontal3 } from '../icons/index.js';
 import { Button } from '../primitives/button.js';
 import { PixelTexture } from '../pixel-art.js';
 import { revealScrollChild } from '../scroll/index.js';
@@ -34,6 +34,6 @@ export function SpeechBlock({ children, toolbar, index, count, onMove, seed, reo
             setTyping(true);
             clearTimeout(typingTimer.current);
             typingTimer.current = setTimeout(() => setTyping(false), 420);
-        }, "aria-label": t('lab.speech.block', { index: index + 1 }), children: [_jsx("div", { className: "lab-speech-block-texture", children: _jsx(PixelTexture, { variant: "corner", density: "sparse", seed: seed }) }), _jsxs("div", { className: "lab-speech-block-toolbar", children: [_jsx(Button, { variant: "ghost", appearance: "toolbar", controlSize: "icon", className: "lab-speech-drag", "aria-label": t('lab.speech.reorder', { index: index + 1 }), "aria-describedby": hint, disabled: count < 2 || reorderDisabled, ...reorder, children: _jsx(GripVertical, { size: 20 }) }), toolbar ?? _jsx("span", { className: "lab-speech-block-caption", children: t('lab.speech.block', { index: index + 1 }) })] }), _jsx("span", { id: hint, className: "lab-sr-only", children: t('lab.speech.hint') }), _jsx("span", { className: "lab-sr-only", role: "status", children: announcement }), children] }));
+        }, "aria-label": t('lab.speech.block', { index: index + 1 }), children: [_jsx("div", { className: "lab-speech-block-texture", children: _jsx(PixelTexture, { variant: "corner", density: "sparse", seed: seed }) }), _jsxs("div", { className: "lab-speech-block-toolbar", children: [_jsx(Button, { variant: "ghost", appearance: "toolbar", controlSize: "icon", className: "lab-speech-drag", "aria-label": t('lab.speech.reorder', { index: index + 1 }), "aria-describedby": hint, disabled: count < 2 || reorderDisabled, ...reorder, children: _jsx(F7LineHorizontal3, { size: 20 }) }), toolbar ?? _jsx("span", { className: "lab-speech-block-caption", children: t('lab.speech.block', { index: index + 1 }) })] }), _jsx("span", { id: hint, className: "lab-sr-only", children: t('lab.speech.hint') }), _jsx("span", { className: "lab-sr-only", role: "status", children: announcement }), children] }));
 }
 //# sourceMappingURL=block.js.map

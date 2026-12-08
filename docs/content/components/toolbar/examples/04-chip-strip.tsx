@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { F7SliderHorizontal3 } from '@feeef.dev/ui/icons'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import '../toolbar-demo.css'
@@ -32,7 +32,7 @@ export default function ChipStrip() {
         trailing={
           <ToolbarGroup label="Filter actions">
             <IconButton variant="text" appearance="toolbar" aria-label="More filters">
-              <SlidersHorizontal />
+              <F7SliderHorizontal3 />
             </IconButton>
           </ToolbarGroup>
         }

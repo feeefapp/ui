@@ -1,10 +1,10 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import './notice.css';
 declare const icons: {
-    info: import("lucide-react").LucideIcon;
-    success: import("lucide-react").LucideIcon;
-    warning: import("lucide-react").LucideIcon;
-    danger: import("lucide-react").LucideIcon;
+    info: import("../icons/index.js").F7Icon;
+    success: import("../icons/index.js").F7Icon;
+    warning: import("../icons/index.js").F7Icon;
+    danger: import("../icons/index.js").F7Icon;
 };
 export type NoticeProps = Omit<ComponentPropsWithoutRef<'div'>, 'title'> & {
     /** Meaning of the accent and default icon. Defaults to info. */

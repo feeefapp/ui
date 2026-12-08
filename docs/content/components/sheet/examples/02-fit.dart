@@ -43,7 +43,7 @@ class _ContactSheetState extends State<ContactSheet> {
                       variant: .filled,
                       onClick: () => setState(() => _open = true),
                       children: const [
-                        LucideIcon(LucideIcons.phone, size: 18),
+                        F7Icon(F7Icons.phone, size: 18),
                         Text('Contact customer'),
                       ],
                     ),
@@ -71,23 +71,23 @@ class _ContactSheetState extends State<ContactSheet> {
               child: ListSection(
                 children: [
                   ListRow(
-                    leading: const LucideIcon(LucideIcons.phone),
+                    leading: const F7Icon(F7Icons.phone),
                     title: const Text('Call'),
                     subtitle: const Text('0555 12 34 56'),
                     onClick: () => _act('Calling…'),
                   ),
                   ListRow(
-                    leading: const LucideIcon(LucideIcons.messageSquare),
+                    leading: const F7Icon(F7Icons.textBubble),
                     title: const Text('Send SMS'),
                     onClick: () => _act('SMS sent.'),
                   ),
                   ListRow(
-                    leading: const LucideIcon(LucideIcons.copy),
+                    leading: const F7Icon(F7Icons.docOnDoc),
                     title: const Text('Copy number'),
                     onClick: () => _act('Number copied.'),
                   ),
                   ListRow(
-                    leading: const LucideIcon(LucideIcons.phoneOff),
+                    leading: const F7Icon(F7Icons.phoneDown),
                     title: const Text('Mark as unreachable'),
                     onClick: () => _act('Marked unreachable.'),
                   ),

@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react'
-import { MapPin } from 'lucide-react'
+import { F7MapPin } from '@feeef.dev/ui/icons'
 import { Option, Select } from '@feeef.dev/ui/primitives/select'
 import { definePage, examplesFrom } from '../../../src/model'
 import { Playground, jsx } from '../../../src/blocks/playground'
@@ -41,7 +41,7 @@ function Overview() {
               variant={v.variant as (typeof VARIANTS)[number]}
               controlSize={v.controlSize as 'small' | 'regular'}
               supportingText={v.supportingText || undefined}
-              leadingIcon={v.leadingIcon ? <MapPin size={18} /> : undefined}
+              leadingIcon={v.leadingIcon ? <F7MapPin size={18} /> : undefined}
               error={v.error ? 'Choose where the order ships.' : undefined}
               disabled={v.disabled}
             >

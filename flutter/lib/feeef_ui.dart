@@ -56,6 +56,7 @@ export 'glass/member_bounds.dart';
 export 'i18n/i18n.dart';
 export 'i18n/i18n_core.dart';
 export 'i18n/language_switcher.dart';
+export 'icons/f7.dart';
 export 'icons/lucide.dart';
 export 'image/board_utils.dart';
 export 'image/freeform_board.dart';

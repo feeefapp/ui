@@ -1,4 +1,4 @@
-import { Bold, Filter, Italic, Search, Share, Underline } from 'lucide-react'
+import { F7Bold, F7Italic, F7LineHorizontal3Decrease, F7Search, F7SquareArrowUp, F7Underline } from '@feeef.dev/ui/icons'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
@@ -45,10 +45,10 @@ function Overview() {
             <div className="demo-column">
               <ToolbarGroup label="Order tools">
                 <IconButton variant="text" appearance="toolbar" aria-label="Filter">
-                  <Filter size={18} />
+                  <F7LineHorizontal3Decrease size={18} />
                 </IconButton>
                 <IconButton variant="text" appearance="toolbar" aria-label="Search">
-                  <Search size={18} />
+                  <F7Search size={18} />
                 </IconButton>
               </ToolbarGroup>
               <ListSection>
@@ -122,13 +122,13 @@ function Overview() {
           good={
             <ToolbarGroup label="Text style">
               <IconButton variant="text" appearance="toolbar" aria-label="Bold" aria-pressed="true">
-                <Bold size={18} />
+                <F7Bold size={18} />
               </IconButton>
               <IconButton variant="text" appearance="toolbar" aria-label="Italic">
-                <Italic size={18} />
+                <F7Italic size={18} />
               </IconButton>
               <IconButton variant="text" appearance="toolbar" aria-label="Underline">
-                <Underline size={18} />
+                <F7Underline size={18} />
               </IconButton>
             </ToolbarGroup>
           }
@@ -136,13 +136,13 @@ function Overview() {
           bad={
             <div className="demo-row" style={{ gap: 24 }}>
               <IconButton variant="elevated" aria-label="Bold">
-                <Bold size={18} />
+                <F7Bold size={18} />
               </IconButton>
               <IconButton variant="elevated" aria-label="Italic">
-                <Italic size={18} />
+                <F7Italic size={18} />
               </IconButton>
               <IconButton variant="elevated" aria-label="Underline">
-                <Underline size={18} />
+                <F7Underline size={18} />
               </IconButton>
             </div>
           }
@@ -193,10 +193,10 @@ function Overview() {
             <div className="demo-row">
               <ToolbarGroup label="Order actions">
                 <IconButton variant="text" appearance="toolbar" aria-label="Share">
-                  <Share size={18} />
+                  <F7SquareArrowUp size={18} />
                 </IconButton>
                 <IconButton variant="text" appearance="toolbar" aria-label="Search">
-                  <Search size={18} />
+                  <F7Search size={18} />
                 </IconButton>
               </ToolbarGroup>
               <Button variant="filled" appearance="toolbar">Confirm</Button>
@@ -206,10 +206,10 @@ function Overview() {
           bad={
             <div className="demo-row">
               <IconButton variant="filled" appearance="toolbar" aria-label="Share">
-                <Share size={18} />
+                <F7SquareArrowUp size={18} />
               </IconButton>
               <IconButton variant="filled" appearance="toolbar" aria-label="Search">
-                <Search size={18} />
+                <F7Search size={18} />
               </IconButton>
               <Button variant="filled" appearance="toolbar">Confirm</Button>
             </div>

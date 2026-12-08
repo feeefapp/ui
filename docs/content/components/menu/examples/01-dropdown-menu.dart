@@ -27,19 +27,19 @@ class _DropdownMenuExampleState extends State<DropdownMenuExample> {
           CommandAction(
             id: 'copy',
             label: 'Copy tracking number',
-            icon: const LucideIcon(LucideIcons.copy),
+            icon: const F7Icon(F7Icons.docOnDoc),
             onAction: () => _set('Tracking number copied.'),
           ),
           CommandAction(
             id: 'print',
             label: 'Print shipping label',
-            icon: const LucideIcon(LucideIcons.printer),
+            icon: const F7Icon(F7Icons.printer),
             onAction: () => _set('Label sent to printer.'),
           ),
           GroupAction(
             id: 'courier',
             label: 'Send with',
-            icon: const LucideIcon(LucideIcons.truck),
+            icon: const F7Icon(F7Icons.shippingbox),
             actions: [
               for (final courier in ['Yalidine', 'ZR Express', 'Maystro'])
                 CommandAction(
@@ -52,7 +52,7 @@ class _DropdownMenuExampleState extends State<DropdownMenuExample> {
           CommandAction(
             id: 'cancel',
             label: 'Cancel order',
-            icon: const LucideIcon(LucideIcons.trash2),
+            icon: const F7Icon(F7Icons.trash),
             destructive: true,
             onAction: () => _set('Order #10482 · Cancelled'),
           ),
@@ -61,7 +61,7 @@ class _DropdownMenuExampleState extends State<DropdownMenuExample> {
           variant: .text,
           ariaLabel: 'Order actions',
           onClick: open ?? () {},
-          icon: const LucideIcon(LucideIcons.ellipsis),
+          icon: const F7Icon(F7Icons.ellipsis),
         ),
       ),
     ],

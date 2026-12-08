@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, Printer, Download, Trash2, Truck, UserRound } from 'lucide-react'
+import { F7ArrowDownToLine, F7Checkmark, F7PersonCropCircle, F7Printer, F7Shippingbox, F7Trash } from '@feeef.dev/ui/icons'
 import { ActionsBar, type Action } from '@feeef.dev/ui/actions'
 import { definePage, examplesFrom } from '../../../src/model'
 import { Playground } from '../../../src/blocks/playground'
@@ -28,16 +28,16 @@ function PlaygroundBar({
   const [urgent, setUrgent] = useState(false)
   const actions = useMemo<Action[]>(
     () => [
-      { id: 'delete', type: 'action', label: 'Delete', icon: icons ? <Trash2 /> : undefined, destructive: true, priority: -1, onAction: () => {} },
-      { id: 'print', type: 'action', label: 'Print labels', icon: icons ? <Printer /> : undefined, priority: 0, onAction: () => {} },
-      { id: 'export', type: 'group', label: 'Export', icon: icons ? <Download /> : undefined, priority: 1, actions: [
+      { id: 'delete', type: 'action', label: 'Delete', icon: icons ? <F7Trash /> : undefined, destructive: true, priority: -1, onAction: () => {} },
+      { id: 'print', type: 'action', label: 'Print labels', icon: icons ? <F7Printer /> : undefined, priority: 0, onAction: () => {} },
+      { id: 'export', type: 'group', label: 'Export', icon: icons ? <F7ArrowDownToLine /> : undefined, priority: 1, actions: [
         { id: 'csv', type: 'action', label: 'CSV', onAction: () => {} },
         { id: 'xlsx', type: 'action', label: 'Excel', onAction: () => {} },
       ] },
       { id: 'urgent', type: 'toggle', label: 'Urgent', checked: urgent, priority: 2, onCheckedChange: setUrgent },
-      { id: 'assign', type: 'action', label: 'Assign agent', icon: icons ? <UserRound /> : undefined, priority: 3, onAction: () => {} },
-      { id: 'ship', type: 'action', label: 'Ship', icon: icons ? <Truck /> : undefined, priority: 4, onAction: () => {} },
-      { id: 'confirm', type: 'action', label: 'Confirm', icon: icons ? <Check /> : undefined, variant: 'filled', priority: 10, onAction: () => {} },
+      { id: 'assign', type: 'action', label: 'Assign agent', icon: icons ? <F7PersonCropCircle /> : undefined, priority: 3, onAction: () => {} },
+      { id: 'ship', type: 'action', label: 'Ship', icon: icons ? <F7Shippingbox /> : undefined, priority: 4, onAction: () => {} },
+      { id: 'confirm', type: 'action', label: 'Confirm', icon: icons ? <F7Checkmark /> : undefined, variant: 'filled', priority: 10, onAction: () => {} },
     ],
     [icons, urgent]
   )

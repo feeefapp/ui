@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Pencil } from 'lucide-react'
+import { F7ArrowRight, F7Pencil } from '@feeef.dev/ui/icons'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { Option, Select } from '@feeef.dev/ui/primitives/select'
@@ -33,7 +33,7 @@ function PhoneRow() {
             {phone}
           </span>
           <IconButton variant="text" aria-label="Edit phone" onClick={() => setDraft(phone)}>
-            <Pencil />
+            <F7Pencil />
           </IconButton>
         </>
       ) : (
@@ -136,7 +136,7 @@ export default function QuickEdit() {
         {/* Many fields, long work, or something to come back to: a page of its own. */}
         <Button variant="text">
           Edit order
-          <ArrowRight className="lab-dir-flip" />
+          <F7ArrowRight className="lab-dir-flip" />
         </Button>
       </div>
     </div>

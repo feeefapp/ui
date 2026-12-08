@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import { StickyNote } from 'lucide-react'
+import { F7DocPlaintext } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { PopoverSurface } from '@feeef.dev/ui/primitives/popover-surface'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
@@ -11,7 +11,7 @@ export default function PopoverExample() {
     <Popover.Root>
       <Popover.Trigger asChild>
         <Button variant="tonal">
-          <StickyNote size={18} />
+          <F7DocPlaintext size={18} />
           Delivery note
         </Button>
       </Popover.Trigger>

@@ -45,7 +45,7 @@ class _SurfacesState extends State<Surfaces> {
                   appearance: .toolbar,
                   ariaLabel: 'Export report',
                   onClick: () {},
-                  icon: const LucideIcon(LucideIcons.download),
+                  icon: const F7Icon(F7Icons.arrowDownToLine),
                 ),
               ],
             ),

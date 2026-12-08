@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'i18n/i18n.dart';
-import 'icons/lucide.dart';
+import 'icons/f7.dart';
 import 'motion.dart';
 import 'primitives/button.dart';
 import 'theme.dart';
@@ -173,9 +173,9 @@ class ThemeSwitch extends StatelessWidget {
     final state = ThemeModeProvider.of(context);
     final next = nextThemeMode(state.mode);
     final Widget icon = switch (state.mode) {
-      ThemeMode.system => const LucideMonitor(size: 20),
-      ThemeMode.dark => const LucideMoon(size: 20),
-      ThemeMode.light => const LucideSun(size: 20),
+      ThemeMode.system => const F7Desktopcomputer(size: 20),
+      ThemeMode.dark => const F7Moon(size: 20),
+      ThemeMode.light => const F7SunMax(size: 20),
     };
     return IconButton(
       variant: ButtonVariant.ghost,

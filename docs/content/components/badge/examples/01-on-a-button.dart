@@ -17,7 +17,7 @@ class OnAButton extends StatelessWidget {
           variant: .outlined,
           onClick: () {},
           children: const [
-            LucideIcon(LucideIcons.mic),
+            F7Icon(F7Icons.mic),
             Text('Clone a voice'),
             if (!paid) ProBadge(),
           ],
@@ -26,7 +26,7 @@ class OnAButton extends StatelessWidget {
           variant: .outlined,
           onClick: () {},
           children: const [
-            LucideIcon(LucideIcons.sparkles),
+            F7Icon(F7Icons.sparkles),
             Text('Design a voice'),
             if (!paid) ProBadge(),
           ],

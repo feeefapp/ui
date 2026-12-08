@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { F7PauseFill, F7PlayFill } from '@feeef.dev/ui/icons'
 import { Swap } from '@feeef.dev/ui/motion'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 
@@ -14,7 +14,7 @@ export default function SwapExample() {
         onClick={() => setPlaying(!playing)}
       >
         <Swap swapKey={playing ? 'pause' : 'play'}>
-          {playing ? <Pause size={20} /> : <Play size={20} />}
+          {playing ? <F7PauseFill size={20} /> : <F7PlayFill size={20} />}
         </Swap>
       </IconButton>
       <span>{playing ? 'Playing take 3' : 'Take 3 · 0:42'}</span>

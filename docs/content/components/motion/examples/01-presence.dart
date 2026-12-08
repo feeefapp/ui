@@ -68,7 +68,7 @@ class _SyncNotice extends StatelessWidget {
               spacing: 10,
               children: [
                 const ExcludeSemantics(
-                  child: LucideIcon(LucideIcons.checkCircle2, size: 18),
+                  child: F7Icon(F7Icons.checkmarkCircle, size: 18),
                 ),
                 Expanded(child: child),
               ],

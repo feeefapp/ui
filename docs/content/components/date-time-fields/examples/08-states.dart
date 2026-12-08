@@ -28,7 +28,7 @@ class States extends StatelessWidget {
           hint: 'Delivery date',
           value: '2026-10-23',
           onValueChange: (_) {},
-          leadingIcon: const LucideIcon(LucideIcons.calendarX),
+          leadingIcon: const F7Icon(F7Icons.calendarBadgeMinus),
           error: 'Yalidine has no capacity in Oran on this day.',
         ),
       ],

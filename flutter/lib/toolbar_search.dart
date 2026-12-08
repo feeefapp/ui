@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import 'glass/container.dart';
 import 'i18n/i18n.dart';
-import 'icons/lucide.dart';
+import 'icons/f7.dart';
 import 'primitives/button.dart';
 import 'primitives/spring_core.dart';
 import 'scaffold.dart';
@@ -410,7 +410,7 @@ class _ToolbarSearchState extends State<ToolbarSearch>
                                 }
                                 _field.requestFocus();
                               },
-                              icon: const LucideX(),
+                              icon: const F7Xmark(),
                             ),
                           ],
                         ),
@@ -524,9 +524,9 @@ class _SearchGlyph extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        layer(const LucideSearch(), !expanded, 45 / 360),
+        layer(const F7Search(), !expanded, 45 / 360),
         layer(
-          Transform.flip(flipX: rtl, child: const LucideArrowLeft()),
+          Transform.flip(flipX: rtl, child: const F7ArrowLeft()),
           expanded,
           -45 / 360,
         ),

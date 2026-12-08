@@ -1,4 +1,4 @@
-import { Search, Store, Truck } from 'lucide-react'
+import { F7HouseAlt, F7Search, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { Sheet } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
@@ -23,14 +23,14 @@ export default function CardSheet() {
             regular="card"
             header={
               <div className="demo-maps-header" data-lab-sheet-handle="">
-                <TextField variant="tonal" placeholder="Search hubs" aria-label="Search hubs" leadingIcon={<Search size={18} />} />
+                <TextField variant="tonal" placeholder="Search hubs" aria-label="Search hubs" leadingIcon={<F7Search size={18} />} />
               </div>
             }
           >
             <ListSection header="Nearby">
-              <ListRow leading={<Store size={18} />} title="Warehouse, Bab Ezzouar" subtitle="Open until 20:00" onClick={() => {}} />
-              <ListRow leading={<Truck size={18} />} title="Yalidine hub, Hussein Dey" subtitle="Drop-off until 17:00" onClick={() => {}} />
-              <ListRow leading={<Truck size={18} />} title="ZR Express, Kouba" subtitle="Drop-off until 16:30" onClick={() => {}} />
+              <ListRow leading={<F7HouseAlt size={18} />} title="Warehouse, Bab Ezzouar" subtitle="Open until 20:00" onClick={() => {}} />
+              <ListRow leading={<F7Shippingbox size={18} />} title="Yalidine hub, Hussein Dey" subtitle="Drop-off until 17:00" onClick={() => {}} />
+              <ListRow leading={<F7Shippingbox size={18} />} title="ZR Express, Kouba" subtitle="Drop-off until 16:30" onClick={() => {}} />
             </ListSection>
           </Sheet>
         </>

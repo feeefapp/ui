@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { F7Plus } from '@feeef.dev/ui/icons'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Dock } from '@feeef.dev/ui/dock'
@@ -67,7 +67,7 @@ function Overview() {
                 v.bottom ? (
                   <Dock label="Order actions">
                     <Button variant="filled">
-                      <Plus />
+                      <F7Plus />
                       New order
                     </Button>
                   </Dock>

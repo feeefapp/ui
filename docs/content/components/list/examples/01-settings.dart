@@ -24,21 +24,21 @@ class _SettingsListState extends State<SettingsList> {
           children: [
             ListRow(
               chevron: true,
-              leading: const LucideIcon(LucideIcons.store),
+              leading: const F7Icon(F7Icons.houseAlt),
               title: const Text('Atlas Store'),
               subtitle: const Text('atlas.feeef.store'),
               onClick: () {},
             ),
             ListRow(
               chevron: true,
-              leading: const LucideIcon(LucideIcons.truck),
+              leading: const F7Icon(F7Icons.shippingbox),
               title: const Text('Couriers'),
               trailing: const Text('3 active'),
               onClick: () {},
             ),
             ListRow(
               chevron: true,
-              leading: const LucideIcon(LucideIcons.creditCard),
+              leading: const F7Icon(F7Icons.creditcard),
               title: const Text('Payments'),
               trailing: const Text('Cash on delivery'),
               onClick: () {},
@@ -51,14 +51,14 @@ class _SettingsListState extends State<SettingsList> {
           children: [
             ListRow(
               chevron: true,
-              leading: const LucideIcon(LucideIcons.users),
+              leading: const F7Icon(F7Icons.person2),
               title: const Text('Members'),
               trailing: const Text('5'),
               onClick: () {},
             ),
             // No onClick: a static row that hosts its own control.
             ListRow(
-              leading: const LucideIcon(LucideIcons.bell),
+              leading: const F7Icon(F7Icons.bell),
               title: const Text('Order alerts'),
               trailing: SlideSwitch(
                 label: 'Order alerts',

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { MessageSquare, Package, Settings, ShoppingBag } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Gear, F7TextBubble } from '@feeef.dev/ui/icons'
 import { NavigationPage, NavigationStack, TabView } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { Device } from '../../../../src/blocks/device'
@@ -38,10 +38,10 @@ export default function Compact() {
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: 'orders', label: 'Orders', icon: <ShoppingBag />, content: <Page title="Orders"><Rows /></Page> },
-            { id: 'inbox', label: 'Inbox', icon: <MessageSquare />, content: <Page title="Inbox"><Rows /></Page> },
-            { id: 'products', label: 'Products', icon: <Package />, content: <Page title="Products"><Rows /></Page> },
-            { id: 'settings', label: 'Settings', icon: <Settings />, content: <Page title="Settings"><Rows /></Page> },
+            { id: 'orders', label: 'Orders', icon: <F7Bag />, content: <Page title="Orders"><Rows /></Page> },
+            { id: 'inbox', label: 'Inbox', icon: <F7TextBubble />, content: <Page title="Inbox"><Rows /></Page> },
+            { id: 'products', label: 'Products', icon: <F7CubeBox />, content: <Page title="Products"><Rows /></Page> },
+            { id: 'settings', label: 'Settings', icon: <F7Gear />, content: <Page title="Settings"><Rows /></Page> },
           ]}
         />
       </div>

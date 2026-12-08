@@ -70,7 +70,7 @@ class _RenderViewportState extends State<RenderViewport> {
               variant: .tonal,
               onClick: _jumpToTotal,
               children: const [
-                LucideIcon(LucideIcons.arrowDown),
+                F7Icon(F7Icons.arrowDown),
                 Text('Jump to total'),
               ],
             ),

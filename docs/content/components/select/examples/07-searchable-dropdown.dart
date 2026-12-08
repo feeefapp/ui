@@ -50,7 +50,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
       },
       children: [
         Text(_selected.isEmpty ? 'Choose a wilaya' : 'Wilaya · $_selected'),
-        const LucideIcon(LucideIcons.chevronDown),
+        const F7Icon(F7Icons.chevronDown),
       ],
     ),
     content: (context, close) {
@@ -65,7 +65,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
           top: TextField(
             focusNode: _searchFocus,
             hint: 'Search by name or code',
-            leadingIcon: const LucideIcon(LucideIcons.search),
+            leadingIcon: const F7Icon(F7Icons.search),
             value: _query,
             onValueChange: (value) => setState(() => _query = value),
           ),
@@ -90,7 +90,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                         children: [
                           Text(name),
                           if (name == _selected)
-                            const LucideIcon(LucideIcons.check),
+                            const F7Icon(F7Icons.checkmark),
                         ],
                       ),
                   ],

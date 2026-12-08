@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Truck, X } from 'lucide-react'
+import { F7ArrowLeft, F7ArrowRight, F7Shippingbox, F7Xmark } from '@feeef.dev/ui/icons'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
 import { Dock } from '@feeef.dev/ui/dock'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
@@ -28,10 +28,10 @@ export default function SwapKey() {
             {selecting ? (
               <div className="demo-row">
                 <IconButton variant="text" aria-label="Clear selection" onClick={() => setSelected([])}>
-                  <X />
+                  <F7Xmark />
                 </IconButton>
                 <Button variant="filled">
-                  <Truck />
+                  <F7Shippingbox />
                   Ship {selected.length}
                 </Button>
               </div>
@@ -43,10 +43,10 @@ export default function SwapKey() {
                   disabled={page === 1}
                   onClick={() => setPage(page - 1)}
                 >
-                  <ArrowLeft className="lab-dir-flip" />
+                  <F7ArrowLeft className="lab-dir-flip" />
                 </IconButton>
                 <IconButton variant="text" aria-label="Next page" onClick={() => setPage(page + 1)}>
-                  <ArrowRight className="lab-dir-flip" />
+                  <F7ArrowRight className="lab-dir-flip" />
                 </IconButton>
               </div>
             )}

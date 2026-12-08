@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../primitives/button.dart';
 import '../theme.dart';
 import 'grid_layout.dart';
@@ -699,7 +699,7 @@ class _RemoveBadge extends StatelessWidget {
         iconSize: ControlSize.small,
         ariaLabel: label,
         onClick: onTap,
-        children: const [LucideMinus()],
+        children: const [F7Minus()],
       ),
     );
   }

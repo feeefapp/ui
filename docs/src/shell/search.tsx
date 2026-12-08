@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowLeft, Braces, CornerDownLeft, FileText, Search as SearchIcon, X } from 'lucide-react'
+import { F7ArrowLeft, F7ChevronLeftSlashChevronRight, F7DocText, F7Return, F7Search, F7Xmark } from '@feeef.dev/ui/icons'
 import { Modal } from '@feeef.dev/ui/presentation'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { RawInput } from '@feeef.dev/ui/primitives/raw-input'
@@ -93,11 +93,11 @@ export function Search({ onClose }: { onClose: () => void }) {
         <GlassScope className="docs-search-bar">
           <ToolbarGroup label="Navigation">
             <IconButton variant="text" appearance="toolbar" aria-label="Close search" onClick={onClose}>
-              <ArrowLeft size={20} />
+              <F7ArrowLeft size={20} />
             </IconButton>
           </ToolbarGroup>
           <ToolbarGroup label="Search" className="docs-search-field">
-            <SearchIcon size={18} aria-hidden="true" className="docs-search-glyph" />
+            <F7Search size={18} aria-hidden="true" className="docs-search-glyph" />
             <RawInput
               ref={input as never}
               type="search"
@@ -126,7 +126,7 @@ export function Search({ onClose }: { onClose: () => void }) {
                   input.current?.focus()
                 }}
               >
-                <X size={18} />
+                <F7Xmark size={18} />
               </IconButton>
             )}
           </ToolbarGroup>
@@ -144,12 +144,12 @@ export function Search({ onClose }: { onClose: () => void }) {
             onMouseMove={() => setActive(i)}
             onClick={() => go(hit)}
           >
-            {hit.kind === 'page' ? <FileText size={18} aria-hidden="true" /> : <Braces size={18} aria-hidden="true" />}
+            {hit.kind === 'page' ? <F7DocText size={18} aria-hidden="true" /> : <F7ChevronLeftSlashChevronRight size={18} aria-hidden="true" />}
             <span>
               <strong>{hit.title}</strong>
               <small>{hit.detail}</small>
             </span>
-            {i === active && <CornerDownLeft size={16} aria-hidden="true" />}
+            {i === active && <F7Return size={16} aria-hidden="true" />}
           </li>
         ))}
         {!hits.length && <li className="docs-search-empty">No results for “{query}”.</li>}

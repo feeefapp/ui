@@ -2,16 +2,7 @@
 
 import { useRef, useState, useId, type ReactNode } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import {
-  ArrowLeft,
-  ListFilter,
-  Sparkles,
-  Pin,
-  PinOff,
-  SlidersHorizontal,
-  CalendarDays,
-  ToggleLeft,
-} from 'lucide-react'
+import { F7ArrowLeft, F7CalendarToday, F7CircleLefthalfFill, F7LineHorizontal3Decrease, F7Pin, F7PinSlash, F7SliderHorizontal3, F7Sparkles } from './icons'
 import { ToolbarSearch } from './toolbar-search'
 import { ToolbarGroup } from './toolbar'
 import { IconButton, Button } from './primitives/button'
@@ -254,7 +245,7 @@ export function FilterBar({
         data-filter-unpin=""
         onClick={() => unpin(option)}
       >
-        <PinOff />
+        <F7PinSlash />
         {t('lab.filter.unpin')}
       </Button>
     ) : null
@@ -295,7 +286,7 @@ export function FilterBar({
             aria-label={t('lab.filter.back')}
             onClick={onBack}
           >
-            <ArrowLeft className="lab-dir-flip" />
+            <F7ArrowLeft className="lab-dir-flip" />
           </IconButton>
         </ToolbarGroup>
       )}
@@ -315,7 +306,7 @@ export function FilterBar({
               controlSize="regular"
               aria-label={active ? t('lab.filter.chooseActive', { count: active }) : t('lab.filter.choose')}
             >
-              <ListFilter />
+              <F7LineHorizontal3Decrease />
             </IconButton>
           </Popover.Trigger>
           <Popover.Portal container={container}>
@@ -385,11 +376,11 @@ export function FilterBar({
                           >
                             {option.icon ??
                               (option.type === 'enum' ? (
-                                <SlidersHorizontal />
+                                <F7SliderHorizontal3 />
                               ) : option.type?.startsWith('date') ? (
-                                <CalendarDays />
+                                <F7CalendarToday />
                               ) : (
-                                <ToggleLeft />
+                                <F7CircleLefthalfFill />
                               ))}
                             <span>
                               <strong>{option.label}</strong>
@@ -417,7 +408,7 @@ export function FilterBar({
                                 : pin(option.id)
                             }
                           >
-                            {pins.includes(option.id) ? <PinOff /> : <Pin />}
+                            {pins.includes(option.id) ? <F7PinSlash /> : <F7Pin />}
                           </IconButton>
                         </div>
                       ))}
@@ -448,7 +439,7 @@ export function FilterBar({
                 controlSize="regular"
                 aria-label={t('lab.filter.naturalOpen')}
               >
-                <Sparkles />
+                <F7Sparkles />
               </IconButton>
             </Popover.Trigger>
             <Popover.Portal container={container}>
@@ -523,7 +514,7 @@ export function FilterBar({
                       <TextField
                         ref={naturalInput}
                         hint={t('lab.filter.naturalHint')}
-                        leadingIcon={<Sparkles />}
+                        leadingIcon={<F7Sparkles />}
                         value={text}
                         onChange={(event) => setText(event.target.value)}
                         error={error}

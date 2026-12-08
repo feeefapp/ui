@@ -5,7 +5,7 @@ import { useFloatingBoundary } from '../menu/boundary.js';
 import { menuCloseDuration } from '../menu/morph-model.js';
 import * as React from 'react';
 import * as SelectPrimitive from '@radix-ui/react-select';
-import { Check, ChevronDown } from 'lucide-react';
+import { F7Checkmark, F7ChevronDown } from '../icons/index.js';
 import { cn } from '../utils.js';
 import { FieldShell } from './field-shell.js';
 import { RawInput } from './raw-input.js';
@@ -112,14 +112,14 @@ export function Select({ children, value: suppliedValue, onValueChange, classNam
                                 validate(value);
                         }
                         onBlur?.(event);
-                    }, children: [_jsx("span", { className: "lab-field-select-value", children: _jsx(SelectPrimitive.Value, { children: !value && !floatingHint && placeholder ? placeholder : undefined }) }), _jsx(SelectPrimitive.Icon, { children: _jsx(ChevronDown, { size: 18, "aria-hidden": "true" }) })] })) })) : (_jsxs(SelectPrimitive.Trigger, { ref: trigger, className: cn('lab-select lab-control', className), "aria-label": props['aria-label'], "aria-labelledby": props['aria-labelledby'], "aria-describedby": props['aria-describedby'], "aria-invalid": props['aria-invalid'], "aria-required": required || undefined, id: props.id, "data-surface-variant": variant, "data-control-size": controlSize, "data-lab-corners": true, onBlur: (event) => {
+                    }, children: [_jsx("span", { className: "lab-field-select-value", children: _jsx(SelectPrimitive.Value, { children: !value && !floatingHint && placeholder ? placeholder : undefined }) }), _jsx(SelectPrimitive.Icon, { children: _jsx(F7ChevronDown, { size: 18, "aria-hidden": "true" }) })] })) })) : (_jsxs(SelectPrimitive.Trigger, { ref: trigger, className: cn('lab-select lab-control', className), "aria-label": props['aria-label'], "aria-labelledby": props['aria-labelledby'], "aria-describedby": props['aria-describedby'], "aria-invalid": props['aria-invalid'], "aria-required": required || undefined, id: props.id, "data-surface-variant": variant, "data-control-size": controlSize, "data-lab-corners": true, onBlur: (event) => {
                     if (!open) {
                         touched.current = true;
                         if (validationMode !== 'submit')
                             validate(value);
                     }
                     onBlur?.(event);
-                }, children: [_jsx(SelectPrimitive.Value, { children: !value && !floatingHint && placeholder ? placeholder : undefined }), _jsx(SelectPrimitive.Icon, { children: _jsx(ChevronDown, { size: 18, "aria-hidden": "true" }) })] })), (required || validator || name || error) && (_jsx(RawInput, { className: "lab-sr-only", tabIndex: -1, "aria-hidden": "true", value: value, onChange: () => { }, name: name, required: required, disabled: props.disabled, error: error, validator: validateValue, validationMode: "submit", onValidationChange: publishError, onInvalid: (event) => {
+                }, children: [_jsx(SelectPrimitive.Value, { children: !value && !floatingHint && placeholder ? placeholder : undefined }), _jsx(SelectPrimitive.Icon, { children: _jsx(F7ChevronDown, { size: 18, "aria-hidden": "true" }) })] })), (required || validator || name || error) && (_jsx(RawInput, { className: "lab-sr-only", tabIndex: -1, "aria-hidden": "true", value: value, onChange: () => { }, name: name, required: required, disabled: props.disabled, error: error, validator: validateValue, validationMode: "submit", onValidationChange: publishError, onInvalid: (event) => {
                     event.preventDefault();
                     touched.current = true;
                     trigger.current?.focus();
@@ -127,6 +127,6 @@ export function Select({ children, value: suppliedValue, onValueChange, classNam
 }
 /** One choice in a `Select` menu. A check marks the selected option. */
 export function Option({ value, children, }) {
-    return (_jsxs(SelectPrimitive.Item, { "data-lab-corners": true, className: "lab-select-option", value: (value ?? String(children)) || EMPTY, children: [_jsx(SelectPrimitive.ItemText, { children: children }), _jsx(SelectPrimitive.ItemIndicator, { children: _jsx(Check, { size: 18, "aria-hidden": "true" }) })] }));
+    return (_jsxs(SelectPrimitive.Item, { "data-lab-corners": true, className: "lab-select-option", value: (value ?? String(children)) || EMPTY, children: [_jsx(SelectPrimitive.ItemText, { children: children }), _jsx(SelectPrimitive.ItemIndicator, { children: _jsx(F7Checkmark, { size: 18, "aria-hidden": "true" }) })] }));
 }
 //# sourceMappingURL=select.js.map

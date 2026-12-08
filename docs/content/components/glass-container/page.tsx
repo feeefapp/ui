@@ -1,4 +1,4 @@
-import { Copy, Share2 } from 'lucide-react'
+import { F7DocOnDoc, F7SquareArrowUp } from '@feeef.dev/ui/icons'
 import { GlassContainer } from '@feeef.dev/ui/glass'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -172,12 +172,12 @@ export default definePage({
     <GlassContainer tint={0} className="glass-row" style={{ gap: 4 }} spacing={12}>
       <ToolbarGroup label="Share">
         <IconButton variant="text" appearance="toolbar" aria-label="Share">
-          <Share2 />
+          <F7SquareArrowUp />
         </IconButton>
       </ToolbarGroup>
       <ToolbarGroup label="Copy">
         <IconButton variant="text" appearance="toolbar" aria-label="Copy">
-          <Copy />
+          <F7DocOnDoc />
         </IconButton>
       </ToolbarGroup>
     </GlassContainer>

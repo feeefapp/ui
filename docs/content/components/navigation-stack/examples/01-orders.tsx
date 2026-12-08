@@ -1,4 +1,4 @@
-import { MapPin, MoreHorizontal, Package, Phone, Truck, User } from 'lucide-react'
+import { F7CubeBox, F7Ellipsis, F7MapPin, F7Person, F7Phone, F7Shippingbox } from '@feeef.dev/ui/icons'
 import {
   NavigationPage,
   NavigationStack,
@@ -33,7 +33,7 @@ export default function OrdersStack() {
               <ListRow
                 key={order.id}
                 chevron
-                leading={<Package />}
+                leading={<F7CubeBox />}
                 title={`#${order.id} · ${order.customer}`}
                 subtitle={`${order.city} · ${order.items} items`}
                 trailing={order.total}
@@ -52,14 +52,14 @@ export default function OrdersStack() {
               trailing={
                 <ToolbarGroup label="Order actions">
                   <IconButton variant="text" appearance="toolbar" aria-label="More order actions">
-                    <MoreHorizontal />
+                    <F7Ellipsis />
                   </IconButton>
                 </ToolbarGroup>
               }
               bottom={
                 <Dock label="Order actions">
                   <Button variant="tonal">
-                    <Phone size={18} /> Call
+                    <F7Phone size={18} /> Call
                   </Button>
                   <Button variant="filled">Confirm order</Button>
                 </Dock>
@@ -68,24 +68,24 @@ export default function OrdersStack() {
               <ListSection header="Customer">
                 <ListRow
                   chevron
-                  leading={<User />}
+                  leading={<F7Person />}
                   title={order.customer}
                   subtitle="0555 12 34 56"
                   onClick={() => nav.push({ page: 'customer', id: order.id })}
                 />
-                <ListRow static leading={<MapPin />} title={order.city} subtitle="Home delivery" />
+                <ListRow static leading={<F7MapPin />} title={order.city} subtitle="Home delivery" />
               </ListSection>
               <ListSection header="Order" footer="Swipe right anywhere on this page to go back.">
                 <ListRow static title="Items" trailing={order.items} />
-                <ListRow static leading={<Truck />} title="Courier" trailing="Yalidine" />
+                <ListRow static leading={<F7Shippingbox />} title="Courier" trailing="Yalidine" />
                 <ListRow static title="Total" trailing={order.total} />
               </ListSection>
             </NavigationPage>
           ) : (
             <NavigationPage key={`customer-${order.id}`} title={order.customer}>
               <ListSection header="Contact">
-                <ListRow static leading={<Phone />} title="0555 12 34 56" subtitle="Mobile" />
-                <ListRow static leading={<MapPin />} title={order.city} subtitle="Delivery address" />
+                <ListRow static leading={<F7Phone />} title="0555 12 34 56" subtitle="Mobile" />
+                <ListRow static leading={<F7MapPin />} title={order.city} subtitle="Delivery address" />
               </ListSection>
               <ListSection header="History">
                 <ListRow static title="Orders" trailing="6" />

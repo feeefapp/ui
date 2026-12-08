@@ -46,12 +46,12 @@ class _GridOrListState extends State<GridOrList> {
                       SegmentOption(
                         value: _View.grid,
                         label: 'Grid',
-                        icon: LucideIcon(LucideIcons.layoutGrid, size: 16),
+                        icon: F7Icon(F7Icons.squareGrid2x2, size: 16),
                       ),
                       SegmentOption(
                         value: _View.list,
                         label: 'List',
-                        icon: LucideIcon(LucideIcons.list, size: 16),
+                        icon: F7Icon(F7Icons.listBullet, size: 16),
                       ),
                     ],
                   ),

@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react'
+import { F7Minus, F7Plus } from '@feeef.dev/ui/icons'
 import { GlassGroup } from '@feeef.dev/ui/scaffold'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { definePage, examplesFrom } from '../../../src/model'
@@ -26,10 +26,10 @@ function Overview() {
               className="glass-demo-group-content"
             >
               <IconButton variant="text" appearance="toolbar" controlSize="small" aria-label="Remove one">
-                <Minus />
+                <F7Minus />
               </IconButton>
               <IconButton variant="text" appearance="toolbar" controlSize="small" aria-label="Add one">
-                <Plus />
+                <F7Plus />
               </IconButton>
               {v.primary && (
                 <Button variant="filled" appearance="toolbar" controlSize="small">
@@ -189,10 +189,10 @@ export default definePage({
   Preview: () => (
     <GlassGroup className="glass-demo-group-content">
       <IconButton variant="text" appearance="toolbar" controlSize="small" aria-label="Remove one">
-        <Minus />
+        <F7Minus />
       </IconButton>
       <IconButton variant="text" appearance="toolbar" controlSize="small" aria-label="Add one">
-        <Plus />
+        <F7Plus />
       </IconButton>
     </GlassGroup>
   ),

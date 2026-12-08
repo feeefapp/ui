@@ -74,7 +74,7 @@ class _CustomEditorState extends State<CustomEditor> {
                 appearance: .toolbar,
                 ariaLabel: 'Export CSV',
                 onClick: () {},
-                icon: const LucideIcon(LucideIcons.download),
+                icon: const F7Icon(F7Icons.arrowDownToLine),
               ),
             ],
           ),

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save } from 'lucide-react'
+import { F7TrayArrowDown } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 
 export default function Loading() {
@@ -11,7 +11,7 @@ export default function Loading() {
   return (
     <div className="demo-row">
       <Button variant="filled" loading={saving} onClick={save}>
-        <Save />
+        <F7TrayArrowDown />
         {saving ? 'Saving…' : 'Save'}
       </Button>
       <Button variant="elevated" disabled>

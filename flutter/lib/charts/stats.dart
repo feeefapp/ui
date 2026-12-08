@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
 
@@ -61,8 +61,8 @@ class DeltaChip extends StatelessWidget {
           children: [
             if (up != null)
               up!
-                  ? LucideArrowUp(size: 11, color: ink, strokeWidth: 2.4)
-                  : LucideArrowDown(size: 11, color: ink, strokeWidth: 2.4),
+                  ? F7ArrowUp(size: 11, color: ink)
+                  : F7ArrowDown(size: 11, color: ink),
             Text(
               text,
               textDirection: TextDirection.ltr,

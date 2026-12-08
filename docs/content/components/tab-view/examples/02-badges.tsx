@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { MessageSquare, Package, Settings, ShoppingBag } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Gear, F7TextBubble } from '@feeef.dev/ui/icons'
 import { NavigationPage, NavigationStack, TabView } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { Device } from '../../../../src/blocks/device'
@@ -30,7 +30,7 @@ export default function Badges() {
             {
               id: 'orders',
               label: 'Orders',
-              icon: <ShoppingBag />,
+              icon: <F7Bag />,
               badge: orders.length ? String(orders.length) : undefined,
               content: (
                 <Page title="To confirm" subtitle="Confirm an order: the badge counts down.">
@@ -38,7 +38,7 @@ export default function Badges() {
                     {orders.map((name) => (
                       <ListRow
                         key={name}
-                        leading={<Package />}
+                        leading={<F7CubeBox />}
                         title={name}
                         trailing="Confirm"
                         onClick={() => setOrders((list) => list.filter((n) => n !== name))}
@@ -52,7 +52,7 @@ export default function Badges() {
             {
               id: 'inbox',
               label: 'Inbox',
-              icon: <MessageSquare />,
+              icon: <F7TextBubble />,
               badge: '3',
               content: (
                 <Page title="Inbox">
@@ -67,7 +67,7 @@ export default function Badges() {
             {
               id: 'products',
               label: 'Products',
-              icon: <Package />,
+              icon: <F7CubeBox />,
               content: (
                 <Page title="Products">
                   <ListSection>
@@ -81,7 +81,7 @@ export default function Badges() {
             {
               id: 'settings',
               label: 'Settings',
-              icon: <Settings />,
+              icon: <F7Gear />,
               content: (
                 <Page title="Settings">
                   <ListSection>

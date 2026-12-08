@@ -17,7 +17,7 @@ class _WithActionsBarState extends State<WithActionsBar> {
       CommandAction(
         id: 'delete',
         label: 'Delete',
-        icon: const LucideIcon(LucideIcons.trash2),
+        icon: const F7Icon(F7Icons.trash),
         destructive: true,
         priority: 0,
         onAction: () {},
@@ -25,21 +25,21 @@ class _WithActionsBarState extends State<WithActionsBar> {
       CommandAction(
         id: 'duplicate',
         label: 'Duplicate',
-        icon: const LucideIcon(LucideIcons.copy),
+        icon: const F7Icon(F7Icons.docOnDoc),
         priority: 1,
         onAction: () {},
       ),
       CommandAction(
         id: 'print',
         label: 'Print label',
-        icon: const LucideIcon(LucideIcons.printer),
+        icon: const F7Icon(F7Icons.printer),
         priority: 2,
         onAction: () {},
       ),
       CommandAction(
         id: 'ship',
         label: 'Ship order',
-        icon: const LucideIcon(LucideIcons.truck),
+        icon: const F7Icon(F7Icons.shippingbox),
         variant: .filled,
         priority: 10,
         onAction: () {},

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Columns3, LayoutGrid, List, Search } from 'lucide-react'
+import { F7ListBullet, F7RectangleSplit3x1, F7Search, F7SquareGrid2x2 } from '@feeef.dev/ui/icons'
 import { GlassScope } from '@feeef.dev/ui/glass'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
@@ -22,15 +22,15 @@ export default function FoldIntoMenu() {
             value={view}
             onChange={setView}
             options={[
-              { value: 'list', label: 'List', icon: <List /> },
-              { value: 'board', label: 'Board', icon: <Columns3 /> },
-              { value: 'grid', label: 'Grid', icon: <LayoutGrid /> },
+              { value: 'list', label: 'List', icon: <F7ListBullet /> },
+              { value: 'board', label: 'Board', icon: <F7RectangleSplit3x1 /> },
+              { value: 'grid', label: 'Grid', icon: <F7SquareGrid2x2 /> },
             ]}
           />
         </ToolbarGroup>
         <ToolbarGroup label="Tools">
           <IconButton variant="text" appearance="toolbar" aria-label="Search orders">
-            <Search />
+            <F7Search />
           </IconButton>
         </ToolbarGroup>
       </GlassScope>

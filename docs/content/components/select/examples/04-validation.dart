@@ -27,7 +27,7 @@ class _ValidationState extends State<Validation> {
             name: 'method',
             required: true,
             requiredMessage: 'Choose how the order is delivered.',
-            leadingIcon: const LucideIcon(LucideIcons.truck),
+            leadingIcon: const F7Icon(F7Icons.shippingbox),
             value: method,
             onValueChange: (value) => setState(() => method = value),
             children: const [

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { PanelRight, Phone, PhoneCall, Package, Printer, ShoppingBag, Store, Truck, Users } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7HouseAlt, F7Person2, F7Phone, F7PhoneArrowUpRight, F7Printer, F7Shippingbox, F7SidebarRight } from '@feeef.dev/ui/icons'
 import {
   Scaffold,
   ScaffoldAppBar,
@@ -21,11 +21,11 @@ import './layout.css'
 type View = 'order' | 'calls'
 
 const NAV = [
-  { label: 'Orders', icon: <ShoppingBag size={20} /> },
-  { label: 'Confirmation calls', icon: <PhoneCall size={20} /> },
-  { label: 'Products', icon: <Package size={20} /> },
-  { label: 'Deliveries', icon: <Truck size={20} /> },
-  { label: 'Customers', icon: <Users size={20} /> },
+  { label: 'Orders', icon: <F7Bag size={20} /> },
+  { label: 'Confirmation calls', icon: <F7PhoneArrowUpRight size={20} /> },
+  { label: 'Products', icon: <F7CubeBox size={20} /> },
+  { label: 'Deliveries', icon: <F7Shippingbox size={20} /> },
+  { label: 'Customers', icon: <F7Person2 size={20} /> },
 ]
 
 const LINES = [
@@ -72,7 +72,7 @@ function useTitleAway(viewport: RefObject<HTMLDivElement | null>, title: RefObje
 function Brand({ short }: { short?: boolean }) {
   return (
     <span className="gl-brand">
-      <Store size={18} aria-hidden="true" />
+      <F7HouseAlt size={18} aria-hidden="true" />
       {!short && <strong>Atlas Store</strong>}
       {short && <strong>Atlas</strong>}
     </span>
@@ -194,11 +194,11 @@ export function OrderWorkspace({
             <ToolbarGroup label="Order tools">
               {state.compact && (
                 <IconButton variant="text" appearance="toolbar" aria-label="Call customer">
-                  <Phone />
+                  <F7Phone />
                 </IconButton>
               )}
               <IconButton variant="text" appearance="toolbar" aria-label="Print label">
-                <Printer />
+                <F7Printer />
               </IconButton>
               {!inspectorInline && (
                 <IconButton
@@ -208,7 +208,7 @@ export function OrderWorkspace({
                   aria-haspopup="dialog"
                   onClick={() => setDetailsOpen(true)}
                 >
-                  <PanelRight />
+                  <F7SidebarRight />
                 </IconButton>
               )}
               {markers && <Marker n={6} />}
@@ -256,7 +256,7 @@ export function OrderWorkspace({
       >
         <div className="gl-dock-row">
           <Button variant="tonal">
-            <Phone />
+            <F7Phone />
             Call customer
           </Button>
           {confirm}

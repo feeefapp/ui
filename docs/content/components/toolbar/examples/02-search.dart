@@ -46,8 +46,8 @@ class _SearchState extends State<Search> {
                   appearance: .toolbar,
                   ariaLabel: _grid ? 'Show as list' : 'Show as grid',
                   onClick: () => setState(() => _grid = !_grid),
-                  icon: LucideIcon(
-                    _grid ? LucideIcons.list : LucideIcons.layoutGrid,
+                  icon: F7Icon(
+                    _grid ? F7Icons.listBullet : F7Icons.squareGrid2x2,
                   ),
                 ),
               ],
@@ -63,7 +63,7 @@ class _SearchState extends State<Search> {
                     appearance: .toolbar,
                     ariaLabel: 'Filters',
                     onClick: () {},
-                    icon: const LucideIcon(LucideIcons.slidersHorizontal),
+                    icon: const F7Icon(F7Icons.sliderHorizontal3),
                   ),
                 ],
               ),

@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { ArrowUp, X } from 'lucide-react'
+import { F7ArrowUp, F7Xmark } from '../icons'
 import { cn } from '../utils'
 import { RawInput } from '../primitives/raw-input'
 import { IconButton } from '../primitives/button'
@@ -145,7 +145,7 @@ export function ComposerSend({ label, ready, submitting = false, onSend, onStop,
           loading={state === 'sending'}
           onClick={state === 'ready' && type === 'button' ? onSend : undefined}
         >
-          <ArrowUp aria-hidden="true" />
+          <F7ArrowUp aria-hidden="true" />
         </IconButton>
       )}
     </span>
@@ -273,7 +273,7 @@ export function ComposerAttachment({ id, src, preview, icon, title, label, badge
             onRemove()
           }}
         >
-          <X aria-hidden="true" />
+          <F7Xmark aria-hidden="true" />
         </IconButton>
       )}
     </div>

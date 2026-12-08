@@ -11,7 +11,7 @@ import 'filters/temporal.dart';
 import 'filters/temporal_dialog.dart';
 import 'filters/temporal_editor.dart';
 import 'glass/container.dart';
-import 'icons/lucide.dart';
+import 'icons/f7.dart';
 import 'menu/anchored_panel.dart';
 import 'primitives/button.dart';
 import 'presentation/dock.dart';
@@ -582,7 +582,7 @@ class _FilterBarState extends State<FilterBar> {
                 onClick: widget.onBack,
                 icon: Transform.flip(
                   flipX: Directionality.of(context) == TextDirection.rtl,
-                  child: const LucideArrowLeft(),
+                  child: const F7ArrowLeft(),
                 ),
               ),
             ],
@@ -604,7 +604,7 @@ class _FilterBarState extends State<FilterBar> {
                   onClick: () => _panel == _Panel.catalog
                       ? _close()
                       : _open(_Panel.catalog),
-                  icon: const LucideListFilter(),
+                  icon: const F7LineHorizontal3Decrease(),
                 ),
               ),
             ),
@@ -621,7 +621,7 @@ class _FilterBarState extends State<FilterBar> {
                     onClick: () => _panel == _Panel.natural
                         ? _close()
                         : _open(_Panel.natural),
-                    icon: const LucideSparkles(),
+                    icon: const F7Sparkles(),
                   ),
                 ),
               ),
@@ -854,7 +854,7 @@ class _FilterBarState extends State<FilterBar> {
         setState(() => _editing = null);
         _close();
       },
-      children: const [LucidePinOff(size: 16), Text('Unpin')],
+      children: const [F7PinSlash(size: 16), Text('Unpin')],
     );
   }
 
@@ -979,10 +979,10 @@ class _FilterBarState extends State<FilterBar> {
     final icon =
         option.icon ??
         (option.type == FilterType.enumeration
-            ? const LucideSlidersHorizontal()
+            ? const F7SliderHorizontal3()
             : option.type.name.startsWith('date')
-            ? const LucideCalendarDays()
-            : const LucideToggleLeft());
+            ? const F7CalendarToday()
+            : const F7CircleLefthalfFill());
     return Row(
       children: [
         Expanded(
@@ -1041,7 +1041,7 @@ class _FilterBarState extends State<FilterBar> {
           onClick: () => pinned
               ? _setPins(_pins.where((id) => id != option.id).toList())
               : _pin(option.id),
-          icon: pinned ? const LucidePinOff() : const LucidePin(),
+          icon: pinned ? const F7PinSlash() : const F7Pin(),
         ),
       ],
     );
@@ -1079,7 +1079,7 @@ class _FilterBarState extends State<FilterBar> {
           ),
           TextField(
             hint: 'Filter description',
-            leadingIcon: const LucideSparkles(),
+            leadingIcon: const F7Sparkles(),
             value: _text,
             focusNode: _naturalInput,
             onValueChange: (v) => setState(() => _text = v),

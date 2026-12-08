@@ -98,7 +98,7 @@ class _OrdersStackState extends State<OrdersStack> {
                   ListRow(
                     key: ValueKey(order.id),
                     chevron: true,
-                    leading: const LucideIcon(LucideIcons.package),
+                    leading: const F7Icon(F7Icons.cubeBox),
                     title: Text('#${order.id} · ${order.customer}'),
                     subtitle: Text('${order.city} · ${order.items} items'),
                     trailing: Text(order.total),
@@ -127,7 +127,7 @@ class _OrdersStackState extends State<OrdersStack> {
               appearance: .toolbar,
               ariaLabel: 'More order actions',
               onClick: () {},
-              icon: const LucideIcon(LucideIcons.ellipsis),
+              icon: const F7Icon(F7Icons.ellipsis),
             ),
           ],
         ),
@@ -137,7 +137,7 @@ class _OrdersStackState extends State<OrdersStack> {
             Button(
               variant: .tonal,
               onClick: () {},
-              children: const [LucideIcon(LucideIcons.phone), Text('Call')],
+              children: const [F7Icon(F7Icons.phone), Text('Call')],
             ),
             Button(
               variant: .filled,
@@ -156,13 +156,13 @@ class _OrdersStackState extends State<OrdersStack> {
               children: [
                 ListRow(
                   chevron: true,
-                  leading: const LucideIcon(LucideIcons.user),
+                  leading: const F7Icon(F7Icons.person),
                   title: Text(order.customer),
                   subtitle: const Text('0555 12 34 56'),
                   onClick: () => _nav.push((page: 'customer', id: order.id)),
                 ),
                 ListRow(
-                  leading: const LucideIcon(LucideIcons.mapPin),
+                  leading: const F7Icon(F7Icons.mapPin),
                   title: Text(order.city),
                   subtitle: const Text('Home delivery'),
                 ),
@@ -179,7 +179,7 @@ class _OrdersStackState extends State<OrdersStack> {
                   trailing: Text('${order.items}'),
                 ),
                 const ListRow(
-                  leading: LucideIcon(LucideIcons.truck),
+                  leading: F7Icon(F7Icons.shippingbox),
                   title: Text('Courier'),
                   trailing: Text('Yalidine'),
                 ),
@@ -204,12 +204,12 @@ class _OrdersStackState extends State<OrdersStack> {
             header: const Text('Contact'),
             children: [
               const ListRow(
-                leading: LucideIcon(LucideIcons.phone),
+                leading: F7Icon(F7Icons.phone),
                 title: Text('0555 12 34 56'),
                 subtitle: Text('Mobile'),
               ),
               ListRow(
-                leading: const LucideIcon(LucideIcons.mapPin),
+                leading: const F7Icon(F7Icons.mapPin),
                 title: Text(order.city),
                 subtitle: const Text('Delivery address'),
               ),

@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import { ArrowLeft, Brain, Check, ChevronDown, RotateCcw, Zap } from 'lucide-react'
+import { F7ArrowCounterclockwise, F7ArrowLeft, F7Bolt, F7Checkmark, F7ChevronDown, F7Lightbulb } from './icons'
 import { useI18n } from './i18n'
 import './model-ladder.css'
 
@@ -155,11 +155,11 @@ export function ModelLadder({
             aria-label={`${copy.quality}: ${tier}${tier === name ? '' : `, ${name}`}`}
             title={`${tier}${tier === name ? '' : ` · ${name}`}`}
           >
-            <Brain aria-hidden="true" />
+            <F7Lightbulb aria-hidden="true" />
             <span key={tier} className="lab-ladder-compact-label lab-ladder-swap">
               {tier}
             </span>
-            <ChevronDown className="lab-ladder-compact-chevron" aria-hidden="true" />
+            <F7ChevronDown className="lab-ladder-compact-chevron" aria-hidden="true" />
           </Button>
         ) : (
         <Button
@@ -174,7 +174,7 @@ export function ModelLadder({
           title={`${tier}${tier === name ? '' : ` · ${name}`}`}
         >
           <span className="lab-ladder-trigger-icon" aria-hidden="true">
-            <Brain size={variant === 'icon' ? 18 : 16} strokeWidth={1.6} />
+            <F7Lightbulb size={variant === 'icon' ? 18 : 16} />
           </span>
           {variant === 'chip' && (
             <span className="lab-ladder-trigger-text">
@@ -184,7 +184,7 @@ export function ModelLadder({
               <small>{name}</small>
             </span>
           )}
-          {variant === 'chip' && <ChevronDown size={14} aria-hidden="true" />}
+          {variant === 'chip' && <F7ChevronDown size={14} aria-hidden="true" />}
         </Button>
         )}
       </Popover.Trigger>
@@ -331,7 +331,7 @@ export function ModelLadderCard({
   return (
     <div className="lab-ladder-card lab-light-edge">
       <div className="lab-ladder-head">
-        <Zap className="lab-ladder-bolt" size={18} strokeWidth={1.5} aria-hidden="true" />
+        <F7Bolt className="lab-ladder-bolt" size={18} aria-hidden="true" />
         <Button
           ref={titleButton}
           type="button"
@@ -357,7 +357,7 @@ export function ModelLadderCard({
             {showName && <span className="lab-ladder-name">{name}</span>}
           </span>
           {opens && (
-            <ChevronDown size={14} aria-hidden="true" />
+            <F7ChevronDown size={14} aria-hidden="true" />
           )}
         </Button>
         <Button
@@ -371,7 +371,7 @@ export function ModelLadderCard({
           disabled={!selectedModel && safe === safeDefault}
           onClick={() => onChange(safeDefault)}
         >
-          <RotateCcw size={16} strokeWidth={1.6} />
+          <F7ArrowCounterclockwise size={16} />
         </Button>
       </div>
       {stop.priceUsd && stop.access !== 'free' ? (
@@ -617,7 +617,7 @@ function ModelList({
                 title={copy.back}
                 onClick={onBack}
               >
-                <ArrowLeft size={20} strokeWidth={1.75} className="lab-dir-flip" />
+                <F7ArrowLeft size={20} className="lab-dir-flip" />
               </Button>
               <b id={titleId}>{copy.pickModel}</b>
             </div>
@@ -684,7 +684,7 @@ function ModelList({
               {stop.priceUsd && stop.access !== 'free' ? (
                 <em className="lab-ladder-option-price">{formatUsd(stop.priceUsd)}</em>
               ) : null}
-              {stop.modelId === selectedId && <Check size={15} aria-hidden="true" />}
+              {stop.modelId === selectedId && <F7Checkmark size={15} aria-hidden="true" />}
             </Button>
           ))}
         </div>

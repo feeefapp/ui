@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
 import '../glass/container.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../physics/spring.dart';
 import '../primitives/button.dart';
 import '../theme.dart';
@@ -546,10 +546,8 @@ class _CarouselState extends State<Carousel> {
                             appearance: ButtonAppearance.toolbar,
                             disabled: disabled,
                             onClick: () => _go(_current + (previous ? -1 : 1)),
-                            icon: LucideIcon(
-                              left
-                                  ? LucideIcons.chevronLeft
-                                  : LucideIcons.chevronRight,
+                            icon: F7Icon(
+                              left ? F7Icons.chevronLeft : F7Icons.chevronRight,
                             ),
                           ),
                         ],

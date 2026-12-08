@@ -10,7 +10,7 @@ import '../filters/temporal_editor.dart';
 import '../glass/container.dart';
 import '../menu/anchored_panel.dart';
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../theme.dart';
 import '../theme/css_text.dart';
 import '../toolbar.dart';
@@ -515,10 +515,10 @@ class _TemporalFieldState extends State<TemporalField> {
                 _focus.requestFocus();
                 _commit(null);
               },
-              icon: const LucideX(size: 16),
+              icon: const F7Xmark(size: 16),
             ),
           ),
-        const LucideChevronDown(size: 18),
+        const F7ChevronDown(size: 18),
       ],
     );
 
@@ -529,8 +529,8 @@ class _TemporalFieldState extends State<TemporalField> {
       leadingIcon:
           widget.leadingIcon ??
           (widget.type.name.startsWith('time')
-              ? const LucideClock()
-              : const LucideCalendarDays()),
+              ? const F7Clock()
+              : const F7CalendarToday()),
       leading: widget.leading,
       trailing: trailing,
       supportingText: widget.supportingText,

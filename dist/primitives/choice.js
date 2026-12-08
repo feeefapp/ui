@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
-import { Check, Minus } from 'lucide-react';
+import { F7Checkmark, F7Minus } from '../icons/index.js';
 import { cn } from '../utils.js';
 import './choice.css';
 function Choice({ kind, forwardedRef, label, description, error, controlSize = 'regular', containerClassName, indeterminate = false, onCheckedChange, className, 'id': suppliedId, onChange, 'aria-describedby': describedBy, ...props }) {
@@ -27,7 +27,7 @@ function Choice({ kind, forwardedRef, label, description, error, controlSize = '
                     .join(' ') || undefined, onChange: (event) => {
                     onCheckedChange?.(event.currentTarget.checked);
                     onChange?.(event);
-                } }), _jsx("span", { className: "lab-choice-mark", "aria-hidden": "true", children: kind === 'checkbox' ? (_jsxs(_Fragment, { children: [_jsx(Check, { className: "lab-choice-check", size: 14, strokeWidth: 2.5 }), _jsx(Minus, { className: "lab-choice-mixed", size: 14, strokeWidth: 2.5 })] })) : (_jsx("span", { className: "lab-choice-dot" })) }), (label || description || error) && (_jsxs("span", { className: "lab-choice-copy", children: [label && (_jsxs("span", { id: `${id}-label`, children: [label, props.required && kind === 'checkbox' && _jsx("span", { "aria-hidden": "true", children: " *" })] })), description && _jsx("small", { id: `${id}-description`, children: description }), error && (_jsx("small", { id: `${id}-error`, className: "lab-choice-error", "aria-live": "polite", children: error }))] }))] }));
+                } }), _jsx("span", { className: "lab-choice-mark", "aria-hidden": "true", children: kind === 'checkbox' ? (_jsxs(_Fragment, { children: [_jsx(F7Checkmark, { className: "lab-choice-check", size: 14 }), _jsx(F7Minus, { className: "lab-choice-mixed", size: 14 })] })) : (_jsx("span", { className: "lab-choice-dot" })) }), (label || description || error) && (_jsxs("span", { className: "lab-choice-copy", children: [label && (_jsxs("span", { id: `${id}-label`, children: [label, props.required && kind === 'checkbox' && _jsx("span", { "aria-hidden": "true", children: " *" })] })), description && _jsx("small", { id: `${id}-description`, children: description }), error && (_jsx("small", { id: `${id}-error`, className: "lab-choice-error", "aria-live": "polite", children: error }))] }))] }));
 }
 /** A native checkbox with a label, description, error and indeterminate state. */
 export const Checkbox = React.forwardRef((props, ref) => (_jsx(Choice, { ...props, kind: "checkbox", forwardedRef: ref })));

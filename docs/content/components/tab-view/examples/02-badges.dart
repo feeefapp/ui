@@ -31,7 +31,7 @@ class _BadgesState extends State<Badges> {
         Tab(
           id: 'orders',
           label: 'Orders',
-          icon: const LucideIcon(LucideIcons.shoppingBag),
+          icon: const F7Icon(F7Icons.bag),
           badge: _orders.isEmpty ? null : '${_orders.length}',
           content: _Page(
             title: 'To confirm',
@@ -41,7 +41,7 @@ class _BadgesState extends State<Badges> {
                 for (final name in _orders)
                   ListRow(
                     key: ValueKey(name),
-                    leading: const LucideIcon(LucideIcons.package),
+                    leading: const F7Icon(F7Icons.cubeBox),
                     title: Text(name),
                     trailing: const Text('Confirm'),
                     onClick: () => setState(
@@ -60,7 +60,7 @@ class _BadgesState extends State<Badges> {
         const Tab(
           id: 'inbox',
           label: 'Inbox',
-          icon: LucideIcon(LucideIcons.messageSquare),
+          icon: F7Icon(F7Icons.textBubble),
           badge: '3',
           content: _Page(
             title: 'Inbox',
@@ -70,7 +70,7 @@ class _BadgesState extends State<Badges> {
         const Tab(
           id: 'products',
           label: 'Products',
-          icon: LucideIcon(LucideIcons.package),
+          icon: F7Icon(F7Icons.cubeBox),
           content: _Page(
             title: 'Products',
             child: _Rows(['Linen kaftan', 'Silk scarf', 'Brass lamp']),
@@ -79,7 +79,7 @@ class _BadgesState extends State<Badges> {
         const Tab(
           id: 'settings',
           label: 'Settings',
-          icon: LucideIcon(LucideIcons.settings),
+          icon: F7Icon(F7Icons.gear),
           content: _Page(
             title: 'Settings',
             child: _Rows(['Store', 'Couriers', 'Payments']),

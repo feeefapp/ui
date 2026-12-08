@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../primitives/button.dart';
 import '../theme.dart';
 import '../theme/surfaces.dart';
@@ -256,7 +256,7 @@ class _CalendarMonthState extends State<CalendarMonth> {
               onClick: () => _picking
                   ? setState(() => _pickYear--)
                   : _go(year, monthIndex - 1),
-              icon: chevron(const LucideChevronLeft()),
+              icon: chevron(const F7ChevronLeft()),
             ),
           Expanded(
             child: Semantics(
@@ -294,7 +294,7 @@ class _CalendarMonthState extends State<CalendarMonth> {
               onClick: () => _picking
                   ? setState(() => _pickYear++)
                   : _go(year, monthIndex + 1),
-              icon: chevron(const LucideChevronRight()),
+              icon: chevron(const F7ChevronRight()),
             ),
         ],
       ),

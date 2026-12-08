@@ -66,7 +66,7 @@ void main() => runApp(
         <Table
           head={['React', 'Flutter']}
           rows={[
-            ['Children, labels, icons', <>Widgets: <C>children: [Text('Save')]</C>, <C>LucideIcon(LucideIcons.plus)</C></>],
+            ['Children, labels, icons', <>Widgets: <C>children: [Text('Save')]</C>, <C>F7Icon(F7Icons.plus)</C></>],
             [<C>variant="filled"</C>, <><C>variant: .filled</C> (enums, dot shorthand)</>],
             [<C>aria-label</C>, <><C>ariaLabel</C>; semantics are built in</>],
             [<C>{'<form>'}</C>, <><C>FieldForm</C>: validates, focuses the first error, returns named values</>],

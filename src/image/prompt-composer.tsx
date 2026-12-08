@@ -15,19 +15,7 @@ import { useServices } from '../services'
 import { useRef, useState, useEffect, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import * as Popover from '@radix-ui/react-popover'
 import * as Menu from '@radix-ui/react-dropdown-menu'
-import {
-  Brush,
-  ClipboardPaste,
-  HardDrive,
-  History,
-  LayoutTemplate,
-  Lightbulb,
-  Plus,
-  SlidersHorizontal,
-  Sparkle,
-  Upload,
-  WandSparkles,
-} from 'lucide-react'
+import { F7ArrowUpToLine, F7Clock, F7DocOnClipboard, F7Lightbulb, F7Paintbrush, F7Plus, F7RectangleGrid1x2, F7SliderHorizontal3, F7Sparkles, F7Tray2, F7WandStars } from '../icons'
 import { PromptSettingsPanel } from './prompt-settings-panel'
 import './prompt-composer.css'
 
@@ -218,7 +206,7 @@ export function ImagePromptComposer({
       loading={!!enhancing}
       onClick={() => onEnhance?.(wandMode)}
     >
-      {wandMode === 'enhance' ? <WandSparkles aria-hidden="true" /> : <Lightbulb aria-hidden="true" />}
+      {wandMode === 'enhance' ? <F7WandStars aria-hidden="true" /> : <F7Lightbulb aria-hidden="true" />}
     </IconButton>
   ) : null
 
@@ -233,7 +221,7 @@ export function ImagePromptComposer({
       disabled={settingsDisabled}
       {...props}
     >
-      <SlidersHorizontal aria-hidden="true" />
+      <F7SliderHorizontal3 aria-hidden="true" />
       <span>{settingsLabel}</span>
     </Button>
   )
@@ -288,7 +276,7 @@ export function ImagePromptComposer({
     <Menu.Root modal={false} onOpenChange={(next) => next && updatePortal()}>
       <Menu.Trigger asChild>
         <IconButton variant="ghost" appearance="toolbar" aria-label={t('lab.imgcomposer.add')} title={t('lab.imgcomposer.addImages')}>
-          <Plus aria-hidden="true" />
+          <F7Plus aria-hidden="true" />
         </IconButton>
       </Menu.Trigger>
       <Menu.Portal container={portalContainer}>
@@ -305,14 +293,14 @@ export function ImagePromptComposer({
                 : t('lab.imgcomposer.modelNoReference')}
             </Menu.Label>
             <Menu.Item className="lab-pc-menu-item" disabled={!canReference || full} onSelect={() => upload.current?.click()}>
-              <Upload size={15} /> {t('lab.imgcomposer.uploadImages')}
+              <F7ArrowUpToLine size={15} /> {t('lab.imgcomposer.uploadImages')}
             </Menu.Item>
             <Menu.Item
               className="lab-pc-menu-item"
               disabled={!canReference || full}
               onSelect={() => void pasteFromClipboard()}
             >
-              <ClipboardPaste size={15} /> {t('lab.imgcomposer.pasteClipboard')}
+              <F7DocOnClipboard size={15} /> {t('lab.imgcomposer.pasteClipboard')}
             </Menu.Item>
             {onBrowseFiles && (
               <Menu.Item
@@ -320,14 +308,14 @@ export function ImagePromptComposer({
                 disabled={!canReference || full}
                 onSelect={onBrowseFiles}
               >
-                <HardDrive size={15} /> {t('lab.imgcomposer.fromFiles')}
+                <F7Tray2 size={15} /> {t('lab.imgcomposer.fromFiles')}
               </Menu.Item>
             )}
             <Menu.Separator className="lab-pc-menu-sep" />
             {recent.length > 0 && (
               <Menu.Sub>
                 <Menu.SubTrigger className="lab-pc-menu-item" disabled={!canReference || full}>
-                  <History size={15} /> {t('lab.imgcomposer.fromYourImages')}
+                  <F7Clock size={15} /> {t('lab.imgcomposer.fromYourImages')}
                 </Menu.SubTrigger>
                 <Menu.Portal container={portalContainer}>
                   <MenuSurface asChild cover={false}>
@@ -352,13 +340,13 @@ export function ImagePromptComposer({
             )}
             {onBrowseTemplates ? (
               <Menu.Item className="lab-pc-menu-item" onSelect={onBrowseTemplates}>
-                <LayoutTemplate size={15} /> {ideasLabel}…
+                <F7RectangleGrid1x2 size={15} /> {ideasLabel}…
               </Menu.Item>
             ) : (
               templates.length > 0 && (
                 <Menu.Sub>
                   <Menu.SubTrigger className="lab-pc-menu-item">
-                    <Sparkle size={15} /> {ideasLabel}
+                    <F7Sparkles size={15} /> {ideasLabel}
                   </Menu.SubTrigger>
                   <Menu.Portal container={portalContainer}>
                     <MenuSurface asChild cover={false}>
@@ -384,7 +372,7 @@ export function ImagePromptComposer({
             )}
             <Menu.Separator className="lab-pc-menu-sep" />
             <Menu.Item className="lab-pc-menu-item" onSelect={() => photo.current?.click()}>
-              <Brush size={15} /> {t('lab.imgcomposer.editPhoto')}
+              <F7Paintbrush size={15} /> {t('lab.imgcomposer.editPhoto')}
             </Menu.Item>
           </Menu.Content>
         </MenuSurface>
@@ -403,7 +391,7 @@ export function ImagePromptComposer({
           <ComposerAttachment
             key="template"
             id="template"
-            icon={<Sparkle aria-hidden="true" />}
+            icon={<F7Sparkles aria-hidden="true" />}
             title={templateName}
             label={templateName}
             onRemove={onClearTemplate}

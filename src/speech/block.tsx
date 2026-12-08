@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { GripVertical } from 'lucide-react'
+import { F7LineHorizontal3 } from '../icons'
 import { Button } from '../primitives/button'
 import { PixelTexture } from '../pixel-art'
 import { revealScrollChild } from '../scroll'
@@ -84,7 +84,7 @@ export function SpeechBlock({
           disabled={count < 2 || reorderDisabled}
           {...reorder}
         >
-          <GripVertical size={20} />
+          <F7LineHorizontal3 size={20} />
         </Button>
         {toolbar ?? <span className="lab-speech-block-caption">{t('lab.speech.block', { index: index + 1 })}</span>}
       </div>

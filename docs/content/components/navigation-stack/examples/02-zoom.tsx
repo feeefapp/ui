@@ -1,4 +1,4 @@
-import { Heart, Share } from 'lucide-react'
+import { F7Heart, F7SquareArrowUp } from '@feeef.dev/ui/icons'
 import {
   NavigationPage,
   NavigationStack,
@@ -57,10 +57,10 @@ export default function ZoomGallery() {
               trailing={
                 <ToolbarGroup label="Product actions">
                   <IconButton variant="text" appearance="toolbar" aria-label="Save">
-                    <Heart />
+                    <F7Heart />
                   </IconButton>
                   <IconButton variant="text" appearance="toolbar" aria-label="Share">
-                    <Share />
+                    <F7SquareArrowUp />
                   </IconButton>
                 </ToolbarGroup>
               }

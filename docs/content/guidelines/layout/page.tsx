@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Download, ListFilter, Plus, Search, X } from 'lucide-react'
+import { F7ArrowDownToLine, F7LineHorizontal3Decrease, F7Plus, F7Search, F7Xmark } from '@feeef.dev/ui/icons'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { Checkbox } from '@feeef.dev/ui/primitives/choice'
 import { Slider } from '@feeef.dev/ui/primitives/slider'
@@ -108,9 +108,9 @@ function GoodBubbles() {
             }
             trailing={
               <ToolbarGroup label="Order tools">
-                {toolIcon('Search orders', <Search />)}
-                {toolIcon('Filter orders', <ListFilter />)}
-                {toolIcon('Export orders', <Download />)}
+                {toolIcon('Search orders', <F7Search />)}
+                {toolIcon('Filter orders', <F7LineHorizontal3Decrease />)}
+                {toolIcon('Export orders', <F7ArrowDownToLine />)}
               </ToolbarGroup>
             }
           />
@@ -129,13 +129,13 @@ function BadPainted() {
         <strong>Orders</strong>
         <div>
           <IconButton variant="outlined" controlSize="small" aria-label="Search orders">
-            <Search />
+            <F7Search />
           </IconButton>
           <IconButton variant="outlined" controlSize="small" aria-label="Filter orders">
-            <ListFilter />
+            <F7LineHorizontal3Decrease />
           </IconButton>
           <IconButton variant="outlined" controlSize="small" aria-label="Export orders">
-            <Download />
+            <F7ArrowDownToLine />
           </IconButton>
         </div>
       </div>
@@ -154,7 +154,7 @@ function BadStacked() {
       <div className="gl-painted-bar">
         <strong>Orders</strong>
         <Button variant="filled" controlSize="small">
-          <Plus />
+          <F7Plus />
           New order
         </Button>
       </div>
@@ -193,8 +193,8 @@ function GoodFloating() {
             }
             trailing={
               <ToolbarGroup label="Order tools">
-                {toolIcon('Search orders', <Search />)}
-                {toolIcon('Filter orders', <ListFilter />)}
+                {toolIcon('Search orders', <F7Search />)}
+                {toolIcon('Filter orders', <F7LineHorizontal3Decrease />)}
               </ToolbarGroup>
             }
           />
@@ -202,7 +202,7 @@ function GoodFloating() {
         bottom={
           <Dock label="Order actions">
             <Button variant="filled" controlSize="small">
-              <Plus />
+              <F7Plus />
               New order
             </Button>
           </Dock>
@@ -235,7 +235,7 @@ function OrderActionsExample({ repeatBulkAction = false }: { repeatBulkAction?: 
         bottom={!repeatBulkAction && selected.length > 0 && (
           <Dock label="Selected orders">
             <IconButton variant="text" appearance="toolbar" aria-label="Clear selection" onClick={() => setSelected([])}>
-              <X />
+              <F7Xmark />
             </IconButton>
             {bulkAction}
           </Dock>

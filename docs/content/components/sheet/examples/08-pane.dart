@@ -24,7 +24,7 @@ class _InspectorState extends State<Inspector> {
           variant: .tonal,
           onClick: () => setState(() => _open = true),
           children: const [
-            LucideIcon(LucideIcons.pencil),
+            F7Icon(F7Icons.pencil),
             Text('Edit customer'),
           ],
         ),

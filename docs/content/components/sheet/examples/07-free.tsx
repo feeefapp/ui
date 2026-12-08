@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MapPin, Search } from 'lucide-react'
+import { F7MapPin, F7Search } from '@feeef.dev/ui/icons'
 import { Sheet } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
@@ -31,7 +31,7 @@ export default function FreeSheet() {
             dismissible={false}
             header={
               <div className="demo-maps-header" data-lab-sheet-handle="">
-                <TextField variant="tonal" placeholder="Search stops" aria-label="Search stops" leadingIcon={<Search size={18} />} />
+                <TextField variant="tonal" placeholder="Search stops" aria-label="Search stops" leadingIcon={<F7Search size={18} />} />
               </div>
             }
           >
@@ -49,7 +49,7 @@ export default function FreeSheet() {
             </div>
             <ListSection header="Today’s route" footer="Scroll the list: the sheet grows first, then the list scrolls.">
               {stops.map((stop) => (
-                <ListRow key={stop.title} leading={<MapPin size={18} />} title={stop.title} subtitle={stop.subtitle} onClick={() => {}} />
+                <ListRow key={stop.title} leading={<F7MapPin size={18} />} title={stop.title} subtitle={stop.subtitle} onClick={() => {}} />
               ))}
             </ListSection>
           </Sheet>

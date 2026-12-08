@@ -1,4 +1,4 @@
-import { CalendarX } from 'lucide-react'
+import { F7CalendarBadgeMinus } from '@feeef.dev/ui/icons'
 import { DateField, TimeField } from '@feeef.dev/ui/primitives/temporal-field'
 
 export default function States() {
@@ -16,7 +16,7 @@ export default function States() {
         hint="Delivery date"
         value="2026-10-23"
         onValueChange={() => {}}
-        leadingIcon={<CalendarX />}
+        leadingIcon={<F7CalendarBadgeMinus />}
         error="Yalidine has no capacity in Oran on this day."
       />
     </div>

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, PanelRight, Phone, Printer } from 'lucide-react'
+import { F7ArrowLeft, F7Phone, F7Printer, F7SidebarRight } from '@feeef.dev/ui/icons'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Dock } from '@feeef.dev/ui/dock'
@@ -57,7 +57,7 @@ export default function OrderDetail() {
             leading={
               <ToolbarGroup label="Navigation">
                 <IconButton variant="text" appearance="toolbar" aria-label="Back to orders">
-                  <ArrowLeft className="lab-dir-flip" />
+                  <F7ArrowLeft className="lab-dir-flip" />
                 </IconButton>
                 <span className="pt-title">Order #1048</span>
               </ToolbarGroup>
@@ -65,10 +65,10 @@ export default function OrderDetail() {
             trailing={
               <ToolbarGroup label="Order tools">
                 <IconButton variant="text" appearance="toolbar" aria-label="Call Amina Benali">
-                  <Phone />
+                  <F7Phone />
                 </IconButton>
                 <IconButton variant="text" appearance="toolbar" aria-label="Print shipping label">
-                  <Printer />
+                  <F7Printer />
                 </IconButton>
                 {narrow && (
                   <IconButton
@@ -78,7 +78,7 @@ export default function OrderDetail() {
                     aria-haspopup="dialog"
                     onClick={() => setDetailsOpen(true)}
                   >
-                    <PanelRight />
+                    <F7SidebarRight />
                   </IconButton>
                 )}
               </ToolbarGroup>

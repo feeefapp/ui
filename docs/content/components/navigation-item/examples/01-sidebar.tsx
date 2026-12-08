@@ -1,17 +1,17 @@
 import { useState, type ReactNode } from 'react'
-import { BarChart3, Package, Settings, ShoppingBag, Truck, Users } from 'lucide-react'
+import { F7Bag, F7ChartBar, F7CubeBox, F7Gear, F7Person2, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
 import '../nav-demo.css'
 
 const MAIN = [
-  { label: 'Orders', icon: <ShoppingBag /> },
-  { label: 'Products', icon: <Package /> },
-  { label: 'Deliveries', icon: <Truck /> },
-  { label: 'Customers', icon: <Users /> },
+  { label: 'Orders', icon: <F7Bag /> },
+  { label: 'Products', icon: <F7CubeBox /> },
+  { label: 'Deliveries', icon: <F7Shippingbox /> },
+  { label: 'Customers', icon: <F7Person2 /> },
 ]
 const MORE = [
-  { label: 'Analytics', icon: <BarChart3 /> },
-  { label: 'Settings', icon: <Settings /> },
+  { label: 'Analytics', icon: <F7ChartBar /> },
+  { label: 'Settings', icon: <F7Gear /> },
 ]
 
 export default function Sidebar() {

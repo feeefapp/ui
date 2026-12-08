@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { F7ChevronLeft, F7ChevronRight } from '../icons'
 import { IconButton, Button } from '../primitives/button'
 import { useI18n } from '../i18n'
 import { calendarDate, monthDays, parseCalendarDate } from './calendar-model'
@@ -88,7 +88,7 @@ export function CalendarMonth({
             }
             onClick={() => (picking ? setPickYear(pickYear - 1) : go(year, monthIndex - 1))}
           >
-            <ChevronLeft className="lab-dir-flip" />
+            <F7ChevronLeft className="lab-dir-flip" />
           </IconButton>
         )}
         <Button
@@ -115,7 +115,7 @@ export function CalendarMonth({
             }
             onClick={() => (picking ? setPickYear(pickYear + 1) : go(year, monthIndex + 1))}
           >
-            <ChevronRight className="lab-dir-flip" />
+            <F7ChevronRight className="lab-dir-flip" />
           </IconButton>
         )}
       </div>

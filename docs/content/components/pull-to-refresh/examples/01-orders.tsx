@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { F7ArrowClockwise } from '@feeef.dev/ui/icons'
 import { ScrollArea, useRefreshController } from '@feeef.dev/ui/scroll'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -35,7 +35,7 @@ export default function Orders() {
               <ToolbarGroup label="Actions">
                 {/* Not everyone can pull: the same refresh from a button. */}
                 <IconButton aria-label="Refresh" appearance="toolbar" onClick={() => refresh.refresh()}>
-                  <RefreshCw />
+                  <F7ArrowClockwise />
                 </IconButton>
               </ToolbarGroup>
             }

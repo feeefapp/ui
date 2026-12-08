@@ -2,9 +2,9 @@ import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
 const _pages = [
-  (label: 'Orders', href: '/orders', icon: LucideIcons.shoppingBag),
-  (label: 'Products', href: '/products', icon: LucideIcons.package),
-  (label: 'Deliveries', href: '/deliveries', icon: LucideIcons.truck),
+  (label: 'Orders', href: '/orders', icon: F7Icons.bag),
+  (label: 'Products', href: '/products', icon: F7Icons.cubeBox),
+  (label: 'Deliveries', href: '/deliveries', icon: F7Icons.shippingbox),
 ];
 
 class Links extends StatefulWidget {
@@ -48,7 +48,7 @@ class _LinksState extends State<Links> {
                     NavigationItem(
                       compact: false,
                       label: item.label,
-                      icon: LucideIcon(item.icon),
+                      icon: F7Icon(item.icon),
                       href: item.href,
                       active: _path == item.href,
                       // Flutter has no browser navigation: route on select.

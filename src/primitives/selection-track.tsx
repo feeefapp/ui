@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { Check, ChevronDown } from 'lucide-react'
+import { F7Checkmark, F7ChevronDown } from '../icons'
 import { Button } from './button'
 import { useMeasuredActions } from '../actions/use_measured_actions'
 import { scheduleFitRows, useFitRow } from '../actions/fit-row'
@@ -748,7 +748,7 @@ export function SelectionTrack<const T extends string>({
         {!badgeOnIcon && badge}
         {chevron && (
           <span className="lab-segmented-chevron" aria-hidden="true">
-            <ChevronDown />
+            <F7ChevronDown />
           </span>
         )}
       </>
@@ -856,7 +856,7 @@ export function SelectionTrack<const T extends string>({
                 </Button>
               ))}
               <span className="lab-segmented-chevron" data-lab-overflow-measure="">
-                <ChevronDown />
+                <F7ChevronDown />
               </span>
             </div>
           </div>
@@ -889,7 +889,7 @@ export function SelectionTrack<const T extends string>({
                       >
                         <span className="lab-actions-menu__leading" aria-hidden="true">
                           <DropdownMenu.ItemIndicator>
-                            <Check size={18} />
+                            <F7Checkmark size={18} />
                           </DropdownMenu.ItemIndicator>
                         </span>
                         {option.icon && (

@@ -43,7 +43,7 @@ class _InAPopoverState extends State<InAPopover> {
         variant: .outlined,
         onClick: toggle,
         children: [
-          const LucideIcon(LucideIcons.calendarDays),
+          const F7Icon(F7Icons.calendarToday),
           Text('Placed: ${_describe(_applied)}'),
         ],
       ),

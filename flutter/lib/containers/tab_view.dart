@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 import '../scroll/scroll_area.dart';
 
 import '../glass/container.dart';
-import '../icons/lucide.g.dart' show LucideSearch;
+import '../icons/f7.dart' show F7Search;
 import '../layout/size_reporter.dart';
 import '../physics/motion_value.dart';
 import '../physics/spring.dart';
@@ -784,7 +784,8 @@ const _tabs = SelectionTrackSizes(
   fontWeight: FontWeight.w500,
   lineHeight: 12,
   iconLine: 28,
-  // Lucide at 28 inks 23–26pt, iOS 26's tab symbols (house.fill 27 × 24, the light tunnel).
+  // Framework7 at 28 inks within ⅔pt of iOS 26's tab symbols (F7HouseFill 27.4 × 24.6 vs
+  // house.fill 27 × 24, the light tunnel).
   iconSize: 28,
   contentGap: 0.5,
 );
@@ -1009,11 +1010,9 @@ class _SearchButtonState extends State<_SearchButton> {
                 ),
                 alignment: Alignment.center,
                 child: IconTheme(
-                  // Lucide's magnifier at 26 inks 22pt, the native magnifyingglass's 22.7.
-                  data: IconThemeData(color: ink, size: 26),
-                  child:
-                      widget.icon ??
-                      LucideSearch(color: ink, size: 26, strokeWidth: 2.25),
+                  // F7Search at 28 inks 22pt, the native magnifyingglass's 22.7.
+                  data: IconThemeData(color: ink, size: 28),
+                  child: widget.icon ?? F7Search(color: ink, size: 28),
                 ),
               ),
             ),

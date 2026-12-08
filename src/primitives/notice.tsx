@@ -1,8 +1,8 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { Check, CircleAlert, Info, TriangleAlert } from 'lucide-react'
+import { F7Checkmark, F7ExclamationmarkCircle, F7ExclamationmarkTriangle, F7InfoCircle } from '../icons'
 import './notice.css'
 
-const icons = { info: Info, success: Check, warning: TriangleAlert, danger: CircleAlert }
+const icons = { info: F7InfoCircle, success: F7Checkmark, warning: F7ExclamationmarkTriangle, danger: F7ExclamationmarkCircle }
 export type NoticeProps = Omit<ComponentPropsWithoutRef<'div'>, 'title'> & {
   /** Meaning of the accent and default icon. Defaults to info. */
   tone?: keyof typeof icons

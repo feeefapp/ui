@@ -222,13 +222,13 @@ class _OrdersListState extends State<OrdersList> {
                         appearance: .toolbar,
                         ariaLabel: 'Clear selection',
                         onClick: () => setState(() => _selected = []),
-                        icon: const LucideIcon(LucideIcons.x),
+                        icon: const F7Icon(F7Icons.xmark),
                       ),
                       Button(
                         variant: .tonal,
                         onClick: () {},
                         children: const [
-                          LucideIcon(LucideIcons.truck),
+                          F7Icon(F7Icons.shippingbox),
                           Text('Assign courier'),
                         ],
                       ),
@@ -249,7 +249,7 @@ class _OrdersListState extends State<OrdersList> {
                     variant: .filled,
                     onClick: () {},
                     children: const [
-                      LucideIcon(LucideIcons.plus),
+                      F7Icon(F7Icons.plus),
                       Text('New order'),
                     ],
                   ),

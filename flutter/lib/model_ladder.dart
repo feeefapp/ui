@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 
 import 'brand/geometry.dart';
 import 'i18n/i18n.dart';
+import 'icons/f7.dart';
 import 'icons/lucide.dart';
 import 'menu/anchored_panel.dart';
 import 'model_ladder_core.dart';
@@ -432,7 +433,7 @@ class _Trigger extends StatelessWidget {
           disabled: !enabled,
           onClick: enabled ? onTap : null,
           children: [
-            const LucideBrain(),
+            const F7Lightbulb(),
             _EnterOnKey(
               key: ValueKey(tier),
               child: Text(
@@ -442,7 +443,7 @@ class _Trigger extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            LucideChevronDown(size: 14, color: c.muted),
+            F7ChevronDown(size: 14, color: c.muted),
           ],
         ),
       );
@@ -508,7 +509,7 @@ class _Trigger extends StatelessWidget {
                     ],
                   ),
                 ),
-                const LucideChevronDown(size: 18),
+                const F7ChevronDown(size: 18),
               ],
             ),
     );
@@ -540,11 +541,7 @@ class _TriggerIcon extends StatelessWidget {
           fire: top,
         ),
         child: Center(
-          child: LucideBrain(
-            size: icon ? 20 : 16,
-            color: ink,
-            strokeWidth: 1.75,
-          ),
+          child: F7Lightbulb(size: icon ? 20 : 16, color: ink),
         ),
       ),
     );
@@ -830,7 +827,7 @@ class _ModelLadderCardState extends State<ModelLadderCard> {
             Row(
               spacing: 8,
               children: [
-                LucideZap(size: 18, strokeWidth: 1.5, color: c.muted),
+                F7Bolt(size: 18, color: c.muted),
                 Expanded(
                   child: _LadderControl(
                     onTap: opens
@@ -903,7 +900,7 @@ class _ModelLadderCardState extends State<ModelLadderCard> {
                             ],
                           ),
                         ),
-                        if (opens) LucideChevronDown(size: 14, color: c.muted),
+                        if (opens) F7ChevronDown(size: 14, color: c.muted),
                       ],
                     ),
                   ),
@@ -920,7 +917,7 @@ class _ModelLadderCardState extends State<ModelLadderCard> {
                   hover: c.controlHover,
                   pressed: c.controlPressed,
                   edge: transparent,
-                  child: const Center(child: LucideRotateCcw(size: 20)),
+                  child: const Center(child: F7ArrowCounterclockwise(size: 20)),
                 ),
               ],
             ),
@@ -1478,7 +1475,7 @@ class _ModelListState extends State<_ModelList> {
                     children: [
                       Transform.flip(
                         flipX: rtl,
-                        child: const LucideArrowLeft(size: 20),
+                        child: const F7ArrowLeft(size: 20),
                       ),
                     ],
                   ),
@@ -1696,7 +1693,7 @@ class _OptionRow extends StatelessWidget {
                 softWrap: false,
                 style: TextStyle(fontSize: 11, color: c.muted),
               ),
-            if (selected) LucideCheck(size: 18, color: c.primary),
+            if (selected) F7Checkmark(size: 18, color: c.primary),
           ],
         ),
       ),

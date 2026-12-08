@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { F7Plus } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { definePage, examplesFrom } from '../../../src/model'
 import { Playground, jsx } from '../../../src/blocks/playground'
@@ -28,7 +28,7 @@ function Overview() {
             loading={v.loading}
             disabled={v.disabled}
           >
-            {v.icon && <Plus size={18} />}
+            {v.icon && <F7Plus size={18} />}
             {v.label}
           </Button>
         )}

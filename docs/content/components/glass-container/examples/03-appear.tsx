@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { ArrowLeft, Brain, Share2 } from 'lucide-react'
+import { F7ArrowLeft, F7Lightbulb, F7SquareArrowUp } from '@feeef.dev/ui/icons'
 import { GlassContainer } from '@feeef.dev/ui/glass'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
@@ -14,7 +14,7 @@ export default function Appear() {
       <GlassContainer tint={0} backdropSource={backdropId} className="glass-row">
         <ToolbarGroup label="Navigation">
           <IconButton variant="text" appearance="toolbar" aria-label="Back">
-            <ArrowLeft />
+            <F7ArrowLeft />
           </IconButton>
         </ToolbarGroup>
         <ToolbarGroup label="Conversation" glassId="title">
@@ -23,10 +23,10 @@ export default function Appear() {
         {started && (
           <ToolbarGroup label="Chat actions" glassId="actions">
             <IconButton variant="text" appearance="toolbar" aria-label="Share">
-              <Share2 />
+              <F7SquareArrowUp />
             </IconButton>
             <IconButton variant="text" appearance="toolbar" aria-label="Memory">
-              <Brain />
+              <F7Lightbulb />
             </IconButton>
           </ToolbarGroup>
         )}

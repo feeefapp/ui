@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle2 } from 'lucide-react'
+import { F7CheckmarkCircle } from '@feeef.dev/ui/icons'
 import { Presence } from '@feeef.dev/ui/motion'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import './presence.css'
@@ -16,7 +16,7 @@ export default function PresenceExample() {
         exitMs={160}
         render={(state) => (
           <div className="sync-notice" data-state={state} role="status">
-            <CheckCircle2 size={18} aria-hidden="true" />
+            <F7CheckmarkCircle size={18} aria-hidden="true" />
             {synced} orders synced from your store.
           </div>
         )}

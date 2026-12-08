@@ -31,7 +31,7 @@ export type TemporalConfig = {
 export declare const isTemporalType: (type: string | undefined) => type is TemporalType;
 /** True for the `…Range` types. */
 export declare const isTemporalRange: (type: TemporalType) => boolean;
-export declare const temporalInputType: (type: TemporalType) => "time" | "date" | "datetime-local";
+export declare const temporalInputType: (type: TemporalType) => "date" | "time" | "datetime-local";
 /** Turns empty values (`''`, `{ from: '', to: '' }`) into `null`. */
 export declare function normalizeTemporal(value: TemporalValue): TemporalValue;
 /**

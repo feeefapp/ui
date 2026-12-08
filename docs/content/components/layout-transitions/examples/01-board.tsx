@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Shuffle } from 'lucide-react'
+import { F7ArrowRight, F7Shuffle } from '@feeef.dev/ui/icons'
 import { LayoutGroup } from '@feeef.dev/ui/physics'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import '../layout-demo.css'
@@ -25,7 +25,7 @@ export default function OrderBoard() {
     <div className="lt-demo">
       <div className="demo-row" style={{ justifyContent: 'flex-start' }}>
         <Button variant="tonal" controlSize="small" onClick={() => setOrders((l) => [...l].sort(() => Math.random() - 0.5))}>
-          <Shuffle size={16} /> Shuffle
+          <F7Shuffle size={16} /> Shuffle
         </Button>
         <Button variant="text" controlSize="small" onClick={() => setOrders(START)}>
           Reset
@@ -50,7 +50,7 @@ export default function OrderBoard() {
                       aria-label={`Move #${o.id} to ${COLUMNS[(COLUMNS.indexOf(o.column) + 1) % 3]}`}
                       onClick={() => advance(o.id)}
                     >
-                      <ArrowRight className="lab-dir-flip" />
+                      <F7ArrowRight className="lab-dir-flip" />
                     </IconButton>
                   </div>
                 ))}

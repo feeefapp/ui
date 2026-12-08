@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useI18n } from '../i18n'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Tooltip as Hint, TooltipProvider } from '../primitives/tooltip'
-import { Check, ChevronDown, ChevronRight, MoreHorizontal, Square, SquareCheck } from 'lucide-react'
+import { F7Checkmark, F7CheckmarkSquare, F7ChevronDown, F7ChevronRight, F7Ellipsis, F7Square } from '../icons'
 import { cn } from '../utils'
 import { Button } from '../ui'
 import { PixelLoader } from '../pixel-art'
@@ -199,7 +199,7 @@ export function ActionsBar({
                     iconSize={size}
                     aria-label={resolvedOverflowLabel}
                   >
-                    <MoreHorizontal size={20} aria-hidden="true" />
+                    <F7Ellipsis size={20} aria-hidden="true" />
                   </Button>
                 </DropdownMenu.Trigger>
               </Hint>
@@ -225,7 +225,7 @@ export function ActionsBar({
               iconSize={size}
               tabIndex={-1}
             >
-              <MoreHorizontal size={20} aria-hidden="true" />
+              <F7Ellipsis size={20} aria-hidden="true" />
             </Button>
           </span>
         </div>
@@ -293,13 +293,13 @@ const ActionControl = React.forwardRef<
         </span>
       ) : action.type === 'toggle' ? (
         action.checked ? (
-          <SquareCheck size={18} aria-hidden="true" />
+          <F7CheckmarkSquare size={18} aria-hidden="true" />
         ) : (
-          <Square size={18} aria-hidden="true" />
+          <F7Square size={18} aria-hidden="true" />
         )
       ) : null}
       {!iconOnly && <span>{action.label}</span>}
-      {action.type === 'group' && !iconOnly && <ChevronDown size={14} className="lab-actions-bar__chevron" aria-hidden="true" />}
+      {action.type === 'group' && !iconOnly && <F7ChevronDown size={14} className="lab-actions-bar__chevron" aria-hidden="true" />}
     </Button>
   )
 })
@@ -391,7 +391,7 @@ function MenuAction({
             <PixelLoader size={17} decorative />
           ) : action.type === 'toggle' ? (
             <DropdownMenu.ItemIndicator>
-              <Check size={18} />
+              <F7Checkmark size={18} />
             </DropdownMenu.ItemIndicator>
           ) : (
             action.icon
@@ -465,7 +465,7 @@ function SubmenuAction({
           </span>
         )}
         <span className="lab-actions-menu__label">{action.label}</span>
-        <ChevronRight
+        <F7ChevronRight
           className="lab-actions-menu__chevron lab-dir-flip"
           size={16}
           aria-hidden="true"

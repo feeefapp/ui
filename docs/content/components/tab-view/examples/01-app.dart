@@ -48,8 +48,8 @@ class _StoreAppState extends State<StoreApp> {
                 child: Row(
                   spacing: 10,
                   children: [
-                    LucideIcon(
-                      LucideIcons.phoneCall,
+                    F7Icon(
+                      F7Icons.phoneArrowUpRight,
                       size: 18,
                       color: c.primary,
                     ),
@@ -77,14 +77,14 @@ class _StoreAppState extends State<StoreApp> {
           Tab(
             id: 'orders',
             label: 'Orders',
-            icon: LucideIcon(LucideIcons.shoppingBag),
+            icon: F7Icon(F7Icons.bag),
             badge: '8',
             content: _OrdersTab(),
           ),
           Tab(
             id: 'inbox',
             label: 'Inbox',
-            icon: LucideIcon(LucideIcons.messageSquare),
+            icon: F7Icon(F7Icons.textBubble),
             content: _SimpleTab(
               title: 'Inbox',
               rows: ['Amina Benali', 'Yacine Haddad', 'Sara Meziane'],
@@ -93,7 +93,7 @@ class _StoreAppState extends State<StoreApp> {
           Tab(
             id: 'products',
             label: 'Products',
-            icon: LucideIcon(LucideIcons.package),
+            icon: F7Icon(F7Icons.cubeBox),
             content: _SimpleTab(
               title: 'Products',
               rows: ['Linen kaftan', 'Silk scarf', 'Brass lamp'],
@@ -102,7 +102,7 @@ class _StoreAppState extends State<StoreApp> {
           Tab(
             id: 'settings',
             label: 'Settings',
-            icon: LucideIcon(LucideIcons.settings),
+            icon: F7Icon(F7Icons.gear),
             content: _SimpleTab(
               title: 'Settings',
               rows: ['Store', 'Couriers', 'Payments', 'Team'],
@@ -148,7 +148,7 @@ class _OrdersTabState extends State<_OrdersTab> {
                 ListRow(
                   key: ValueKey(o.id),
                   chevron: true,
-                  leading: const LucideIcon(LucideIcons.package),
+                  leading: const F7Icon(F7Icons.cubeBox),
                   title: Text('#${o.id} · ${o.customer}'),
                   trailing: Text(o.total),
                   onClick: () => _nav.push(o.id),

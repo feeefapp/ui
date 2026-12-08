@@ -8,7 +8,7 @@ import '../glass/container.dart' show GlassContainer;
 import '../glass/material.dart' show GlassKind;
 import '../glass/member.dart' show GlassMemberBox;
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../layout/size_reporter.dart';
 import '../primitives/button.dart';
 import '../scroll/metrics.dart';
@@ -181,7 +181,7 @@ class _Header extends StatelessWidget {
               appearance: ButtonAppearance.toolbar,
               ariaLabel: closeLabel,
               onClick: onClose,
-              icon: const LucideIcon(LucideIcons.x),
+              icon: const F7Icon(F7Icons.xmark),
             ),
           ],
         ),

@@ -2,14 +2,14 @@ import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
 const _main = [
-  (label: 'Orders', icon: LucideIcons.shoppingBag),
-  (label: 'Products', icon: LucideIcons.package),
-  (label: 'Deliveries', icon: LucideIcons.truck),
-  (label: 'Customers', icon: LucideIcons.users),
+  (label: 'Orders', icon: F7Icons.bag),
+  (label: 'Products', icon: F7Icons.cubeBox),
+  (label: 'Deliveries', icon: F7Icons.shippingbox),
+  (label: 'Customers', icon: F7Icons.person2),
 ];
 const _more = [
-  (label: 'Analytics', icon: LucideIcons.chartColumn),
-  (label: 'Settings', icon: LucideIcons.settings),
+  (label: 'Analytics', icon: F7Icons.chartBar),
+  (label: 'Settings', icon: F7Icons.gear),
 ];
 
 class Sidebar extends StatefulWidget {
@@ -22,10 +22,10 @@ class Sidebar extends StatefulWidget {
 class _SidebarState extends State<Sidebar> {
   String _page = 'Orders';
 
-  Widget _item(({String label, LucideIconData icon}) item) => NavigationItem(
+  Widget _item(({String label, F7IconData icon}) item) => NavigationItem(
     compact: false,
     label: item.label,
-    icon: LucideIcon(item.icon),
+    icon: F7Icon(item.icon),
     active: _page == item.label,
     onSelect: () => setState(() => _page = item.label),
   );

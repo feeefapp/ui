@@ -133,7 +133,7 @@ class _OrdersEmpty extends StatelessWidget {
             variant: .tonal,
             onClick: () {},
             children: const [
-              LucideIcon(LucideIcons.link2),
+              F7Icon(F7Icons.link),
               Text('Copy store link'),
             ],
           ),
@@ -141,7 +141,7 @@ class _OrdersEmpty extends StatelessWidget {
             variant: .text,
             onClick: () {},
             children: const [
-              LucideIcon(LucideIcons.plus),
+              F7Icon(F7Icons.plus),
               Text('Add an order by hand'),
             ],
           ),
@@ -167,7 +167,7 @@ class _OrdersError extends StatelessWidget {
       Button(
         variant: .tonal,
         onClick: onRetry,
-        children: const [LucideIcon(LucideIcons.rotateCw), Text('Try again')],
+        children: const [F7Icon(F7Icons.arrowClockwise), Text('Try again')],
       ),
     ],
   );

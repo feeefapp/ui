@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { ArrowDown } from 'lucide-react'
+import { F7ArrowDown } from '@feeef.dev/ui/icons'
 import { Scaffold, ScaffoldAppBar } from '@feeef.dev/ui/workspace/scaffold'
 import { ScrollArea, revealScrollChild } from '@feeef.dev/ui/scroll'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
@@ -28,7 +28,7 @@ export default function RenderViewport() {
               variant="tonal"
               onClick={() => revealScrollChild(viewport.current, last.current, { behavior: 'smooth' })}
             >
-              <ArrowDown />
+              <F7ArrowDown />
               Jump to total
             </Button>
           </Dock>

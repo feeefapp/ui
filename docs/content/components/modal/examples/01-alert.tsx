@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bell } from 'lucide-react'
+import { F7Bell } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { Alert } from '@feeef.dev/ui/presentation'
 
@@ -9,7 +9,7 @@ export default function AlertDemo() {
   return (
     <div className="demo-column">
       <Button variant="tonal" onClick={() => setOpen(true)}>
-        <Bell size={18} /> Notify me about new orders
+        <F7Bell size={18} /> Notify me about new orders
       </Button>
       <p role="status">{status}</p>
       <Alert

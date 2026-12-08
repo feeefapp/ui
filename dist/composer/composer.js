@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
-import { ArrowUp, X } from 'lucide-react';
+import { F7ArrowUp, F7Xmark } from '../icons/index.js';
 import { cn } from '../utils.js';
 import { RawInput } from '../primitives/raw-input.js';
 import { IconButton } from '../primitives/button.js';
@@ -53,7 +53,7 @@ export const ComposerField = React.forwardRef(function ComposerField({ value, on
 export function ComposerSend({ label, ready, submitting = false, onSend, onStop, stopLabel, type = 'button' }) {
     const { t } = useI18n();
     const state = composerSendState({ ready, submitting, stoppable: !!onStop });
-    return (_jsx("span", { className: "lab-composer-send", "data-state": state, children: state === 'stop' ? (_jsx(IconButton, { variant: "filled", controlSize: "small", "aria-label": stopLabel ?? t('lab.composer.stop'), "aria-busy": true, onClick: onStop, children: _jsx(PixelLoader, { size: 16, decorative: true }) })) : (_jsx(IconButton, { type: state === 'ready' ? type : 'button', variant: state === 'idle' ? 'ghost' : 'filled', controlSize: "small", "aria-label": label, title: label, disabled: state === 'idle', loading: state === 'sending', onClick: state === 'ready' && type === 'button' ? onSend : undefined, children: _jsx(ArrowUp, { "aria-hidden": "true" }) })) }));
+    return (_jsx("span", { className: "lab-composer-send", "data-state": state, children: state === 'stop' ? (_jsx(IconButton, { variant: "filled", controlSize: "small", "aria-label": stopLabel ?? t('lab.composer.stop'), "aria-busy": true, onClick: onStop, children: _jsx(PixelLoader, { size: 16, decorative: true }) })) : (_jsx(IconButton, { type: state === 'ready' ? type : 'button', variant: state === 'idle' ? 'ghost' : 'filled', controlSize: "small", "aria-label": label, title: label, disabled: state === 'idle', loading: state === 'sending', onClick: state === 'ready' && type === 'button' ? onSend : undefined, children: _jsx(F7ArrowUp, { "aria-hidden": "true" }) })) }));
 }
 /**
  * Attachments inside the capsule, above the text (like iOS Messages): one row of
@@ -105,7 +105,7 @@ export function ComposerAttachment({ id, src, preview, icon, title, label, badge
                         tile?.closest('.lab-composer-capsule')?.querySelector('.lab-composer-input');
                     next?.focus();
                     onRemove();
-                }, children: _jsx(X, { "aria-hidden": "true" }) }))] }));
+                }, children: _jsx(F7Xmark, { "aria-hidden": "true" }) }))] }));
 }
 /** Text width of a draft's longest line in the field's own font (canvas, so no reflow). */
 let measureCanvas = null;

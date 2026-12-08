@@ -61,7 +61,7 @@ class _ChipStripState extends State<ChipStrip> {
             appearance: .toolbar,
             ariaLabel: 'More filters',
             onClick: () {},
-            icon: const LucideIcon(LucideIcons.slidersHorizontal),
+            icon: const F7Icon(F7Icons.sliderHorizontal3),
           ),
         ],
       ),

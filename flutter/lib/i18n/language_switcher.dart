@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../primitives/button.dart';
 import '../menu/anchored_panel.dart';
 import '../menu/menu_surface.dart';
@@ -46,7 +46,7 @@ class LanguageSwitcher extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
-        const ExcludeSemantics(child: LucideGlobe(size: 16)),
+        const ExcludeSemantics(child: F7Globe(size: 16)),
         Select(
           hint: i18n.t('lab.common.language'),
           ariaLabel: i18n.t('lab.common.language'),
@@ -147,7 +147,7 @@ class _LanguageMenuButtonState extends State<_LanguageMenuButton> {
           ariaLabel: i18n.t('lab.common.language'),
           focusNode: _trigger,
           onClick: _toggle,
-          icon: const LucideGlobe(size: 20),
+          icon: const F7Globe(size: 20),
         ),
       ),
     );
@@ -254,7 +254,7 @@ class _LanguageMenuState extends State<_LanguageMenu> {
       onTap: () => widget.choose(language.code),
       child: MenuRow(
         leading: selected
-            ? const LucideCheck(size: 16)
+            ? const F7Checkmark(size: 16)
             : const SizedBox.shrink(),
         label: _LanguageName(language),
         highlighted: i == _highlight,

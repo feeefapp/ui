@@ -2,7 +2,7 @@
 
 import './calendar.css'
 import { useState, type ReactNode } from 'react'
-import { Keyboard } from 'lucide-react'
+import { F7Keyboard } from '../icons'
 import { Button } from '../primitives/button'
 import { useI18n } from '../i18n'
 import { RawInput } from '../primitives/raw-input'
@@ -359,7 +359,7 @@ export function TemporalBody({ editor, footer }: { editor: TemporalEditorState; 
           aria-expanded={editor.manual}
           onClick={() => editor.setManual(!editor.manual)}
         >
-          <Keyboard size={16} />
+          <F7Keyboard size={16} />
           {editor.manual
             ? t('lab.temporal.hideTyped')
             : range

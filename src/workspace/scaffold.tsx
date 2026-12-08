@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { PanelLeftClose, PanelLeftOpen, Menu, X } from 'lucide-react'
+import { F7LineHorizontal3, F7SidebarLeft, F7Xmark } from '../icons'
 import { PixelShader, PixelTexture } from '../pixel-art'
 import { IconButton } from '../primitives/button'
 import { ScrollArea } from '../scroll'
@@ -510,11 +510,11 @@ export function ScaffoldToggleButton({
       }
     >
       {drawer ? (
-        <Menu />
+        <F7LineHorizontal3 />
       ) : state.sideMode === 'expanded' ? (
-        <PanelLeftClose className="lab-dir-flip" />
+        <F7SidebarLeft className="lab-dir-flip" />
       ) : (
-        <PanelLeftOpen className="lab-dir-flip" />
+        <F7SidebarLeft className="lab-dir-flip" />
       )}
     </IconButton>
   )
@@ -580,7 +580,7 @@ function WorkspaceDrawer({
           aria-label={t('lab.common.close')}
           onClick={close}
         >
-          <X size={18} />
+          <F7Xmark size={18} />
         </IconButton>
         {children}
       </div>

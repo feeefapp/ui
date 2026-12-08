@@ -19,7 +19,7 @@ class _SplitButtonState extends State<SplitButton> {
       CommandAction(
         id: 'confirm',
         label: 'Confirm order',
-        icon: const LucideIcon(LucideIcons.check),
+        icon: const F7Icon(F7Icons.checkmark),
         variant: .filled,
         priority: 100,
         onAction: () => _set('Order #10482 confirmed'),
@@ -27,7 +27,7 @@ class _SplitButtonState extends State<SplitButton> {
       GroupAction(
         id: 'confirm-options',
         label: 'More ways to confirm',
-        icon: const LucideIcon(LucideIcons.chevronDown),
+        icon: const F7Icon(F7Icons.chevronDown),
         display: .icon,
         // Same priority as the main action: the two halves never split up when the bar runs out of room.
         priority: 100,
@@ -35,19 +35,19 @@ class _SplitButtonState extends State<SplitButton> {
           CommandAction(
             id: 'confirm-ship',
             label: 'Confirm and ship',
-            icon: const LucideIcon(LucideIcons.truck),
+            icon: const F7Icon(F7Icons.shippingbox),
             onAction: () => _set('Confirmed and sent to the courier'),
           ),
           CommandAction(
             id: 'confirm-quiet',
             label: 'Confirm without SMS',
-            icon: const LucideIcon(LucideIcons.messageSquareOff),
+            icon: const F7Icon(F7Icons.bubbleLeft),
             onAction: () => _set('Confirmed, no SMS sent'),
           ),
           CommandAction(
             id: 'call-back',
             label: 'Call back later',
-            icon: const LucideIcon(LucideIcons.clock),
+            icon: const F7Icon(F7Icons.clock),
             onAction: () => _set('Call back scheduled'),
           ),
         ],

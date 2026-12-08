@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Copy, MessageSquare, Phone, PhoneOff } from 'lucide-react'
+import { F7DocOnDoc, F7Phone, F7PhoneDown, F7TextBubble } from '@feeef.dev/ui/icons'
 import { Sheet } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { Button } from '@feeef.dev/ui/primitives/button'
@@ -19,7 +19,7 @@ export default function ContactSheet() {
           <div className="demo-fill demo-sheet-page">
             <p>Amina Benali · 0555 12 34 56</p>
             <Button variant="filled" onClick={() => setOpen(true)}>
-              <Phone size={18} /> Contact customer
+              <F7Phone size={18} /> Contact customer
             </Button>
             <p className="demo-sheet-status" role="status">
               {last}
@@ -34,10 +34,10 @@ export default function ContactSheet() {
             detents={['fit']}
           >
             <ListSection>
-              <ListRow leading={<Phone />} title="Call" subtitle="0555 12 34 56" onClick={() => act('Calling…')} />
-              <ListRow leading={<MessageSquare />} title="Send SMS" onClick={() => act('SMS sent.')} />
-              <ListRow leading={<Copy />} title="Copy number" onClick={() => act('Number copied.')} />
-              <ListRow leading={<PhoneOff />} title="Mark as unreachable" onClick={() => act('Marked unreachable.')} />
+              <ListRow leading={<F7Phone />} title="Call" subtitle="0555 12 34 56" onClick={() => act('Calling…')} />
+              <ListRow leading={<F7TextBubble />} title="Send SMS" onClick={() => act('SMS sent.')} />
+              <ListRow leading={<F7DocOnDoc />} title="Copy number" onClick={() => act('Number copied.')} />
+              <ListRow leading={<F7PhoneDown />} title="Mark as unreachable" onClick={() => act('Marked unreachable.')} />
             </ListSection>
           </Sheet>
         </>

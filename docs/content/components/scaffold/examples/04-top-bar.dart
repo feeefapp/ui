@@ -2,9 +2,9 @@ import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
 const _pages = [
-  (label: 'Orders', icon: LucideIcons.shoppingBag),
-  (label: 'Products', icon: LucideIcons.package),
-  (label: 'Deliveries', icon: LucideIcons.truck),
+  (label: 'Orders', icon: F7Icons.bag),
+  (label: 'Products', icon: F7Icons.cubeBox),
+  (label: 'Deliveries', icon: F7Icons.shippingbox),
 ];
 
 class TopBar extends StatelessWidget {
@@ -36,7 +36,7 @@ class TopBar extends StatelessWidget {
                           state.sideMode == ScaffoldSideMode.rail &&
                           !state.drawerOpen,
                       label: item.label,
-                      icon: LucideIcon(item.icon),
+                      icon: F7Icon(item.icon),
                       active: index == 1,
                       onSelect: () {},
                     ),
@@ -64,7 +64,7 @@ class TopBar extends StatelessWidget {
                   onClick: () {},
                   icon: Transform.flip(
                     flipX: rtl,
-                    child: const LucideIcon(LucideIcons.arrowLeft),
+                    child: const F7Icon(F7Icons.arrowLeft),
                   ),
                 ),
                 const ScaffoldToggleButton(action: .restore),

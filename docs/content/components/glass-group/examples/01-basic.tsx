@@ -1,4 +1,4 @@
-import { Minus, Plus, RotateCcw } from 'lucide-react'
+import { F7ArrowCounterclockwise, F7Minus, F7Plus } from '@feeef.dev/ui/icons'
 import { GlassGroup } from '@feeef.dev/ui/scaffold'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import '../glass-demo.css'
@@ -8,13 +8,13 @@ export default function Basic() {
     <div className="glass-demo-backdrop">
       <GlassGroup role="group" aria-label="Zoom" className="glass-demo-group-content">
         <IconButton variant="text" appearance="toolbar" controlSize="small" aria-label="Zoom out">
-          <Minus />
+          <F7Minus />
         </IconButton>
         <IconButton variant="text" appearance="toolbar" controlSize="small" aria-label="Reset zoom">
-          <RotateCcw />
+          <F7ArrowCounterclockwise />
         </IconButton>
         <IconButton variant="text" appearance="toolbar" controlSize="small" aria-label="Zoom in">
-          <Plus />
+          <F7Plus />
         </IconButton>
       </GlassGroup>
     </div>

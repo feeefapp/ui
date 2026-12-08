@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
 import '../theme/css_text.dart';
@@ -326,7 +326,7 @@ class _SelectState extends State<Select> with FieldFormMember<Select> {
         : (hint == null && widget.placeholder != null
               ? Text(widget.placeholder!, style: TextStyle(color: c.muted))
               : null);
-    final chevron = const LucideChevronDown(size: 18);
+    final chevron = const F7ChevronDown(size: 18);
     final message = widget.error ?? _validationError;
 
     Widget trigger;
@@ -539,7 +539,7 @@ class _OptionRow extends StatelessWidget {
           ),
           child: option.child,
         ),
-        trailing: checked ? const LucideCheck(size: 18) : null,
+        trailing: checked ? const F7Checkmark(size: 18) : null,
         fill: fill,
         enabled: !option.disabled,
         onHover: onHover,

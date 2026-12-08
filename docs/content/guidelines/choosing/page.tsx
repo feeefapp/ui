@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Columns3, List, Printer, Tag, Truck } from 'lucide-react'
+import { F7ListBullet, F7Printer, F7RectangleSplit3x1, F7Shippingbox, F7Tag } from '@feeef.dev/ui/icons'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
 import { Checkbox, RadioGroup } from '@feeef.dev/ui/primitives/choice'
@@ -37,9 +37,9 @@ function Flow({ steps }: { steps: [question: ReactNode, answer: ReactNode][] }) 
 function SelectionDock() {
   const actions = useMemo<Action[]>(
     () => [
-      { id: 'tag', type: 'action', label: 'Add tag', icon: <Tag />, priority: 0, onAction: () => {} },
-      { id: 'print', type: 'action', label: 'Print labels', icon: <Printer />, priority: 1, onAction: () => {} },
-      { id: 'ship', type: 'action', label: 'Ship orders', icon: <Truck />, variant: 'filled', priority: 10, onAction: () => {} },
+      { id: 'tag', type: 'action', label: 'Add tag', icon: <F7Tag />, priority: 0, onAction: () => {} },
+      { id: 'print', type: 'action', label: 'Print labels', icon: <F7Printer />, priority: 1, onAction: () => {} },
+      { id: 'ship', type: 'action', label: 'Ship orders', icon: <F7Shippingbox />, variant: 'filled', priority: 10, onAction: () => {} },
     ],
     []
   )
@@ -54,13 +54,13 @@ function ScatteredIcons() {
   return (
     <div className="demo-row" style={{ gap: 20 }}>
       <IconButton variant="elevated" aria-label="Add tag">
-        <Tag size={20} />
+        <F7Tag size={20} />
       </IconButton>
       <IconButton variant="filled" aria-label="Ship orders">
-        <Truck size={20} />
+        <F7Shippingbox size={20} />
       </IconButton>
       <IconButton variant="elevated" aria-label="Print labels">
-        <Printer size={20} />
+        <F7Printer size={20} />
       </IconButton>
     </div>
   )
@@ -75,8 +75,8 @@ function ViewSwitchGood() {
       value={view}
       onChange={setView}
       options={[
-        { value: 'list', label: 'List', icon: <List /> },
-        { value: 'board', label: 'Board', icon: <Columns3 /> },
+        { value: 'list', label: 'List', icon: <F7ListBullet /> },
+        { value: 'board', label: 'Board', icon: <F7RectangleSplit3x1 /> },
       ]}
     />
   )

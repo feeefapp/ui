@@ -14,19 +14,19 @@ class SplitMerge extends StatefulWidget {
 class _SplitMergeState extends State<SplitMerge> {
   bool _split = false;
 
-  Widget _icon(String label, LucideIconData icon) => IconButton(
+  Widget _icon(String label, F7IconData icon) => IconButton(
     variant: .text,
     appearance: .toolbar,
     ariaLabel: label,
     onClick: () {},
-    icon: LucideIcon(icon),
+    icon: F7Icon(icon),
   );
 
   @override
   Widget build(BuildContext context) {
-    final share = _icon('Share', LucideIcons.share2);
-    final copy = _icon('Duplicate', LucideIcons.copy);
-    final remove = _icon('Delete', LucideIcons.trash2);
+    final share = _icon('Share', F7Icons.squareArrowUp);
+    final copy = _icon('Duplicate', F7Icons.docOnDoc);
+    final remove = _icon('Delete', F7Icons.trash);
     return _GlassStage(
       children: [
         GlassContainer(

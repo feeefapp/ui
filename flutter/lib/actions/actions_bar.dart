@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' hide Action;
 
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../layout/size_reporter.dart';
 import '../physics/motion_value.dart';
 import '../physics/spring.dart';
@@ -590,7 +590,7 @@ Widget _moreButton(ControlSize size, String label, VoidCallback? onClick) =>
           : ControlSize.regular,
       ariaLabel: label,
       onClick: onClick ?? () {},
-      icon: const LucideEllipsis(size: 20),
+      icon: const F7Ellipsis(size: 20),
     );
 
 /// One inline action: the web kit's ActionControl recipe.
@@ -642,13 +642,13 @@ class _ActionControl extends StatelessWidget {
           )
         : a is ToggleAction
         ? (a.checked
-              ? const LucideSquareCheck(size: 18)
-              : const LucideSquare(size: 18))
+              ? const F7CheckmarkSquare(size: 18)
+              : const F7Square(size: 18))
         : null;
     final children = <Widget>[
       ?icon,
       if (!iconOnly) Text(a.label),
-      if (a is GroupAction && !iconOnly) const LucideChevronDown(size: 14),
+      if (a is GroupAction && !iconOnly) const F7ChevronDown(size: 14),
     ];
     if (iconOnly) {
       return IconButton(
@@ -1122,7 +1122,7 @@ class _MenuRow extends StatelessWidget {
         : loading
         ? const SizedBox.square(dimension: 17)
         : a is ToggleAction
-        ? (a.checked ? const LucideCheck(size: 18) : const SizedBox.shrink())
+        ? (a.checked ? const F7Checkmark(size: 18) : const SizedBox.shrink())
         : (a.icon ?? const SizedBox.shrink());
     Widget row(VoidCallback? onTap) => MenuRow(
       leading: leading,
@@ -1133,7 +1133,7 @@ class _MenuRow extends StatelessWidget {
               // Points toward the inline end, where the submenu opens.
               child: Transform.flip(
                 flipX: Directionality.of(context) == TextDirection.rtl,
-                child: const LucideChevronRight(size: 16),
+                child: const F7ChevronRight(size: 16),
               ),
             )
           : null,

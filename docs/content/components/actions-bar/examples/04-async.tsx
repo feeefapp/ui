@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Printer, RefreshCw } from 'lucide-react'
+import { F7ArrowClockwise, F7Printer } from '@feeef.dev/ui/icons'
 import { ActionsBar, type Action } from '@feeef.dev/ui/actions'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -12,7 +12,7 @@ export default function Async() {
         id: 'sync',
         type: 'action',
         label: 'Sync with courier',
-        icon: <RefreshCw />,
+        icon: <F7ArrowClockwise />,
         onAction: async () => {
           await wait(1500)
           setLog('Statuses updated from ZR Express.')
@@ -22,7 +22,7 @@ export default function Async() {
         id: 'print',
         type: 'action',
         label: 'Print labels',
-        icon: <Printer />,
+        icon: <F7Printer />,
         variant: 'filled',
         onAction: async () => {
           await wait(800)

@@ -1,4 +1,4 @@
-import { Printer, Truck } from 'lucide-react'
+import { F7Printer, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { Dock } from '@feeef.dev/ui/dock'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { definePage, examplesFrom } from '../../../src/model'
@@ -38,12 +38,12 @@ function Overview() {
               <div className="demo-row">
                 {v.secondary && (
                   <Button variant="text">
-                    <Printer />
+                    <F7Printer />
                     Print label
                   </Button>
                 )}
                 <Button variant="filled">
-                  <Truck />
+                  <F7Shippingbox />
                   Ship order
                 </Button>
               </div>

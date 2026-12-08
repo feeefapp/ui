@@ -13,7 +13,7 @@ import '../containers/resizer.dart';
 import '../glass/container.dart';
 import '../glass/member.dart' show GlassHidden, GlassMemberBox;
 import '../glass/material.dart' show GlassKind;
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../layout/size_reporter.dart';
 import '../physics/layout_group.dart';
 import '../primitives/button.dart';
@@ -1431,7 +1431,7 @@ class _WorkspaceDrawerState extends State<_WorkspaceDrawer>
                   variant: ButtonVariant.ghost,
                   ariaLabel: widget.closeLabel,
                   onClick: widget.open ? widget.close : null,
-                  icon: const LucideX(size: 18),
+                  icon: const F7Xmark(size: 18),
                 ),
               ),
             ],
@@ -1771,12 +1771,12 @@ class ScaffoldToggleButton extends StatelessWidget {
             : 'Hide workspace sidebar');
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final Widget icon = drawer
-        ? const LucideMenu()
+        ? const F7LineHorizontal3()
         : Transform.flip(
             flipX: rtl,
             child: mode == ScaffoldSideMode.expanded
-                ? const LucidePanelLeftClose()
-                : const LucidePanelLeftOpen(),
+                ? const F7SidebarLeft()
+                : const F7SidebarLeft(),
           );
     return Semantics(
       expanded: drawer ? state.drawerOpen : mode != ScaffoldSideMode.hidden,

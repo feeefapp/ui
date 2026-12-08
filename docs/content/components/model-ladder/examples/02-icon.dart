@@ -119,10 +119,9 @@ class _NativeCheckbox extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                 ),
                 child: checked
-                    ? const LucideIcon(
-                        LucideIcons.check,
+                    ? const F7Icon(
+                        F7Icons.checkmark,
                         size: 11,
-                        strokeWidth: 3,
                         color: Color(0xFFFFFFFF),
                       )
                     : null,

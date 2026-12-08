@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import { CalendarDays } from 'lucide-react'
+import { F7CalendarToday } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { PopoverSurface } from '@feeef.dev/ui/primitives/popover-surface'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
@@ -39,7 +39,7 @@ export default function InAPopover() {
     >
       <Popover.Trigger asChild>
         <Button variant="outlined">
-          <CalendarDays size={18} />
+          <F7CalendarToday size={18} />
           Placed: {describe(applied)}
         </Button>
       </Popover.Trigger>

@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../glass/container.dart';
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../primitives/button.dart';
 import '../theme.dart';
 import '../theme/css_text.dart';
@@ -174,7 +174,7 @@ class CloseBubble extends StatelessWidget {
         controlSize: ControlSize.regular,
         ariaLabel: label,
         onClick: disabled ? null : onClose,
-        icon: const LucideX(size: 20),
+        icon: const F7Xmark(size: 20),
       ),
     ],
   );

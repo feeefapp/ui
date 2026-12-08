@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../physics/motion_value.dart';
 import '../physics/spring.dart';
 import '../primitives/button.dart';
@@ -1604,7 +1604,7 @@ class _NavigationPageState extends State<NavigationPage> {
                         children: [
                           Transform.flip(
                             flipX: rtl,
-                            child: const LucideChevronLeft(),
+                            child: const F7ChevronLeft(),
                           ),
                           if (!narrow)
                             Flexible(

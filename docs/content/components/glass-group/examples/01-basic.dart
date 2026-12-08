@@ -22,7 +22,7 @@ class Basic extends StatelessWidget {
             controlSize: .small,
             ariaLabel: 'Zoom out',
             onClick: () {},
-            icon: const LucideIcon(LucideIcons.minus),
+            icon: const F7Icon(F7Icons.minus),
           ),
           IconButton(
             variant: .text,
@@ -30,7 +30,7 @@ class Basic extends StatelessWidget {
             controlSize: .small,
             ariaLabel: 'Reset zoom',
             onClick: () {},
-            icon: const LucideIcon(LucideIcons.rotateCcw),
+            icon: const F7Icon(F7Icons.arrowCounterclockwise),
           ),
           IconButton(
             variant: .text,
@@ -38,7 +38,7 @@ class Basic extends StatelessWidget {
             controlSize: .small,
             ariaLabel: 'Zoom in',
             onClick: () {},
-            icon: const LucideIcon(LucideIcons.plus),
+            icon: const F7Icon(F7Icons.plus),
           ),
         ],
       ),

@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
 import '../glass/container.dart' show GlassScope;
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../scaffold.dart' show GlassGroup;
 import '../theme.dart';
 import '../theme/color_mix.dart';
@@ -508,8 +508,8 @@ class _NumberFieldState extends State<NumberField>
                     child: Transform.flip(
                       flipX: _rtl,
                       child: up
-                          ? LucideChevronRight(size: 16, color: c.focus)
-                          : LucideChevronLeft(size: 16, color: c.focus),
+                          ? F7ChevronRight(size: 16, color: c.focus)
+                          : F7ChevronLeft(size: 16, color: c.focus),
                     ),
                   ),
                 ),

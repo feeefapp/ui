@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageSquare, Package, PhoneCall, Settings, ShoppingBag } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Gear, F7PhoneArrowUpRight, F7TextBubble } from '@feeef.dev/ui/icons'
 import {
   NavigationPage,
   NavigationStack,
@@ -26,7 +26,7 @@ function OrdersTab() {
             <ListRow
               key={o.id}
               chevron
-              leading={<Package />}
+              leading={<F7CubeBox />}
               title={`#${o.id} · ${o.customer}`}
               trailing={o.total}
               onClick={() => nav.push(o.id)}
@@ -73,7 +73,7 @@ export default function StoreApp() {
           accessory={
             calling && (
               <div className="demo-call">
-                <PhoneCall size={18} />
+                <F7PhoneArrowUpRight size={18} />
                 <span>Calling Amina · 02:14</span>
                 <Button variant="text" appearance="toolbar" controlSize="small" onClick={() => setCalling(false)}>
                   End
@@ -82,10 +82,10 @@ export default function StoreApp() {
             )
           }
           tabs={[
-            { id: 'orders', label: 'Orders', icon: <ShoppingBag />, badge: '8', content: <OrdersTab /> },
-            { id: 'inbox', label: 'Inbox', icon: <MessageSquare />, content: <SimpleTab title="Inbox" rows={['Amina Benali', 'Yacine Haddad', 'Sara Meziane']} /> },
-            { id: 'products', label: 'Products', icon: <Package />, content: <SimpleTab title="Products" rows={['Linen kaftan', 'Silk scarf', 'Brass lamp']} /> },
-            { id: 'settings', label: 'Settings', icon: <Settings />, content: <SimpleTab title="Settings" rows={['Store', 'Couriers', 'Payments', 'Team']} /> },
+            { id: 'orders', label: 'Orders', icon: <F7Bag />, badge: '8', content: <OrdersTab /> },
+            { id: 'inbox', label: 'Inbox', icon: <F7TextBubble />, content: <SimpleTab title="Inbox" rows={['Amina Benali', 'Yacine Haddad', 'Sara Meziane']} /> },
+            { id: 'products', label: 'Products', icon: <F7CubeBox />, content: <SimpleTab title="Products" rows={['Linen kaftan', 'Silk scarf', 'Brass lamp']} /> },
+            { id: 'settings', label: 'Settings', icon: <F7Gear />, content: <SimpleTab title="Settings" rows={['Store', 'Couriers', 'Payments', 'Team']} /> },
           ]}
         />
       </div>

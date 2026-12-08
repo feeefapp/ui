@@ -28,7 +28,7 @@ class AsLink extends StatelessWidget {
         child: Button(
           variant: .text,
           onClick: () => open?.call(Uri.parse('https://feeef.org')),
-          children: const [Text('feeef.org'), LucideIcon(LucideIcons.externalLink)],
+          children: const [Text('feeef.org'), F7Icon(F7Icons.arrowUpRightSquare)],
         ),
       ),
     ],

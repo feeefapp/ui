@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, MoreHorizontal, Plus } from 'lucide-react'
+import { F7ArrowDownToLine, F7ArrowLeft, F7Ellipsis, F7Plus } from '@feeef.dev/ui/icons'
 import { Toolbar, ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import '../toolbar-demo.css'
@@ -11,7 +11,7 @@ export default function Basic() {
         leading={
           <ToolbarGroup label="Navigation">
             <IconButton variant="text" appearance="toolbar" aria-label="Back to store">
-              <ArrowLeft className="lab-dir-flip" />
+              <F7ArrowLeft className="lab-dir-flip" />
             </IconButton>
             <span className="toolbar-demo-title">Products</span>
           </ToolbarGroup>
@@ -19,13 +19,13 @@ export default function Basic() {
         trailing={
           <ToolbarGroup label="Product actions">
             <IconButton variant="text" appearance="toolbar" aria-label="Export CSV">
-              <Download />
+              <F7ArrowDownToLine />
             </IconButton>
             <IconButton variant="text" appearance="toolbar" aria-label="More actions">
-              <MoreHorizontal />
+              <F7Ellipsis />
             </IconButton>
             <Button variant="filled" appearance="toolbar">
-              <Plus />
+              <F7Plus />
               Add product
             </Button>
           </ToolbarGroup>

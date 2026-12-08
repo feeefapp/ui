@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { ChevronRight, Inbox, Package, ShoppingBag, Truck } from 'lucide-react'
+import { F7Bag, F7ChevronRight, F7CubeBox, F7Shippingbox, F7Tray } from '@feeef.dev/ui/icons'
 import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
 import '../nav-demo.css'
 
 const PAGES = [
-  { label: 'Orders', icon: <ShoppingBag />, trailing: '12' },
-  { label: 'Deliveries', icon: <Truck />, trailing: '3' },
-  { label: 'Products', icon: <Package /> },
-  { label: 'Inbox', icon: <Inbox />, trailing: <ChevronRight className="lab-dir-flip" aria-hidden="true" /> },
+  { label: 'Orders', icon: <F7Bag />, trailing: '12' },
+  { label: 'Deliveries', icon: <F7Shippingbox />, trailing: '3' },
+  { label: 'Products', icon: <F7CubeBox /> },
+  { label: 'Inbox', icon: <F7Tray />, trailing: <F7ChevronRight className="lab-dir-flip" aria-hidden="true" /> },
 ]
 
 export default function Counts() {

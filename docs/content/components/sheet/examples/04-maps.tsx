@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Home, MapPin, Search, Store, Truck } from 'lucide-react'
+import { F7House, F7HouseAlt, F7MapPin, F7Search, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { Sheet } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
@@ -7,12 +7,12 @@ import { Device } from '../../../../src/blocks/device'
 import { DemoMap } from '../demo-map'
 
 const PLACES = [
-  { icon: <Store size={18} />, title: 'Warehouse, Bab Ezzouar', subtitle: '12 orders to pick up' },
-  { icon: <Truck size={18} />, title: 'Yalidine hub, Hussein Dey', subtitle: 'Drop-off until 17:00' },
-  { icon: <Home size={18} />, title: 'Customer · Amina B.', subtitle: 'Cité 2068 Logements, Bt 12' },
-  { icon: <MapPin size={18} />, title: 'Customer · Yacine K.', subtitle: 'Rue Didouche Mourad 41' },
-  { icon: <MapPin size={18} />, title: 'Customer · Sara M.', subtitle: 'Kouba, near the market' },
-  { icon: <MapPin size={18} />, title: 'Customer · Nadir H.', subtitle: 'El Biar, Bd Bougara' },
+  { icon: <F7HouseAlt size={18} />, title: 'Warehouse, Bab Ezzouar', subtitle: '12 orders to pick up' },
+  { icon: <F7Shippingbox size={18} />, title: 'Yalidine hub, Hussein Dey', subtitle: 'Drop-off until 17:00' },
+  { icon: <F7House size={18} />, title: 'Customer · Amina B.', subtitle: 'Cité 2068 Logements, Bt 12' },
+  { icon: <F7MapPin size={18} />, title: 'Customer · Yacine K.', subtitle: 'Rue Didouche Mourad 41' },
+  { icon: <F7MapPin size={18} />, title: 'Customer · Sara M.', subtitle: 'Kouba, near the market' },
+  { icon: <F7MapPin size={18} />, title: 'Customer · Nadir H.', subtitle: 'El Biar, Bd Bougara' },
 ]
 
 export default function MapsSheet() {
@@ -37,7 +37,7 @@ export default function MapsSheet() {
                   variant="tonal"
                   placeholder="Search deliveries"
                   aria-label="Search deliveries"
-                  leadingIcon={<Search size={18} />}
+                  leadingIcon={<F7Search size={18} />}
                   value={query}
                   onChange={(event) => setQuery(event.currentTarget.value)}
                 />

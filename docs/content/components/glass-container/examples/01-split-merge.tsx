@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Copy, Share2, Trash2 } from 'lucide-react'
+import { F7DocOnDoc, F7SquareArrowUp, F7Trash } from '@feeef.dev/ui/icons'
 import { GlassContainer, GlassScope } from '@feeef.dev/ui/glass'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -11,17 +11,17 @@ export default function SplitMerge() {
   const [split, setSplit] = useState(false)
   const share = (
     <IconButton variant="text" appearance="toolbar" aria-label="Share">
-      <Share2 />
+      <F7SquareArrowUp />
     </IconButton>
   )
   const copy = (
     <IconButton variant="text" appearance="toolbar" aria-label="Duplicate">
-      <Copy />
+      <F7DocOnDoc />
     </IconButton>
   )
   const remove = (
     <IconButton variant="text" appearance="toolbar" aria-label="Delete">
-      <Trash2 />
+      <F7Trash />
     </IconButton>
   )
   return (

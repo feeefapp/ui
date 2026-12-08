@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { F7ArrowCounterclockwise } from '@feeef.dev/ui/icons'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { Option, Select } from '@feeef.dev/ui/primitives/select'
 import { Slider, SlideSwitch } from '@feeef.dev/ui/primitives/slider'
@@ -75,7 +75,7 @@ export function Playground<C extends Record<string, Control>>({
               title="Reset controls"
               onClick={() => setValues(initial)}
             >
-              <RotateCcw size={16} />
+              <F7ArrowCounterclockwise size={16} />
             </IconButton>
           </div>
           {Object.entries(controls).map(([key, control]) => {

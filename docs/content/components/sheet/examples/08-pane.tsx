@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil } from 'lucide-react'
+import { F7Pencil } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { Sheet } from '@feeef.dev/ui/containers'
@@ -12,7 +12,7 @@ export default function Inspector() {
   return (
     <div className="demo-column">
       <Button variant="tonal" onClick={() => setOpen(true)}>
-        <Pencil size={18} /> Edit customer
+        <F7Pencil size={18} /> Edit customer
       </Button>
       <p role="status">{status}</p>
       <Sheet

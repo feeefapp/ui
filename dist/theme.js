@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx } from "react/jsx-runtime";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, } from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { F7Desktopcomputer, F7Moon, F7SunMax } from './icons/index.js';
 import { Swap } from './motion.js';
 import { Button } from './ui.js';
 import './theme.css';
@@ -93,7 +93,7 @@ export function ThemeSwitch() {
     const { t } = useI18n();
     const context = useTheme();
     const next = context.mode === 'system' ? 'light' : context.mode === 'light' ? 'dark' : 'system';
-    const Icon = context.mode === 'system' ? Monitor : context.mode === 'dark' ? Moon : Sun;
+    const Icon = context.mode === 'system' ? F7Desktopcomputer : context.mode === 'dark' ? F7Moon : F7SunMax;
     return (_jsx(Button, { className: "lab-theme-switch", variant: "ghost", appearance: "toolbar", controlSize: "icon", "aria-label": t('lab.common.themeSwitchTo', { mode: context.mode, next }), title: t('lab.common.theme', { mode: context.mode }), onClick: () => context.setMode(next), children: _jsx(Swap, { swapKey: context.mode, children: _jsx(Icon, { size: 20 }) }) }));
 }
 let traits = null;

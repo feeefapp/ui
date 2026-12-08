@@ -3,7 +3,7 @@
 // Run: node flutter/tool/sync_docs_examples.mjs [--only components/button,components/toolbar]
 // (output is generated and gitignored; --only keeps the build to those pages).
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ui = fileURLToPath(new URL('../../', import.meta.url))
@@ -29,7 +29,13 @@ const entries = []
 found.forEach((path, i) => {
   // components/button/examples/01-variants.dart → components/button/01-variants
   const id = relative(content, path).replace('/examples/', '/').replace(/\.dart$/, '')
-  const source = readFileSync(path, 'utf8')
+  // Shared docs blocks (docs/src/blocks/*.dart, e.g. glyphs.dart) are copied next to the examples.
+  const source = readFileSync(path, 'utf8').replace(/^import '(\.[^']*\/src\/blocks\/[^']+\.dart)';$/gm, (_, spec) => {
+    const block = resolve(dirname(path), spec)
+    mkdirSync(join(out, 'blocks'), { recursive: true })
+    writeFileSync(join(out, 'blocks', basename(block)), readFileSync(block, 'utf8'))
+    return `import 'blocks/${basename(block)}';`
+  })
   const widget = source.match(/^class ([A-Z]\w*) extends (?:StatelessWidget|StatefulWidget)/m)?.[1]
   if (!widget) throw new Error(`${id}: no public widget class`)
   const file = `${id.replace(/[^a-z0-9]+/gi, '_')}.dart`

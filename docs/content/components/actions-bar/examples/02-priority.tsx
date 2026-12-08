@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Archive, Copy, Download, Pencil, Send, Trash2 } from 'lucide-react'
+import { F7Archivebox, F7ArrowDownToLine, F7DocOnDoc, F7Paperplane, F7Pencil, F7Trash } from '@feeef.dev/ui/icons'
 import { ActionsBar, type Action } from '@feeef.dev/ui/actions'
 import { Slider } from '@feeef.dev/ui/primitives/slider'
 
@@ -7,12 +7,12 @@ export default function Priority() {
   const [width, setWidth] = useState(520)
   const actions = useMemo<Action[]>(
     () => [
-      { id: 'delete', type: 'action', label: 'Delete', icon: <Trash2 />, destructive: true, priority: -1, onAction: () => {} },
-      { id: 'archive', type: 'action', label: 'Archive', icon: <Archive />, priority: 0, onAction: () => {} },
-      { id: 'duplicate', type: 'action', label: 'Duplicate', icon: <Copy />, priority: 0, onAction: () => {} },
-      { id: 'export', type: 'action', label: 'Export', icon: <Download />, priority: 2, onAction: () => {} },
-      { id: 'edit', type: 'action', label: 'Edit', icon: <Pencil />, priority: 5, onAction: () => {} },
-      { id: 'publish', type: 'action', label: 'Publish', icon: <Send />, variant: 'filled', priority: 10, onAction: () => {} },
+      { id: 'delete', type: 'action', label: 'Delete', icon: <F7Trash />, destructive: true, priority: -1, onAction: () => {} },
+      { id: 'archive', type: 'action', label: 'Archive', icon: <F7Archivebox />, priority: 0, onAction: () => {} },
+      { id: 'duplicate', type: 'action', label: 'Duplicate', icon: <F7DocOnDoc />, priority: 0, onAction: () => {} },
+      { id: 'export', type: 'action', label: 'Export', icon: <F7ArrowDownToLine />, priority: 2, onAction: () => {} },
+      { id: 'edit', type: 'action', label: 'Edit', icon: <F7Pencil />, priority: 5, onAction: () => {} },
+      { id: 'publish', type: 'action', label: 'Publish', icon: <F7Paperplane />, variant: 'filled', priority: 10, onAction: () => {} },
     ],
     []
   )

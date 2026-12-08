@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { Bold, Italic, Link, Underline } from 'lucide-react'
+import { F7Bold, F7Italic, F7Link, F7Underline } from '@feeef.dev/ui/icons'
 import { GlassContainer } from '@feeef.dev/ui/glass'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
@@ -13,20 +13,20 @@ export default function Union() {
       <GlassContainer tint={0} backdropSource={backdropId} className="glass-row" style={{ gap: 24 }}>
         <ToolbarGroup label="Text style" glassUnion="format">
           <IconButton variant="text" appearance="toolbar" aria-label="Bold">
-            <Bold />
+            <F7Bold />
           </IconButton>
           <IconButton variant="text" appearance="toolbar" aria-label="Italic">
-            <Italic />
+            <F7Italic />
           </IconButton>
         </ToolbarGroup>
         <ToolbarGroup label="Text decoration" glassUnion="format">
           <IconButton variant="text" appearance="toolbar" aria-label="Underline">
-            <Underline />
+            <F7Underline />
           </IconButton>
         </ToolbarGroup>
         <ToolbarGroup label="Link">
           <IconButton variant="text" appearance="toolbar" aria-label="Add link">
-            <Link />
+            <F7Link />
           </IconButton>
         </ToolbarGroup>
       </GlassContainer>

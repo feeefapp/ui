@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../i18n/i18n.dart';
-import '../icons/lucide.dart';
+import '../icons/f7.dart';
 import '../brand/geometry.dart';
 import '../primitives/button.dart';
 import '../primitives/number_field.dart';
@@ -595,7 +595,7 @@ class TemporalBody extends StatelessWidget {
               controlSize: ControlSize.small,
               onClick: () => e.setManual(!e.manual),
               // `size={16}` loses to the kit's `.lab-control > svg` 18px.
-              children: [const LucideKeyboard(), Text(toggleText)],
+              children: [const F7Keyboard(), Text(toggleText)],
             ),
           ),
           ?footer,

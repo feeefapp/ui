@@ -1,4 +1,4 @@
-import { ChevronDown, List } from 'lucide-react'
+import { F7ChevronDown, F7ListBullet } from '@feeef.dev/ui/icons'
 import { useEffect, useId, useState } from 'react'
 import { useViewport } from './viewport'
 
@@ -57,7 +57,7 @@ export function Toc() {
   return (
     <nav className="docs-toc" aria-label="On this page" data-expanded={expanded}>
       <div className="docs-toc-caption">
-        <List size={15} /> On this page
+        <F7ListBullet size={15} /> On this page
       </div>
       <button
         className="docs-toc-toggle"
@@ -65,7 +65,7 @@ export function Toc() {
         aria-controls={id}
         onClick={() => setExpanded(!expanded)}
       >
-        <List size={16} /> On this page <ChevronDown size={15} />
+        <F7ListBullet size={16} /> On this page <F7ChevronDown size={15} />
       </button>
       <ul id={id}>
         {entries.map((e) => (

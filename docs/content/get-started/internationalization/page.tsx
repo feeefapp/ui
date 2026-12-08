@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { F7ArrowRight } from '@feeef.dev/ui/icons'
 import { useI18n } from '@feeef.dev/ui/i18n'
 import { UI_MESSAGES } from '@feeef.dev/ui/messages'
 import { Button } from '@feeef.dev/ui/primitives/button'
@@ -169,7 +169,7 @@ localeUrl('/orders?page=2#top', 'ar') // → '/orders?page=2&hl=ar#top'`}
         </p>
         <div className="docs-stage">
           <Button variant="tonal">
-            Continue <ArrowRight className="lab-dir-flip" />
+            Continue <F7ArrowRight className="lab-dir-flip" />
           </Button>
         </div>
         <Code code={`<Button variant="tonal">\n  Continue <ArrowRight className="lab-dir-flip" />\n</Button>`} />

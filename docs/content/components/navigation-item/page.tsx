@@ -1,4 +1,4 @@
-import { Package, ShoppingBag, Truck } from 'lucide-react'
+import { F7Bag, F7CubeBox, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
 import { definePage, examplesFrom } from '../../../src/model'
 import { Playground, jsx } from '../../../src/blocks/playground'
@@ -26,16 +26,16 @@ function Overview() {
             data-compact={v.compact}
             onClick={(event) => event.preventDefault()}
           >
-            <NavigationItem compact={v.compact} label="Orders" icon={<ShoppingBag />} />
+            <NavigationItem compact={v.compact} label="Orders" icon={<F7Bag />} />
             <NavigationItem
               compact={v.compact}
               label={v.label}
-              icon={<Truck />}
+              icon={<F7Shippingbox />}
               active={v.active}
               href={v.link ? '/deliveries' : undefined}
               trailing={v.count ? '12' : undefined}
             />
-            <NavigationItem compact={v.compact} label="Products" icon={<Package />} />
+            <NavigationItem compact={v.compact} label="Products" icon={<F7CubeBox />} />
           </nav>
         )}
         code={(v) =>
@@ -190,8 +190,8 @@ export default definePage({
   ),
   Preview: () => (
     <span className="nav-demo-side" style={{ width: 180 }}>
-      <NavigationItem compact={false} label="Orders" icon={<ShoppingBag />} active />
-      <NavigationItem compact={false} label="Products" icon={<Package />} />
+      <NavigationItem compact={false} label="Orders" icon={<F7Bag />} active />
+      <NavigationItem compact={false} label="Products" icon={<F7CubeBox />} />
     </span>
   ),
 })

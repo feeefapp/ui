@@ -42,7 +42,7 @@ class _FreeSheetState extends State<FreeSheet> {
                 variant: .tonal,
                 placeholder: 'Search stops',
                 ariaLabel: 'Search stops',
-                leadingIcon: LucideIcon(LucideIcons.search, size: 18),
+                leadingIcon: F7Icon(F7Icons.search, size: 18),
               ),
             ),
             child: Column(
@@ -69,7 +69,7 @@ class _FreeSheetState extends State<FreeSheet> {
                   children: [
                     for (var i = 0; i < _count; i++)
                       ListRow(
-                        leading: const LucideIcon(LucideIcons.mapPin, size: 18),
+                        leading: const F7Icon(F7Icons.mapPin, size: 18),
                         title: Text(
                           'Stop ${i + 1} · ${_places[i % _places.length]}',
                         ),

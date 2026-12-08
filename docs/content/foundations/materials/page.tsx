@@ -1,4 +1,4 @@
-import { Bold, Italic, Underline } from 'lucide-react'
+import { F7Bold, F7Italic, F7Underline } from '@feeef.dev/ui/icons'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import { GlassGroup } from '@feeef.dev/ui/scaffold'
 import { PixelTexture } from '@feeef.dev/ui/pixel-art'
@@ -104,13 +104,13 @@ function Overview() {
         <div className="fd-glass-stage">
           <GlassGroup role="toolbar" aria-label="Text style">
             <IconButton variant="ghost" aria-label="Bold">
-              <Bold />
+              <F7Bold />
             </IconButton>
             <IconButton variant="ghost" aria-label="Italic">
-              <Italic />
+              <F7Italic />
             </IconButton>
             <IconButton variant="ghost" aria-label="Underline">
-              <Underline />
+              <F7Underline />
             </IconButton>
           </GlassGroup>
         </div>

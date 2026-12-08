@@ -2,10 +2,10 @@ import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
 const _pages = [
-  (label: 'Orders', icon: LucideIcons.shoppingBag),
-  (label: 'Products', icon: LucideIcons.package),
-  (label: 'Deliveries', icon: LucideIcons.truck),
-  (label: 'Customers', icon: LucideIcons.users),
+  (label: 'Orders', icon: F7Icons.bag),
+  (label: 'Products', icon: F7Icons.cubeBox),
+  (label: 'Deliveries', icon: F7Icons.shippingbox),
+  (label: 'Customers', icon: F7Icons.person2),
 ];
 
 class CompactDrawer extends StatefulWidget {
@@ -42,7 +42,7 @@ class _CompactDrawerState extends State<CompactDrawer> {
                       NavigationItem(
                         compact: false,
                         label: item.label,
-                        icon: LucideIcon(item.icon),
+                        icon: F7Icon(item.icon),
                         active: _page == item.label,
                         onSelect: () {
                           setState(() => _page = item.label);

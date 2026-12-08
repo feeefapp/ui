@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, SlidersHorizontal } from 'lucide-react'
+import { F7Checkmark, F7SliderHorizontal3 } from '@feeef.dev/ui/icons'
 import { Sheet, NavigationPage, NavigationStack } from '@feeef.dev/ui/containers'
 import { ListRow, ListSection } from '@feeef.dev/ui/primitives/list'
 import { Button } from '@feeef.dev/ui/primitives/button'
@@ -28,7 +28,7 @@ export default function FilterSheet() {
                 trailing={
                   <ToolbarGroup label="Orders tools">
                     <Button variant="text" appearance="toolbar" onClick={() => setOpen(true)}>
-                      <SlidersHorizontal size={18} /> Filters
+                      <F7SliderHorizontal3 size={18} /> Filters
                     </Button>
                   </ToolbarGroup>
                 }
@@ -75,7 +75,7 @@ export default function FilterSheet() {
                 <ListRow
                   key={s}
                   title={s}
-                  trailing={s === status ? <Check size={18} aria-label="Selected" /> : undefined}
+                  trailing={s === status ? <F7Checkmark size={18} aria-label="Selected" /> : undefined}
                   onClick={() => setStatus(s)}
                 />
               ))}
@@ -85,7 +85,7 @@ export default function FilterSheet() {
                 <ListRow
                   key={w}
                   title={w}
-                  trailing={wilayas.includes(w) ? <Check size={18} aria-label="Selected" /> : undefined}
+                  trailing={wilayas.includes(w) ? <F7Checkmark size={18} aria-label="Selected" /> : undefined}
                   onClick={() =>
                     setWilayas((list) => (list.includes(w) ? list.filter((x) => x !== w) : [...list, w]))
                   }

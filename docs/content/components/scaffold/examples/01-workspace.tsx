@@ -1,20 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  ChevronDown,
-  Inbox,
-  ListChecks,
-  Package,
-  PackageCheck,
-  PhoneCall,
-  Plus,
-  Search,
-  Send,
-  ShoppingBag,
-  Truck,
-  User,
-  Users,
-  Wallet,
-} from 'lucide-react'
+import { F7Bag, F7CheckmarkSquare, F7ChevronDown, F7CubeBox, F7Paperplane, F7Person, F7Person2, F7PhoneArrowUpRight, F7Plus, F7Search, F7Shippingbox, F7Tray, F7Wallet } from '@feeef.dev/ui/icons'
 import {
   Scaffold,
   ScaffoldAppBar,
@@ -29,18 +14,18 @@ import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import '../scaffold-demo.css'
 
 const PAGES = [
-  { label: 'Products', icon: <Package /> },
-  { label: 'Deliveries', icon: <Truck /> },
-  { label: 'Customers', icon: <Users /> },
+  { label: 'Products', icon: <F7CubeBox /> },
+  { label: 'Deliveries', icon: <F7Shippingbox /> },
+  { label: 'Customers', icon: <F7Person2 /> },
 ]
 
 /** Order rooms: the expandable Orders group. `null` is every order. */
 const ROOMS: { id: string | null; label: string; icon: ReactNode; accent: string }[] = [
-  { id: null, label: 'All orders', icon: <ListChecks />, accent: 'var(--lab-muted)' },
-  { id: 'open', label: 'Open', icon: <Inbox />, accent: 'var(--lab-warning)' },
-  { id: 'confirmed', label: 'Confirmed', icon: <PhoneCall />, accent: 'var(--lab-primary)' },
-  { id: 'shipped', label: 'Shipped', icon: <Send />, accent: 'var(--lab-accent)' },
-  { id: 'delivered', label: 'Delivered', icon: <PackageCheck />, accent: 'var(--lab-success)' },
+  { id: null, label: 'All orders', icon: <F7CheckmarkSquare />, accent: 'var(--lab-muted)' },
+  { id: 'open', label: 'Open', icon: <F7Tray />, accent: 'var(--lab-warning)' },
+  { id: 'confirmed', label: 'Confirmed', icon: <F7PhoneArrowUpRight />, accent: 'var(--lab-primary)' },
+  { id: 'shipped', label: 'Shipped', icon: <F7Paperplane />, accent: 'var(--lab-accent)' },
+  { id: 'delivered', label: 'Delivered', icon: <F7Shippingbox />, accent: 'var(--lab-success)' },
 ]
 
 const ORDERS = [
@@ -114,13 +99,13 @@ export default function Workspace() {
           <div className="scaffold-demo-account" data-compact={rail}>
             <div className="scaffold-demo-chip scaffold-demo-chip--avatar">
               <IconButton variant="text" appearance="toolbar" aria-label="Account">
-                <User />
+                <F7Person />
               </IconButton>
             </div>
             {!rail && (
               <div className="scaffold-demo-chip">
                 <Button variant="text" appearance="toolbar" aria-label="Wallet: 12 400 DA" className="scaffold-demo-wallet">
-                  <Wallet />
+                  <F7Wallet />
                   <span>
                     <small>Wallet</small>
                     <strong>12 400 DA</strong>
@@ -134,7 +119,7 @@ export default function Workspace() {
         <nav ref={navRef} aria-label="Store pages" className="scaffold-demo-nav">
           {rail ? (
             <NavRow active={ordersActive}>
-              <NavigationItem compact label="Orders" icon={<ShoppingBag />} active={ordersActive} onSelect={() => select('Orders')} />
+              <NavigationItem compact label="Orders" icon={<F7Bag />} active={ordersActive} onSelect={() => select('Orders')} />
             </NavRow>
           ) : (
             // Expanded on the current page, the group sits on a flat fill: the sidebar is the glass.
@@ -142,9 +127,9 @@ export default function Workspace() {
               <NavigationItem
                 compact={false}
                 label="Orders"
-                icon={<ShoppingBag />}
+                icon={<F7Bag />}
                 onSelect={() => setOrdersOpen((open) => !open)}
-                trailing={<ChevronDown className="scaffold-demo-chevron" data-open={ordersOpen} />}
+                trailing={<F7ChevronDown className="scaffold-demo-chevron" data-open={ordersOpen} />}
               />
               {ordersOpen && (
                 <div className="scaffold-demo-group-rows">
@@ -211,7 +196,7 @@ export default function Workspace() {
                   appearance="toolbar"
                   aria-label="Search orders"
                 >
-                  <Search />
+                  <F7Search />
                 </IconButton>
               </ToolbarGroup>
             }
@@ -224,7 +209,7 @@ export default function Workspace() {
         bottom={
           <Dock label="Order actions">
             <Button variant="filled">
-              <Plus />
+              <F7Plus />
               New order
             </Button>
           </Dock>
