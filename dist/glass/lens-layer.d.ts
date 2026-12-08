@@ -1,20 +1,22 @@
 import type { GlassShape } from './geometry.js';
-import { type LensKind } from './refraction.js';
+import { type LensKind, type LensOptics } from './refraction.js';
 /**
  * The real glass of a control's lens: the moving part of a slider, a switch, a segmented control or
  * a tab bar, pressed or dragged (lens.css `.lab-lens`), as iOS 26.2 draws it (research/liquid-glass/
  * LENS-MEASURED.md). The twin of Flutter's `GlassLens`. Clear: never blurred, lifted or magnified;
  * the measured veil and shade (`lensMaterial`), the rim light, the shadow and the touch glow, all
- * eased in by the lens amount. Liquid glass also bends what is behind it (`lensBend`) through an
- * SVG backdrop filter where the browser can (`supportsRefraction`, Chromium), every colour by the
- * same shift: Chromium samples whole device pixels, so a per-channel split turns into coloured
- * fringes on everything behind the lens. Transparent glass and other browsers keep the clear lens unbent. Solid glass, reduced
- * transparency, more contrast and forced colours show no lens: owners keep their rest paint.
+ * eased in by the lens amount. Liquid glass also bends what is behind it through an SVG backdrop
+ * filter where the browser can (`supportsRefraction`, Chromium): a thumb by its measured profile
+ * (`lensBend`), the selection pill by UIKit's lens (`LENS_OPTICS`: the backdrop pulled outward into
+ * the rim, split through a five-tap spectrum). Transparent glass and other browsers keep the clear
+ * lens unbent. Solid glass, reduced transparency, more contrast and forced colours show no lens:
+ * owners keep their rest paint.
  *
- * The element must sit above what it should bend (the track, the labels). A lens over content of
- * its own (a selection pill over its options) passes a `body` laid under that content: the body
- * takes the veil, the shade and the shadow, so the content is bent by the glass but never washed
- * by it, and the element keeps the bend and the rim light (lens.css `[data-lens-split]`).
+ * The element must sit above what it should bend (the track). A lens over content of its own (a
+ * selection pill over its options) passes a `body` laid under that content: the body takes the
+ * veil, the shade and the shadow and the element keeps the bend and the rim light (lens.css
+ * `[data-lens-split]`). That content's selected-colour copy is bent by `LensContentWarp`; its plain
+ * copy is cut out under the lens, so the backdrop warp only ever shows the bar and the page.
  */
 /** What a lens is under the current theme and system settings. */
 export type LensMode = 'liquid' | 'transparent' | 'off';
@@ -23,11 +25,14 @@ export declare function lensMode(): LensMode;
 /** Whether lenses bend what is behind them: liquid, with the theme's refraction on, in a browser
  * whose backdrop filters bend (Chromium). */
 export declare function lensBends(): boolean;
+/** Whether the glass around `el` is light or dark (its backdrop's tone, else the theme). */
+export declare function lensScheme(el: Element): 'light' | 'dark';
 /** One lens element's glass. `update` runs on every frame the lens moves; it touches only what changed. */
 export declare class GlassLensLayer {
     private readonly el;
     private readonly kind;
     private readonly body;
+    private readonly optics;
     private filter;
     private readonly id;
     private measured;
@@ -37,7 +42,12 @@ export declare class GlassLensLayer {
      * `measure`: the lens takes its size and corners from the element (a thumb's own box, which CSS
      * sizes), watched with a ResizeObserver. Otherwise every `update` passes the shape.
      */
-    constructor(el: HTMLElement, kind: LensKind, measure?: boolean, body?: HTMLElement | null);
+    private scales;
+    /**
+     * A pill passes its `optics` (`LENS_OPTICS.tab` or `.segmented`); thumbs bend by their measured
+     * profile.
+     */
+    constructor(el: HTMLElement, kind: LensKind, measure?: boolean, body?: HTMLElement | null, optics?: LensOptics | null);
     private measure;
     /**
      * Shows the lens at `lens` (0 rest … 1 glass). `shape` is the lens's box in its own pixels (only
@@ -45,10 +55,39 @@ export declare class GlassLensLayer {
      * bend eases in with `lens`.
      */
     update(lens: number, shape?: GlassShape): void;
-    /** The SVG backdrop filter: the bend per colour channel (red and blue split along the rim, LENS_DISPERSION), cut to the shape. */
+    /**
+     * The selection pill's SVG backdrop filter: UIKit's backdrop warp (`LENS_OPTICS`), the bar and the
+     * page pulled outward into the rim, through the five-tap spectrum, cut to the shape. Both the warp
+     * and the split scale with the lift `t`.
+     */
+    private warp;
+    /** A thumb's SVG backdrop filter: the bend per colour channel (a switch's red and blue split along the rim, LENS_DISPERSION), cut to the shape. */
     private refraction;
     private hide;
     private dropFilter;
+    dispose(): void;
+}
+/**
+ * UIKit's content warp of the selection lens (`LENS_OPTICS`) on one element: the options' selected-
+ * colour copy, bent inward near the rim so whatever crosses it folds back on itself, split through
+ * the five-tap spectrum (over the lens's own colour on a light lens) and cleared over the rim's
+ * outer 2 px (the rim light shows there). The twin of liquid_glass_widgets' `lens_content_warp.frag`. One per element:
+ * `update` returns the CSS `filter` for the lens at `lens` (its box in the element's own px, which
+ * may reach past the element) and lift `t`, or `''` while it doesn't bend.
+ */
+export declare class LensContentWarp {
+    private readonly optics;
+    private filter;
+    private readonly id;
+    private scales;
+    constructor(optics: LensOptics);
+    update(el: Element, lens: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        radius: number;
+    }, t: number): string;
     dispose(): void;
 }
 //# sourceMappingURL=lens-layer.d.ts.map

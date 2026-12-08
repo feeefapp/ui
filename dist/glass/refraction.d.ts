@@ -60,34 +60,25 @@ export declare function liveDisplacementMap(width: number, height: number, clust
 };
 /** A control lens's kind: a pill (segmented control, tab bar), a slider thumb or a switch thumb. */
 export type LensKind = 'pill' | 'thumb' | 'switch';
+/** The lenses that bend by their measured profile (`lensBend`); the pill bends by `LENS_OPTICS`. */
+export type ThumbKind = Exclude<LensKind, 'pill'>;
 /**
- * How iOS 26's control lenses bend what is behind them, measured with phase-shifted fringes under
- * held stock controls and checked against a light tunnel (research/liquid-glass/LENS-MEASURED.md
- * §2, §7). The shift (px, positive = the pixel shows the backdrop from further inside) at depth `d`
- * px from the outline:
- * - pill (the selection of a segmented control or a tab bar, lifted out of its rest pill by
- *   `LENS_PILL_LIFT`): a 0.6 px inward rim, then outward (it shows the backdrop from outside its
- *   edge, so lines crowd toward the rim): rising to `peak` px at `at` px deep, then fading as
- *   `exp(-(d - at) / decay)`, leaning away from the centre (`radial`: the direction is the outline's
- *   normal plus `radial` × the offset from the centre over the half size), so lines bow along its top
- *   and bottom. Where a tab lens reaches past its bar, that band shows the page beyond the bar,
- *   squeezed and split into colour (`LENS_DISPERSION`). The flat middle neither bends nor magnifies.
+ * How iOS 26's thumbs bend what is behind them, measured with phase-shifted fringes under held stock
+ * controls and checked against a light tunnel (research/liquid-glass/LENS-MEASURED.md §2, §7). The
+ * shift (px, positive = the pixel shows the backdrop from further inside) at depth `d` px from the
+ * outline:
  * - thumb (slider): inward, 7.1 px over the outer 1 px, then `7.1 · (1 - (d - 1) / 6.5)^2.2` to
  *   nothing at 7.5 px; its outer `soft` px are softened (`LENS_SOFT`).
- * - switch: the pill's profile at `scale` (outward, 2.9 px at 5 px deep), and its whole middle zoomed
- *   out (`zoom`: it shows the backdrop `zoom` × the offset from the centre further out, so it looks
- *   about 13 % smaller across).
+ * - switch: a 0.6 px inward rim, then outward (it shows the backdrop from outside its edge, so lines
+ *   crowd toward the rim): rising to `peak` px at `at` px deep, then fading as
+ *   `exp(-(d - at) / decay)`, leaning away from the centre (`radial`: the direction is the outline's
+ *   normal plus `radial` × the offset from the centre over the half size), all at `scale`; its whole
+ *   middle zoomed out (`zoom`: it shows the backdrop `zoom` × the offset from the centre further out,
+ *   so it looks about 13 % smaller across).
+ * The selection pill (segmented control, tab bar) bends by UIKit's own lens instead (`LENS_OPTICS`).
  * All are the same in light and dark appearance.
  */
 export declare const LENS_BEND: {
-    readonly pill: {
-        readonly rim: 6;
-        readonly rimWidth: 0.6;
-        readonly peak: 4.3;
-        readonly at: 5;
-        readonly decay: 10.5;
-        readonly radial: 1.5;
-    };
     readonly thumb: {
         readonly peak: 7.1;
         readonly at: 1;
@@ -96,6 +87,12 @@ export declare const LENS_BEND: {
         readonly soft: 5;
     };
     readonly switch: {
+        readonly rim: 6;
+        readonly rimWidth: 0.6;
+        readonly peak: 4.3;
+        readonly at: 5;
+        readonly decay: 10.5;
+        readonly radial: 1.5;
         readonly scale: 0.67;
         readonly zoom: {
             readonly x: 0.04;
@@ -104,7 +101,101 @@ export declare const LENS_BEND: {
     };
 };
 /**
- * Colour split along a pill or switch lens's rim (iOS 26.2, the light tunnel, LENS-MEASURED.md §7):
+ * How UIKit's lifted selection lens (`_UILiquidLensView`, a segmented control or a tab bar) bends what
+ * is under it, ported from liquid_glass_widgets' `IndicatorLensOptics` (MIT, Sebastian Degenaar,
+ * github.com/sdegenaar/liquid_glass_widgets; licenses/liquid_glass_widgets.txt), which read it from a native `UITabBar` and
+ * `UISegmentedControl` held lifted on the iOS 27 simulator. Two warps, both along the rim normal bent
+ * `ovalization` of the way toward the inscribed ellipse's normal, by `displacement × profile` where a
+ * sample `d` px in from the rim has `t = 1 - d / bevel`:
+ * - backdrop (the bar and the page behind the lens): `profile = 1 - √(1 - t²)`, outward, so what sits
+ *   just outside is pulled into the edge; samples stay inside the capsule (1 px in), so the edge
+ *   smears instead of reaching past the lens.
+ * - content (the options' selected-colour copy): `profile = (1.0198 - √(1.04 - t²)) / 0.8198`,
+ *   inward, so the rim band shows a mirrored, compressed copy of what lies further in: a label or a
+ *   badge crossing the edge folds back on itself. Its outer 0.65 → 2 px stay clear for the rim light.
+ * On top, red and blue split across the outer `aberrationBand` px (`aberration` px at the rim, fading
+ * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. The segmented
+ * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. The
+ * kit does not magnify the items (UIKit's tab bar draws them 1.16×; owner's call, 2026-12-08).
+ */
+export type LensOptics = {
+    contentDisplacement: number;
+    contentBevel: number;
+    backdropDisplacement: number;
+    backdropBevel: number;
+    ovalization: number;
+    aberration: number;
+    aberrationBand: number;
+};
+export declare const LENS_OPTICS: {
+    readonly tab: {
+        readonly contentDisplacement: -17.5;
+        readonly contentBevel: 11.2;
+        readonly backdropDisplacement: 9;
+        readonly backdropBevel: 36;
+        readonly ovalization: 0.5;
+        readonly aberration: 2.7;
+        readonly aberrationBand: 14;
+    };
+    readonly segmented: {
+        readonly contentDisplacement: -17.5;
+        readonly contentBevel: 11.2;
+        readonly backdropDisplacement: 9;
+        readonly backdropBevel: 36;
+        readonly ovalization: 0.5;
+        readonly aberration: 1.7;
+        readonly aberrationBand: 8.8;
+    };
+};
+/** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
+ * there: a triangle 1.2 wide around its own end (green the middle), normalised. */
+export declare const LENS_SPECTRUM: {
+    at: number;
+    red: number;
+    green: number;
+    blue: number;
+}[];
+/**
+ * How much (px, a Gaussian's standard deviation) a selection lens smooths what it bends. Chromium's
+ * feDisplacementMap samples the nearest pixel where liquid_glass_widgets' shaders sample
+ * bilinearly: unsmoothed, a compressed rim shows hard one-pixel steps and the spectrum's taps as
+ * separate blocks of colour, where theirs (and iOS's) flow. The content is smoothed only where it
+ * folds (its map's blue: the outer few px), so labels stay sharp.
+ */
+export declare const LENS_SMOOTH = 0.4;
+/** How far apart the spectrum's taps sit, as a share of the split: the backdrop's and the content's. */
+export declare const LENS_SPECTRUM_STEP: {
+    readonly backdrop: 0.65;
+    readonly content: 0.85;
+};
+/** The backdrop warp's profile at depth `d` px inside a lens whose bevel is `bevel` px (0 … 1). */
+export declare function lensBackdropProfile(d: number, bevel: number): number;
+/** The content warp's profile: the backdrop's dome eased by a small regulariser at the rim (UIKit's
+ * rasterised SDF height map), so glyphs folding there are never crushed to a line. */
+export declare function lensContentProfile(d: number, bevel: number): number;
+/** A lens map (see `displacementMap` for the encoding): red/green = the shift as a share of
+ * `scale / 2`, alpha = where it applies. */
+export type LensMap = {
+    width: number;
+    height: number;
+    data: Uint8ClampedArray;
+    scale: number;
+};
+/**
+ * The maps of a selection lens `width` × `height` px with corners `radius` (its own box, at 0, 0),
+ * at full lift, for `optics` (`LENS_OPTICS`): `backdrop` and `content` hold each warp's shift (the
+ * backdrop's kept 1 px inside the capsule; alpha the lens, the content's also clear over its outer
+ * 0.65 → 2 px), `spectrum` the split's direction times how much of it shows (unit at the rim, scale 2:
+ * a filter scales it by the split and the tap). Every shift is linear in the lift, so an owner eases
+ * a lens in by scaling `scale`.
+ */
+export declare function lensWarpMaps(width: number, height: number, radius: number, optics: LensOptics): {
+    backdrop: LensMap;
+    content: LensMap;
+    spectrum: LensMap;
+};
+/**
+ * Colour split along a switch lens's rim (iOS 26.2, the light tunnel, LENS-MEASURED.md §7):
  * red shows the backdrop shifted one way along the outline and blue the other (along a held
  * segment's top band red lands right of green and blue left; flipped along the bottom), `px` at the
  * rim, fading as `exp(-(d / depth)²)` with depth `d`, so it is gone about 6 px in. Both grow with the
@@ -129,22 +220,10 @@ export declare function lensSplit(d: number, minor: number): number;
 export declare const LENS_SOFT: {
     readonly blur: 2;
 };
-/**
- * Where a pill lens shows what is under it as it is rather than its bent copy: wherever the bend
- * would move it less than `from` px (the middle: past about 15 px in), blending to the bent copy by
- * `to` px. iOS's held tab keeps its icon and label whole under the lens and bends only what crosses
- * its rim (the badge); a segment's label keeps its size. A bent middle would squash them, and the
- * map's neutral 128, half a level off true zero by a different amount per channel, would fringe
- * them (Chromium samples whole device pixels).
- */
-export declare const LENS_CRISP: {
-    readonly from: 1.6;
-    readonly to: 2.4;
-};
 /** Raster work allowed for one lens map: up to 3 samples per px on a control lens. */
 export declare const LENS_MAP_PIXELS = 65536;
-/** The bend (px, positive inward) of a `kind` lens at depth `d` px inside its outline. */
-export declare function lensBend(kind: LensKind, d: number): number;
+/** The bend (px, positive inward) of a thumb at depth `d` px inside its outline. */
+export declare function lensBend(kind: ThumbKind, d: number): number;
 /**
  * The map of a control's lens (lens-layer.ts): one `shape` (its own box, at 0, 0) bending by
  * `lensBend` along its outline's normal, leaning away from the centre (a switch also zooms out).
@@ -154,7 +233,7 @@ export declare function lensBend(kind: LensKind, d: number): number;
  * `split` (1 red, -1 blue) adds that colour's shift along the rim (`lensSplit`; not on a thumb), and
  * its blue is then the split's share of its rim value (where lens-layer softens the colour).
  */
-export declare function lensDisplacementMap(shape: GlassShape, kind: LensKind, split?: -1 | 0 | 1): {
+export declare function lensDisplacementMap(shape: GlassShape, kind: ThumbKind, split?: -1 | 0 | 1): {
     width: number;
     height: number;
     data: Uint8ClampedArray<ArrayBuffer>;

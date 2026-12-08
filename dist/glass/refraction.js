@@ -205,31 +205,199 @@ function sampleDisplacementMap(logicalWidth, logicalHeight, w, h, clusters, spac
     return { width: w, height: glintWidth > 0 ? h * 2 : h, data, scale: 2 * largest };
 }
 /**
- * How iOS 26's control lenses bend what is behind them, measured with phase-shifted fringes under
- * held stock controls and checked against a light tunnel (research/liquid-glass/LENS-MEASURED.md
- * §2, §7). The shift (px, positive = the pixel shows the backdrop from further inside) at depth `d`
- * px from the outline:
- * - pill (the selection of a segmented control or a tab bar, lifted out of its rest pill by
- *   `LENS_PILL_LIFT`): a 0.6 px inward rim, then outward (it shows the backdrop from outside its
- *   edge, so lines crowd toward the rim): rising to `peak` px at `at` px deep, then fading as
- *   `exp(-(d - at) / decay)`, leaning away from the centre (`radial`: the direction is the outline's
- *   normal plus `radial` × the offset from the centre over the half size), so lines bow along its top
- *   and bottom. Where a tab lens reaches past its bar, that band shows the page beyond the bar,
- *   squeezed and split into colour (`LENS_DISPERSION`). The flat middle neither bends nor magnifies.
+ * How iOS 26's thumbs bend what is behind them, measured with phase-shifted fringes under held stock
+ * controls and checked against a light tunnel (research/liquid-glass/LENS-MEASURED.md §2, §7). The
+ * shift (px, positive = the pixel shows the backdrop from further inside) at depth `d` px from the
+ * outline:
  * - thumb (slider): inward, 7.1 px over the outer 1 px, then `7.1 · (1 - (d - 1) / 6.5)^2.2` to
  *   nothing at 7.5 px; its outer `soft` px are softened (`LENS_SOFT`).
- * - switch: the pill's profile at `scale` (outward, 2.9 px at 5 px deep), and its whole middle zoomed
- *   out (`zoom`: it shows the backdrop `zoom` × the offset from the centre further out, so it looks
- *   about 13 % smaller across).
+ * - switch: a 0.6 px inward rim, then outward (it shows the backdrop from outside its edge, so lines
+ *   crowd toward the rim): rising to `peak` px at `at` px deep, then fading as
+ *   `exp(-(d - at) / decay)`, leaning away from the centre (`radial`: the direction is the outline's
+ *   normal plus `radial` × the offset from the centre over the half size), all at `scale`; its whole
+ *   middle zoomed out (`zoom`: it shows the backdrop `zoom` × the offset from the centre further out,
+ *   so it looks about 13 % smaller across).
+ * The selection pill (segmented control, tab bar) bends by UIKit's own lens instead (`LENS_OPTICS`).
  * All are the same in light and dark appearance.
  */
 export const LENS_BEND = {
-    pill: { rim: 6, rimWidth: 0.6, peak: 4.3, at: 5, decay: 10.5, radial: 1.5 },
     thumb: { peak: 7.1, at: 1, reach: 6.5, power: 2.2, soft: 5 },
-    switch: { scale: 0.67, zoom: { x: 0.04, y: 0 } },
+    switch: { rim: 6, rimWidth: 0.6, peak: 4.3, at: 5, decay: 10.5, radial: 1.5, scale: 0.67, zoom: { x: 0.04, y: 0 } },
 };
+export const LENS_OPTICS = {
+    tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 9, backdropBevel: 36, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
+    segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 9, backdropBevel: 36, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
+};
+/** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
+ * there: a triangle 1.2 wide around its own end (green the middle), normalised. */
+export const LENS_SPECTRUM = [-1, -0.5, 0, 0.5, 1].map((at) => {
+    const w = (end) => Math.max(0, 1 - Math.abs(at - end) / 1.2);
+    return { at, red: w(1) / 1.75, green: w(0) / 2.5, blue: w(-1) / 1.75 };
+});
 /**
- * Colour split along a pill or switch lens's rim (iOS 26.2, the light tunnel, LENS-MEASURED.md §7):
+ * How much (px, a Gaussian's standard deviation) a selection lens smooths what it bends. Chromium's
+ * feDisplacementMap samples the nearest pixel where liquid_glass_widgets' shaders sample
+ * bilinearly: unsmoothed, a compressed rim shows hard one-pixel steps and the spectrum's taps as
+ * separate blocks of colour, where theirs (and iOS's) flow. The content is smoothed only where it
+ * folds (its map's blue: the outer few px), so labels stay sharp.
+ */
+export const LENS_SMOOTH = 0.4;
+/** How far apart the spectrum's taps sit, as a share of the split: the backdrop's and the content's. */
+export const LENS_SPECTRUM_STEP = { backdrop: 0.65, content: 0.85 };
+/** The backdrop warp's profile at depth `d` px inside a lens whose bevel is `bevel` px (0 … 1). */
+export function lensBackdropProfile(d, bevel) {
+    const t = Math.min(1, Math.max(0, 1 - d / Math.max(bevel, 1e-3)));
+    return 1 - Math.sqrt(Math.max(0, 1 - t * t));
+}
+/** The content warp's profile: the backdrop's dome eased by a small regulariser at the rim (UIKit's
+ * rasterised SDF height map), so glyphs folding there are never crushed to a line. */
+export function lensContentProfile(d, bevel) {
+    const t = Math.min(1, Math.max(0, 1 - d / Math.max(bevel, 1e-3)));
+    return (1.0198039 - Math.sqrt(1.04 - t * t)) / 0.8198039;
+}
+/** One lens's capsule: its signed distance at `(x, y)` (negative inside) and the warp direction there
+ * (the outward rim normal bent `ovalization` toward the inscribed ellipse's normal). */
+function lensField(width, height, radius, ovalization) {
+    const hx = Math.max(0.5, width / 2);
+    const hy = Math.max(0.5, height / 2);
+    const r = Math.min(radius, hx, hy);
+    return (x, y) => {
+        const px = x - hx;
+        const py = y - hy;
+        const qx = Math.abs(px) - hx + r;
+        const qy = Math.abs(py) - hy + r;
+        const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+        const sx = px >= 0 ? 1 : -1;
+        const sy = py >= 0 ? 1 : -1;
+        let nx, ny;
+        if (qx > 0 && qy > 0) {
+            const l = Math.hypot(qx, qy);
+            nx = (qx / l) * sx;
+            ny = (qy / l) * sy;
+        }
+        else if (qx > qy) {
+            nx = sx;
+            ny = 0;
+        }
+        else {
+            nx = 0;
+            ny = sy;
+        }
+        let ex = px / (hx * hx);
+        let ey = py / (hy * hy);
+        const el = Math.hypot(ex, ey);
+        if (el > 1e-6) {
+            ex /= el;
+            ey /= el;
+        }
+        else {
+            ex = nx;
+            ey = ny;
+        }
+        let wx = nx + (ex - nx) * ovalization;
+        let wy = ny + (ey - ny) * ovalization;
+        const wl = Math.hypot(wx, wy);
+        if (wl > 1e-6) {
+            wx /= wl;
+            wy /= wl;
+        }
+        else {
+            wx = nx;
+            wy = ny;
+        }
+        return { d, nx: wx, ny: wy, px, py };
+    };
+}
+/**
+ * The maps of a selection lens `width` × `height` px with corners `radius` (its own box, at 0, 0),
+ * at full lift, for `optics` (`LENS_OPTICS`): `backdrop` and `content` hold each warp's shift (the
+ * backdrop's kept 1 px inside the capsule; alpha the lens, the content's also clear over its outer
+ * 0.65 → 2 px), `spectrum` the split's direction times how much of it shows (unit at the rim, scale 2:
+ * a filter scales it by the split and the tap). Every shift is linear in the lift, so an owner eases
+ * a lens in by scaling `scale`.
+ */
+export function lensWarpMaps(width, height, radius, optics) {
+    const logicalWidth = Number.isFinite(width) ? Math.max(1, width) : 1;
+    const logicalHeight = Number.isFinite(height) ? Math.max(1, height) : 1;
+    const density = Math.min(3, Math.sqrt(LENS_MAP_PIXELS / logicalWidth / logicalHeight));
+    const w = Math.max(1, Math.floor(logicalWidth * density));
+    const h = Math.max(1, Math.floor(logicalHeight * density));
+    const pixelWidth = logicalWidth / w;
+    const pixelHeight = logicalHeight / h;
+    const coverageWidth = Math.max(pixelWidth, pixelHeight);
+    const field = lensField(logicalWidth, logicalHeight, radius, optics.ovalization);
+    const hx = logicalWidth / 2;
+    const hy = logicalHeight / 2;
+    const r = Math.min(radius, hx, hy);
+    const segX = hx - r;
+    const segY = hy - r;
+    const inner = Math.max(r - 1, 0.5);
+    const n = w * h;
+    const backdrop = new Float32Array(n * 2);
+    const content = new Float32Array(n * 2);
+    const spectrum = new Float32Array(n * 2);
+    const coverage = new Uint8ClampedArray(n);
+    const reveal = new Uint8ClampedArray(n);
+    const band = new Uint8ClampedArray(n);
+    for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+            const i = y * w + x;
+            const f = field((x + 0.5) * pixelWidth, (y + 0.5) * pixelHeight);
+            coverage[i] = Math.round(Math.min(1, Math.max(0, 0.5 - f.d / coverageWidth)) * 255);
+            if (!coverage[i])
+                continue;
+            const d = Math.max(0, -f.d);
+            // The backdrop: outward, then back inside the capsule.
+            const push = optics.backdropDisplacement * lensBackdropProfile(d, optics.backdropBevel);
+            let sx = f.px + f.nx * push;
+            let sy = f.py + f.ny * push;
+            const cx = Math.max(-segX, Math.min(segX, sx));
+            const cy = Math.max(-segY, Math.min(segY, sy));
+            const away = Math.hypot(sx - cx, sy - cy);
+            if (away > inner) {
+                sx = cx + ((sx - cx) * inner) / away;
+                sy = cy + ((sy - cy) * inner) / away;
+            }
+            backdrop[i * 2] = sx - f.px;
+            backdrop[i * 2 + 1] = sy - f.py;
+            // The content: inward (a negative displacement), folding the rim band back.
+            const profile = lensContentProfile(d, optics.contentBevel);
+            const fold = optics.contentDisplacement * profile;
+            content[i * 2] = f.nx * fold;
+            content[i * 2 + 1] = f.ny * fold;
+            const t = Math.min(1, Math.max(0, (d - 0.65) / (2 - 0.65)));
+            reveal[i] = Math.round(coverage[i] * t * t * (3 - 2 * t));
+            // Smoothed where the fold moves the content more than about a pixel (LENS_SMOOTH).
+            band[i] = Math.round(Math.min(1, profile * 4) * 255);
+            // The split: along the position's normalised (y, x), fading across the band.
+            const amount = Math.min(1, Math.max(0, 1 - d / Math.max(optics.aberrationBand, 1e-3)));
+            const ax = f.py / hy;
+            const ay = f.px / hx;
+            const al = Math.hypot(ax, ay);
+            if (al > 1e-4 && amount > 0) {
+                spectrum[i * 2] = (ax / al) * amount;
+                spectrum[i * 2 + 1] = (ay / al) * amount;
+            }
+        }
+    const encode = (shifts, alpha, unit = false, blue) => {
+        let largest = unit ? 1 : 0;
+        if (!unit)
+            for (let i = 0; i < n * 2; i++)
+                largest = Math.max(largest, Math.abs(shifts[i]));
+        const data = new Uint8ClampedArray(n * 4);
+        for (let i = 0; i < n; i++) {
+            data[i * 4] = largest > 0 ? Math.round(128 + (shifts[i * 2] / largest) * 127) : 128;
+            data[i * 4 + 1] = largest > 0 ? Math.round(128 + (shifts[i * 2 + 1] / largest) * 127) : 128;
+            if (blue)
+                data[i * 4 + 2] = blue[i];
+            data[i * 4 + 3] = alpha[i];
+        }
+        return { width: w, height: h, data, scale: 2 * largest };
+    };
+    return { backdrop: encode(backdrop, coverage), content: encode(content, reveal, false, band), spectrum: encode(spectrum, coverage, true) };
+}
+/**
+ * Colour split along a switch lens's rim (iOS 26.2, the light tunnel, LENS-MEASURED.md §7):
  * red shows the backdrop shifted one way along the outline and blue the other (along a held
  * segment's top band red lands right of green and blue left; flipped along the bottom), `px` at the
  * rim, fading as `exp(-(d / depth)²)` with depth `d`, so it is gone about 6 px in. Both grow with the
@@ -252,18 +420,9 @@ export function lensSplit(d, minor) {
  * map's blue channel, `1 - d / soft`.
  */
 export const LENS_SOFT = { blur: 2 };
-/**
- * Where a pill lens shows what is under it as it is rather than its bent copy: wherever the bend
- * would move it less than `from` px (the middle: past about 15 px in), blending to the bent copy by
- * `to` px. iOS's held tab keeps its icon and label whole under the lens and bends only what crosses
- * its rim (the badge); a segment's label keeps its size. A bent middle would squash them, and the
- * map's neutral 128, half a level off true zero by a different amount per channel, would fringe
- * them (Chromium samples whole device pixels).
- */
-export const LENS_CRISP = { from: 1.6, to: 2.4 };
 /** Raster work allowed for one lens map: up to 3 samples per px on a control lens. */
 export const LENS_MAP_PIXELS = 65536;
-/** The bend (px, positive inward) of a `kind` lens at depth `d` px inside its outline. */
+/** The bend (px, positive inward) of a thumb at depth `d` px inside its outline. */
 export function lensBend(kind, d) {
     if (!(d >= 0))
         return 0;
@@ -274,8 +433,7 @@ export function lensBend(kind, d) {
         const t = 1 - (d - at) / reach;
         return t > 0 ? peak * t ** power : 0;
     }
-    const scale = kind === 'switch' ? LENS_BEND.switch.scale : 1;
-    const { rim, rimWidth, peak, at, decay } = LENS_BEND.pill;
+    const { rim, rimWidth, peak, at, decay, scale } = LENS_BEND.switch;
     if (d < rimWidth)
         return scale * rim * (1 - d / rimWidth);
     if (d < at)
@@ -344,7 +502,7 @@ export function lensDisplacementMap(shape, kind, split = 0) {
                 const gx = distance(px + 1, py) - distance(px - 1, py);
                 const gy = distance(px, py + 1) - distance(px, py - 1);
                 const g = Math.hypot(gx, gy) || 1;
-                const lean = kind === 'thumb' ? 0 : LENS_BEND.pill.radial;
+                const lean = kind === 'thumb' ? 0 : LENS_BEND.switch.radial;
                 const nx = gx / g + (lean * offsetX) / (logicalWidth / 2);
                 const ny = gy / g + (lean * offsetY) / (logicalHeight / 2);
                 const length = Math.hypot(nx, ny) || 1;
@@ -381,19 +539,6 @@ export function lensDisplacementMap(shape, kind, split = 0) {
                     shifts[i * 2 + 1] += (-gx / g) * along;
                 }
                 largest = Math.max(largest, Math.abs(shifts[i * 2]), Math.abs(shifts[i * 2 + 1]));
-            }
-    }
-    // A pill's own map (not a split one): blue is where the lens bends (its bend or a colour's split
-    // reaches LENS_CRISP), so lens-layer shows what is under the middle as it is.
-    if (kind === 'pill' && !split) {
-        const minor = Math.min(logicalWidth, logicalHeight);
-        for (let y = 0; y < h; y++)
-            for (let x = 0; x < w; x++) {
-                const i = y * w + x;
-                const depth = -distance((x + 0.5) * pixelWidth, (y + 0.5) * pixelHeight);
-                const reach = Math.max(Math.hypot(shifts[i * 2], shifts[i * 2 + 1]), lensSplit(depth, minor));
-                const t = Math.min(1, Math.max(0, (reach - LENS_CRISP.from) / (LENS_CRISP.to - LENS_CRISP.from)));
-                data[i * 4 + 2] = Math.round(t * t * (3 - 2 * t) * 255);
             }
     }
     for (let i = 0; i < w * h; i++) {

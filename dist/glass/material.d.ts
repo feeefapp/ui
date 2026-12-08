@@ -259,7 +259,8 @@ export declare function liftFilter(gain: number, offset: number): {
  * - `line`: black along a thumb's top edge, `inner` over its inner 1 px and `outer` over 0.5 px
  *   outside it, and `bottom` along its bottom edge: a dark line that shows on light backdrops.
  * - `shadow`: black at `alpha` under it, `dy` px down, blurred by `blur` (CSS blur radius, px).
- * There is no hairline: iOS draws none around control lenses.
+ * There is no hairline and no glint: iOS draws neither around control lenses (the rim is even on
+ * every side, LENS-MEASURED.md §7).
  */
 export declare const LENS_MATERIAL: {
     readonly pill: {
@@ -283,14 +284,14 @@ export declare const LENS_MATERIAL: {
             };
             readonly dark: {
                 readonly band: {
-                    readonly top: 0.2;
-                    readonly side: 0.2;
-                    readonly bottom: 0.2;
+                    readonly top: 0.25;
+                    readonly side: 0.25;
+                    readonly bottom: 0.25;
                 };
                 readonly edge: {
-                    readonly top: 1;
-                    readonly side: 1;
-                    readonly bottom: 1;
+                    readonly top: 0.35;
+                    readonly side: 0.35;
+                    readonly bottom: 0.35;
                 };
             };
         };
@@ -304,16 +305,6 @@ export declare const LENS_MATERIAL: {
                 readonly inner: 0;
                 readonly outer: 0;
                 readonly bottom: 0;
-            };
-        };
-        readonly glint: {
-            readonly light: {
-                readonly line: 0.6;
-                readonly bleed: 0.14;
-            };
-            readonly dark: {
-                readonly line: 0.5;
-                readonly bleed: 0.1;
             };
         };
     };
@@ -361,16 +352,6 @@ export declare const LENS_MATERIAL: {
                 readonly bottom: 0;
             };
         };
-        readonly glint: {
-            readonly light: {
-                readonly line: 0;
-                readonly bleed: 0;
-            };
-            readonly dark: {
-                readonly line: 0;
-                readonly bleed: 0;
-            };
-        };
     };
     readonly switch: {
         readonly veil: 0.09;
@@ -416,22 +397,7 @@ export declare const LENS_MATERIAL: {
                 readonly bottom: 0.6;
             };
         };
-        readonly glint: {
-            readonly light: {
-                readonly line: 0;
-                readonly bleed: 0;
-            };
-            readonly dark: {
-                readonly line: 0;
-                readonly bleed: 0;
-            };
-        };
     };
-};
-/** The glint's line width and how deep its bleed reaches (px): Flutter's `lensGlintWidth` / `lensGlintBleed`. */
-export declare const LENS_GLINT: {
-    readonly width: 1.2;
-    readonly bleed: 4.8;
 };
 /** The shadow every control lens casts (LENS-MEASURED.md §3): 0.89 on white just under its bottom
  * edge, gone ~12 px below, barely any above. */
@@ -461,10 +427,6 @@ export declare function lensMaterial(kind: 'pill' | 'thumb' | 'switch', lens: nu
         inner: number;
         outer: number;
         bottom: number;
-    };
-    glint: {
-        line: number;
-        bleed: number;
     };
     shadow: number;
 };

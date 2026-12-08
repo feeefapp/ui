@@ -1,5 +1,5 @@
 import { lensMaterial } from './material.js';
-import { LENS_DISPERSION, LENS_SOFT, lensDisplacementMap, rgbaBmpDataUrl, supportsRefraction } from './refraction.js';
+import { LENS_DISPERSION, LENS_SMOOTH, LENS_SOFT, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsRefraction, } from './refraction.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const PLAIN_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)';
 let plainQuery;
@@ -41,8 +41,101 @@ function lensMap(width, height, radius, kind, split = 0) {
         maps.delete(maps.keys().next().value);
     return map;
 }
+const warps = new Map();
+function warpMaps(width, height, radius, optics) {
+    const key = `${width}|${height}|${radius}|${Object.values(optics).join(',')}`;
+    let map = warps.get(key);
+    if (map)
+        warps.delete(key);
+    else {
+        const pixels = lensWarpMaps(width, height, radius, optics);
+        const encode = (m) => ({ scale: m.scale, href: rgbaBmpDataUrl(m.width, m.height, m.data) });
+        map = { backdrop: encode(pixels.backdrop), content: encode(pixels.content), spectrum: encode(pixels.spectrum) };
+    }
+    warps.set(key, map);
+    if (warps.size > MAPS_KEPT)
+        warps.delete(warps.keys().next().value);
+    return map;
+}
 /** Maps are cut on this grid (px): a moving lens reuses its neighbours' maps, stretched to fit. */
 const MAP_GRID = 2;
+const grid = (value) => Math.max(MAP_GRID, Math.round(value / MAP_GRID) * MAP_GRID);
+/** A lens's maps for its box: cut on the grid, stretched back to it by the filter. */
+function gridded(width, height, radius) {
+    const mapWidth = grid(width);
+    const mapHeight = grid(height);
+    const mapRadius = Math.round(Math.min(radius * (mapHeight / height), mapWidth / 2, mapHeight / 2));
+    return { mapWidth, mapHeight, mapRadius };
+}
+/** Whether the glass around `el` is light or dark (its backdrop's tone, else the theme). */
+export function lensScheme(el) {
+    const tone = el.closest('[data-glass-backdrop]')?.getAttribute('data-glass-backdrop');
+    if (tone === 'light' || tone === 'dark')
+        return tone;
+    return document.documentElement.getAttribute('data-lab-theme') === 'dark' ? 'dark' : 'light';
+}
+function filterRoot() {
+    if (!filterHost || !filterHost.isConnected) {
+        filterHost = node('svg', { 'width': 0, 'height': 0, 'aria-hidden': 'true', 'class': 'lab-lens-filters' });
+        filterHost.style.position = 'absolute';
+        filterHost.style.pointerEvents = 'none';
+        document.body.append(filterHost);
+    }
+    return filterHost;
+}
+/**
+ * The spectrum of a warped image: five taps of `input`, each moved along the split (`spectrum`'s
+ * feImage, by `step` × the tap's place) and then by the warp (`warp`'s feImage), each colour
+ * weighted by `LENS_SPECTRUM`, summed into `result`. `over` lays each tap over that result first
+ * (the content's taps over the lens's own colour), so a channel a tap misses reads as the lens, not
+ * as black. Returns the nodes; `scales` sets the taps' moves on every frame.
+ */
+function spectrumNodes(input, warp, spectrum, result, over) {
+    const nodes = [];
+    const moves = [];
+    const bends = [];
+    LENS_SPECTRUM.forEach((tap, i) => {
+        let source = input;
+        if (tap.at !== 0) {
+            const move = node('feDisplacementMap', { in: input, in2: spectrum, xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result: `${result}Move${i}` });
+            move.dataset.at = String(tap.at);
+            moves.push(move);
+            nodes.push(move);
+            source = `${result}Move${i}`;
+        }
+        const bend = node('feDisplacementMap', { in: source, in2: warp, xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result: `${result}Tap${i}` });
+        bends.push(bend);
+        nodes.push(bend);
+        let tapped = `${result}Tap${i}`;
+        if (over) {
+            nodes.push(node('feComposite', { in: tapped, in2: over, operator: 'over', result: `${result}Over${i}` }));
+            tapped = `${result}Over${i}`;
+        }
+        // Each tap keeps its alpha, so the premultiplied sum is the weighted colour; the sum's alpha
+        // saturates where any tap covers.
+        const values = [`${tap.red} 0 0 0 0`, `0 ${tap.green} 0 0 0`, `0 0 ${tap.blue} 0 0`, '0 0 0 1 0'].join('  ');
+        nodes.push(node('feColorMatrix', { in: tapped, type: 'matrix', values, result: `${result}Weighed${i}` }));
+    });
+    for (let i = 1; i < LENS_SPECTRUM.length; i++) {
+        nodes.push(node('feComposite', {
+            in: i === 1 ? `${result}Weighed0` : `${result}Sum${i - 1}`,
+            in2: `${result}Weighed${i}`,
+            operator: 'arithmetic',
+            k1: 0,
+            k2: 1,
+            k3: 1,
+            k4: 0,
+            result: i === LENS_SPECTRUM.length - 1 ? result : `${result}Sum${i}`,
+        }));
+    }
+    const scales = (warpScale, split) => {
+        for (const move of moves)
+            setAttribute(move, 'scale', (2 * Number(move.dataset.at) * split).toFixed(3));
+        for (const bend of bends)
+            setAttribute(bend, 'scale', warpScale.toFixed(3));
+    };
+    return { nodes, scales, taps: bends.map((_, i) => `${result}Tap${i}`) };
+}
 let filterHost = null;
 let filterCount = 0;
 function node(tag, attrs) {
@@ -64,6 +157,7 @@ export class GlassLensLayer {
     el;
     kind;
     body;
+    optics;
     filter = null;
     id = `lab-lens-${++filterCount}`;
     measured = null;
@@ -73,10 +167,16 @@ export class GlassLensLayer {
      * `measure`: the lens takes its size and corners from the element (a thumb's own box, which CSS
      * sizes), watched with a ResizeObserver. Otherwise every `update` passes the shape.
      */
-    constructor(el, kind, measure = false, body = null) {
+    scales = null;
+    /**
+     * A pill passes its `optics` (`LENS_OPTICS.tab` or `.segmented`); thumbs bend by their measured
+     * profile.
+     */
+    constructor(el, kind, measure = false, body = null, optics = null) {
         this.el = el;
         this.kind = kind;
         this.body = body;
+        this.optics = optics;
         if (body)
             el.setAttribute('data-lens-split', '');
         if (measure && typeof ResizeObserver !== 'undefined') {
@@ -117,13 +217,7 @@ export class GlassLensLayer {
         }
         el.removeAttribute('data-hidden');
         this.body?.removeAttribute('data-hidden');
-        const tone = el.closest('[data-glass-backdrop]')?.getAttribute('data-glass-backdrop');
-        const scheme = tone === 'light' || tone === 'dark'
-            ? tone
-            : document.documentElement.getAttribute('data-lab-theme') === 'dark'
-                ? 'dark'
-                : 'light';
-        const material = lensMaterial(this.kind, t, scheme);
+        const material = lensMaterial(this.kind, t, lensScheme(el));
         const style = el.style;
         const values = [
             ['--lab-lens-veil', material.veil],
@@ -139,14 +233,18 @@ export class GlassLensLayer {
             ['--lab-lens-line-outer', material.line.outer],
             ['--lab-lens-line-bottom', material.line.bottom],
             ['--lab-lens-shadow', material.shadow],
-            ['--lab-lens-glint', material.glint.line],
-            ['--lab-lens-glint-bleed', material.glint.bleed],
         ];
         for (const target of this.body ? [style, this.body.style] : [style])
             for (const [name, value] of values)
                 setProperty(target, name, value.toFixed(4));
         const radius = Math.min(size.radius, size.width / 2, size.height / 2);
-        const value = mode === 'liquid' && lensBends() ? this.refraction(size.width, size.height, radius, t) : null;
+        const value = mode === 'liquid' && lensBends()
+            ? this.kind === 'pill' && this.optics
+                ? this.warp(size.width, size.height, radius, t, this.optics)
+                : this.kind !== 'pill'
+                    ? this.refraction(size.width, size.height, radius, t, this.kind)
+                    : null
+            : null;
         if (value) {
             setProperty(style, 'backdrop-filter', value);
             setProperty(style, '-webkit-backdrop-filter', value);
@@ -159,14 +257,39 @@ export class GlassLensLayer {
             }
         }
     }
-    /** The SVG backdrop filter: the bend per colour channel (red and blue split along the rim, LENS_DISPERSION), cut to the shape. */
-    refraction(width, height, radius, t) {
-        if (!filterHost || !filterHost.isConnected) {
-            filterHost = node('svg', { 'width': 0, 'height': 0, 'aria-hidden': 'true', 'class': 'lab-lens-filters' });
-            filterHost.style.position = 'absolute';
-            filterHost.style.pointerEvents = 'none';
-            document.body.append(filterHost);
+    /**
+     * The selection pill's SVG backdrop filter: UIKit's backdrop warp (`LENS_OPTICS`), the bar and the
+     * page pulled outward into the rim, through the five-tap spectrum, cut to the shape. Both the warp
+     * and the split scale with the lift `t`.
+     */
+    warp(width, height, radius, t, optics) {
+        let filter = this.filter;
+        if (!filter || !filter.isConnected) {
+            filter = node('filter', { 'id': this.id, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'x': 0, 'y': 0 });
+            const spectrum = spectrumNodes('SourceGraphic', 'warp', 'spectrum', 'bent');
+            this.scales = spectrum.scales;
+            filter.append(node('feImage', { result: 'warp', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feImage', { result: 'spectrum', preserveAspectRatio: 'none', x: 0, y: 0 }), ...spectrum.nodes, 
+            // Nearest-pixel samples, smoothed (LENS_SMOOTH).
+            node('feGaussianBlur', { in: 'bent', stdDeviation: LENS_SMOOTH, result: 'smooth' }), 
+            // Chromium ignores clip-path on an SVG backdrop filter: the map's alpha cuts the shape.
+            node('feComposite', { in: 'smooth', in2: 'warp', operator: 'in' }));
+            filterRoot().append(filter);
+            this.filter = filter;
         }
+        const { mapWidth, mapHeight, mapRadius } = gridded(width, height, radius);
+        const maps = warpMaps(mapWidth, mapHeight, mapRadius, optics);
+        const [image, spectrumImage] = Array.from(filter.children);
+        for (const element of [filter, image, spectrumImage]) {
+            setAttribute(element, 'width', width.toFixed(2));
+            setAttribute(element, 'height', height.toFixed(2));
+        }
+        setAttribute(image, 'href', maps.backdrop.href);
+        setAttribute(spectrumImage, 'href', maps.spectrum.href);
+        this.scales?.(maps.backdrop.scale * t, optics.aberration * LENS_SPECTRUM_STEP.backdrop * t);
+        return `url(#${this.id})`;
+    }
+    /** A thumb's SVG backdrop filter: the bend per colour channel (a switch's red and blue split along the rim, LENS_DISPERSION), cut to the shape. */
+    refraction(width, height, radius, t, kind) {
         let filter = this.filter;
         if (!filter || !filter.isConnected) {
             filter = node('filter', { 'id': this.id, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'x': 0, 'y': 0 });
@@ -184,10 +307,10 @@ export class GlassLensLayer {
                 const rows = [0, 1, 2].map((row) => [0, 1, 2, 3, 4].map((column) => Number(row === keep && column === keep)).join(' '));
                 return node('feColorMatrix', { in: input, type: 'matrix', values: [...rows, '0 0 0 1 0'].join('  '), result });
             };
-            filter.append(node('feImage', { result: 'map', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feImage', { result: 'mapRed', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feImage', { result: 'mapBlue', preserveAspectRatio: 'none', x: 0, y: 0 }), bend('mapRed', 'red'), bend('map', 'green'), bend('mapBlue', 'blue'), channel('red', 0, 'r'), channel('green', 1, 'g'), channel('blue', 2, 'b'), node('feComposite', { in: 'r', in2: 'g', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'rg' }), node('feComposite', { in: 'rg', in2: 'b', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'bentSharp' }), ...(this.kind === 'thumb' ? [node('feOffset', { in: 'bentSharp', result: 'bent' })] : soften('bentSharp', 'mapRed', 'bent')), 
+            filter.append(node('feImage', { result: 'map', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feImage', { result: 'mapRed', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feImage', { result: 'mapBlue', preserveAspectRatio: 'none', x: 0, y: 0 }), bend('mapRed', 'red'), bend('map', 'green'), bend('mapBlue', 'blue'), channel('red', 0, 'r'), channel('green', 1, 'g'), channel('blue', 2, 'b'), node('feComposite', { in: 'r', in2: 'g', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'rg' }), node('feComposite', { in: 'rg', in2: 'b', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'bentSharp' }), ...(kind === 'thumb' ? [node('feOffset', { in: 'bentSharp', result: 'bent' })] : soften('bentSharp', 'mapRed', 'bent')), 
             // A slider thumb softens its edge band: the backdrop blurred, then bent like the rest (its band
             // magnifies, so blurring after the bend would soften nothing), where the map's blue says so.
-            ...(this.kind === 'thumb'
+            ...(kind === 'thumb'
                 ? [
                     node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: LENS_SOFT.blur, edgeMode: 'duplicate', result: 'blurred' }),
                     node('feDisplacementMap', { 'in': 'blurred', 'in2': 'map', 'xChannelSelector': 'R', 'yChannelSelector': 'G', 'scale': 0, 'result': 'bentBlurred', 'data-lens-soft': '' }),
@@ -196,29 +319,16 @@ export class GlassLensLayer {
                     node('feComposite', { in: 'soft', in2: 'bent', operator: 'over', result: 'bent' }),
                 ]
                 : []), 
-            // A pill shows the backdrop itself where it doesn't bend (the map's blue, LENS_CRISP): the
-            // middle stays exactly as crisp as outside it.
-            ...(this.kind === 'pill'
-                ? [
-                    node('feColorMatrix', { in: 'map', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'bends' }),
-                    node('feComposite', { in: 'bent', in2: 'bends', operator: 'in', result: 'bentRim' }),
-                    node('feComposite', { in: 'SourceGraphic', in2: 'bends', operator: 'out', result: 'still' }),
-                    node('feComposite', { in: 'bentRim', in2: 'still', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'bent' }),
-                ]
-                : []), 
             // Chromium ignores clip-path on an SVG backdrop filter: the map's alpha cuts the shape.
             node('feComposite', { in: 'bent', in2: 'map', operator: 'in' }));
-            filterHost.append(filter);
+            filterRoot().append(filter);
             this.filter = filter;
         }
-        const grid = (value) => Math.max(MAP_GRID, Math.round(value / MAP_GRID) * MAP_GRID);
-        const mapWidth = grid(width);
-        const mapHeight = grid(height);
-        const mapRadius = Math.round(Math.min(radius * (mapHeight / height), mapWidth / 2, mapHeight / 2));
-        const map = lensMap(mapWidth, mapHeight, mapRadius, this.kind);
+        const { mapWidth, mapHeight, mapRadius } = gridded(width, height, radius);
+        const map = lensMap(mapWidth, mapHeight, mapRadius, kind);
         // Red and blue also shift along the rim, opposite ways (LENS_DISPERSION).
-        const mapRed = lensMap(mapWidth, mapHeight, mapRadius, this.kind, 1);
-        const mapBlue = lensMap(mapWidth, mapHeight, mapRadius, this.kind, -1);
+        const mapRed = lensMap(mapWidth, mapHeight, mapRadius, kind, 1);
+        const mapBlue = lensMap(mapWidth, mapHeight, mapRadius, kind, -1);
         const [image, imageRed, imageBlue, red, green, blue] = Array.from(filter.children);
         for (const element of [filter, image, imageRed, imageBlue]) {
             setAttribute(element, 'width', width.toFixed(2));
@@ -251,12 +361,93 @@ export class GlassLensLayer {
     dropFilter() {
         this.filter?.remove();
         this.filter = null;
+        this.scales = null;
     }
     dispose() {
         this.observer?.disconnect();
         this.observer = null;
         this.dropFilter();
         this.hide();
+    }
+}
+/** The most any of `taps` covers each pixel, as `result`'s alpha: each tap's alpha as an opaque grey,
+ * their lightest (feBlend lighten is a per-channel max of opaque images), back to alpha. (feMerge
+ * would give their union, which tints anti-aliased edges that don't split.) */
+function mostCovered(taps, result) {
+    const nodes = [];
+    taps.forEach((tap, i) => {
+        nodes.push(node('feColorMatrix', { in: tap, type: 'matrix', values: '0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1', result: `${result}Grey${i}` }));
+        if (i > 0) {
+            nodes.push(node('feBlend', { in: i === 1 ? `${result}Grey0` : `${result}Most${i - 1}`, in2: `${result}Grey${i}`, mode: 'lighten', result: `${result}Most${i}` }));
+        }
+    });
+    nodes.push(node('feColorMatrix', { in: `${result}Most${taps.length - 1}`, type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0', result }));
+    return nodes;
+}
+/** The colour a light selection lens shows behind its content, which the content's split is laid
+ * over (a dark glyph fringes cyan and orange, not grey). A dark lens keeps the split translucent over
+ * the glass instead. */
+const LENS_CONTENT_BACKDROP = '#f5f5f7';
+/**
+ * UIKit's content warp of the selection lens (`LENS_OPTICS`) on one element: the options' selected-
+ * colour copy, bent inward near the rim so whatever crosses it folds back on itself, split through
+ * the five-tap spectrum (over the lens's own colour on a light lens) and cleared over the rim's
+ * outer 2 px (the rim light shows there). The twin of liquid_glass_widgets' `lens_content_warp.frag`. One per element:
+ * `update` returns the CSS `filter` for the lens at `lens` (its box in the element's own px, which
+ * may reach past the element) and lift `t`, or `''` while it doesn't bend.
+ */
+export class LensContentWarp {
+    optics;
+    filter = null;
+    id = `lab-lens-content-${++filterCount}`;
+    scales = null;
+    constructor(optics) {
+        this.optics = optics;
+    }
+    update(el, lens, t) {
+        if (!(t > 0.001) || !(lens.width > 0 && lens.height > 0) || lensMode() !== 'liquid' || !lensBends()) {
+            this.dispose();
+            return '';
+        }
+        let filter = this.filter;
+        if (!filter || !filter.isConnected) {
+            filter = node('filter', { 'id': this.id, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'primitiveUnits': 'userSpaceOnUse' });
+            const spectrum = spectrumNodes('SourceGraphic', 'warp', 'spectrum', 'split', 'lens');
+            this.scales = spectrum.scales;
+            filter.append(node('feImage', { result: 'warp', preserveAspectRatio: 'none' }), node('feImage', { result: 'spectrum', preserveAspectRatio: 'none' }), node('feFlood', { 'result': 'lens', 'flood-color': LENS_CONTENT_BACKDROP }), ...spectrum.nodes, 
+            // liquid_glass_widgets' fill: the split plus the lens colour in the channels its taps miss,
+            // (most - coverage) × colour, alpha the most covered channel's. The taps laid over the lens
+            // colour give split + (1 - coverage) × colour, opaque; less (1 - most) × colour (the colour
+            // out of where any tap lands) leaves exactly that. A dark lens floods nothing: the split
+            // as it is.
+            ...mostCovered(spectrum.taps, 'covered'), node('feComposite', { in: 'lens', in2: 'covered', operator: 'out', result: 'gap' }), node('feComposite', { in: 'split', in2: 'gap', operator: 'arithmetic', k1: 0, k2: 1, k3: -1, k4: 0, result: 'fringed' }), 
+            // Nearest-pixel samples, smoothed where the content folds (the map's blue, LENS_SMOOTH); the
+            // middle stays sharp.
+            node('feGaussianBlur', { in: 'fringed', stdDeviation: LENS_SMOOTH, result: 'soft' }), node('feColorMatrix', { in: 'warp', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'band' }), node('feComposite', { in: 'soft', in2: 'band', operator: 'in', result: 'softBand' }), node('feComposite', { in: 'fringed', in2: 'band', operator: 'out', result: 'sharpMiddle' }), node('feComposite', { in: 'softBand', in2: 'sharpMiddle', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'smoothed' }), 
+            // Cut to the lens, clear over its rim's outer 2 px (the map's alpha).
+            node('feComposite', { in: 'smoothed', in2: 'warp', operator: 'in' }));
+            filterRoot().append(filter);
+            this.filter = filter;
+        }
+        const { mapWidth, mapHeight, mapRadius } = gridded(lens.width, lens.height, lens.radius);
+        const maps = warpMaps(mapWidth, mapHeight, mapRadius, this.optics);
+        const [image, spectrumImage, flood] = Array.from(filter.children);
+        setAttribute(flood, 'flood-opacity', lensScheme(el) === 'light' ? '1' : '0');
+        for (const element of [filter, image, spectrumImage]) {
+            setAttribute(element, 'x', lens.x.toFixed(2));
+            setAttribute(element, 'y', lens.y.toFixed(2));
+            setAttribute(element, 'width', lens.width.toFixed(2));
+            setAttribute(element, 'height', lens.height.toFixed(2));
+        }
+        setAttribute(image, 'href', maps.content.href);
+        setAttribute(spectrumImage, 'href', maps.spectrum.href);
+        this.scales?.(maps.content.scale * t, this.optics.aberration * LENS_SPECTRUM_STEP.content * t);
+        return `url(#${this.id})`;
+    }
+    dispose() {
+        this.filter?.remove();
+        this.filter = null;
+        this.scales = null;
     }
 }
 //# sourceMappingURL=lens-layer.js.map
