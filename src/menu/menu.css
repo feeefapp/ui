@@ -2,7 +2,8 @@
 positions; inside it a GlassContainer with the menu material (glass.css, material.ts GLASS_MENU)
 paints the bubble, which is born out of the menu's button and returns into it. Metrics are tokens so
 themes can change them. iOS 26 menus (research/liquid-glass/CONTROLS-MEASURED.md §8): at least 250
-wide, 42px rows, groups split by a 21px band with a hairline, ~32.7 corners, no dimming. */
+wide, 42px rows, groups split by a 21px band with a hairline, ~32.7 corners, no dimming. With a mouse
+on a wide screen menus are dense, like macOS ones: 26px rows, 13px text, 12px corners. */
 html[data-lab-theme] {
   --lab-menu-min-width: 250px;
   --lab-menu-max-width: 360px;
@@ -12,6 +13,8 @@ html[data-lab-theme] {
   --lab-menu-inset: 10px;
   --lab-menu-row-inline: 14px;
   --lab-menu-radius: var(--lab-radius-glass);
+  --lab-menu-font-size: 14px;
+  --lab-menu-line-height: 20px;
   /* How long a closing menu stays mounted while its glass flies back (MENU_MORPH.closeEnd + a frame). */
   --lab-menu-exit: 500ms;
 }
@@ -28,6 +31,21 @@ html[data-lab-density='thin'][data-lab-theme] {
   --lab-menu-separator: 11px;
   --lab-menu-inset: 4px;
   --lab-menu-row-inline: 8px;
+}
+/* A mouse on a wide screen: dense menus (macOS), whatever the density, thin keeps its own rows. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  html[data-lab-theme]:not([data-lab-density='thin']) {
+    --lab-menu-min-width: 200px;
+    --lab-menu-row: 26px;
+    --lab-menu-separator: 11px;
+    --lab-menu-inset: 5px;
+    --lab-menu-row-inline: 9px;
+  }
+  html[data-lab-theme] {
+    --lab-menu-radius: 12px;
+    --lab-menu-font-size: 13px;
+    --lab-menu-line-height: 18px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-lab-theme] {
@@ -50,7 +68,7 @@ html[data-lab-density='thin'][data-lab-theme] {
   max-inline-size: min(var(--lab-menu-max-width), var(--radix-popper-available-width, 100vw));
   max-block-size: var(--radix-popper-available-height, none);
   color: var(--lab-ink);
-  font: 400 14px/20px var(--lab-font);
+  font: 400 var(--lab-menu-font-size) / var(--lab-menu-line-height) var(--lab-font);
   outline: none;
   animation: none;
 }
@@ -58,6 +76,10 @@ html[data-lab-density='thin'][data-lab-theme] {
 .lab-menu:is([data-state='closed'], [data-closing]) {
   animation: lab-menu-exit var(--lab-menu-exit) linear both;
   pointer-events: none;
+}
+/* A submenu has no flight: it appears in place and goes at once (macOS). */
+.lab-menu[data-lab-submenu]:is([data-state='closed'], [data-closing]) {
+  animation: none;
 }
 @keyframes lab-menu-exit {
   from {
@@ -92,9 +114,62 @@ html[data-lab-density='thin'][data-lab-theme] {
   overscroll-behavior: contain;
 }
 
+/* A field above the rows (MenuSurface `top`, MenuSearch): it stays while the rows scroll. */
+.lab-menu__top {
+  flex: none;
+  padding: var(--lab-menu-inset) var(--lab-menu-inset) 0;
+}
+.lab-menu__top + .lab-menu__body {
+  padding-block-start: calc(var(--lab-menu-inset) / 2);
+}
+/* The search pill: a row's corners and a quiet ink fill (macOS menu search), no ring. */
+.lab-menu-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-block-size: calc(var(--lab-menu-row) + 2px);
+  padding-inline: calc(var(--lab-menu-row-inline) - 2px);
+  border-radius: calc(var(--lab-menu-radius) - var(--lab-menu-inset));
+  corner-shape: superellipse(1.5);
+  background: color-mix(in srgb, var(--lab-ink) 6%, transparent);
+  color: var(--lab-muted);
+  cursor: text;
+}
+.lab-menu-search:focus-within {
+  background: color-mix(in srgb, var(--lab-ink) 9%, transparent);
+}
+.lab-menu-search__icon {
+  flex: none;
+}
+.lab-menu-search__input.lab-raw-editor {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  color: var(--lab-ink);
+  line-height: var(--lab-menu-line-height);
+  caret-color: var(--lab-primary);
+}
+/* The pill shows the focus (a deeper wash); no ring inside it. */
+.lab-menu-search__input.lab-raw-editor:focus-visible {
+  outline: none;
+}
+.lab-menu-search__input::placeholder {
+  color: var(--lab-muted);
+  opacity: 1;
+}
+.lab-menu__empty {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--lab-menu-row);
+  padding-inline: var(--lab-menu-row-inline);
+  color: var(--lab-muted);
+}
+
 /* Rows: the kit's menu items share the menu metrics wherever they appear. */
 .lab-menu :is(.lab-menu__item, .lab-actions-menu__item, .lab-pc-menu-item, .lab-select-option) {
   min-block-size: var(--lab-menu-row);
+  font-size: var(--lab-menu-font-size);
+  line-height: var(--lab-menu-line-height);
   padding-block: 0;
   padding-inline: var(--lab-menu-row-inline);
   border-radius: calc(var(--lab-menu-radius) - var(--lab-menu-inset));
@@ -148,6 +223,9 @@ html[data-lab-density='thin'][data-lab-theme] {
 
 /* Forced colors drop the glass material (glass.css): the bubble paints system colours itself. */
 @media (forced-colors: active) {
+  .lab-menu-search {
+    border: 1px solid CanvasText;
+  }
   .lab-menu__bubble {
     background: Canvas;
     color: CanvasText;

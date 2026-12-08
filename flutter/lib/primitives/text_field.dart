@@ -1094,6 +1094,9 @@ class _TextFieldState extends State<TextField>
       _focus.addListener(_focusChanged);
     }
     if (widget.value != null && widget.value != _controller.text) {
+      // The parent's own value: no echo back through onValueChange (it would set state while
+      // the parent builds).
+      _last = widget.value!;
       _controller.value = TextEditingValue(
         text: widget.value!,
         selection: TextSelection.collapsed(offset: widget.value!.length),

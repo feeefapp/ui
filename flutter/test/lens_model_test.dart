@@ -143,10 +143,9 @@ void main() {
     expect(pill.edge, (top: 0.45, side: 0.45, bottom: 0.45));
     expect(pill.shadow, lensShadowAlpha);
     final pillDark = lensMaterial(kind: LensKind.pill, lens: 1, dark: true);
-    expect(pillDark.band, (top: 0.25, side: 0.25, bottom: 0.25));
-    expect(pillDark.edge, (top: 0.35, side: 0.35, bottom: 0.35));
-    // Dark has an even rim and no glint (the light tunnel, LENS-MEASURED.md §7).
-    expect(pillDark.glint, (line: 0.0, bleed: 0.0));
+    // Dark keeps the kit's own edge (LENS-MEASURED.md §7, owner's call 2026-12-08).
+    expect(pillDark.band, (top: 0.2, side: 0.2, bottom: 0.2));
+    expect(pillDark.edge, (top: 1.0, side: 1.0, bottom: 1.0));
     final thumb = lensMaterial(kind: LensKind.thumb, lens: 1, dark: false);
     expect(thumb.veil, 0.09);
     expect(thumb.shade, (top: 0.14, middle: 0.04));

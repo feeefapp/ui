@@ -15,6 +15,7 @@ import { useActionsWidth } from './width-context'
 import './actions.css'
 import { useOverflowMotion } from './overflow-motion'
 import { MenuSurface } from '../menu/menu-surface'
+import { MenuEmpty, MenuSearch } from '../menu/menu-search'
 import { useFloatingBoundary } from '../menu/boundary'
 
 export interface ActionsBarProps {
@@ -314,6 +315,7 @@ function GroupControl({
   menu: MenuContext
 }) {
   const [open, setOpen] = React.useState(false)
+  const search = useGroupSearch(action, open)
   return (
     <DropdownMenu.Root
       modal={false}
@@ -328,25 +330,45 @@ function GroupControl({
           <ActionControl action={action} size={size} hinted />
         </DropdownMenu.Trigger>
       </Hint>
-      <ActionsMenu menu={menu} label={action.label}>
-        <MenuActions actions={action.actions} menu={menu} />
+      <ActionsMenu menu={menu} label={action.label} top={search.top}>
+        <MenuActions actions={search.actions} menu={menu} />
+        {search.empty}
       </ActionsMenu>
     </DropdownMenu.Root>
   )
 }
 
+/** A group's search (`GroupAction.search`): the field, and the group's rows filtered by label. */
+function useGroupSearch(action: GroupAction, open: boolean) {
+  const { t } = useI18n()
+  const [query, setQuery] = React.useState('')
+  React.useEffect(() => {
+    if (open) setQuery('')
+  }, [open])
+  if (!action.search) return { top: undefined, actions: action.actions, empty: null }
+  const term = query.trim().toLocaleLowerCase()
+  const actions = term ? action.actions.filter((item) => item.label.toLocaleLowerCase().includes(term)) : action.actions
+  return {
+    top: <MenuSearch label={action.search} value={query} onValueChange={setQuery} />,
+    actions,
+    empty: actions.length ? null : <MenuEmpty>{t('lab.menu.noMatches')}</MenuEmpty>,
+  }
+}
+
 function ActionsMenu({
   menu,
   label,
+  top,
   children,
 }: {
   menu: MenuContext
   label: string
+  top?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
     <DropdownMenu.Portal container={menu.container}>
-      <MenuSurface asChild>
+      <MenuSurface asChild top={top}>
         <DropdownMenu.Content
           className="lab-actions-menu"
           data-lab-actions-owner={menu.ownerId}
@@ -443,6 +465,7 @@ function SubmenuAction({
   leading: boolean
 }) {
   const [open, setOpen] = React.useState(false)
+  const search = useGroupSearch(action, open)
   return (
     <DropdownMenu.Sub
       open={open}
@@ -472,14 +495,15 @@ function SubmenuAction({
         />
       </DropdownMenu.SubTrigger>
       <DropdownMenu.Portal container={menu.container}>
-        <MenuSurface asChild cover={false}>
+        <MenuSurface asChild cover={false} top={search.top}>
           <DropdownMenu.SubContent
             className="lab-actions-menu"
             data-lab-actions-owner={menu.ownerId}
             {...(menu.container ? { collisionBoundary: menu.container } : {})}
             aria-label={action.label}
           >
-            <MenuActions actions={action.actions} menu={menu} />
+            <MenuActions actions={search.actions} menu={menu} />
+            {search.empty}
           </DropdownMenu.SubContent>
         </MenuSurface>
       </DropdownMenu.Portal>

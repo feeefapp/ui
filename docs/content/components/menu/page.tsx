@@ -121,6 +121,36 @@ import { MenuSurface } from '@feeef.dev/ui/menu'
           reappears. Nothing behind the menu dims. Reduced motion shows the glass in place and
           crossfades the rows; closing, the rows fade first and then the glass leaves.
         </p>
+        <p>
+          A submenu has no flight, like macOS ones: it appears beside its row at once, sharp, and
+          goes on the frame its row loses the pointer. Its row keeps the highlight while it is open.
+          The surface tells a submenu by its trigger (a menu row) and marks it{' '}
+          <C>data-lab-submenu</C> and <C>data-glass-instant</C>; in Flutter, <C>GroupAction</C> rows
+          open theirs with <C>MenuSurface(instant: true)</C>.
+        </p>
+      </Section>
+
+      <Section title="Search">
+        <p>
+          A long menu gets a search field on top: pass <C>MenuSearch</C> as the surface’s{' '}
+          <C>top</C> and filter the rows yourself; <C>MenuEmpty</C> says when nothing matches. The
+          field takes focus when the menu opens and stays while the rows scroll. Typing on a row
+          types into it (no jumping by first letter), <C>↓</C> and <C>↑</C>{' '}
+          move into the rows, <C>Enter</C> runs the first match, and{' '}
+          <C>Esc</C> clears the field before it closes the menu.
+        </p>
+        <Code
+          code={`<MenuSurface asChild top={<MenuSearch label="Search couriers" value={query} onValueChange={setQuery} />}>
+  <DropdownMenu.Content className="lab-actions-menu" aria-label="Couriers">
+    {matches.map((name) => <DropdownMenu.Item key={name} className="lab-actions-menu__item">{name}</DropdownMenu.Item>)}
+    {matches.length === 0 && <MenuEmpty>No courier matches</MenuEmpty>}
+  </DropdownMenu.Content>
+</MenuSurface>
+
+// ActionsBar groups (web and Flutter), ActionsMenuAnchor (Flutter): a label filters by row label
+GroupAction(id: 'courier', label: 'Send with', search: 'Search couriers', actions: couriers)
+ActionsMenuAnchor(label: 'Wilaya', search: 'Search wilayas', actions: wilayas, builder: …)`}
+        />
       </Section>
 
       <Section title="Placement and app bounds">
@@ -183,19 +213,26 @@ ActionsMenuAnchor(
       </Section>
 
       <Section title="Tokens">
+        <p>
+          Touch gets iOS menus; a mouse on a screen at least 768 px wide gets dense ones, like
+          macOS: 26 px rows, 13 px text and 12 px corners, so a long menu shows more at once. The
+          switch is <C>(hover: hover) and (pointer: fine) and (min-width: 768px)</C>; thin keeps its
+          rows.
+        </p>
         <Table
-          head={['Token', 'Default', 'Compact · thin']}
+          head={['Token', 'Default', 'Compact · thin', 'Mouse, wide screen']}
           rows={[
-            [<C>--lab-menu-min-width</C>, '250px', '220px · 200px'],
-            [<C>--lab-menu-max-width</C>, '360px', '360px'],
-            [<C>--lab-menu-row</C>, '42px (44px on touch)', '34px · 28px'],
-            [<C>--lab-menu-separator</C>, '21px band, hairline in the middle', '15px · 11px'],
-            [<C>--lab-menu-inset</C>, '10px around the rows', '6px · 4px'],
-            [<C>--lab-menu-radius</C>, <C>--lab-radius-glass</C>, 'same'],
-            [<C>--lab-menu-tint</C>, '1: the full regular material', 'same'],
-            [<C>--lab-menu-veil</C>, 'the large glass veil, at least 88%', 'same'],
-            [<C>--lab-menu-blur</C>, 'the large glass blur, at least 20px', 'same'],
-            [<C>--lab-menu-exit</C>, '500ms: mounted until the glass has landed', '120ms with reduced motion'],
+            [<C>--lab-menu-min-width</C>, '250px', '220px · 200px', '200px'],
+            [<C>--lab-menu-max-width</C>, '360px', '360px', '360px'],
+            [<C>--lab-menu-row</C>, '42px (44px on touch)', '34px · 28px', '26px (thin 28px)'],
+            [<C>--lab-menu-separator</C>, '21px band, hairline in the middle', '15px · 11px', '11px'],
+            [<C>--lab-menu-inset</C>, '10px around the rows', '6px · 4px', '5px'],
+            [<C>--lab-menu-radius</C>, <C>--lab-radius-glass</C>, 'same', '12px'],
+            [<C>--lab-menu-font-size</C>, '14px (20px lines)', 'same', '13px (18px lines)'],
+            [<C>--lab-menu-tint</C>, '1: the full regular material', 'same', 'same'],
+            [<C>--lab-menu-veil</C>, 'the large glass veil, at least 88%', 'same', 'same'],
+            [<C>--lab-menu-blur</C>, 'the large glass blur, at least 20px', 'same', 'same'],
+            [<C>--lab-menu-exit</C>, '500ms: mounted until the glass has landed', '120ms with reduced motion', 'same; 0 for a submenu'],
           ]}
         />
         <p>
@@ -206,7 +243,9 @@ ActionsMenuAnchor(
 
       <Section title="Guidelines">
         <p>
-          For a dropdown with a search field, see the{' '}
+          Give a menu of more than about a dozen rows a search field: see the{' '}
+          <Link to="/components/menu/examples#example-03-searchable-menu">searchable menu</Link>. For
+          a picker with a form around it, use a popover: see the{' '}
           <Link to="/components/select/examples#example-07-searchable-dropdown">searchable wilaya picker</Link>.
         </p>
         <DoDont
@@ -258,10 +297,10 @@ export default definePage({
   group: 'Containment',
   order: 3,
   summary: 'A glass menu born out of the button that opens it, merging back into it, inside the app.',
-  importLine: "import { MenuSurface, FloatingBoundary } from '@feeef.dev/ui/menu'",
+  importLine: "import { MenuSurface, MenuSearch, FloatingBoundary } from '@feeef.dev/ui/menu'",
   source: 'src/menu/menu-surface.tsx',
-  api: ['MenuSurface', 'FloatingBoundary'],
-  keywords: ['menu', 'dropdown', 'context menu', 'glass', 'morph', 'popup', 'boundary', 'radix'],
+  api: ['MenuSurface', 'MenuSearch', 'MenuEmpty', 'FloatingBoundary'],
+  keywords: ['menu', 'dropdown', 'context menu', 'glass', 'morph', 'popup', 'boundary', 'radix', 'search', 'searchable menu', 'submenu', 'dense'],
   Overview,
   examples: examplesFrom(
     import.meta.glob('./examples/*.tsx', { eager: true }),

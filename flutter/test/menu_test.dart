@@ -5,6 +5,8 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:feeef_ui/glass/transitions.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' hide Action;
 import 'package:flutter_test/flutter_test.dart';
@@ -987,6 +989,213 @@ void main() {
         ], const {}),
         isTrue,
       );
+    });
+  });
+
+  group('desktop menus', () {
+    Widget trigger({String? search, List<Action>? actions}) =>
+        ActionsMenuAnchor(
+          label: 'Order actions',
+          search: search,
+          actions: actions ?? _actions(3),
+          builder: (open) => IconButton(
+            key: const Key('trigger'),
+            variant: .text,
+            ariaLabel: 'Order actions',
+            onClick: open ?? () {},
+            icon: const F7Icon(F7Icons.ellipsis),
+          ),
+        );
+
+    testWidgets('a mouse on a wide screen makes menus dense (macOS)', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await tester.pumpWidget(_frame(trigger()));
+        await tester.tap(find.byKey(const Key('trigger')));
+        await _settle(tester);
+        expect(tester.getSize(find.byType(MenuRow).first).height, 26);
+        final context = tester.element(find.byType(MenuRow).first);
+        expect(MenuTokens.of(context).radiusIn(context), 12);
+        expect(MenuTokens.of(context).fontSize, 13);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('touch keeps the comfortable rows', (tester) async {
+      await tester.pumpWidget(_frame(trigger()));
+      await tester.tap(find.byKey(const Key('trigger')));
+      await _settle(tester);
+      expect(tester.getSize(find.byType(MenuRow).first).height, 44);
+    });
+
+    testWidgets('a narrow window keeps the comfortable rows with a mouse', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      tester.view.physicalSize = const Size(700, 600);
+      tester.view.devicePixelRatio = 1;
+      try {
+        await tester.pumpWidget(_frame(trigger()));
+        await tester.tap(find.byKey(const Key('trigger')));
+        await _settle(tester);
+        expect(tester.getSize(find.byType(MenuRow).first).height, 42);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      }
+    });
+
+    testWidgets('a search field filters the rows; Enter runs the first match', (
+      tester,
+    ) async {
+      final ran = <String>[];
+      await tester.pumpWidget(
+        _frame(
+          trigger(
+            search: 'Search actions',
+            actions: [
+              for (var i = 0; i < 5; i++)
+                CommandAction(
+                  id: 'a$i',
+                  label: 'Action number $i',
+                  onAction: () => ran.add('a$i'),
+                ),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('trigger')));
+      await _settle(tester);
+      expect(find.byType(MenuSearch), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), '3');
+      await tester.pump();
+      expect(find.text('Action number 3'), findsOneWidget);
+      expect(find.text('Action number 2'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _settle(tester);
+      expect(ran, ['a3']);
+
+      await tester.tap(find.byKey(const Key('trigger')));
+      await _settle(tester);
+      await tester.enterText(find.byType(EditableText), 'zzz');
+      await tester.pump();
+      expect(find.byType(MenuEmpty), findsOneWidget);
+      expect(find.text('No matches'), findsOneWidget);
+      // Escape clears the search first, then closes the menu.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.text('Action number 0'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await _settle(tester);
+      expect(find.byType(MenuSurface), findsNothing);
+    });
+
+    testWidgets('a submenu appears in place, sharp, and goes at once', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _frame(
+          trigger(
+            actions: [
+              GroupAction(
+                id: 'courier',
+                label: 'Send with',
+                search: 'Search couriers',
+                actions: [
+                  for (final name in ['Yalidine', 'ZR Express', 'Maystro'])
+                    CommandAction(id: name, label: name, onAction: () {}),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('trigger')));
+      await _settle(tester);
+      await tester.tap(find.text('Send with'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      final sub = find.byType(MenuSurface).last;
+      expect(tester.widget<MenuSurface>(sub).instant, isTrue);
+      expect(
+        find.descendant(of: sub, matching: find.byType(GlassInstant)),
+        findsOneWidget,
+      );
+      // Its rows are sharp and opaque from the first frame: no fade, no blur.
+      expect(
+        find.descendant(of: sub, matching: find.byType(ImageFiltered)),
+        findsNothing,
+      );
+      final rows = tester.widget<Opacity>(
+        find.descendant(of: sub, matching: find.byType(Opacity)).first,
+      );
+      expect(rows.opacity, 1);
+      expect(find.byType(MenuSearch), findsOneWidget);
+
+      // Closing the submenu removes it on the next frame.
+      await tester.tap(find.text('Send with'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byType(MenuSurface), findsOneWidget);
+    });
+
+    testWidgets('a mouse opens a submenu on hover and keeps it on the way in', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _frame(
+          trigger(
+            actions: [
+              GroupAction(
+                id: 'courier',
+                label: 'Send with',
+                actions: [
+                  for (final name in ['Yalidine', 'ZR Express'])
+                    CommandAction(id: name, label: name, onAction: () {}),
+                ],
+              ),
+              CommandAction(
+                id: 'cancel',
+                label: 'Cancel order',
+                onAction: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('trigger')));
+      await _settle(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.text('Send with')));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.text('Yalidine'), findsOneWidget);
+
+      // Clicking the hovered row keeps it open, like macOS.
+      await mouse.down(tester.getCenter(find.text('Send with')));
+      await mouse.up();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.text('Yalidine'), findsOneWidget);
+
+      // Crossing another row on the way into the submenu keeps it.
+      await mouse.moveTo(tester.getCenter(find.text('Cancel order')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await mouse.moveTo(tester.getCenter(find.text('ZR Express')));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Yalidine'), findsOneWidget);
+
+      // Leaving both the row and the submenu closes it after a moment.
+      await mouse.moveTo(const Offset(4, 4));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Yalidine'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.text('Yalidine'), findsNothing);
     });
   });
 }

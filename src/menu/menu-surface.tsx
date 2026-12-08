@@ -5,6 +5,7 @@ import { Slot } from '@radix-ui/react-slot'
 import { cn } from '../utils'
 import { motionOf, onAnimationFrame } from '../physics/motion-value'
 import { GlassContainer } from '../glass/container'
+import { GLASS_INSTANT_ATTRIBUTE } from '../glass/transitions'
 import { useGlassMember } from '../glass/member'
 import { useFloatingBoundary } from './boundary'
 import { MENU_MORPH, menuAlign, menuContentCloseFrame, menuContentOpenFrame, type MenuContentFrame } from './morph-model'
@@ -31,6 +32,8 @@ export type MenuSurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
   side?: MenuSide
   /** Distance from the trigger when `cover` is false, in px. */
   gap?: number
+  /** Stays above the rows while they scroll: a `MenuSearch`. */
+  top?: React.ReactNode
 }
 
 /** The bubble: the menu's one glass shape, born out of `origin` once `ready`, leaving when `leaving`. */
@@ -64,10 +67,11 @@ const MenuBubble = React.forwardRef<HTMLDivElement, { origin: HTMLElement | null
  * decorates a Radix content part: Radix keeps focus, keyboard and dismissal; the surface supplies
  * placement defaults (`sideOffset`, `align`, `collisionBoundary`, `collisionPadding`) that the
  * content's own props override. Reduced motion shows the glass in place and crossfades the rows;
- * reduced transparency, more contrast and `glass: 'solid'` paint it opaque.
+ * reduced transparency, more contrast and `glass: 'solid'` paint it opaque. A submenu (opened from
+ * a menu row) has no flight: it appears beside its row and goes at once, like macOS submenus.
  */
 export const MenuSurface = React.forwardRef<HTMLDivElement, MenuSurfaceProps>(
-  ({ asChild = false, cover = true, side = 'bottom', gap = 4, className, children, ...props }, ref) => {
+  ({ asChild = false, cover = true, side = 'bottom', gap = 4, top, className, children, ...props }, ref) => {
     const boundary = useFloatingBoundary()
     const node = React.useRef<HTMLElement | null>(null)
     const bubble = React.useRef<HTMLDivElement | null>(null)
@@ -78,6 +82,8 @@ export const MenuSurface = React.forwardRef<HTMLDivElement, MenuSurfaceProps>(
     const [element, setElement] = React.useState<HTMLElement | null>(null)
     const [origin, setOrigin] = React.useState<HTMLElement | null>(null)
     const [ready, setReady] = React.useState(!asChild)
+    // Opened from a menu row: no flight, it appears beside its row and goes at once (macOS).
+    const [submenu, setSubmenu] = React.useState(false)
     const [placement, setPlacement] = React.useState<{
       offset: number
       alignOffset: number
@@ -99,7 +105,9 @@ export const MenuSurface = React.forwardRef<HTMLDivElement, MenuSurfaceProps>(
     React.useLayoutEffect(() => {
       if (!asChild || !node.current) return
       const trigger = findTrigger(node.current)
-      setOrigin(trigger)
+      const sub = isSubmenuTrigger(trigger)
+      setSubmenu(sub)
+      setOrigin(sub ? null : trigger)
       const bounds = (boundary ?? trigger?.closest('[data-lab-boundary]') ?? null) as HTMLElement | null
       const rtl = getComputedStyle(node.current).direction === 'rtl'
       const area = bounds?.getBoundingClientRect() ?? {
@@ -153,6 +161,7 @@ export const MenuSurface = React.forwardRef<HTMLDivElement, MenuSurfaceProps>(
     const content = (inner: React.ReactNode) => (
       <GlassContainer className="lab-menu__glass" material="menu" interactive={false} adaptive={false}>
         <MenuBubble ref={bubble} origin={origin} ready={ready}>
+          {top != null && <div className="lab-menu__top">{top}</div>}
           <div className="lab-menu__body" ref={body}>
             {inner}
           </div>
@@ -182,6 +191,8 @@ export const MenuSurface = React.forwardRef<HTMLDivElement, MenuSurfaceProps>(
         ref={setNode}
         className={cn('lab-menu', className)}
         data-lab-menu-phase="pending"
+        data-lab-submenu={submenu ? '' : undefined}
+        {...{ [GLASS_INSTANT_ATTRIBUTE]: submenu ? '' : undefined }}
       >
         {React.cloneElement(child, undefined, content(child.props.children))}
       </Slot>
@@ -222,11 +233,12 @@ function runMenu(
   placed: () => boolean,
   start: () => void
 ) {
-  const motion = motionOf()
+  let trigger = findTrigger(content)
+  // A submenu animates nothing: it appears beside its row and goes at once.
+  const motion = isSubmenuTrigger(trigger) ? 'none' : motionOf()
   const lightTier = document.documentElement.getAttribute('data-lab-performance') === 'light'
   // The light tier's glass takes every change at once and can't fly back into the button: no morph.
   const reduced = motion !== 'full' || lightTier
-  let trigger = findTrigger(content)
   const savedOpacity = trigger?.style.opacity ?? ''
   const savedTransition = trigger?.style.transition ?? ''
   let hidden = false

@@ -114,10 +114,15 @@ final class GroupAction extends Action {
     super.destructive,
     super.variant,
     super.appearance,
+    this.search,
   });
 
   final List<Action> actions;
 
   /// Return false to cancel opening, for example when nothing is selected.
   final bool Function()? onOpen;
+
+  /// Shows a search field on top of the menu (this is its label, "Search couriers") that filters
+  /// the rows by label. For long menus.
+  final String? search;
 }

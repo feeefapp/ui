@@ -17,7 +17,8 @@ import 'anchored_panel.dart';
 import 'morph_model.dart';
 
 /// The menu metrics (`--lab-menu-*` in `menu/menu.css`): iOS 26 menus at comfortable density, one
-/// step down for compact and thin. Override them for a subtree with [MenuTokensScope].
+/// step down for compact and thin. With a mouse on a wide screen menus are dense, like macOS ones
+/// ([pointer]). Override them for a subtree with [MenuTokensScope].
 class MenuTokens {
   const MenuTokens({
     required this.minWidth,
@@ -27,15 +28,24 @@ class MenuTokens {
     required this.inset,
     required this.rowInline,
     this.radius,
+    this.fontSize = 14,
+    this.lineHeight = 20,
   });
 
-  /// The density's defaults.
+  /// The density's defaults; [pointer] with a mouse on a screen at least 768 wide (`(hover:
+  /// hover) and (pointer: fine) and (min-width: 768px)`), thin keeping its rows there.
   factory MenuTokens.of(BuildContext context) {
     final scoped = context
         .dependOnInheritedWidgetOfExactType<MenuTokensScope>()
         ?.tokens;
     if (scoped != null) return scoped;
-    return switch (ThemeProvider.of(context).sizes.density) {
+    final theme = ThemeProvider.of(context);
+    final dense =
+        !theme.coarsePointer(context) &&
+        (MediaQuery.maybeSizeOf(context)?.width ?? 0) >= 768;
+    return switch (theme.sizes.density) {
+      Density.thin when dense => thinPointer,
+      _ when dense => pointer,
       Density.comfortable => comfortable,
       Density.compact => compact,
       Density.thin => thin,
@@ -67,6 +77,32 @@ class MenuTokens {
     rowInline: 8,
   );
 
+  /// A mouse on a wide screen (macOS menus): 26 rows, 13/18 text, 12 corners.
+  static const pointer = MenuTokens(
+    minWidth: 200,
+    maxWidth: 360,
+    row: 26,
+    separator: 11,
+    inset: 5,
+    rowInline: 9,
+    radius: 12,
+    fontSize: 13,
+    lineHeight: 18,
+  );
+
+  /// [thin] with a mouse on a wide screen: its rows, [pointer]'s corners and text.
+  static const thinPointer = MenuTokens(
+    minWidth: 200,
+    maxWidth: 360,
+    row: 28,
+    separator: 11,
+    inset: 4,
+    rowInline: 8,
+    radius: 12,
+    fontSize: 13,
+    lineHeight: 18,
+  );
+
   /// Width bounds, before the room the menu has.
   final double minWidth, maxWidth;
 
@@ -78,6 +114,9 @@ class MenuTokens {
 
   /// Corner radius; null is the theme's glass radius (`--lab-radius-glass`).
   final double? radius;
+
+  /// Row text size and line height.
+  final double fontSize, lineHeight;
 
   /// The corner radius in [context]'s theme.
   double radiusIn(BuildContext context) =>
@@ -103,7 +142,9 @@ class MenuTokensScope extends InheritedWidget {
       ..add(DoubleProperty('separator', tokens.separator))
       ..add(DoubleProperty('inset', tokens.inset))
       ..add(DoubleProperty('rowInline', tokens.rowInline))
-      ..add(DoubleProperty('radius', tokens.radius, defaultValue: null));
+      ..add(DoubleProperty('radius', tokens.radius, defaultValue: null))
+      ..add(DoubleProperty('fontSize', tokens.fontSize, defaultValue: 14))
+      ..add(DoubleProperty('lineHeight', tokens.lineHeight, defaultValue: 20));
   }
 
   @override
@@ -180,9 +221,17 @@ class MenuSurface extends StatefulWidget {
     required this.child,
     this.label,
     this.minWidth = 0,
+    this.top,
+    this.instant = false,
   });
 
   final Widget child;
+
+  /// Stays above the rows while they scroll: a [MenuSearch].
+  final Widget? top;
+
+  /// No flight: the menu appears in place and goes at once (a submenu, like macOS ones).
+  final bool instant;
 
   /// Accessible name of the menu.
   final String? label;
@@ -196,7 +245,8 @@ class MenuSurface extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('label', label, defaultValue: null))
-      ..add(DoubleProperty('minWidth', minWidth, defaultValue: 0.0));
+      ..add(DoubleProperty('minWidth', minWidth, defaultValue: 0.0))
+      ..add(FlagProperty('instant', value: instant, ifTrue: 'instant'));
   }
 
   @override
@@ -244,7 +294,7 @@ class _MenuSurfaceState extends State<MenuSurface>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _motion = motionOf(context);
+    _motion = widget.instant ? Motion.none : motionOf(context);
     final scope = AnchoredPanelScope.maybeOf(context);
     if (scope == _scope) return;
     _scope?.open.removeListener(_openChanged);
@@ -255,10 +305,12 @@ class _MenuSurfaceState extends State<MenuSurface>
       _phase = _Phase.open;
       return;
     }
-    _origin = GlassOrigin(
-      box: () => scope.trigger,
-      glass: () => scope.triggerGlass,
-    );
+    _origin = widget.instant
+        ? null
+        : GlassOrigin(
+            box: () => scope.trigger,
+            glass: () => scope.triggerGlass,
+          );
     scope.holdExit();
     scope.open.addListener(_openChanged);
     if (scope.open.value) {
@@ -344,6 +396,10 @@ class _MenuSurfaceState extends State<MenuSurface>
     final tokens = MenuTokens.of(context);
     final radius = tokens.radiusIn(context);
 
+    final inset = tokens.inset;
+    Widget rows(EdgeInsets padding) =>
+        SingleChildScrollView(padding: padding, child: widget.child);
+    final top = widget.top;
     final content = LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = math.min(tokens.maxWidth, constraints.maxWidth);
@@ -357,19 +413,42 @@ class _MenuSurfaceState extends State<MenuSurface>
             maxHeight: constraints.maxHeight,
           ),
           child: IntrinsicWidth(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(tokens.inset),
-              child: DefaultTextStyle.merge(
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 20 / 14,
-                  leadingDistribution: TextLeadingDistribution.even,
-                  color: c.ink,
-                ),
-                child: IconTheme.merge(
-                  data: IconThemeData(color: c.ink, size: 18),
-                  child: widget.child,
-                ),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                fontSize: tokens.fontSize,
+                height: tokens.lineHeight / tokens.fontSize,
+                leadingDistribution: TextLeadingDistribution.even,
+                color: c.ink,
+              ),
+              child: IconTheme.merge(
+                data: IconThemeData(color: c.ink, size: 18),
+                child: top == null
+                    ? rows(EdgeInsets.all(inset))
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              inset,
+                              inset,
+                              inset,
+                              0,
+                            ),
+                            child: top,
+                          ),
+                          Flexible(
+                            child: rows(
+                              EdgeInsets.fromLTRB(
+                                inset,
+                                inset / 2,
+                                inset,
+                                inset,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
               ),
             ),
           ),
@@ -377,7 +456,7 @@ class _MenuSurfaceState extends State<MenuSurface>
       },
     );
 
-    return Semantics(
+    final menu = Semantics(
       container: true,
       explicitChildNodes: true,
       label: widget.label,
@@ -431,6 +510,8 @@ class _MenuSurfaceState extends State<MenuSurface>
         ),
       ),
     );
+    // A submenu's glass takes every change at once: no birth out of its row, no flight back.
+    return widget.instant ? GlassInstant(instant: true, child: menu) : menu;
   }
 }
 
@@ -524,7 +605,11 @@ class MenuRow extends StatelessWidget {
           child: IconTheme.merge(
             data: IconThemeData(size: 18, color: ink),
             child: DefaultTextStyle.merge(
-              style: TextStyle(color: ink),
+              style: TextStyle(
+                color: ink,
+                fontSize: tokens.fontSize,
+                height: tokens.lineHeight / tokens.fontSize,
+              ),
               child: Row(
                 spacing: 12,
                 children: [
@@ -533,7 +618,12 @@ class MenuRow extends StatelessWidget {
                       dimension: 18,
                       child: Center(child: leading),
                     ),
-                  Expanded(child: CssBaseline(lineHeight: 20, child: label)),
+                  Expanded(
+                    child: CssBaseline(
+                      lineHeight: tokens.lineHeight,
+                      child: label,
+                    ),
+                  ),
                   ?trailing,
                 ],
               ),

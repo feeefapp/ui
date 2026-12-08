@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import '../physics/spring.dart';
 import '../primitives/button.dart';
 import '../menu/anchored_panel.dart';
 import '../scaffold.dart' show GlassGroup;
+import '../menu/menu_search.dart';
 import '../menu/menu_surface.dart';
 import '../theme.dart';
 import 'layout.dart';
@@ -326,6 +328,7 @@ class _ActionsBarState extends State<ActionsBar> {
               ? _MenuAnchor(
                   label: action.label,
                   actions: action.actions,
+                  search: action.search,
                   pending: _pending,
                   execute: _execute,
                   onOpen: action.onOpen,
@@ -698,11 +701,16 @@ class ActionsMenuAnchor extends StatefulWidget {
     this.side = PanelSide.bottom,
     this.gap = 4,
     this.onActionError,
+    this.search,
   });
 
   /// Accessible name of the menu.
   final String label;
   final List<Action> actions;
+
+  /// Shows a search field on top of the menu (this is its label, "Search wilayas") that filters
+  /// the rows by label. For long menus.
+  final String? search;
 
   /// Builds the trigger; `open` toggles the menu (null when disabled).
   final Widget Function(VoidCallback? open) builder;
@@ -754,6 +762,7 @@ class ActionsMenuAnchor extends StatefulWidget {
         EnumProperty<PanelSide>('side', side, defaultValue: PanelSide.bottom),
       )
       ..add(DoubleProperty('gap', gap, defaultValue: 4))
+      ..add(StringProperty('search', search, defaultValue: null))
       ..add(
         ObjectFlagProperty<void Function(Object error, Action action)?>.has(
           'onActionError',
@@ -804,6 +813,7 @@ class _ActionsMenuAnchorState extends State<ActionsMenuAnchor> {
     cover: widget.cover,
     side: widget.side,
     gap: widget.gap,
+    search: widget.search,
     builder: widget.builder,
   );
 }
@@ -824,8 +834,16 @@ class _MenuAnchor extends StatefulWidget {
     this.side = PanelSide.bottom,
     this.gap = 4,
     this.toolbar = true,
+    this.submenu = false,
+    this.search,
   });
   final String label;
+
+  /// Opened from a menu row: no flight, it appears beside its row and goes at once (macOS).
+  final bool submenu;
+
+  /// The menu's search field label; null for none.
+  final String? search;
 
   /// Covers the trigger; false opens beside it on [side], [gap] away, start-aligned (a submenu
   /// is `side: end`, like Radix `SubContent`).
@@ -878,6 +896,8 @@ class _MenuAnchor extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(FlagProperty('submenu', value: submenu, ifTrue: 'submenu'))
+      ..add(StringProperty('search', search, defaultValue: null))
       ..add(ObjectFlagProperty<bool Function()?>.has('onOpen', onOpen))
       ..add(
         ObjectFlagProperty<Widget Function(VoidCallback? open)>.has(
@@ -899,20 +919,50 @@ class _MenuAnchorState extends State<_MenuAnchor> {
     skipTraversal: true,
   );
 
+  /// A submenu under a mouse: opens while its row is hovered and closes a moment after the
+  /// pointer leaves both the row and the submenu, so a diagonal move toward it keeps it (macOS).
+  Timer? _hover;
+  bool _overRow = false, _overPanel = false;
+  static const _openDelay = Duration(milliseconds: 90);
+  static const _closeGrace = Duration(milliseconds: 260);
+
   @override
   void dispose() {
+    _hover?.cancel();
     _anchor.dispose();
     super.dispose();
   }
 
   void _toggle() {
-    if (_open) return _close();
+    _hover?.cancel();
+    // A hovered submenu stays open on click, like a macOS menu.
+    if (_open) return widget.submenu && _overRow ? null : _close();
+    _show();
+  }
+
+  void _show() {
+    if (_open || !widget.enabled) return;
     if (widget.onOpen?.call() == false) return;
     setState(() => _open = true);
   }
 
+  void _pointer({bool? row, bool? panel}) {
+    _overRow = row ?? _overRow;
+    _overPanel = panel ?? _overPanel;
+    _hover?.cancel();
+    if (_overRow || _overPanel) {
+      if (!_open) _hover = Timer(_openDelay, _show);
+    } else if (_open) {
+      _hover = Timer(_closeGrace, () {
+        if (_overRow || _overPanel) return;
+        setState(() => _open = false);
+      });
+    }
+  }
+
   /// Closes the menu and returns focus to its trigger, like Radix.
   void _close() {
+    _hover?.cancel();
     if (!_open) return;
     setState(() => _open = false);
     for (final node in _anchor.descendants) {
@@ -926,7 +976,8 @@ class _MenuAnchorState extends State<_MenuAnchor> {
   @override
   Widget build(BuildContext context) => AnchoredPanel(
     open: _open,
-    onDismiss: _close,
+    // A click on a hovered submenu's own row is not a press outside it.
+    onDismiss: () => widget.submenu && _overRow ? null : _close(),
     cover: widget.cover,
     side: widget.cover ? PanelSide.bottom : widget.side,
     align: !widget.cover
@@ -936,21 +987,38 @@ class _MenuAnchorState extends State<_MenuAnchor> {
               ? null
               : PanelAlign.center),
     sideOffset: widget.cover ? 0 : widget.gap,
-    panel: (context) => _ActionsMenu(
-      label: widget.label,
-      actions: widget.actions,
-      pending: widget.pending,
-      execute: (action, [checked]) {
-        _close();
-        widget.execute(action, checked);
-      },
-      close: _close,
+    panel: (context) => _hoverable(
+      panel: true,
+      child: _ActionsMenu(
+        label: widget.label,
+        actions: widget.actions,
+        instant: widget.submenu,
+        search: widget.search,
+        pending: widget.pending,
+        execute: (action, [checked]) {
+          _close();
+          widget.execute(action, checked);
+        },
+        close: _close,
+      ),
     ),
-    child: Focus(
-      focusNode: _anchor,
-      child: widget.builder(widget.enabled ? _toggle : null),
+    child: _hoverable(
+      panel: false,
+      child: Focus(
+        focusNode: _anchor,
+        child: widget.builder(widget.enabled ? _toggle : null),
+      ),
     ),
   );
+
+  Widget _hoverable({required bool panel, required Widget child}) =>
+      !widget.submenu
+      ? child
+      : MouseRegion(
+          onEnter: (_) => panel ? _pointer(panel: true) : _pointer(row: true),
+          onExit: (_) => panel ? _pointer(panel: false) : _pointer(row: false),
+          child: child,
+        );
 }
 
 /// `.lab-actions-menu` on a [MenuSurface]: rows of actions, checkable toggles, submenus.
@@ -961,12 +1029,20 @@ class _ActionsMenu extends StatefulWidget {
     required this.pending,
     required this.execute,
     required this.close,
+    this.instant = false,
+    this.search,
   });
   final String label;
   final List<Action> actions;
   final Set<String> pending;
   final void Function(Action action, [bool? checked]) execute;
   final VoidCallback close;
+
+  /// A submenu: [MenuSurface.instant].
+  final bool instant;
+
+  /// The search field's label; null for none.
+  final String? search;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -981,7 +1057,9 @@ class _ActionsMenu extends StatefulWidget {
           execute,
         ),
       )
-      ..add(ObjectFlagProperty<VoidCallback>.has('close', close));
+      ..add(ObjectFlagProperty<VoidCallback>.has('close', close))
+      ..add(FlagProperty('instant', value: instant, ifTrue: 'instant'))
+      ..add(StringProperty('search', search, defaultValue: null));
   }
 
   @override
@@ -990,7 +1068,18 @@ class _ActionsMenu extends StatefulWidget {
 
 class _ActionsMenuState extends State<_ActionsMenu> {
   int _highlight = -1;
+  String _query = '';
   final _scope = FocusScopeNode(debugLabel: 'Actions menu');
+
+  /// The rows the search leaves (all of them without one).
+  List<Action> get _visible {
+    final term = _query.trim().toLowerCase();
+    if (widget.search == null || term.isEmpty) return widget.actions;
+    return [
+      for (final action in widget.actions)
+        if (action.label.toLowerCase().contains(term)) action,
+    ];
+  }
 
   @override
   void initState() {
@@ -1007,19 +1096,22 @@ class _ActionsMenuState extends State<_ActionsMenu> {
   }
 
   void _move(int delta) {
-    final n = widget.actions.length;
+    final actions = _visible;
+    final n = actions.length;
     if (n == 0) return;
     var next = _highlight;
     for (var i = 0; i < n; i++) {
       next = (next + delta + n) % n;
-      if (!widget.actions[next].disabled) break;
+      if (!actions[next].disabled) break;
     }
     setState(() => _highlight = next);
   }
 
   @override
   Widget build(BuildContext context) {
-    final leading = menuHasLeading(widget.actions, widget.pending);
+    final actions = _visible;
+    final search = widget.search;
+    final leading = menuHasLeading(actions, widget.pending);
     return FocusScope(
       node: _scope,
       onKeyEvent: (_, event) {
@@ -1028,15 +1120,27 @@ class _ActionsMenuState extends State<_ActionsMenu> {
         }
         final key = event.logicalKey;
         if (key == LogicalKeyboardKey.escape) {
-          widget.close();
+          // Escape clears the search before it closes the menu.
+          if (_query.isNotEmpty) {
+            setState(() => _query = '');
+          } else {
+            widget.close();
+          }
         } else if (key == LogicalKeyboardKey.arrowDown) {
           _move(1);
         } else if (key == LogicalKeyboardKey.arrowUp) {
           _move(-1);
-        } else if ((key == LogicalKeyboardKey.enter ||
-                key == LogicalKeyboardKey.space) &&
-            _highlight >= 0) {
-          final a = widget.actions[_highlight];
+        } else if (key == LogicalKeyboardKey.enter ||
+            // With a search field, Space types.
+            (key == LogicalKeyboardKey.space && search == null)) {
+          // Enter in the search runs the first match.
+          final index = _highlight < 0 && search != null
+              ? actions.indexWhere((a) => !a.disabled)
+              : _highlight;
+          if (index < 0 || index >= actions.length) {
+            return KeyEventResult.ignored;
+          }
+          final a = actions[index];
           if (a is! GroupAction) widget.execute(a);
         } else {
           return KeyEventResult.ignored;
@@ -1045,23 +1149,36 @@ class _ActionsMenuState extends State<_ActionsMenu> {
       },
       child: MenuSurface(
         label: widget.label,
+        instant: widget.instant,
+        top: search == null
+            ? null
+            : MenuSearch(
+                label: search,
+                value: _query,
+                onValueChange: (value) => setState(() {
+                  _query = value;
+                  _highlight = -1;
+                }),
+              ),
         child: Column(
           // The menu hugs its rows; it scrolls when it has less room.
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < widget.actions.length; i++)
+            for (var i = 0; i < actions.length; i++)
               _MenuRow(
-                action: widget.actions[i],
+                action: actions[i],
                 highlighted: i == _highlight,
                 loading:
-                    widget.actions[i].loading ||
-                    widget.pending.contains(widget.actions[i].id),
+                    actions[i].loading ||
+                    widget.pending.contains(actions[i].id),
                 leadingSlot: leading,
                 onHover: () => setState(() => _highlight = i),
                 pending: widget.pending,
                 execute: widget.execute,
               ),
+            if (search != null && actions.isEmpty)
+              MenuEmpty(child: Text(I18n.of(context).t('lab.menu.noMatches'))),
           ],
         ),
       ),
@@ -1153,6 +1270,8 @@ class _MenuRow extends StatelessWidget {
             onOpen: a.onOpen,
             cover: false,
             side: PanelSide.end,
+            submenu: true,
+            search: a.search,
             builder: row,
           )
         : row(() => execute(a));

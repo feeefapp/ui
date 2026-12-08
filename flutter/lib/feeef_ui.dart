@@ -67,6 +67,7 @@ export 'image/types.dart';
 export 'image/workspace.dart';
 export 'layout/size_reporter.dart';
 export 'menu/anchored_panel.dart';
+export 'menu/menu_search.dart';
 export 'menu/menu_surface.dart';
 export 'menu/morph_model.dart';
 export 'model_ladder.dart' hide clamp;
