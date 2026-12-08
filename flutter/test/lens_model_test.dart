@@ -26,8 +26,6 @@ void main() {
     final liftY = c['lensPillLiftY'] as Map<String, dynamic>;
     expect(lensPillLiftX, (share: n(liftX['share']), px: n(liftX['px'])));
     expect(lensPillLiftY, (share: n(liftY['share']), px: n(liftY['px'])));
-    expect(lensCrispFrom, n(c['lensCrispFrom']));
-    expect(lensCrispTo, n(c['lensCrispTo']));
   });
   test('lensPillShape lifts a liquid pill from its rest size', () {
     // iOS 26.2: the 96.6 × 27.7 segment pill becomes a 119.7 × 43.3 lens, the 75.5 × 54 tab pill a
@@ -56,14 +54,6 @@ void main() {
     expect(plain.radius, 14);
   });
   test('lensBend matches the web kit on every vector', () {
-    for (final row in fixture['pillBend'] as List<dynamic>) {
-      final v = (row as List<dynamic>).map(n).toList();
-      expect(
-        lensBend(LensKind.pill, v[0]),
-        closeTo(v[1], 1e-6),
-        reason: 'pill d ${v[0]}',
-      );
-    }
     for (final (key, kind) in [
       ('switchBend', LensKind.switchThumb),
       ('thumbBend', LensKind.thumb),
@@ -77,7 +67,7 @@ void main() {
         );
       }
     }
-    expect(lensBend(LensKind.pill, -1), 0);
+    expect(lensBend(LensKind.thumb, -1), 0);
   });
   test('lensSplit matches the web kit on every vector', () {
     for (final row in fixture['split'] as List<dynamic>) {
@@ -90,15 +80,42 @@ void main() {
     }
     expect(lensSplit(-1, 43.3), 0);
   });
-  test('an option grows by how much of it the pill covers', () {
-    for (final row in fixture['coverage'] as List<dynamic>) {
-      final v = (row as List<dynamic>).map(n).toList();
-      expect(lensCoverage(v[0], v[1], v[2], v[3]), closeTo(v[4], 1e-6));
+  test('the selection lens optics match the web kit', () {
+    final optics = fixture['optics'] as Map<String, dynamic>;
+    for (final (key, value) in [
+      ('tab', LensOptics.tab),
+      ('segmented', LensOptics.segmented),
+    ]) {
+      final o = optics[key] as Map<String, dynamic>;
+      expect(value.contentDisplacement, n(o['contentDisplacement']));
+      expect(value.contentBevel, n(o['contentBevel']));
+      expect(value.backdropDisplacement, n(o['backdropDisplacement']));
+      expect(value.backdropBevel, n(o['backdropBevel']));
+      expect(value.ovalization, n(o['ovalization']));
+      expect(value.aberration, n(o['aberration']));
+      expect(value.aberrationBand, n(o['aberrationBand']));
     }
-    for (final row in fixture['inkAlpha'] as List<dynamic>) {
+    final spectrum = fixture['spectrum'] as List<dynamic>;
+    for (var i = 0; i < spectrum.length; i++) {
+      final v = (spectrum[i] as List<dynamic>).map(n).toList();
+      expect(lensSpectrum[i].at, v[0]);
+      expect(lensSpectrum[i].red, closeTo(v[1], 1e-6));
+      expect(lensSpectrum[i].green, closeTo(v[2], 1e-6));
+      expect(lensSpectrum[i].blue, closeTo(v[3], 1e-6));
+    }
+    for (final row in fixture['backdropProfile'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();
-      expect(lensInkAlpha(v[0], v[1]), closeTo(v[2], 1e-6));
-      expect(lensPlainAlpha(v[0], v[1]), closeTo(v[3], 1e-6));
+      expect(
+        lensBackdropProfile(v[0], LensOptics.tab.backdropBevel),
+        closeTo(v[1], 1e-6),
+      );
+    }
+    for (final row in fixture['contentProfile'] as List<dynamic>) {
+      final v = (row as List<dynamic>).map(n).toList();
+      expect(
+        lensContentProfile(v[0], LensOptics.tab.contentBevel),
+        closeTo(v[1], 1e-6),
+      );
     }
   });
   test('the switch thumb zooms its middle out', () {

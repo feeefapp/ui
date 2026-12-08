@@ -57,46 +57,6 @@ const ({double share, double px}) lensPillLiftY = (share: 0.09, px: 5.3);
   );
 }
 
-/// How strongly an option shows the selected ink, 0 … 1. At rest the ink is cut to the pill as it
-/// passes (1 inside it); under the lens the cut opens to the whole option ([lens] of the way) and
-/// the ink fades with how much of the option the lens covers ([coverage]), so a label changes
-/// colour as one piece. The twin of the web kit's `lensInkAlpha`.
-double lensInkAlpha(double lens, double coverage) {
-  final l = lens.isFinite ? lens.clamp(0.0, 1.0) : 0.0;
-  final c = coverage.isFinite ? coverage.clamp(0.0, 1.0) : 0.0;
-  return 1 - l * (1 - c);
-}
-
-/// How much of an option's plain (unselected) content shows under its ink: all of it at rest (the
-/// ink is cut to the pill and the plain content shows around it); under the lens it fades out as
-/// the ink fades in, so the two copies crossfade and never stack at full strength. The twin of the
-/// web kit's `lensPlainAlpha`.
-double lensPlainAlpha(double lens, double coverage) {
-  final l = lens.isFinite ? lens.clamp(0.0, 1.0) : 0.0;
-  return 1 - l * lensInkAlpha(lens, coverage);
-}
-
-/// How much of an option ([start], [width] along the track) the pill ([pillStart], [pillWidth])
-/// covers, 0 … 1: 1 when their centres meet, 0 an option's width apart, eased (smoothstep) between.
-/// The twin of the web kit's `lensCoverage`.
-double lensCoverage(
-  double pillStart,
-  double pillWidth,
-  double start,
-  double width,
-) {
-  if (!(width > 0) ||
-      !pillStart.isFinite ||
-      !pillWidth.isFinite ||
-      !start.isFinite) {
-    return 0;
-  }
-  final t = 1 - (pillStart + pillWidth / 2 - (start + width / 2)).abs() / width;
-  if (t <= 0) return 0;
-  if (t >= 1) return 1;
-  return t * t * (3 - 2 * t);
-}
-
 /// The lens stretches by the distance the pointer covers in this many seconds (rubber-banded).
 const double lensStretchTime = 0.1;
 

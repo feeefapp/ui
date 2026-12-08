@@ -101,10 +101,12 @@ function Overview() {
           and a tab bar turns into a glass lens while pressed (<C>GlassLensLayer</C>), measured from iOS
           26.2’s held controls (<C>research/liquid-glass/LENS-MEASURED.md</C>). It is not this
           container’s material: lenses never blur, brighten or magnify, and carry their own shade, rim
-          and shadow. A <C>liquid</C> lens grows past its control and bends what it covers by the
-          measured profile (<C>lensBend</C>: a pill outward along its rim, a thumb inward) through an SVG
-          backdrop filter in Chromium; a <C>transparent</C> lens is clear and unbent; <C>solid</C> keeps
-          the controls’ rest paint.
+          and shadow. A <C>liquid</C> lens grows past its control and bends what it covers through an
+          SVG backdrop filter in Chromium: a thumb by its measured profile (<C>lensBend</C>), the
+          selection pill of a segmented control or tab bar by UIKit’s lens (<C>LENS_OPTICS</C>, ported
+          from liquid_glass_widgets: the backdrop pulled outward into the rim, the selected labels
+          folded inward at it by <C>LensContentWarp</C>, both split through a five-tap spectrum); a{' '}
+          <C>transparent</C> lens is clear and unbent; <C>solid</C> keeps the controls’ rest paint.
         </p>
       </Section>
 

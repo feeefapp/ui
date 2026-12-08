@@ -1,5 +1,7 @@
 // Regular material adapted from liquid_glass_renderer 1.0.0-dev.2.
 // Copyright 2025 Tim Lehmann for whynotmake.it. See licenses/liquid_glass_renderer.txt.
+// The selection pill's lens (pillLens) ported from liquid_glass_widgets' native lens.
+// Copyright (c) Sebastian Degenaar. See licenses/liquid_glass_widgets.txt.
 #version 460 core
 #include <flutter/runtime_effect.glsl>
 
@@ -30,15 +32,21 @@ uniform vec4 uBlendB;
 uniform vec2 uLight;
 uniform vec2 uEdge;
 // 0: container glass (the bezel profile above). 1, 2 or 3: a control lens over the first shape, a
-// pill (segmented control, tab bar), a slider thumb or a switch thumb, bent by glass/refraction.dart lensBend eased in by uShift (0 … 1); uBezel and the edge
-// terms are unused. The slider thumb also softens its band (lensSoftBlur, lensSoftWeight) and the
-// switch thumb zooms its middle out (lensSwitchZoomX/Y).
+// pill (segmented control, tab bar), a slider thumb or a switch thumb; uBezel and the edge terms are
+// unused. A pill bends by UIKit's lens (uPillLens, uPillSplit: glass/refraction.dart LensOptics). A
+// thumb by glass/refraction.dart lensBend eased in by uShift (0 … 1); the slider thumb also softens
+// its band (lensSoftBlur, lensSoftWeight) and the switch thumb zooms its middle out
+// (lensSwitchZoomX/Y).
 uniform float uLens;
 // Nonzero transmission selects the regular face. Emission is premultiplied.
 uniform vec3 uFace; // transmission, luminance lift, chroma gain
 uniform vec3 uEmission;
 uniform float uRegularity;
 uniform vec2 uGlint; // strength, width in logical px
+// A pill lens's backdrop warp (logical px, already × its lift): displacement, bevel, ovalization;
+// and its split: amount (× lift), band.
+uniform vec3 uPillLens;
+uniform vec2 uPillSplit;
 
 uniform sampler2D uTexture;
 
@@ -106,15 +114,15 @@ vec4 unionField(vec2 p) {
   return field;
 }
 
-// The lens bend (px, positive inward) at depth d px: glass/refraction.dart lensBend. The pill's is
-// iOS 26.2's measured lip (the switch's the same at 0.67); the slider thumb's its measured profile.
+// A thumb's bend (px, positive inward) at depth d px: glass/refraction.dart lensBend. The slider
+// thumb's measured profile; the switch thumb's measured lip at 0.67.
 float lensBend(float kind, float d) {
   if (kind > 1.5 && kind < 2.5) {
     if (d <= 1.0) return 7.1;
     float t = 1.0 - (d - 1.0) / 6.5;
     return t > 0.0 ? 7.1 * pow(t, 2.2) : 0.0;
   }
-  float scale = kind > 2.5 ? 0.67 : 1.0;
+  const float scale = 0.67;
   if (d < 0.6) return scale * 6.0 * (1.0 - d / 0.6);
   if (d < 5.0) return -scale * 4.3 * min(1.0, (d - 0.6) / (5.0 - 1.0 - 0.6));
   return -scale * 4.3 * exp(-(d - 5.0) / 10.5);
@@ -156,15 +164,66 @@ vec4 blurredAt(vec2 frag, float sigma) {
   return sum / total;
 }
 
-// A control lens: the bend along the outline's normal (a pill's and the switch's leaning away from
-// the centre, the switch's middle zoomed out). A pill or switch splits red and blue along its rim
-// (lensSplit) as a continuous spectrum (five samples along the rim), a soft rainbow. The
+// The selection pill's lens, UIKit's (glass/refraction.dart LensOptics): the backdrop pulled
+// outward along the rim normal (bent toward the inscribed ellipse's) by displacement ×
+// (1 - √(1 - t²)), t = 1 - depth / bevel, kept inside the capsule (1 px in) so the edge smears;
+// red and blue split across the outer band along the position's normalised (y, x) through five taps
+// (lensSpectrum). No colour change: the lens's material is painted over it.
+vec4 pillLens(vec2 frag, vec2 p) {
+  vec2 hs = max(uRect0.zw * 0.5, vec2(0.5));
+  float r = clamp(uRadiusA.x, 0.0, min(hs.x, hs.y));
+  vec2 c = p - (uRect0.xy + hs);
+  vec2 q = abs(c) - hs + r;
+  float sd = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+  if (sd >= 0.0) return sampleAt(frag);
+  vec2 s = vec2(c.x >= 0.0 ? 1.0 : -1.0, c.y >= 0.0 ? 1.0 : -1.0);
+  vec2 rim = q.x > 0.0 && q.y > 0.0 ? normalize(q) * s : (q.x > q.y ? vec2(s.x, 0.0) : vec2(0.0, s.y));
+  vec2 ellipse = c / (hs * hs);
+  float el = length(ellipse);
+  ellipse = el > 1e-6 ? ellipse / el : rim;
+  vec2 n = mix(rim, ellipse, uPillLens.z);
+  float nl = length(n);
+  n = nl > 1e-6 ? n / nl : rim;
+  float d = -sd;
+  float t = clamp(1.0 - d / max(uPillLens.y, 1e-3), 0.0, 1.0);
+  vec2 point = c + n * (uPillLens.x * (1.0 - sqrt(max(0.0, 1.0 - t * t))));
+  // Every sample stays inside the capsule, 1 px in.
+  vec2 seg = hs - r;
+  float inner = max(r - 1.0, 0.5);
+  vec2 centre = uRect0.xy + hs;
+  float amount = uPillSplit.x * clamp(1.0 - d / max(uPillSplit.y, 1e-3), 0.0, 1.0);
+  vec2 rel = c / hs;
+  vec2 dir = vec2(rel.y, rel.x);
+  float dl = length(dir);
+  dir = dl > 1e-4 ? dir / dl : vec2(0.0);
+  vec2 step = dir * amount * 0.65;
+  vec3 sum = vec3(0.0);
+  float alpha = 0.0;
+  for (int i = 0; i < 5; i++) {
+    float at = float(i) * 0.5 - 1.0;
+    if (amount <= 0.01 && i != 2) continue;
+    vec2 tap = point + step * at;
+    vec2 spine = clamp(tap, -seg, seg);
+    vec2 delta = tap - spine;
+    float far = length(delta);
+    if (far > inner) tap = spine + delta * (inner / far);
+    vec4 colour = sampleAt((centre + tap) * uDpr + uOrigin);
+    if (amount <= 0.01) return colour;
+    vec3 w = max(vec3(0.0), vec3(1.0) - abs(vec3(at) - vec3(1.0, 0.0, -1.0)) / 1.2);
+    sum += colour.rgb * w;
+    if (i == 2) alpha = colour.a;
+  }
+  return vec4(sum * vec3(0.57142857, 0.4, 0.57142857), alpha);
+}
+
+// A thumb lens: the bend along the outline's normal (the switch's leaning away from the centre, its
+// middle zoomed out, red and blue split along its rim (lensSplit) as a continuous spectrum). The
 // slider thumb's band mixes in the backdrop blurred, then bent (blurring after the bend would soften
 // nothing: the band magnifies). No colour change: the lens's material is painted over it.
 vec4 lens(vec2 frag, vec2 p) {
   float d = boxDistance(p, uRect0, uRadiusA.x);
   if (d >= 0.0 || uShift <= 0.0) return sampleAt(frag);
-  bool thumb = uLens > 1.5 && uLens < 2.5;
+  bool thumb = uLens < 2.5;
   bool switchThumb = uLens > 2.5;
   vec2 hs = uRect0.zw * 0.5;
   vec2 fromCentre = p - (uRect0.xy + hs);
@@ -215,12 +274,7 @@ vec4 lens(vec2 frag, vec2 p) {
     float soft = max(0.0, 1.0 + d / 5.0);
     if (soft > 0.0) bent = mix(sharp, blurredAt(frag + offset, 2.0 * uDpr), soft);
   }
-  if (thumb || switchThumb) return bent;
-  // A pill shows what is under its middle as it is (glass/refraction.dart lensCrisp*): where the
-  // bend or the split moves it less than 1.6 px, blending to the bent copy by 2.4 px, so a tab's icon
-  // and label stay whole and only what crosses the rim bends.
-  float reach = max(length(shift), split);
-  return mix(sampleAt(frag), bent, smoothstep(1.6, 2.4, reach));
+  return bent;
 }
 
 vec4 containerGlass(vec2 frag, vec2 p) {
@@ -285,7 +339,9 @@ vec4 containerGlass(vec2 frag, vec2 p) {
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 p = (frag - uOrigin) / uDpr;
-  if (uLens > 0.5) {
+  if (uLens > 0.5 && uLens < 1.5) {
+    fragColor = pillLens(frag, p);
+  } else if (uLens > 0.5) {
     fragColor = lens(frag, p);
   } else {
     fragColor = containerGlass(frag, p);

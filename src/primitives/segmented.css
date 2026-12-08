@@ -134,6 +134,10 @@ html[data-lab-theme] .lab-segmented[data-equal-width] .lab-segmented-track > .la
 html[data-lab-theme] .lab-segmented-track > .lab-segmented-option.lab-control[data-selected] {
   --lab-segmented-clip: inset(0);
 }
+/* While the lens shows, the options lie over its glass (.lab-segmented-lens). */
+html[data-lab-theme] .lab-segmented[data-lens] .lab-segmented-track > .lab-segmented-option.lab-control[data-variant] {
+  z-index: 3;
+}
 /* The pill is the selected option's paint: the option itself stays clear under it. */
 html[data-lab-theme] .lab-segmented-track > .lab-segmented-option.lab-control[data-selected]:is(:hover, :active, :focus-visible) {
   background: transparent;
@@ -158,7 +162,8 @@ html[data-lab-theme] .lab-segmented[data-dragging] .lab-segmented-track > .lab-s
   min-width: 0;
   max-width: 100%;
 }
-/* The selected ink: a copy of the content laid over it, cut to the pill (--lab-segmented-clip). */
+/* The selected ink: a copy of the content laid over it, cut to the pill or the lens
+(--lab-segmented-clip) and bent by the lens (--lab-segmented-warp, LensContentWarp). */
 .lab-segmented-option > .lab-segmented-ink {
   position: absolute;
   inset: 0;
@@ -170,13 +175,12 @@ html[data-lab-theme] .lab-segmented[data-dragging] .lab-segmented-track > .lab-s
   /* At rest the pill's ink; as a drop, the lens ink (its fill is gone, the glass is clear). */
   color: color-mix(in srgb, var(--lab-segmented-pill-ink) calc((1 - var(--lab-lens)) * 100%), var(--lab-segmented-lens-ink));
   clip-path: var(--lab-segmented-clip);
-  /* Under the lens the ink fades with the lens's coverage (lens-model.ts lensInkAlpha). */
-  opacity: var(--lab-segmented-ink-alpha, 1);
+  filter: var(--lab-segmented-warp, none);
   pointer-events: none;
 }
-/* Under the lens the plain content fades out as its ink fades in (lens-model.ts lensPlainAlpha). */
+/* The plain content shows everywhere but there (the ink's cut as a hole). */
 .lab-segmented-option > .lab-segmented-content:not(.lab-segmented-ink) {
-  opacity: var(--lab-segmented-plain-alpha, 1);
+  clip-path: var(--lab-segmented-hole, none);
 }
 /* The copy's box is the padding box, which a stacked tab's content can overflow: its parts keep their
 size there (as in the plain content) instead of shrinking, or the copy's label would sit off the
@@ -386,9 +390,10 @@ options (.lab-segmented-lens, glass/lens-layer.ts; its body casts the shadow) an
   visibility: hidden;
 }
 /* The pill's glass (lens.css), placed by selection-track.tsx and free to lift out past the track:
-its body (veil, shade, shadow) over the pill and under the options, the glass itself over the
-options. Their labels, icons and badges keep their size and colour under it and bend at its rim, as
-iOS's held tab does. */
+its body (veil, shade, shadow) over the pill, the glass (the backdrop warp, the rim light) over the
+track, and the options over both while it shows (liquid_glass_widgets' order: glass, then the
+selected content, which its own warp bends, LensContentWarp). Their plain content is cut out under
+it and their ink clears over its rim's outer 2 px, so the rim light shows there. */
 .lab-segmented-track > :is(.lab-segmented-lens, .lab-segmented-lens-body) {
   inset: auto;
   left: 0;

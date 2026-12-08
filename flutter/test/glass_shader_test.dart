@@ -77,7 +77,7 @@ void main() {
     },
   );
 
-  test('lens mode bends by the pill, thumb and switch profiles', () async {
+  test('lens mode bends a pill by UIKit\'s lens, a thumb and a switch by their profiles', () async {
     final program = await ui.FragmentProgram.fromAsset(
       'shaders/glass_refraction.frag',
     );
@@ -117,6 +117,12 @@ void main() {
           LensKind.thumb => 2,
           LensKind.switchThumb => 3,
         },
+        ...List.filled(9, 0.0), // face, emission, regularity, glint
+        // A pill: the tab bar's backdrop warp, no split (so green reads the column).
+        LensOptics.tab.backdropDisplacement,
+        LensOptics.tab.backdropBevel,
+        LensOptics.tab.ovalization,
+        0, 1,
       ];
       for (var i = 0; i < uniforms.length; i++) {
         shader.setFloat(i, uniforms[i]);
@@ -136,15 +142,18 @@ void main() {
       return (x, y) => bytes.getUint8((y * width + x) * 4 + 1) / 2;
     }
 
-    // Halfway down the capsule's left end the depth is x + 0.5 and the bend runs along x: the
-    // measured lip, inward at the rim, then outward (it shows the backdrop from outside).
+    // Halfway down the capsule's left end the depth is x + 0.5 and the warp runs along x: outward
+    // by 9 × (1 - √(1 - t²)), never past 1 px inside the capsule.
     final pill = await render(LensKind.pill);
     for (final x in [0, 4, 10, 20]) {
-      expect(
-        pill(x, height ~/ 2),
-        closeTo(x + 0.5 + lensBend(LensKind.pill, x + 0.5), 1.5),
-        reason: 'x $x',
+      final d = x + 0.5;
+      final expected = math.max(
+        1.0,
+        d -
+            LensOptics.tab.backdropDisplacement *
+                lensBackdropProfile(d, LensOptics.tab.backdropBevel),
       );
+      expect(pill(x, height ~/ 2), closeTo(expected, 1), reason: 'x $x');
     }
     // The middle barely moves.
     expect(pill(width ~/ 2, height ~/ 2), closeTo(60.5, 1));

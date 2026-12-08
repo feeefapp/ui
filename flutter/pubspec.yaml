@@ -23,10 +23,12 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # Glass refraction on Impeller (glass/refraction_filter.dart) and the ambient pixel field
+  # Glass refraction on Impeller (glass/refraction_filter.dart), the selection lens's content warp
+  # (primitives/selection_track.dart) and the ambient pixel field
   # (brand/pixel_shader.dart).
   shaders:
     - shaders/glass_refraction.frag
+    - shaders/lens_content_warp.frag
     - shaders/pixel_field.frag
   # The kit's fonts: IBM Plex Sans Arabic (Arabic and Latin) and Outfit (brand), both SIL OFL 1.1.
   # Stored without hinting or glyph names (every glyph and layout feature kept): Flutter turns

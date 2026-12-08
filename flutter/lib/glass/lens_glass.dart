@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../brand/geometry.dart';
 import '../theme.dart';
 import 'geometry.dart';
+import 'lens_content_warp.dart' show LensContentWarp;
 import 'material.dart';
 import 'refraction.dart';
 import 'refraction_filter.dart';
@@ -16,15 +17,15 @@ import 'refraction_filter.dart';
 /// LENS-MEASURED.md`), the twin of the web kit's `GlassLensLayer` and `lens.css`. Clear: never
 /// blurred, lifted, saturated or magnified; over the backdrop the measured veil and shade, the rim
 /// light, a thumb's dark lines and the shadow ([lensMaterial]), with no hairline and no touch
-/// glow. Liquid glass also bends what is behind it by the profile of its [kind] ([lensBend]; a pill
-/// or switch also splits red and blue along its rim, [lensSplit]) on Impeller with the theme's
-/// refraction on; transparent glass keeps the clear lens unbent. [lens] (0 rest … 1 glass) eases
+/// glow. Liquid glass also bends what is behind it on Impeller with the theme's refraction on: a
+/// pill by UIKit's lens ([optics]), a thumb by the profile of its [kind] ([lensBend]; a switch also
+/// splits red and blue along its rim, [lensSplit]); transparent glass keeps the clear lens unbent. [lens] (0 rest … 1 glass) eases
 /// every part in, so the owner's rest paint can fade out under it.
 ///
 /// It fills its parent and draws over [rect] (in the parent's pixels) with corner [radius]. Put it
-/// above what it should bend. A lens over content of its own (a selection pill over its options) is
-/// drawn in two [part]s: [LensPart.body] (the veil, the shade and the shadow) under the content and
-/// [LensPart.glass] (the bend and the rim light) over it, so the content is bent at the rim but never
+/// above what it should bend. A selection pill is drawn in two [part]s under its options:
+/// [LensPart.body] (the veil, the shade and the shadow), then [LensPart.glass] (the backdrop warp and
+/// the rim light); the options' selected ink is bent by its own warp ([LensContentWarp]) and never
 /// washed. Off for solid glass, more contrast and reduced transparency, where owners keep their rest
 /// paint.
 class GlassLens extends StatelessWidget {
@@ -34,6 +35,7 @@ class GlassLens extends StatelessWidget {
     required this.rect,
     required this.radius,
     required this.lens,
+    this.optics = LensOptics.segmented,
     this.part = LensPart.whole,
   });
 
@@ -61,6 +63,9 @@ class GlassLens extends StatelessWidget {
   /// How much of the lens shows, 0 … 1.
   final double lens;
 
+  /// How a pill bends: [LensOptics.tab] or [LensOptics.segmented]. Thumbs ignore it.
+  final LensOptics optics;
+
   /// Which of the lens this draws: all of it, or the body under content or the glass over it.
   final LensPart part;
 
@@ -72,6 +77,13 @@ class GlassLens extends StatelessWidget {
       ..add(DiagnosticsProperty<Rect>('rect', rect))
       ..add(DoubleProperty('radius', radius))
       ..add(DoubleProperty('lens', lens))
+      ..add(
+        DiagnosticsProperty<LensOptics>(
+          'optics',
+          optics,
+          defaultValue: LensOptics.segmented,
+        ),
+      )
       ..add(EnumProperty<LensPart>('part', part, defaultValue: LensPart.whole));
   }
 
@@ -137,6 +149,7 @@ class GlassLens extends StatelessWidget {
                       colour: GlassRefraction.identityColour,
                       strength: t,
                       lens: kind,
+                      optics: optics,
                     ),
                   ),
                 CustomPaint(
@@ -161,10 +174,10 @@ enum LensPart {
   /// The whole lens: a thumb's, over its track.
   whole,
 
-  /// The veil, the shade and the shadow, laid under content the lens bends.
+  /// The veil, the shade and the shadow.
   body,
 
-  /// The bend and the rim light, laid over that content.
+  /// The backdrop warp and the rim light, over the body.
   glass,
 }
 

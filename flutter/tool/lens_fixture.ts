@@ -7,15 +7,12 @@ import {
   SWITCH_DECELERATION,
   SWITCH_OVERDRAG,
   SWITCH_SLOP,
-  lensCoverage,
-  lensInkAlpha,
-  lensPlainAlpha,
   lensStretch,
   switchDragPosition,
   switchSnap,
   touchOutset,
 } from '../../src/primitives/lens-model'
-import { LENS_CRISP, lensBend, lensSplit } from '../../src/glass/refraction'
+import { LENS_OPTICS, LENS_SPECTRUM, lensBackdropProfile, lensBend, lensContentProfile, lensSplit } from '../../src/glass/refraction'
 
 const round = (value: number) => Math.round(value * 1e6) / 1e6
 
@@ -28,8 +25,6 @@ const SPEEDS = [0, 1, -1, 3, -3, 8, -8, 20, -20]
 const SIZES = [0, 16, 24, 28, 30, 36, 44, 52]
 const TARGETS = [44, 38]
 const DEPTHS = [0, 0.5, 2, 5, 9, 14, 22.5, 30, 40]
-const PILLS = [-90, -60, -45, -20, 0, 10, 45, 89, 120]
-const AMOUNTS = [0, 0.5, 1]
 
 export function lensFixture() {
   return {
@@ -43,8 +38,6 @@ export function lensFixture() {
       contentPressScale: CONTENT_PRESS_SCALE,
       lensPillLiftX: LENS_PILL_LIFT.x,
       lensPillLiftY: LENS_PILL_LIFT.y,
-      lensCrispFrom: LENS_CRISP.from,
-      lensCrispTo: LENS_CRISP.to,
     },
     stretch: VELOCITIES.map((v) => [v, round(lensStretch(v))]),
     dragPosition: TRAVELS.flatMap((travel) =>
@@ -52,11 +45,12 @@ export function lensFixture() {
     ),
     snap: POSITIONS.flatMap((p) => SPEEDS.map((v) => [p, v, switchSnap(p, v)])),
     outset: SIZES.flatMap((size) => TARGETS.map((target) => [size, target, round(touchOutset(size, target))])),
-    pillBend: DEPTHS.map((d) => [d, round(lensBend('pill', d))]),
+    optics: LENS_OPTICS,
+    spectrum: LENS_SPECTRUM.map((tap) => [tap.at, round(tap.red), round(tap.green), round(tap.blue)]),
+    backdropProfile: DEPTHS.map((d) => [d, round(lensBackdropProfile(d, LENS_OPTICS.tab.backdropBevel))]),
+    contentProfile: DEPTHS.map((d) => [d, round(lensContentProfile(d, LENS_OPTICS.tab.contentBevel))]),
     split: [28, 43.3, 74.3].flatMap((minor) => DEPTHS.map((d) => [d, minor, round(lensSplit(d, minor))])),
     switchBend: DEPTHS.map((d) => [d, round(lensBend('switch', d))]),
     thumbBend: DEPTHS.map((d) => [d, round(lensBend('thumb', d))]),
-    coverage: PILLS.map((start) => [start, 90, 0, 90, round(lensCoverage(start, 90, 0, 90))]),
-    inkAlpha: AMOUNTS.flatMap((lens) => [0, 0.5, 1].map((coverage) => [lens, coverage, round(lensInkAlpha(lens, coverage)), round(lensPlainAlpha(lens, coverage))])),
   }
 }

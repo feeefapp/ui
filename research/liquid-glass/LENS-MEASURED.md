@@ -273,3 +273,24 @@ mean (42, 185, 255) for #0A84FF; the kit uses the seed lifted by 40 levels (53, 
 **Still apart.** Refraction at the bar's round ends and in the search circle is weaker or shifted
 (p95 ~38 levels there). The search rim peaks ~70 against native ~80. A held segment's lens is ~5
 levels brighter. Light appearance is not measured in the tunnel.
+
+## 8. Selection lens optics from liquid_glass_widgets (2026-12-08)
+
+The pill's measured lip (§2, §6, §7) and `LENS_CRISP` are gone: the segmented control's and the tab
+bar's lens now use liquid_glass_widgets' `IndicatorLensOptics` (MIT, read from a native `UITabBar` /
+`UISegmentedControl` held lifted), web `LENS_OPTICS` + `lensWarpMaps` + `LensContentWarp`, Flutter
+`LensOptics` + `glass_refraction.frag` `pillLens` + `lens_content_warp.frag`.
+
+- Backdrop: +9 px outward over a 36 px bevel, `1 − √(1 − t²)`, along the rim normal mixed 0.5 toward
+  the inscribed ellipse's; samples kept 1 px inside the capsule.
+- Content (the selected-colour copy, drawn over the glass; the plain copy is cut out under it):
+  −17.5 px over 11.2 px, `(1.0198 − √(1.04 − t²)) / 0.8198`; clear over the outer 0.65 → 2 px.
+- Split: tab 2.7 px over 14 px, segmented 1.7 over 8.8, along the normalised `(y, x)`, five taps
+  (step × 0.65 backdrop, × 0.85 content); a light lens fills missing channels with `#f5f5f7`.
+- Not ported: UIKit's 1.16× item magnification (the owner wants items unzoomed) and the jelly
+  transform.
+- Web only: Chromium's feDisplacementMap samples the nearest pixel, so the bent result is smoothed
+  by `LENS_SMOOTH` (0.4 px; the content only where it folds), or the rim shows one-pixel steps and
+  blocks of colour.
+
+The thumb and switch keep §2's measured profiles.

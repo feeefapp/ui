@@ -176,6 +176,9 @@ void main() {
       GlassRefraction.debugProgram = await ui.FragmentProgram.fromAsset(
         'shaders/glass_refraction.frag',
       );
+      LensContentWarp.debugProgram = await ui.FragmentProgram.fromAsset(
+        'shaders/lens_content_warp.frag',
+      );
     });
     tester.view.physicalSize = const Size(840, 840);
     tester.view.devicePixelRatio = 2;

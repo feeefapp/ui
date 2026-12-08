@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui show SemanticsRole;
+import 'dart:ui' as ui show FragmentShader, SemanticsRole;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -29,8 +29,9 @@ import '../theme/css_text.dart';
 import '../theme/raster.dart';
 import '../theme/surfaces.dart';
 import 'button.dart' show ControlOverrides;
+import '../glass/lens_content_warp.dart';
 import '../glass/lens_glass.dart';
-import '../glass/refraction.dart' show LensKind;
+import '../glass/refraction.dart' show LensKind, LensOptics;
 import 'lens_model.dart';
 import 'segmented.dart' show SegmentOption, SegmentTone;
 import 'segmented_model.dart';
@@ -455,6 +456,11 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
   bool _lifts = false;
   double _radiusScale = 1;
 
+  /// How the lens bends (a tab bar's or a segmented control's) and the colour it shows behind its
+  /// content ([LensContentWarp.backdropOf]): read at build, used while painting.
+  LensOptics _optics = LensOptics.segmented;
+  Color _lensBackdrop = LensContentWarp.backdropOf(dark: false);
+
   /// The lens's glass now: the rest pill, lifted out by [lensPillShape] when the lens bends (the
   /// lift is iOS's whole growth), over the track's edges.
   ({Rect rect, double radius}) get _glass {
@@ -467,8 +473,8 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     );
   }
 
-  /// The lens while the pill is pressed or dragged: its [part] under the options (the body) or over
-  /// them (the glass, which bends them at its rim).
+  /// The lens while the pill is pressed or dragged: its [part], the body or the glass, both under
+  /// the options.
   Widget _lensGlass(LensPart part) {
     if (!_placed || _boxes.isEmpty || _selected < 0) {
       return const SizedBox.shrink();
@@ -477,12 +483,12 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     final glass = _glass;
     final fade = 1 - (widget.minimize?.fold ?? 0).clamp(0.0, 1.0);
     return GlassLens(
-      // The selection's own lens: a clear capsule whose rim shows the backdrop from just outside it,
-      // split into colour (iOS 26.2's measured lip).
+      // The selection's own lens: a clear capsule bent by UIKit's lens ([LensOptics]).
       kind: LensKind.pill,
       rect: glass.rect,
       radius: glass.radius,
       lens: t * fade,
+      optics: _optics,
       part: part,
     );
   }
@@ -1146,6 +1152,12 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       ),
     );
     _lifts = GlassLens.bendsOf(context);
+    _optics = widget.semantics == SelectionSemantics.tab
+        ? LensOptics.tab
+        : LensOptics.segmented;
+    _lensBackdrop = LensContentWarp.backdropOf(
+      dark: ThemeProvider.of(context).brightness == Brightness.dark,
+    );
     _radiusScale = s.radiusScale;
     // iOS 26's segmented control (the light tunnel, LENS-MEASURED.md §7): on its own the track is
     // the tertiary system fill ([segmentedTrack]); the pill is the surface with the switch thumb's rest
@@ -1242,10 +1254,12 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // Pressed or dragged, the pill turns into real glass over the options: its body (veil,
-            // shade, shadow) under them, its glass over them. Their icons, labels and badges keep
-            // their size and read through it, bent only where they cross its rim (iOS's held tab).
+            // Pressed or dragged, the pill turns into real glass under the options: its body (veil,
+            // shade, shadow), then its glass (the backdrop warp, the rim light), then the options
+            // (liquid_glass_widgets' order). Their plain content is cut out under it; their ink,
+            // bent by its own warp ([LensContentWarp]), clears over its rim's outer 2 px.
             if (!solid) lensPart(LensPart.body),
+            if (!solid) lensPart(LensPart.glass),
             tab
                 // A tab list holds only its tabs (no scroll or focus nodes between them).
                 ? Semantics(
@@ -1256,7 +1270,6 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
                     child: row,
                   )
                 : row,
-            if (!solid) lensPart(LensPart.glass),
           ],
         ),
       ),
@@ -1762,14 +1775,32 @@ class _InkClip {
   /// The drop's corner radius.
   double radius(Rect drop) =>
       math.min(drop.width, drop.height) / 2 * radiusScale;
+
+  /// The lens over this option (its glass, lifted when it bends) while it shows, else null.
+  ({Rect rect, double radius})? lens() {
+    final boxes = state._boxes;
+    if (!state._placed || index >= boxes.length || state._selected < 0)
+      return null;
+    final glass = state._glass;
+    return (
+      rect: glass.rect.shift(-boxes[index].topLeft),
+      radius: glass.radius,
+    );
+  }
+
+  /// Whether the lens bends the ink, and how ([LensOptics]) over which colour.
+  bool get warps => state._lifts;
+  LensOptics get optics => state._optics;
+  Color get backdrop => state._lensBackdrop;
 }
 
-/// Paints its child, then paints it again in the selected ink inside [ink]'s drop: the selected
-/// ink of an option (the web kit's `.lab-segmented-ink` copy), without a second copy of the label
-/// in the tree. Pressed or dragged ([lens] > 0) its colour turns from [color] to [lensColor] and the
-/// ink shows wherever the lens is; the option keeps its size (iOS's held tab and segment labels
-/// do). [_InkHole]s below it (a tab's badge) are drawn over the copy in their own paint, so the
-/// badge reads whole.
+/// Paints its child everywhere but [ink]'s drop, then paints it again in the selected ink inside it:
+/// the selected ink of an option (the web kit's `.lab-segmented-ink` copy), without a second copy of
+/// the label in the tree. Pressed or dragged ([lens] > 0) the drop is the lens (liquid_glass_widgets'
+/// tab bar: the unselected layer clipped out of the lens, the selected one over the glass), the
+/// ink's colour turns from [color] to [lensColor], and where the lens bends the ink is warped by
+/// [LensContentWarp]; the option keeps its size. [_InkHole]s below it (a tab's badge) are drawn over
+/// the copy in their own paint, so the badge reads whole.
 class _InkOverlay extends SingleChildRenderObjectWidget {
   const _InkOverlay({
     required this.ink,
@@ -1880,13 +1911,29 @@ class _RenderInkOverlay extends RenderProxyBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _repaint.addListener(markNeedsPaint);
+    if (!LensContentWarp.ready) {
+      LensContentWarp.load(() {
+        if (attached) markNeedsPaint();
+      });
+    }
   }
 
   @override
   void detach() {
     _repaint.removeListener(markNeedsPaint);
+    _warp.layer = null;
     super.detach();
   }
+
+  @override
+  void dispose() {
+    _warp.layer = null;
+    _shader?.dispose();
+    super.dispose();
+  }
+
+  final _warp = LayerHandle<ImageFilterLayer>();
+  ui.FragmentShader? _shader;
 
   @override
   bool get alwaysNeedsCompositing => child != null;
@@ -1898,43 +1945,38 @@ class _RenderInkOverlay extends RenderProxyBox {
     final bounds = Offset.zero & size;
     final drop = ink.drop();
     final amount = lens().clamp(0.0, 1.0);
-    // How much of the option the pill covers.
-    final coverage = drop == null || drop.isEmpty
-        ? 0.0
-        : lensCoverage(drop.left, drop.width, 0, size.width);
-    // Under the lens the plain content fades out as its ink fades in ([lensPlainAlpha]).
-    final plain = drop == null || drop.isEmpty
-        ? 1.0
-        : lensPlainAlpha(amount, coverage);
-    if (plain >= 0.999) {
+    // Where the ink shows: the pill as it passes, or the lens while it shows.
+    final glass = amount > 0.001 ? ink.lens() : null;
+    final RRect? cut = drop == null
+        ? null
+        : glass != null
+        ? RRect.fromRectAndRadius(glass.rect, Radius.circular(glass.radius))
+        : drop.isEmpty
+        ? RRect.zero
+        : RRect.fromRectAndRadius(drop, Radius.circular(ink.radius(drop)));
+    final reach = bounds.inflate(math.max(size.height, 1));
+    final overlaps =
+        cut != null && !cut.isEmpty && cut.outerRect.overlaps(reach);
+
+    // The plain content: everywhere but the cut.
+    if (!overlaps) {
+      _warp.layer = null;
       context.paintChild(child, offset);
-    } else if (plain > 0.001) {
-      context.pushOpacity(
+      if (cut != null) return;
+    } else {
+      final hole = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(reach)
+        ..addRRect(cut);
+      context.pushClipPath(
+        needsCompositing,
         offset,
-        (plain * 255).round(),
+        reach,
+        hole,
         (context, offset) => context.paintChild(child, offset),
       );
     }
 
-    // Where the ink shows (final pixels): cut to the pill as it passes; under the lens the cut opens
-    // to the whole option and the ink fades with the lens's coverage ([lensInkAlpha]), so a label
-    // changes colour as one piece.
-    final RRect clip;
-    var alpha = 1.0;
-    if (drop == null) {
-      clip = RRect.fromRectXY(bounds, 0, 0);
-    } else {
-      if (drop.isEmpty) return;
-      final cut = drop.intersect(bounds.inflate(drop.height));
-      if (cut.width <= 0 || cut.height <= 0) return;
-      final open = Rect.lerp(cut, bounds.inflate(drop.height), amount)!;
-      clip = RRect.fromRectAndRadius(
-        open,
-        Radius.circular(ink.radius(drop) * (1 - amount)),
-      );
-      alpha = lensInkAlpha(amount, coverage);
-      if (alpha <= 0.001) return;
-    }
     final inkColor = Color.lerp(_color, _lensColor, amount)!;
     final live = [
       for (final hole in holes)
@@ -1957,13 +1999,44 @@ class _RenderInkOverlay extends RenderProxyBox {
       }
     }
 
-    context.pushClipRRect(true, offset, bounds, clip, (context, offset) {
-      if (alpha >= 0.999) {
-        paintInk(context, offset);
-      } else {
-        context.pushOpacity(offset, (alpha * 255).round(), paintInk);
-      }
-    });
+    // Before placement only the selected option shows its ink, whole.
+    if (cut == null) {
+      paintInk(context, offset);
+      return;
+    }
+    final shader = glass != null && ink.warps
+        ? (_shader ??= LensContentWarp.shader())
+        : null;
+    if (glass == null || shader == null) {
+      _warp.layer = null;
+      context.pushClipRRect(needsCompositing, offset, reach, cut, paintInk);
+      return;
+    }
+    // Bent by the lens: the filtered texture covers exactly the lens's box (the clip keeps the
+    // content from widening it, the faint fill from narrowing it); the shader masks to the lens.
+    final box = glass.rect;
+    _warp.layer = (_warp.layer ?? ImageFilterLayer())
+      ..imageFilter = LensContentWarp.filter(
+        shader,
+        size: box.size,
+        radius: glass.radius,
+        optics: ink.optics,
+        lift: amount,
+        backdrop: ink.backdrop,
+      )
+      ..offset = offset + box.topLeft;
+    context.pushLayer(_warp.layer!, (context, origin) {
+      context.pushClipRect(needsCompositing, origin, Offset.zero & box.size, (
+        context,
+        origin,
+      ) {
+        context.canvas.drawRect(
+          origin & box.size,
+          Paint()..color = const Color(0x01000000),
+        );
+        paintInk(context, origin - box.topLeft);
+      });
+    }, Offset.zero);
   }
 }
 

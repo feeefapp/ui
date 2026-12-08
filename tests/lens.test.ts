@@ -5,9 +5,6 @@ import {
   lensPillLift,
   LENS_THUMB_SCALE,
   SWITCH_OVERDRAG,
-  lensCoverage,
-  lensInkAlpha,
-  lensPlainAlpha,
   lensPillShape,
   lensStretch,
   switchDragPosition,
@@ -16,7 +13,17 @@ import {
 } from '../src/primitives/lens-model.ts'
 import { GLASS_STRETCH_LIMIT } from '../src/glass/press.ts'
 import { LENS_MATERIAL, LENS_SHADOW, lensMaterial } from '../src/glass/material.ts'
-import { LENS_BEND, LENS_CRISP, lensBend, lensDisplacementMap, lensSplit } from '../src/glass/refraction.ts'
+import {
+  LENS_BEND,
+  LENS_OPTICS,
+  LENS_SPECTRUM,
+  lensBackdropProfile,
+  lensBend,
+  lensContentProfile,
+  lensDisplacementMap,
+  lensSplit,
+  lensWarpMaps,
+} from '../src/glass/refraction.ts'
 import { lensFixture } from '../flutter/tool/lens_fixture.ts'
 
 test('the lens stretches with speed, signed and bounded', () => {
@@ -85,40 +92,46 @@ test('a thumb lens is iOS 26.2\'s 57 × 37 over its 37 × 24 thumb', () => {
   assert.ok(Math.abs(37 * LENS_THUMB_SCALE - 57) < 0.5 && Math.abs(24 * LENS_THUMB_SCALE - 37) < 0.5)
 })
 
-test('how much of an option the pill covers', () => {
-  assert.equal(lensCoverage(0, 90, 0, 90), 1, 'centred')
-  assert.equal(lensCoverage(90, 90, 0, 90), 0, 'a whole option away')
-  assert.equal(lensCoverage(45, 90, 0, 90), 0.5, 'half way (smoothstep is symmetric)')
-  assert.ok(lensCoverage(20, 90, 0, 90) > 0.5 && lensCoverage(20, 90, 0, 90) < 1)
-  assert.equal(lensCoverage(0, 90, 0, 0), 0, 'no width')
+test('the selection lens keeps UIKit\'s optics (liquid_glass_widgets IndicatorLensOptics)', () => {
+  const near = (a: number, b: number, tolerance = 1e-6) => assert.ok(Math.abs(a - b) <= tolerance, `${a} ≈ ${b}`)
+  // Backdrop: nothing past the bevel, the whole +9 px at the rim, a dome between.
+  assert.equal(lensBackdropProfile(36, 36), 0)
+  assert.equal(lensBackdropProfile(0, 36), 1)
+  near(lensBackdropProfile(18, 36), 1 - Math.sqrt(0.75))
+  // Content: the regularised dome, 0 past the bevel, 1 at the rim.
+  near(lensContentProfile(11.2, 11.2), 0)
+  near(lensContentProfile(0, 11.2), 1)
+  // The five taps' weights sum to 1 per channel: the spectrum keeps the colour.
+  for (const channel of ['red', 'green', 'blue'] as const) near(LENS_SPECTRUM.reduce((sum, tap) => sum + tap[channel], 0), 1)
+  assert.equal(LENS_OPTICS.tab.aberration, 2.7)
+  assert.equal(LENS_OPTICS.segmented.aberration, 1.7)
 })
 
-test('under the lens a label changes colour as one piece, plain and ink crossfading', () => {
-  // At rest the ink is cut to the pill (full strength) and the plain content shows around it.
-  assert.equal(lensInkAlpha(0, 0), 1)
-  assert.equal(lensPlainAlpha(0, 0), 1)
-  // Held on an option: only the ink shows; an option the lens is not over keeps its plain content.
-  assert.equal(lensInkAlpha(1, 1), 1)
-  assert.equal(lensPlainAlpha(1, 1), 0)
-  assert.equal(lensInkAlpha(1, 0), 0)
-  assert.equal(lensPlainAlpha(1, 0), 1)
-  // Half way between two options: both halves fade evenly.
-  assert.equal(lensInkAlpha(1, 0.5), 0.5)
-  assert.equal(lensPlainAlpha(1, 0.5), 0.5)
-})
-
-test('the pill keeps iOS 26.2\'s measured profile: an inward rim, then outward, fading inside', () => {
-  // research/liquid-glass/LENS-MEASURED.md §7 (positive = from further inside).
-  const near = (a: number, b: number, tolerance: number) => assert.ok(Math.abs(a - b) <= tolerance, `${a} ≈ ${b}`)
-  const { rim, peak, at } = LENS_BEND.pill
-  assert.equal(lensBend('pill', 0), rim)
-  near(lensBend('pill', at), -peak, 1e-9)
-  // The held segment's end, 11 px in, shows the page 2.3 px further out; a tab lens's band 8.3 px in
-  // shows the bar's edge 2–3 px further out.
-  near(lensBend('pill', 11), -2.3, 0.3)
-  near(lensBend('pill', 8.3), -2.6, 0.6)
-  assert.ok(Math.abs(lensBend('pill', 60)) < 0.05, 'the middle barely bends')
-  assert.equal(lensBend('pill', -1), 0, 'nothing outside')
+test('the selection lens maps: backdrop pulled outward at the rim, content inward, both still inside', () => {
+  const width = 96
+  const height = 54
+  const maps = lensWarpMaps(width, height, 27, LENS_OPTICS.tab)
+  const read = (map: typeof maps.backdrop) => (x: number, y: number) => {
+    const density = map.width / width
+    const i = (Math.floor(y * density) * map.width + Math.floor(x * density)) * 4
+    return { dx: ((map.data[i] - 128) / 127) * (map.scale / 2), dy: ((map.data[i + 1] - 128) / 127) * (map.scale / 2), alpha: map.data[i + 3] }
+  }
+  const backdrop = read(maps.backdrop)
+  const content = read(maps.content)
+  const spectrum = read(maps.spectrum)
+  // 3 px under the top edge: the backdrop comes from further out (above), the content from further in.
+  assert.ok(backdrop(48, 3).dy < -1, `backdrop dy ${backdrop(48, 3).dy}`)
+  assert.ok(content(48, 3).dy > 3, `content dy ${content(48, 3).dy}`)
+  // Never sampled from outside the capsule.
+  assert.ok(3 + backdrop(48, 3).dy > 0)
+  // The middle stays put.
+  assert.ok(Math.abs(backdrop(48, 27).dy) < 0.5 && Math.abs(content(48, 27).dy) < 0.01)
+  // The content clears over the rim's outer 2 px; the backdrop doesn't.
+  assert.ok(content(48, 0.3).alpha < 40 && backdrop(48, 0.3).alpha > 200)
+  // The split runs along the rim (here, sideways) and fades past its band.
+  assert.ok(Math.abs(spectrum(48, 1).dx) > Math.abs(spectrum(48, 1).dy))
+  assert.ok(Math.abs(spectrum(48, 27).dx) < 0.05)
+  assert.equal(backdrop(0.5, 0.5).alpha, 0, 'the cut corner')
 })
 
 test('the rim splits red and blue along the outline, growing with the lens', () => {
@@ -146,35 +159,7 @@ test('the thumb and the switch keep the measured iOS profiles', () => {
   near(lensBend('switch', 20.17), -0.67, 0.1)
 })
 
-test('the pill map shows the backdrop from outside along its rim; red and blue split along it', () => {
-  const shape = { x: 0, y: 0, width: 120, height: 44, radius: 22 }
-  const read = (map: ReturnType<typeof lensDisplacementMap>) => {
-    const density = map.width / shape.width
-    return (x: number, y: number) => {
-      const i = (Math.floor(y * density) * map.width + Math.floor(x * density)) * 4
-      return { dx: ((map.data[i] - 128) / 127) * (map.scale / 2), dy: ((map.data[i + 1] - 128) / 127) * (map.scale / 2), alpha: map.data[i + 3], band: map.data[i + 2] }
-    }
-  }
-  const green = read(lensDisplacementMap(shape, 'pill'))
-  const red = read(lensDisplacementMap(shape, 'pill', 1))
-  const blue = read(lensDisplacementMap(shape, 'pill', -1))
-  // 4 px under the top edge it shows the backdrop from above (outside), leaning out from the centre.
-  assert.ok(green(60, 4).dy < -3, `dy ${green(60, 4).dy}`)
-  assert.ok(green(30, 4).dx < -0.3, 'left of the centre it leans left')
-  // Red samples left of green along the top (so it lands right), blue right; flipped along the bottom.
-  assert.ok(red(60, 1.5).dx - green(60, 1.5).dx < -1, 'red, top')
-  assert.ok(blue(60, 1.5).dx - green(60, 1.5).dx > 1, 'blue, top')
-  assert.ok(red(60, 42.5).dx - green(60, 42.5).dx > 1, 'red, bottom')
-  assert.ok(red(60, 1.5).band > 150 && red(60, 22).band === 0, 'the split band')
-  // Its own map's blue: where it bends (the rim), not the middle, where what is under it shows as it is.
-  assert.equal(green(60, 3).band, 255, 'the rim bends')
-  assert.equal(green(60, 22).band, 0, 'the middle shows what is under it as it is')
-  assert.ok(Math.abs(lensBend('pill', 22)) < LENS_CRISP.from, 'past the crisp depth the bend is under LENS_CRISP.from')
-  // The middle barely moves and doesn't split.
-  assert.ok(Math.abs(green(60, 22).dx) < 0.1 && Math.abs(green(60, 22).dy) < 1)
-  assert.ok(Math.abs(red(60, 22).dx - green(60, 22).dx) < 0.1)
-  assert.equal(green(60, 22).alpha, 255)
-  assert.equal(green(0.5, 0.5).alpha, 0, 'the cut corner')
+test('a thumb bends inward under its rim and never splits', () => {
   const thumb = lensDisplacementMap({ x: 0, y: 0, width: 57, height: 37, radius: 18.5 }, 'thumb')
   const td = thumb.width / 57
   const ti = (Math.floor(2 * td) * thumb.width + Math.floor(28.5 * td)) * 4
@@ -184,7 +169,6 @@ test('the pill map shows the backdrop from outside along its rim; red and blue s
 
 test('a lens map is mirror-symmetric (one quadrant is computed, three mirrored)', () => {
   for (const [kind, shape] of [
-    ['pill', { x: 0, y: 0, width: 121, height: 70, radius: 35 }],
     ['switch', { x: 0, y: 0, width: 57, height: 37, radius: 18.5 }],
     ['thumb', { x: 0, y: 0, width: 57, height: 37, radius: 18.5 }],
   ] as const) {
@@ -240,7 +224,7 @@ test('a switch leans its lip away from the centre and zooms its middle out', () 
 })
 
 test('only a slider thumb softens its edge band', () => {
-  const blue = (kind: 'pill' | 'thumb' | 'switch', x: number) => {
+  const blue = (kind: 'thumb' | 'switch', x: number) => {
     const map = lensDisplacementMap({ x: 0, y: 0, width: 57, height: 37, radius: 18.5 }, kind)
     const density = map.width / 57
     return map.data[(Math.floor(18.5 * density) * map.width + Math.floor(x * density)) * 4 + 2]
@@ -248,6 +232,5 @@ test('only a slider thumb softens its edge band', () => {
   assert.ok(blue('thumb', 0.5) > 200, 'full at the rim')
   assert.ok(blue('thumb', 3) > 0 && blue('thumb', 3) < blue('thumb', 0.5))
   assert.equal(blue('thumb', LENS_BEND.thumb.soft + 1), 0, 'sharp past the band')
-  assert.equal(blue('pill', 0.5), 0)
   assert.equal(blue('switch', 0.5), 0)
 })

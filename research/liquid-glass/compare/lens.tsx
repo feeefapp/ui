@@ -6,6 +6,7 @@
  * tools/lens_kit.mjs screenshots every image at 3x for tools/measure_lens.py.
  */
 import { GlassLensLayer } from '../../../src/glass/lens-layer'
+import { LENS_OPTICS } from '../../../src/glass/refraction'
 import { LENS_THUMB_SCALE, lensPillShape } from '../../../src/primitives/lens-model'
 import '../../../src/primitives/lens.css'
 
@@ -62,7 +63,7 @@ function lens(kind: 'pill' | 'thumb' | 'switch', shape: { x: number; y: number; 
   })
   el.style.setProperty('--lab-lens', '1')
   document.body.append(el)
-  new GlassLensLayer(el, kind).update(1, shape)
+  new GlassLensLayer(el, kind, false, null, kind === 'pill' ? LENS_OPTICS.segmented : null).update(1, shape)
 }
 
 const pill = lensPillShape({ x: 53, y: 184, width: 96, height: 28 }, 14, 1, query.get('glass') !== 'transparent')

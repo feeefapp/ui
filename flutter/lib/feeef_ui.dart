@@ -46,6 +46,7 @@ export 'filters/temporal.dart';
 export 'filters/temporal_dialog.dart';
 export 'filters/temporal_editor.dart';
 export 'glass/container.dart';
+export 'glass/lens_content_warp.dart';
 export 'glass/lens_glass.dart';
 export 'glass/geometry.dart' show GlassShape, GlassPath, glassPaths, mergeWidth;
 export 'glass/material.dart';

@@ -35,16 +35,20 @@ class GlassRefraction extends StatefulWidget {
     this.light = const Offset(-0.7071067811865476, -0.7071067811865476),
     this.strength = 1,
     this.lens,
+    this.optics,
     this.face,
     this.glintWidth = 1,
     this.glintStrength = 1,
     this.backdropKey,
   });
 
-  /// A control lens ([GlassLens]) over the first shape: bent by the measured [lensBend] profile
-  /// of its kind (a pill bounded by its rest pill, the second shape) instead of the container's bezel, eased
-  /// in by [strength] (0 … 1). Null for container glass.
+  /// A control lens ([GlassLens]) over the first shape instead of the container's bezel, eased in by
+  /// [strength] (0 … 1): a pill bent by its [optics], a thumb by the measured [lensBend] profile of
+  /// its kind. Null for container glass.
   final LensKind? lens;
+
+  /// A pill [lens]'s optics ([LensOptics.tab] or [LensOptics.segmented]).
+  final LensOptics? optics;
   final LiquidFace? face;
   final double glintWidth, glintStrength;
 
@@ -77,6 +81,9 @@ class GlassRefraction extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<LensKind?>('lens', lens, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<LensOptics?>('optics', optics, defaultValue: null),
+      )
       ..add(DiagnosticsProperty<LiquidFace?>('face', face, defaultValue: null))
       ..add(DoubleProperty('glintStrength', glintStrength, defaultValue: 1))
       ..add(DoubleProperty('glintWidth', glintWidth, defaultValue: 1))
@@ -229,6 +236,7 @@ class _GlassRefractionState extends State<GlassRefraction> {
       light: widget.light,
       strength: widget.strength,
       lens: widget.lens,
+      optics: widget.optics,
       face: widget.face,
       glintStrength: widget.glintStrength,
       glintWidth: widget.glintWidth,
@@ -249,6 +257,7 @@ class _RefractionBackdrop extends LeafRenderObjectWidget {
     required this.light,
     required this.strength,
     required this.lens,
+    required this.optics,
     required this.face,
     required this.glintStrength,
     required this.glintWidth,
@@ -259,6 +268,7 @@ class _RefractionBackdrop extends LeafRenderObjectWidget {
   final GlassPath path;
   final double spacing, blur, strength, dpr;
   final LensKind? lens;
+  final LensOptics? optics;
   final LiquidFace? face;
   final double glintWidth, glintStrength;
   final List<double> colour;
@@ -286,6 +296,9 @@ class _RefractionBackdrop extends LeafRenderObjectWidget {
       ..add(DoubleProperty('strength', strength))
       ..add(DoubleProperty('dpr', dpr))
       ..add(EnumProperty<LensKind?>('lens', lens, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<LensOptics?>('optics', optics, defaultValue: null),
+      )
       ..add(DiagnosticsProperty<LiquidFace?>('face', face, defaultValue: null))
       ..add(DoubleProperty('glintStrength', glintStrength, defaultValue: 1))
       ..add(DoubleProperty('glintWidth', glintWidth, defaultValue: 1))
@@ -475,6 +488,13 @@ class _RenderRefraction extends RenderBox {
     set(face?.regularity ?? 1);
     set(config.glintStrength);
     set(config.glintWidth * 1.2);
+    // A pill's lens: the backdrop warp and the split, both × the lift.
+    final optics = lens == LensKind.pill ? config.optics : null;
+    set((optics?.backdropDisplacement ?? 0) * config.strength);
+    set(optics?.backdropBevel ?? 1);
+    set(optics?.ovalization ?? 0);
+    set((optics?.aberration ?? 0) * config.strength);
+    set(optics?.aberrationBand ?? 1);
     // Two passes, never one composed filter: blur and colour first (sharing the container's
     // backdrop read), then the bend alone, which reads that result. Under a composed filter
     // Impeller may crop the shader's input to the clip and count FlutterFragCoord from the

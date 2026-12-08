@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 /// Refraction profile, the twin of `@feeef.dev/ui/glass/refraction`: at depth `t` from the edge a
 /// pixel shows the backdrop from `shift · (1 - t / bezel)^4` deeper inside. Our own fit to
 /// measurements of rendered Liquid Glass (`ui/research/liquid-glass/FINDINGS.md`). The fragment
@@ -59,30 +61,26 @@ double gentleRefractionShift(double side, [double bezel = glassBezel]) {
 /// thumb (they bend and edge differently on iOS 26.2).
 enum LensKind { pill, thumb, switchThumb }
 
-/// How control lenses bend what is behind them, the twin of the web kit's `LENS_BEND`. The pill (the
-/// selection of a segmented control or a tab bar, lifted out of its rest pill by [lensPillLift]):
-/// iOS 26.2's measured lip (the light tunnel, `research/liquid-glass/LENS-MEASURED.md` §7), an
-/// inward rim of [lensPillRim] px over its outer [lensPillRimWidth] px, then outward (it shows the
-/// backdrop from outside its outline) rising to [lensPillPeak] px at [lensPillAt] px deep, fading as
-/// `exp(-(d - at) / decay)` ([lensPillDecay]), leaning away from the centre ([lensPillRadial]: the
-/// direction is the outline's normal plus that × the offset from the centre over the half size), so
-/// lines bow along its top and bottom. Red and blue also split along its rim ([lensSplit]). The
-/// slider thumb (§2): inward, [lensThumbPeak] px over its outer [lensThumbAt] px, then
+/// How a thumb lens bends what is behind it, the twin of the web kit's `LENS_BEND` (the selection
+/// pill bends by [LensOptics] instead). The slider thumb (iOS 26.2, `research/liquid-glass/
+/// LENS-MEASURED.md` §2): inward, [lensThumbPeak] px over its outer [lensThumbAt] px, then
 /// `peak · (1 - (d - at) / reach)^power`, its outer [lensThumbSoft] px softened ([lensSoftBlur],
-/// [lensSoftWeight]). The switch thumb: the pill's profile at [lensSwitchScale], its whole middle
-/// zoomed out ([lensSwitchZoomX], [lensSwitchZoomY]). All the same in light and dark.
-const double lensPillRim = 6;
-const double lensPillRimWidth = 0.6;
-const double lensPillPeak = 4.3;
-const double lensPillAt = 5;
-const double lensPillDecay = 10.5;
-const double lensPillRadial = 1.5;
+/// [lensSoftWeight]). The switch thumb (§7): an inward rim of [lensSwitchRim] px over its outer
+/// [lensSwitchRimWidth] px, then outward rising to [lensSwitchPeak] px at [lensSwitchAt] px deep,
+/// fading as `exp(-(d - at) / decay)` ([lensSwitchDecay]), all × [lensSwitchScale], leaning away from
+/// the centre ([lensSwitchRadial]), its whole middle zoomed out ([lensSwitchZoomX],
+/// [lensSwitchZoomY]), red and blue split along its rim ([lensSplit]). All the same in light and dark.
+const double lensSwitchRim = 6;
+const double lensSwitchRimWidth = 0.6;
+const double lensSwitchPeak = 4.3;
+const double lensSwitchAt = 5;
+const double lensSwitchDecay = 10.5;
+const double lensSwitchRadial = 1.5;
 
-/// The colour split along a pill or switch lens's rim, the web kit's `LENS_DISPERSION`: red shows the
+/// The colour split along a switch lens's rim, the web kit's `LENS_DISPERSION`: red shows the
 /// backdrop shifted one way along the outline and blue the other, [lensSplitPx] px at the rim, fading
 /// as `exp(-(d / depth)²)` ([lensSplitDepth]); both grow with the lens's shorter side over
-/// [lensSplitSize]. The shader samples a continuous spectrum between the two ends (orange, yellow,
-/// cyan between, as iOS shows), not hard primaries; the web kit blurs its three channels instead.
+/// [lensSplitSize]. The shader samples a continuous spectrum between the two ends.
 const double lensSplitPx = 1.9;
 const double lensSplitDepth = 4;
 const double lensSplitSize = 43.3;
@@ -96,13 +94,104 @@ double lensSplit(double d, double minor) {
   return lensSplitPx * f * math.exp(-x * x);
 }
 
-/// Where a pill lens shows what is under it as it is rather than its bent copy: wherever the bend
-/// or the colour split would move it less than [lensCrispFrom] px (the middle: past about 15 px
-/// in), blending to the bent copy by [lensCrispTo] px (`shaders/glass_refraction.frag`). iOS's held
-/// tab keeps its icon and label whole under the lens and bends only what crosses its rim (the
-/// badge); a segment's label keeps its size. The web kit's `LENS_CRISP`.
-const double lensCrispFrom = 1.6;
-const double lensCrispTo = 2.4;
+/// How UIKit's lifted selection lens (`_UILiquidLensView`, a segmented control or a tab bar) bends
+/// what is under it, ported from liquid_glass_widgets' `IndicatorLensOptics` (MIT, Sebastian
+/// Degenaar, github.com/sdegenaar/liquid_glass_widgets; `shaders/licenses/liquid_glass_widgets.txt`), which
+/// read it from a native `UITabBar` and `UISegmentedControl` held lifted. Two warps, both along the
+/// rim normal bent [ovalization] of the way toward the inscribed ellipse's normal, by
+/// `displacement × profile` where a sample `d` px in from the rim has `t = 1 - d / bevel`:
+/// - backdrop (the bar and the page behind the lens): [lensBackdropProfile], outward, so what sits
+///   just outside is pulled into the edge; samples stay inside the capsule (1 px in), so the edge
+///   smears instead of reaching past the lens.
+/// - content (the options' selected-colour copy): [lensContentProfile], inward, so the rim band
+///   shows a mirrored, compressed copy of what lies further in: a label crossing the edge folds back
+///   on itself. Its outer 0.65 → 2 px stay clear for the rim light.
+/// On top, red and blue split across the outer [aberrationBand] px ([aberration] px at the rim,
+/// fading to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum
+/// ([lensSpectrum]). Lengths are px. The kit does not magnify the items (UIKit's tab bar draws them
+/// 1.16×). The twin of the web kit's `LENS_OPTICS`.
+@immutable
+class LensOptics {
+  const LensOptics({
+    this.contentDisplacement = -17.5,
+    this.contentBevel = 11.2,
+    this.backdropDisplacement = 9,
+    this.backdropBevel = 36,
+    this.ovalization = 0.5,
+    this.aberration = 2.7,
+    this.aberrationBand = 14,
+  });
+
+  /// A tab bar's lens.
+  static const LensOptics tab = LensOptics();
+
+  /// A segmented control's: the tab bar's warps, the split scaled to its shallower capsule.
+  static const LensOptics segmented = LensOptics(
+    aberration: 1.7,
+    aberrationBand: 8.8,
+  );
+
+  final double contentDisplacement;
+  final double contentBevel;
+  final double backdropDisplacement;
+  final double backdropBevel;
+  final double ovalization;
+  final double aberration;
+  final double aberrationBand;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LensOptics &&
+      other.contentDisplacement == contentDisplacement &&
+      other.contentBevel == contentBevel &&
+      other.backdropDisplacement == backdropDisplacement &&
+      other.backdropBevel == backdropBevel &&
+      other.ovalization == ovalization &&
+      other.aberration == aberration &&
+      other.aberrationBand == aberrationBand;
+
+  @override
+  int get hashCode => Object.hash(
+    contentDisplacement,
+    contentBevel,
+    backdropDisplacement,
+    backdropBevel,
+    ovalization,
+    aberration,
+    aberrationBand,
+  );
+}
+
+/// The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
+/// there: a triangle 1.2 wide around its own end (green the middle), normalised. The web kit's
+/// `LENS_SPECTRUM`; the shaders evaluate the same.
+final List<({double at, double red, double green, double blue})> lensSpectrum =
+    [
+      for (final at in const [-1.0, -0.5, 0.0, 0.5, 1.0])
+        (
+          at: at,
+          red: math.max(0.0, 1 - (at - 1).abs() / 1.2) / 1.75,
+          green: math.max(0.0, 1 - at.abs() / 1.2) / 2.5,
+          blue: math.max(0.0, 1 - (at + 1).abs() / 1.2) / 1.75,
+        ),
+    ];
+
+/// How far apart the spectrum's taps sit, as a share of the split: the backdrop's and the content's.
+const double lensSpectrumStepBackdrop = 0.65;
+const double lensSpectrumStepContent = 0.85;
+
+/// The backdrop warp's profile at depth [d] px inside a lens whose bevel is [bevel] px (0 … 1).
+double lensBackdropProfile(double d, double bevel) {
+  final t = (1 - d / math.max(bevel, 1e-3)).clamp(0.0, 1.0);
+  return 1 - math.sqrt(math.max(0.0, 1 - t * t));
+}
+
+/// The content warp's profile: the backdrop's dome eased by a small regulariser at the rim, so
+/// glyphs folding there are never crushed to a line.
+double lensContentProfile(double d, double bevel) {
+  final t = (1 - d / math.max(bevel, 1e-3)).clamp(0.0, 1.0);
+  return (1.0198039 - math.sqrt(1.04 - t * t)) / 0.8198039;
+}
 
 const double lensThumbPeak = 7.1;
 const double lensThumbAt = 1;
@@ -119,7 +208,7 @@ const double lensThumbSoft = 5;
 /// `LENS_SOFT`.
 const double lensSoftBlur = 2;
 
-/// The switch thumb bends by the pill's profile at this scale (2.9 px outward at 5 px deep).
+/// The switch thumb's profile scale (2.9 px outward at 5 px deep).
 const double lensSwitchScale = 0.67;
 
 /// The switch thumb's middle is zoomed out: a point shows the backdrop this × its offset from the
@@ -127,28 +216,32 @@ const double lensSwitchScale = 0.67;
 const double lensSwitchZoomX = 0.04;
 const double lensSwitchZoomY = 0;
 
-/// The bend (px, positive inward) of a [kind] lens at depth [d] px inside its outline: the twin
-/// of the web kit's `lensBend`. `shaders/glass_refraction.frag` evaluates the same per pixel.
+/// The bend (px, positive inward) of a thumb lens ([kind] thumb or switch thumb) at depth [d] px
+/// inside its outline: the twin of the web kit's `lensBend`. `shaders/glass_refraction.frag`
+/// evaluates the same per pixel. A pill bends by [LensOptics].
 double lensBend(LensKind kind, double d) {
-  if (!(d >= 0)) return 0;
+  assert(kind != LensKind.pill, 'a pill bends by LensOptics');
+  if (!(d >= 0) || kind == LensKind.pill) return 0;
   if (kind == LensKind.thumb) {
     if (d <= lensThumbAt) return lensThumbPeak;
     final t = 1 - (d - lensThumbAt) / lensThumbReach;
     return t > 0 ? lensThumbPeak * math.pow(t, lensThumbPower) : 0;
   }
-  final scale = kind == LensKind.switchThumb ? lensSwitchScale : 1.0;
-  if (d < lensPillRimWidth) {
-    return scale * lensPillRim * (1 - d / lensPillRimWidth);
+  const scale = lensSwitchScale;
+  if (d < lensSwitchRimWidth) {
+    return scale * lensSwitchRim * (1 - d / lensSwitchRimWidth);
   }
-  if (d < lensPillAt) {
+  if (d < lensSwitchAt) {
     return -scale *
-        lensPillPeak *
+        lensSwitchPeak *
         math.min(
           1.0,
-          (d - lensPillRimWidth) / (lensPillAt - 1 - lensPillRimWidth),
+          (d - lensSwitchRimWidth) / (lensSwitchAt - 1 - lensSwitchRimWidth),
         );
   }
-  return -scale * lensPillPeak * math.exp(-(d - lensPillAt) / lensPillDecay);
+  return -scale *
+      lensSwitchPeak *
+      math.exp(-(d - lensSwitchAt) / lensSwitchDecay);
 }
 
 /// How much of the softened (blurred, then bent) backdrop shows at depth [d] px inside a [kind]
