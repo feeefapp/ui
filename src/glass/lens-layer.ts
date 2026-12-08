@@ -163,8 +163,6 @@ export class GlassLensLayer {
       ['--lab-lens-line-outer', material.line.outer],
       ['--lab-lens-line-bottom', material.line.bottom],
       ['--lab-lens-shadow', material.shadow],
-      ['--lab-lens-glint', material.glint.line],
-      ['--lab-lens-glint-bleed', material.glint.bleed],
     ]
     for (const target of this.body ? [style, this.body.style] : [style])
       for (const [name, value] of values) setProperty(target, name, value.toFixed(4))

@@ -181,7 +181,8 @@ with notched ends" and a second outline in our renders):
     20 px (≤ a quarter of the shorter side), amount 60 px (≤ half of it): a compressed, mirrored band
     at the rim and a flat face. The rest-pill floor above stays under it.
   - A glint on both walls along the light axis (top-left, bottom-right): a 1.2 px line and a bleed
-    four times deeper (`LENS_GLINT`), as those renderers fit iOS 27.
+    four times deeper, as those renderers fit iOS 27. Removed 2026-12-08: stacked on the rim it read
+    as a bright white ring, and no iOS 26 capture shows it (§7: top, sides and bottom read alike).
   - Speed: a lens map computes one quadrant and mirrors it, and a pill (no sub-pixel rim) samples
     1.5 per px: 15 → 1.6 ms for a 121 × 70 tab lens (Node), so easing in and stretching no longer
     drop frames building maps. Like the renderers, nothing splits colour (their default too).
@@ -214,6 +215,11 @@ only red and blue left green hard) and the Flutter shader samples five points al
 
 **Rim (dark).** Over the black page an even 1 pt white ramp, 0.47 → 0.32 → 0.18 from the outline
 in (segment); 0.55 at its peak on the larger tab lens. No glint: top, sides and bottom read alike.
+The pill lens draws exactly this in dark (edge 0.35 over the outer third, band 0.25 over 1 px:
+0.51 → 0.25 → 0.25, owner's call 2026-12-08 after the restored 1.0 edge + glint read as a white
+ring). Container glass keeps the kit's own dark edge (below). Open replicas (Kyant0/AndroidLiquidGlass,
+kube.io, liquid-glass-studio, Prismal) light the rim along a diagonal instead, ≈ 0.5 peak, soft; the
+iOS 26 captures here do not.
 
 **Bar.** Held, the tab bar swells (62 → 65 tall) and grows toward the search circle until they
 neck together, with no stretch. The kit does not swell the bar (owner's call, 2026-12-08: a held

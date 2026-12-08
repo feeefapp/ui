@@ -124,19 +124,13 @@ void main() {
     final pill = lensMaterial(kind: LensKind.pill, lens: 1, dark: false);
     expect(pill.veil, 0);
     expect(pill.shade, (top: 0.03, middle: 0.0));
-    expect(pill.glint.line, greaterThan(0));
-    expect(pill.glint.bleed, lessThan(pill.glint.line));
-    expect(lensMaterial(kind: LensKind.thumb, lens: 1, dark: false).glint, (
-      line: 0.0,
-      bleed: 0.0,
-    ));
     expect(pill.band, (top: 0.27, side: 0.27, bottom: 0.27));
     expect(pill.edge, (top: 0.45, side: 0.45, bottom: 0.45));
     expect(pill.shadow, lensShadowAlpha);
     final pillDark = lensMaterial(kind: LensKind.pill, lens: 1, dark: true);
-    // Dark keeps the kit's own edge (LENS-MEASURED.md §7, owner's call 2026-12-08).
-    expect(pillDark.band, (top: 0.2, side: 0.2, bottom: 0.2));
-    expect(pillDark.edge, (top: 1.0, side: 1.0, bottom: 1.0));
+    // Dark: the measured even hairline, never a bright ring (LENS-MEASURED.md §7).
+    expect(pillDark.band, (top: 0.25, side: 0.25, bottom: 0.25));
+    expect(pillDark.edge, (top: 0.35, side: 0.35, bottom: 0.35));
     final thumb = lensMaterial(kind: LensKind.thumb, lens: 1, dark: false);
     expect(thumb.veil, 0.09);
     expect(thumb.shade, (top: 0.14, middle: 0.04));

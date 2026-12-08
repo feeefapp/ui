@@ -200,13 +200,13 @@ test('a lens map is mirror-symmetric (one quadrant is computed, three mirrored)'
   }
 })
 
-test('only the pill lens catches a glint on its light-facing walls', () => {
-  for (const scheme of ['light', 'dark'] as const) {
-    assert.ok(lensMaterial('pill', 1, scheme).glint.line > 0)
-    assert.ok(lensMaterial('pill', 1, scheme).glint.bleed < lensMaterial('pill', 1, scheme).glint.line)
-    assert.equal(lensMaterial('pill', 0, scheme).glint.line, 0, 'eased in with the lens')
-    assert.equal(lensMaterial('thumb', 1, scheme).glint.line, 0)
-    assert.equal(lensMaterial('switch', 1, scheme).glint.line, 0)
+test('the pill rim in dark is the measured hairline: even all round, never a bright ring', () => {
+  const pill = lensMaterial('pill', 1, 'dark')
+  for (const side of ['top', 'side', 'bottom'] as const) {
+    // Outermost device px (edge over its third, band under it) ≈ 0.47, the rest of the px ≈ 0.25.
+    const outline = 1 - (1 - pill.rimEdge[side]) * (1 - pill.rim[side])
+    assert.ok(outline > 0.4 && outline < 0.6, `${side} outline ${outline}`)
+    assert.ok(pill.rim[side] < 0.35, `${side} band ${pill.rim[side]}`)
   }
 })
 
