@@ -88,11 +88,6 @@ with reduced transparency and more contrast: it is the contrast cue. */
 .lab-glass-hairline {
   fill: #000;
 }
-/* Regular glass's even rim in dark appearance (material.ts GLASS_DARK_RIM): white bands inside the
-outline, the scene sets each band's fill-opacity. Light, so it goes with the glass where that does. */
-.lab-glass-hairline[data-glass-hairline='rim'] {
-  fill: #fff;
-}
 
 /* Once the container has measured, its bubbles stop painting their own glass (a solo container,
 a GlassGroup with none around it, is its own bubble). Layout (the 1px

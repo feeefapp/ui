@@ -48,8 +48,7 @@ export class RegularGlassFilter {
     const table = Array.from({ length: 17 }, (_, i) => face.transmission * face.lift * i * (16 - i) / 256).join(' ')
     for (const channel of Array.from(this.curve.children)) channel.setAttribute('tableValues', table)
     if (!this.lit) return
-    // Dark appearance has no glint: iOS 26.3 lights every side evenly (the scene's GLASS_DARK_RIM).
-    const scale = dark ? 0 : 0.1512 * 1.21 * strength
+    const scale = 0.1512 * 1.21 * strength
     const row = `${-scale} ${scale} 0 0 0`
     this.weight.setAttribute('values', `${row} ${row} ${row} 0 0 0 1 0`)
     const clear = Math.max(0, 1 - 2 * tint)

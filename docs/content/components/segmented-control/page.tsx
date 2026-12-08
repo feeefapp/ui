@@ -173,8 +173,10 @@ function Overview() {
 
       <Section title="Surface: glass, box or bare">
         <p>
-          The control paints no track, border or glass of its own: only its options and the moving
-          pill (with the inset around them, so the pill sits right on whatever you put behind it). You
+          The control paints no border or glass of its own: only its options, the moving pill (with
+          the inset around them, so the pill sits right on whatever you put behind it) and, standing on
+          its own, iOS’s faint track fill. Inside a glass bubble it draws no track, so the bubble keeps
+          a single edge. It is always a regular button tall, the height of the actions beside it. You
           choose the surface:
         </p>
         <Table
@@ -182,7 +184,7 @@ function Overview() {
           rows={[
             ['Floating: app bar, toolbar, dock, dialog top bar', 'Glass', <>Inside a <C>ToolbarGroup</C> (in a <C>GlassScope</C> when no bar provides one) or a <C>Dock</C>; Flutter the same</>],
             ['Content and forms: a card, a settings row, a panel', 'A plain box', <>A surface-token background on the control: <C>className</C> with <C>background: var(--lab-surface-soft)</C> (the root already has the capsule radius). Flutter: a <C>DecoratedBox</C> with <C>colors.surfaceSoft</C> and <C>SuperellipseBorder(radius: sizes.radiusControl)</C></>],
-            ['Already on a group, or light enough on its own', 'Bare', 'Nothing: the selected pill is the only paint'],
+            ['Already on a group, or light enough on its own', 'Bare', 'Nothing: the faint track fill and the selected pill are the only paint'],
           ]}
         />
         <Callout title="Apps must wrap their segmented controls">

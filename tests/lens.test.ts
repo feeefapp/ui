@@ -207,14 +207,10 @@ test('a lens map is mirror-symmetric (one quadrant is computed, three mirrored)'
   }
 })
 
-test('only the light pill lens catches a glint on its light-facing walls; the dark rim is even', () => {
-  assert.equal(lensMaterial('pill', 1, 'dark').glint.line, 0)
-  assert.ok(Math.abs(1 - (1 - lensMaterial('pill', 1, 'dark').rim.top) * (1 - lensMaterial('pill', 1, 'dark').rimEdge.top) - 0.51) < 0.03, 'about half white at the outline')
+test('only the pill lens catches a glint on its light-facing walls', () => {
   for (const scheme of ['light', 'dark'] as const) {
-    if (scheme === 'light') {
-      assert.ok(lensMaterial('pill', 1, scheme).glint.line > 0)
-      assert.ok(lensMaterial('pill', 1, scheme).glint.bleed < lensMaterial('pill', 1, scheme).glint.line)
-    }
+    assert.ok(lensMaterial('pill', 1, scheme).glint.line > 0)
+    assert.ok(lensMaterial('pill', 1, scheme).glint.bleed < lensMaterial('pill', 1, scheme).glint.line)
     assert.equal(lensMaterial('pill', 0, scheme).glint.line, 0, 'eased in with the lens')
     assert.equal(lensMaterial('thumb', 1, scheme).glint.line, 0)
     assert.equal(lensMaterial('switch', 1, scheme).glint.line, 0)

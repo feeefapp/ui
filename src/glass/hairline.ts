@@ -1,5 +1,5 @@
 import { prepareUnionDistance, unionLoops, type GlassShape } from './geometry'
-import { GLASS_DARK_RIM, GLASS_HAIRLINE } from './material'
+import { GLASS_HAIRLINE } from './material'
 
 /**
  * The hairline's two bands outside a cluster's blended outline (material.ts `GLASS_HAIRLINE`), as
@@ -13,9 +13,6 @@ import { GLASS_DARK_RIM, GLASS_HAIRLINE } from './material'
 export interface HairlineBands {
   ring: [number, number][][]
   sliver: [number, number][][]
-  /** The dark rim's bands inside the outline (`GLASS_DARK_RIM`), outermost first: each its outer
-   * and inner loop, `GLASS_DARK_RIM.band` px apart. */
-  rim: [number, number][][][]
 }
 
 /** Contour cell (px) of the walk; points are then settled exactly on the outline. */
@@ -24,14 +21,12 @@ const STEP = 2
 export function hairlineBands(shapes: readonly GlassShape[], spacing: number): HairlineBands {
   const ring: [number, number][][] = []
   const sliver: [number, number][][] = []
-  const rim: [number, number][][][] = GLASS_DARK_RIM.alpha.map(() => [])
-  if (!shapes.length) return { ring, sliver, rim }
+  if (!shapes.length) return { ring, sliver }
   const distance = prepareUnionDistance(shapes, spacing)
   const { width } = GLASS_HAIRLINE.ring
   const { shift, inset } = GLASS_HAIRLINE.sliver
   for (const loop of unionLoops(shapes, spacing, STEP)) {
     const outline: [number, number][] = []
-    const normals: [number, number][] = []
     const ringOuter: [number, number][] = []
     const sliverOuter: [number, number][] = []
     let reach = 0
@@ -57,17 +52,14 @@ export function hairlineBands(shapes: readonly GlassShape[], spacing: number): H
       const t = Math.max(0, right, left)
       reach = Math.max(reach, t)
       outline.push([x, y])
-      normals.push([nx, ny])
       ringOuter.push([x + nx * width, y + ny * width])
       sliverOuter.push([x + nx * t, y + ny * t])
     }
     if (outline.length < 3 || !outline.every(([px, py]) => Number.isFinite(px) && Number.isFinite(py))) continue
     ring.push(ringOuter, outline)
     if (reach > 0.01) sliver.push(sliverOuter, outline)
-    const inside = (depth: number) => outline.map(([px, py], i) => [px - normals[i][0] * depth, py - normals[i][1] * depth] as [number, number])
-    rim.forEach((band, k) => band.push(k ? inside(k * GLASS_DARK_RIM.band) : outline, inside((k + 1) * GLASS_DARK_RIM.band)))
   }
-  return { ring, sliver, rim }
+  return { ring, sliver }
 }
 
 /** Loops as one SVG path, moved by (`dx`, `dy`); fill it even-odd. Empty when there are none. */

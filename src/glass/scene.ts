@@ -30,7 +30,7 @@ import { liveDisplacementMap, rgbaBmpDataUrl, elementImagePlacement, supportsEle
 import { DecodedRefractionMap } from './decoded-refraction-map'
 import { RefractionWork } from './refraction-work'
 import { obsoleteRimRegions, rimBufferCapacity } from './rim-buffer'
-import { GLASS_DARK_RIM, GLASS_MENU, GLASS_SHADOW, LIQUID_FROST, liquidFrost, liquidHairline, glassEdgeTerms, glassHairline, glassKindBlur, glassMaterial, glassMenuMaterial, glassSize, type GlassKind } from './material'
+import { GLASS_MENU, GLASS_SHADOW, LIQUID_FROST, liquidFrost, liquidHairline, glassEdgeTerms, glassHairline, glassKindBlur, glassMaterial, glassMenuMaterial, glassSize, type GlassKind } from './material'
 import { bandPath, hairlineBands, type HairlineBands } from './hairline'
 import { GLASS_CONTENT_FOLLOW, GLASS_GLOW_START, HELD_GLOW_RADIUS, GLASS_HELD_GLOW, GLASS_PRESS_SCALE, glassGlowRadius, glassLayoutRect, glassStretch, heldGlowStops, pressedShape } from './press'
 import { cornerFit, cssCornerRadius, cssCornerShape, trueCornerRadius } from '../brand/corner-fit'
@@ -266,7 +266,7 @@ export class GlassScene {
    * browser applies to backdrop-filter; only merging bubbles need a path clip, in their own box. */
   private pieces: HTMLDivElement[] = []
   /** Per cluster, the hairline's ring and sliver paths, in their own SVG layer above the glass. */
-  private hairlines: { ring: SVGPathElement; sliver: SVGPathElement; rim: SVGPathElement[]; key: string; bands: HairlineBands }[] = []
+  private hairlines: { ring: SVGPathElement; sliver: SVGPathElement; key: string; bands: HairlineBands }[] = []
   private hairlineHost: SVGSVGElement | null = null
   /** Cancels a queued backdrop read (and the write that follows it). */
   private stopSample: (() => void) | null = null
@@ -1026,23 +1026,19 @@ export class GlassScene {
       this.hairlineHost = node('svg', { 'aria-hidden': 'true', 'class': 'lab-glass-hairlines' }) as SVGSVGElement
     }
     if (this.hairlineHost.parentElement !== this.backdrop.parentElement) this.backdrop.after(this.hairlineHost)
-    const dark = this.scheme() === 'dark'
-    const strength = regular ? liquidHairline(this.tint, dark) : glassHairline(this.tint, this.scheme())
-    // Regular glass in dark appearance: iOS's even white rim inside the outline (GLASS_DARK_RIM).
-    const rim = regular && dark ? Math.min(1, 2 * this.tint) : 0
+    const strength = regular ? liquidHairline(this.tint, this.scheme() === 'dark') : glassHairline(this.tint, this.scheme())
     while (this.hairlines.length > paths.length) {
       const gone = this.hairlines.pop()!
       gone.ring.remove()
       gone.sliver.remove()
-      for (const band of gone.rim) band.remove()
     }
     paths.forEach((path, i) => {
       let line = this.hairlines[i]
       if (!line) {
         const make = (kind: string) => node('path', { 'class': 'lab-glass-hairline', 'fill-rule': 'evenodd', 'data-glass-hairline': kind }) as SVGPathElement
-        line = { ring: make('ring'), sliver: make('sliver'), rim: GLASS_DARK_RIM.alpha.map(() => make('rim')), key: '', bands: { ring: [], sliver: [], rim: [] } }
+        line = { ring: make('ring'), sliver: make('sliver'), key: '', bands: { ring: [], sliver: [] } }
         this.hairlines[i] = line
-        this.hairlineHost!.append(line.ring, line.sliver, ...line.rim)
+        this.hairlineHost!.append(line.ring, line.sliver)
       }
       const clip = path.clip
       const key = `${this.spacing}|${path.shapes.map((v) => `${v.x.toFixed(2)},${v.y.toFixed(2)},${v.width.toFixed(2)},${v.height.toFixed(2)},${v.radius.toFixed(2)},${v.cornerExponent ?? ''}`).join(';')}|${clip ? `${clip.x.toFixed(1)},${clip.y.toFixed(1)},${clip.width.toFixed(1)},${clip.height.toFixed(1)}` : ''}`
@@ -1052,15 +1048,13 @@ export class GlassScene {
         const cut = (loops: [number, number][][]) => clip
           ? loops.map((points) => points.map(([px, py]) => [Math.min(clip.x + clip.width, Math.max(clip.x, px)), Math.min(clip.y + clip.height, Math.max(clip.y, py))] as [number, number]))
           : loops
-        line.bands = { ring: cut(bands.ring), sliver: cut(bands.sliver), rim: bands.rim.map(cut) }
+        line.bands = { ring: cut(bands.ring), sliver: cut(bands.sliver) }
         line.key = key
         setAttributeIfChanged(line.ring, 'd', bandPath(line.bands.ring))
         setAttributeIfChanged(line.sliver, 'd', bandPath(line.bands.sliver))
-        line.rim.forEach((band, k) => setAttributeIfChanged(band, 'd', bandPath(line.bands.rim[k] ?? [])))
       }
       setAttributeIfChanged(line.ring, 'fill-opacity', strength.ring.toFixed(4))
       setAttributeIfChanged(line.sliver, 'fill-opacity', strength.sliver.toFixed(4))
-      line.rim.forEach((band, k) => setAttributeIfChanged(band, 'fill-opacity', (rim * GLASS_DARK_RIM.alpha[k]).toFixed(4)))
     })
   }
 

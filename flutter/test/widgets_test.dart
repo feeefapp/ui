@@ -246,8 +246,8 @@ void main() {
         final segmented = tester.getRect(find.byType(SegmentedControl<String>));
         expect(
           segmented.height,
-          32,
-          reason: "iOS 26's 32pt capsule on touch too",
+          36,
+          reason: 'a regular button tall on touch too',
         );
         final board = tester.getRect(find.text('Board'));
         // Below the control, under "Board": within the option's 44px reach.

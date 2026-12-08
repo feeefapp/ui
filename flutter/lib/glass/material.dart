@@ -296,14 +296,13 @@ LensMaterial lensMaterial({
   switch (kind) {
     case LensKind.pill:
       veil = 0;
-      // Light glints both walls along the light axis (held iOS tab bar, LENS-MEASURED.md §6); dark
-      // has an even rim and no glint (the light tunnel, LENS-MEASURED.md §7).
-      glint = dark ? (line: 0.0, bleed: 0.0) : (line: 0.6, bleed: 0.14);
+      // Both walls along the light axis catch a glint (held iOS tab bar, LENS-MEASURED.md §6).
+      glint = dark ? (line: 0.5, bleed: 0.1) : (line: 0.6, bleed: 0.14);
       // A faint shade at the top only (held iOS tab bar, LENS-MEASURED.md §6).
       top = 0.03;
       middle = 0;
-      band = dark ? _sides(0.25, 0.25, 0.25) : _sides(0.27, 0.27, 0.27);
-      edge = dark ? _sides(0.35, 0.35, 0.35) : _sides(0.45, 0.45, 0.45);
+      band = dark ? _sides(0.2, 0.2, 0.2) : _sides(0.27, 0.27, 0.27);
+      edge = dark ? _sides(1, 1, 1) : _sides(0.45, 0.45, 0.45);
       inner = 0;
       outer = 0;
       bottom = 0;
@@ -481,23 +480,17 @@ List<double> liquidFaceMatrix(LiquidFace face) {
   ];
 }
 
-/// The rim iOS 26.3 draws inside regular glass in dark appearance (the light tunnel,
-/// LENS-MEASURED.md §7): an even white ramp on every side, no glint and no dark hairline outside.
-/// `alpha` is the white laid over the glass in each `band`-px step from the outline inward.
-const glassDarkRim = (band: 1 / 3, alpha: [.14, .104, .068]);
-
-/// Integrated coverage of the reference's 0.75 px exterior border in the kit's half-pixel ring and
-/// side bands, shared with liquidHairline on web. Regular glass in dark appearance has none from
-/// regular up (iOS 26.3 draws no dark hairline there, [glassDarkRim]); clear glass keeps it.
+/// Integrated opacity of the exterior contour, shared with liquidHairline on web.
 ({double ring, double sliver}) liquidHairline(
   double tint, {
   required bool dark,
 }) {
   final regular = math.min(1.0, 2 * tint);
-  if (dark) return (ring: 0, sliver: .36 * .75 * (1 - regular));
-  final border = .36 + (.43 - .36) * regular;
-  final direction = 1 - .23 * regular;
-  final strength = border * .75;
+  final slider = math.max(0.0, 2 * tint - 1);
+  final border = .36 + ((dark ? .88 : .43) - .36) * regular;
+  final direction = 1 - (dark ? 0 : .23 * regular);
+  final strength =
+      border * (dark ? 1 + .95 * (.52625 - .2533) * slider : 1) * .75;
   return (
     ring: strength * (1 - direction),
     sliver: math.min(1.0, strength * direction),

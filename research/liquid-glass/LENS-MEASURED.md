@@ -237,13 +237,17 @@ circle 62 pt, accessory 48 pt as wide as the row, 8 pt above the bar.
 - Face: neutral grey, linear, `out = 0.42 · Y + 0.072` (`GLASS_DARK_REGULAR`), no lift curve.
 - Frost: no single Gaussian. A sharp core (σ 0.48 pt, ~20 %) under a wide blur (σ 3.1 px):
   `LIQUID_FROST`. Flutter's backdrop takes one blur, so it draws the wide part only.
-- Rim: an even white ramp inside the outline, 0.14 / 0.104 / 0.068 per ⅓ pt (`GLASS_DARK_RIM`),
-  no dark hairline outside and no glint.
-- Kit vs native at rest: bar and accessory bodies ≈ 1 level RMS, rims ±1.
+- Rim: an even white ramp inside the outline, 0.14 / 0.104 / 0.068 per ⅓ pt, no dark hairline
+  outside and no glint. The kit does not copy it: on a dark page that rim reads as a bare 1 px line,
+  so dark glass keeps the kit's own edge (the dark hairline and the glint, as in v0.17.0; owner's
+  call, 2026-12-08).
+- Kit vs native at rest: bar and accessory bodies ≈ 1 level RMS.
 
 **Segmented control.** A 300 × 32 capsule. The track is the tertiary system fill, rgb(118 118 128)
 at 24 % in dark (12 % in light, not measured here). The pill sits 2 pt in, its segments equal
-thirds; in dark it is a flat rgb(235 235 245 / 0.30) with no shadow.
+thirds; in dark it is a flat rgb(235 235 245 / 0.30) with no shadow. The kit keeps its own height (a regular
+button, so a segmented control lines up with the actions beside it) and draws the track fill only
+on a control standing alone: inside a glass bubble the glass is its container (one edge).
 
 **Tabs.** Four 75.5 pt pills span the 290 pt bar's 282 pt inside: neighbours overlap by 20/3 pt.
 The selected pill is 16 % white in dark. Its ink is about half the glass plus (0, 145, 255),

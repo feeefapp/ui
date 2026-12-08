@@ -204,19 +204,38 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'no overflow');
   });
 
-  testWidgets('iOS 26: a 32pt capsule, the pill inset inside it', (
+  testWidgets('a regular button tall, the pill inset inside it', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     final changes = <String>[];
     await tester.pumpWidget(host(_Harness(changes: changes)));
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(SegmentedControl<String>)).height, 32);
+    expect(tester.getSize(find.byType(SegmentedControl<String>)).height, 36);
     final option = find
         .ancestor(of: find.text('List'), matching: find.byType(DecoratedBox))
         .first;
-    expect(tester.getSize(option).height, 28);
+    expect(tester.getSize(option).height, 32);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('its track fill shows on its own, never inside a glass bubble', (
+    tester,
+  ) async {
+    bool filled() => find
+        .byWidgetPredicate(
+          (w) =>
+              w is CustomPaint &&
+              w.painter.runtimeType.toString() == '_TrackPainter',
+        )
+        .evaluate()
+        .isNotEmpty;
+    await tester.pumpWidget(host(_Harness(changes: [])));
+    await tester.pumpAndSettle();
+    expect(filled(), isTrue);
+    await tester.pumpWidget(host(GlassGroup(child: _Harness(changes: []))));
+    await tester.pumpAndSettle();
+    expect(filled(), isFalse, reason: 'the bubble is its container: one edge');
   });
 
   testWidgets('a tap selects', (tester) async {

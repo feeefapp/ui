@@ -949,8 +949,7 @@ class _GlassBackdropsState extends State<_GlassBackdrops> {
             ? glassBackdropMatrix(material.materialFor(side))
             : GlassRefraction.identityColour,
         face: face,
-        // Regular glass in dark appearance has no glint, only its even rim (LENS-MEASURED.md §7).
-        glintStrength: face != null && material.dark ? 0 : material.highlight,
+        glintStrength: material.highlight,
         glintWidth: material.highlightWidth,
         edge: face == null ? material.edgeFor(side) : (k1: 0, k3: 0),
         light: scene.lightFor(path.bounds),
@@ -996,10 +995,8 @@ class _HairlinePaths {
         : Path.combine(PathOperation.intersect, band, Path()..addRect(clip));
     ring = cut(bandPath(bands.ring));
     sliver = cut(bandPath(bands.sliver));
-    rim = [for (final band in bands.rim) cut(bandPath(band))];
   }
   late final Path ring, sliver;
-  late final List<Path> rim;
 }
 
 /// The outline of cluster [index], cut to its clip, read while painting: a scroll moves the
@@ -1228,25 +1225,6 @@ class _GlassPainter extends CustomPainter {
               blue: 0,
             ),
         );
-        // Regular glass in dark appearance: iOS's even white rim inside the outline
-        // ([glassDarkRim], the web's GLASS_DARK_RIM).
-        final rim = material.shaderFace && material.dark
-            ? math.min(1.0, 2 * material.tint)
-            : 0.0;
-        if (rim > 0) {
-          for (final (k, band) in bands.rim.indexed) {
-            canvas.drawPath(
-              band,
-              Paint()
-                ..color = Color.from(
-                  alpha: rim * glassDarkRim.alpha[k],
-                  red: 1,
-                  green: 1,
-                  blue: 1,
-                ),
-            );
-          }
-        }
       }
     }
     if (!(hairline && material.shaderFace) ||

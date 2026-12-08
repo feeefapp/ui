@@ -12,6 +12,7 @@ import '../actions/actions_bar.dart' show ActionsWidthProvider;
 import '../brand/geometry.dart';
 import '../glass/container.dart';
 import '../glass/geometry.dart';
+import '../glass/member.dart' show GlassMemberBox;
 import '../glass/press.dart';
 import '../icons/lucide.dart';
 import '../layout/size_reporter.dart';
@@ -1117,25 +1118,25 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     final tabIndex = enabled.contains(selected) || (folded && selected >= 0)
         ? selected
         : (enabled.isEmpty ? -1 : enabled.first);
-    // A segmented control is a regular button tall (a host's control height inside one); on touch
-    // each option reaches out to the touch target instead (TouchTarget). The pill sits the inset
-    // inside it. iOS 26's is a 32pt capsule (never taller than a regular button), its options
-    // twice the inset apart so each is an equal share of the track. A host's sizes (a tab bar) set
-    // the option height, inset and gap instead.
+    // A segmented control is a regular button tall (a host's control height inside one), so it
+    // lines up with the actions beside it; on touch each option reaches out to the touch target
+    // instead (TouchTarget). The pill sits the inset inside it; options are twice the inset apart so
+    // each is an equal share of the track (iOS 26). A host's sizes (a tab bar) set the option
+    // height, inset and gap instead.
     final overrides = ControlOverrides.maybeOf(context);
     final sizes = widget.sizes;
     final inset = sizes?.inset ?? s.segmentedInset;
     final gap = sizes?.gap ?? 2 * inset;
     final height = sizes == null
-        ? math.min(segmentedHeight, overrides?.height ?? s.controlHeight)
+        ? overrides?.height ?? s.controlHeight
         : sizes.height + 2 * inset;
     final touch = overrides?.touchTarget ?? s.touchTarget;
     final optionHeight = height - 2 * inset;
     final solid = glassStyleOf(context) == GlassStyle.solid;
     _lifts = GlassLens.bendsOf(context);
     _radiusScale = s.radiusScale;
-    // iOS 26's segmented control (the light tunnel, LENS-MEASURED.md §7): the track is the
-    // tertiary system fill ([segmentedTrack]); the pill is the surface with the switch thumb's rest
+    // iOS 26's segmented control (the light tunnel, LENS-MEASURED.md §7): on its own the track is
+    // the tertiary system fill ([segmentedTrack]); the pill is the surface with the switch thumb's rest
     // shadow in light and, in dark, a flat [segmentedDarkPill] over the track. Labels are the ink
     // on both, and inside the drop (its fill gone, the glass clear).
     final dark = ThemeProvider.of(context).brightness == Brightness.dark;
@@ -1337,8 +1338,9 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
                 },
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
-            // A segmented control's track has its fill; a tab bar's glass is its container.
-            child: tab
+            // A segmented control's track has its fill on its own; inside a glass bubble (a
+            // toolbar group, a tab bar) the glass is its container, so it draws none (one edge).
+            child: tab || GlassMemberBox.insideOf(context)
                 ? body
                 : CustomPaint(
                     painter: _TrackPainter(
@@ -1364,9 +1366,6 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
           );
   }
 }
-
-/// iOS 26's segmented control height (pt), never taller than a regular button.
-const double segmentedHeight = 32;
 
 /// The tertiary system fill under a segmented control's options: rgb(118 118 128) at 12% (light)
 /// or 24% (dark) (`--lab-segmented-track`).

@@ -270,23 +270,6 @@ void main() {
     },
   );
 
-  test('dark regular glass: an even white rim inside, no dark hairline', () {
-    expect(liquidHairline(0.5, dark: true), (ring: 0.0, sliver: 0.0));
-    const lone = GlassShape(x: 30, y: 12, width: 120, height: 44, radius: 22);
-    final outline = clusterOutline([lone], 8);
-    final bands = hairlineBandsOfLoops(outline.loops, [lone], 8, settle: false);
-    expect(bands.rim, hasLength(glassDarkRim.alpha.length));
-    for (final (k, band) in bands.rim.indexed) {
-      // Each band its outer and inner loop, a third of a pixel apart, from the outline inward.
-      expect(band, hasLength(2));
-      final top = [
-        for (final loop in band) loop.map((p) => p.dy).reduce(math.min),
-      ];
-      expect(top[0], closeTo(12 + k * glassDarkRim.band, 1e-3));
-      expect(top[1], closeTo(12 + (k + 1) * glassDarkRim.band, 1e-3));
-    }
-  });
-
   test(
     'a lone shape\'s hairline sits half a pixel outside its exact outline',
     () {

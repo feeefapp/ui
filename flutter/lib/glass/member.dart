@@ -35,6 +35,11 @@ class GlassMemberBox extends StatefulWidget {
     return box is RenderBox ? box : null;
   }
 
+  /// Whether [context] sits inside a glass bubble (the web kit's `.lab-glass-group *`): controls
+  /// there let the bubble's glass be their container instead of drawing one of their own.
+  static bool insideOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InsideBubble>() != null;
+
   /// Identity inside the container; defaults to one per widget.
   final String? glassId;
 
