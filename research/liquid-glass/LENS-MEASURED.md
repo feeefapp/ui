@@ -7,6 +7,10 @@ controls, nothing from Apple code. All lengths in pt (= CSS px = Flutter logical
 implement these numbers: web `src/glass/{refraction,material,lens-layer}.ts` + `primitives/lens.css`,
 Flutter `glass/lens_glass.dart` (GlassLens).
 
+> **Selection pill (segmented control, tab bar): superseded.** Since 2026-12-08 its bend is
+> liquid_glass_widgets' UIKit lens, not the lip measured in §2, §6 and §7. See §8 and
+> [SELECTION-LENS.md](SELECTION-LENS.md). The thumb and switch numbers here still hold.
+
 ## Method
 
 - App: `app/controls/CtlLab.swift`, `scene=lens`: a 3-segment `Picker(.segmented)` 300 pt wide at

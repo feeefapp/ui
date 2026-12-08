@@ -186,11 +186,14 @@ SegmentedControl and TabView's tab bar are one engine, the internal selection tr
 or fold into a radio menu: `overflow="menu"`, fitted per row with the row's other foldable controls by
 `actions/fit-row.ts` + the pure `computeFitRow` in `actions/layout.ts`; Flutter folds by its own
 constraints), keyboard and badges live there, parameterised by semantics (radio | tab), layout and sizes. Extend
-it for a new selection control; never fork its selection code. Its lens (`'pill'`) sits under the
-options (labels, icons and badges draw crisp above it), lifts only where it bends, and its convex rim
-never shows past its rest pill (`research/liquid-glass/LENS-MEASURED.md` §6); no lens splits colour.
-Each option grows by `lensInkZoom(lens, lensCoverage(…))` around its own centre, content and ink copy
-together.
+it for a new selection control; never fork its selection code. Its lens (`'pill'`) is UIKit's,
+ported from liquid_glass_widgets (MIT) in both kits: read `research/liquid-glass/SELECTION-LENS.md`
+before touching it (the model, paint order, Chromium/Flutter traps, how to check it). In short: the
+glass (backdrop warp, rim light) lies under the options while it shows; each option's plain content
+is holed out of the lens and its selected ink is clipped to the lens and bent by the content warp
+(`LensContentWarp`), both split through the five-tap spectrum. Numbers live only in `LENS_OPTICS` /
+`LensOptics` (tab vs segmented); items never zoom. Port from liquid_glass_widgets' code, in its style,
+rather than re-measuring or adding compatibility layers.
 
 Every slider/toggle uses Slider/SlideSwitch, including docs and specialized
 features. Menu indicators use noninteractive SlideSwitchIndicator while the

@@ -1,3 +1,15 @@
+## Kit v0.21.4 (2026-12-08)
+
+* The selection lens (`SegmentedControl`, `TabView`'s tab bar) bends like UIKit's, ported from
+  liquid_glass_widgets (MIT): `LensOptics.tab` / `.segmented` drive a backdrop warp in
+  `glass_refraction.frag` (`pillLens`) and a content warp of the selected ink in the new
+  `lens_content_warp.frag` (`LensContentWarp`), both split through a five-tap spectrum. The options
+  now lie over the lens glass; their plain content is cut out under it. `GlassLens` and
+  `GlassRefraction` take `optics`. Removed: the measured pill lip (`lensPill*`, now `lensSwitch*` for
+  the switch only), `lensCrispFrom/To`, `lensCoverage`, `lensInkAlpha`, `lensPlainAlpha`; `lensBend`
+  no longer accepts `LensKind.pill`. Guide: `research/liquid-glass/SELECTION-LENS.md`.
+* The held lens's rim is iOS's measured hairline, with no white ring.
+
 ## 0.17.0
 
 * Glass leaves with its element: a bubble removed from a container drops its glass on the same
