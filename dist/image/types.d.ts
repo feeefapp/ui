@@ -1,6 +1,13 @@
 /** Shared payload shapes for the Lab image studio. See docs/lab-image-studio.md. */
-export type ImageOptions = Partial<Record<'aspectRatio' | 'size' | 'imageSize' | 'quality' | 'background' | 'outputFormat', string>>;
-export type ImageOperation = 'generate' | 'edit' | 'inpaint' | 'variation' | 'upscale' | 'remove_bg' | 'expand';
+export type ImageOptions = Partial<Record<'aspectRatio' | 'size' | 'imageSize' | 'quality' | 'background' | 'outputFormat' | 'thinkingLevel', string>>;
+export type ImageOperation = 'generate' | 'edit' | 'inpaint' | 'variation' | 'upscale' | 'remove_bg' | 'expand' | 'layers';
+/** An extra file of the same answer: SVG layering's SVG, or another image of a layer split. */
+export type ImageTakeOutput = {
+    mediaType: string;
+    role: 'svg' | 'image';
+    url: string;
+    thumbUrl: string;
+};
 export type ImageDocument = {
     v: 1;
     prompt: string;
@@ -36,5 +43,6 @@ export type ImageTake = {
     } | null;
     fileUrl: string;
     thumbUrl: string;
+    outputs?: ImageTakeOutput[];
 };
 //# sourceMappingURL=types.d.ts.map

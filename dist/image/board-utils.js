@@ -12,4 +12,8 @@ export function takeErrorText(take, t, fallback) {
     const coded = key ? t(key) : null;
     return coded && coded !== key ? coded : take.error || fallback;
 }
+/** Transparent takes sit on a checkerboard so their cut-out edges read. */
+export function takeIsTransparent(take) {
+    return take.operation === 'remove_bg' || take.options.background?.toLowerCase() === 'transparent';
+}
 //# sourceMappingURL=board-utils.js.map

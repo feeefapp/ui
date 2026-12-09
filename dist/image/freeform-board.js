@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, } f
 import { F7ArrowClockwise, F7ArrowUpLeftArrowDownRight, F7Minus, F7Plus, F7StarFill, F7Trash, F7Xmark } from '../icons/index.js';
 import { PixelArtwork, PixelLoader } from '../pixel-art.js';
 import { revealCovered } from './freeform-frame.js';
-import { elapsed, stageRatio, takeErrorText } from './board-utils.js';
+import { elapsed, stageRatio, takeErrorText, takeIsTransparent } from './board-utils.js';
 import './freeform-board.css';
 import { GlassScope } from '../glass/container.js';
 import { prefersReducedMotion } from '../physics/motion-value.js';
@@ -266,13 +266,13 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
                 }, children: [scene && (_jsx("div", { ref: sceneRef, className: "lab-ff-scene", "data-ff-scene": "", style: { width: sceneWidth, visibility: sceneReady ? undefined : 'hidden' }, children: scene.content })), cards.map((card) => {
                         const take = card.take;
                         const busy = take.status === 'pending' || take.status === 'processing';
-                        return (_jsxs("figure", { "data-card": take.id, className: "lab-ff-card", "data-status": take.status, "aria-current": take.id === selected?.take.id, style: { left: card.x, top: card.y, width: card.w, height: card.h }, children: [take.status === 'completed' ? (_jsx("img", { src: take.fileUrl, alt: take.prompt || t('lab.board.generatedImage'), draggable: false, onLoad: (e) => {
+                        return (_jsxs("figure", { "data-card": take.id, className: "lab-ff-card", "data-status": take.status, "data-transparent": takeIsTransparent(take) || undefined, "aria-current": take.id === selected?.take.id, style: { left: card.x, top: card.y, width: card.w, height: card.h }, children: [take.status === 'completed' ? (_jsx("img", { src: take.fileUrl, alt: take.prompt || t('lab.board.generatedImage'), draggable: false, onLoad: (e) => {
                                         const img = e.currentTarget;
                                         const r = img.naturalWidth / Math.max(1, img.naturalHeight);
                                         if (Number.isFinite(r) && Math.abs((ratios[take.id] ?? 0) - r) > 0.01)
                                             setRatios((old) => ({ ...old, [take.id]: r }));
                                     } })) : busy ? (_jsxs("div", { className: "lab-ff-state", role: "status", children: [_jsx(PixelLoader, { size: 40, label: t('lab.board.creating') }), _jsx("b", { children: t('lab.board.takingShape') }), _jsxs("small", { children: [elapsed(take.createdAt, now), " \u00B7 ", t('lab.board.usually')] })] })) : (_jsxs("div", { className: "lab-ff-state", role: "alert", children: [_jsx("b", { children: t('lab.board.didntWork') }), _jsx("small", { children: takeErrorText(take, t, t('lab.board.tryAnother')) }), _jsxs("span", { className: "lab-ff-state-actions", children: [_jsxs(Button, { type: "button", variant: "elevated", onPointerDown: (e) => e.stopPropagation(), onClick: () => onRetry(take), children: [_jsx(F7ArrowClockwise, { size: 18 }), " ", t('lab.canvas.tryAgain')] }), _jsxs(Button, { type: "button", variant: "destructive", onPointerDown: (e) => e.stopPropagation(), onClick: () => onRemove(take), children: [_jsx(F7Trash, { size: 18 }), " ", t('lab.canvas.remove')] })] })] })), _jsxs("figcaption", { className: "lab-ff-label", style: { transform: `scale(${1 / view.scale})` }, children: [take.starred && _jsx(F7StarFill, { size: 11 }), _jsxs("span", { className: "lab-ff-label-text", children: [(take.model && (modelLabel?.(take.model) || humanModel(take.model))) ||
-                                                    t(`lab.canvas.op_${take.operation}`), ' ', "#", card.number] }), take.status === 'failed' && _jsx(F7Xmark, { size: 11 })] })] }, take.id));
+                                                    t(`lab.canvas.op_${take.operation}`), ' ', "#", card.number] }), take.outputs?.some((output) => output.role === 'svg') && (_jsx("span", { className: "lab-ff-label-tag", children: "SVG" })), (take.outputs?.filter((output) => output.role === 'image').length ?? 0) > 0 && (_jsxs("span", { className: "lab-ff-label-tag", children: ["+", take.outputs.filter((output) => output.role === 'image').length] })), take.status === 'failed' && _jsx(F7Xmark, { size: 11 })] })] }, take.id));
                     })] }), !cards.length && !scene && (_jsx("div", { className: "lab-ff-empty-frame", style: {
                     top: insets.top,
                     right: insets.right,
