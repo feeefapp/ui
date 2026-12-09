@@ -1,3 +1,11 @@
+## Kit v0.21.12 (2026-12-09)
+
+* Transparent image takes (cut-outs, `background: transparent` in any case) sit on a checkerboard on
+  the freeform board, so their edges read (web and Flutter).
+* `ImageTake.outputs`: extra files of the same answer, such as SVG layering's SVG or the other
+  images of a layer split. The card label tags them `SVG` and `+N`. New `layers` operation and
+  `thinkingLevel` option.
+
 ## Kit v0.21.11 (2026-12-09)
 
 * A select's menu grows out of the field's whole frame and folds back onto it, edges on edges (web
