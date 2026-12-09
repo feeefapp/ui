@@ -19,16 +19,11 @@ class GlassMemberBox extends StatefulWidget {
     required this.standalone,
     this.hidden = false,
     this.singleRim = false,
-    this.origin,
     required this.child,
   });
 
-  /// The control this bubble comes out of (a menu's button): it is born out of it, returns into it
-  /// when it leaves, and its content is clipped to its glass while it travels ([GlassOrigin]).
-  final GlassOrigin? origin;
-
-  /// The render box of the glass bubble [context] sits in, or null outside one: a menu's
-  /// [GlassOrigin.glass].
+  /// The render box of the glass bubble [context] sits in, or null outside one (a toolbar
+  /// button's, so its menu knows it opens out of glass).
   static RenderBox? glassOf(BuildContext context) {
     final bubble = context.getInheritedWidgetOfExactType<_InsideBubble>();
     final box = bubble?.box.currentContext?.findRenderObject();
@@ -66,9 +61,6 @@ class GlassMemberBox extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(
-        DiagnosticsProperty<GlassOrigin?>('origin', origin, defaultValue: null),
-      )
       ..add(StringProperty('glassId', glassId, defaultValue: null))
       ..add(StringProperty('union', union, defaultValue: null))
       ..add(
@@ -146,11 +138,6 @@ class _GlassMemberBoxState extends State<GlassMemberBox> {
   /// Inside a container, even while hidden: the bubble never paints its own glass there.
   bool _inContainer = false;
   static final _still = ValueNotifier<(Offset, double)>((Offset.zero, 1));
-  static final _unclipped = ValueNotifier<Path?>(null);
-
-  /// The clip of a bubble with an origin; kept after it leaves so its content stays inside its
-  /// glass while that flies back.
-  ValueListenable<Path?>? _clip;
   String? _id;
   static int _serial = 0;
   late final String _autoId = 'glass-member-${_serial++}';
@@ -199,8 +186,7 @@ class _GlassMemberBoxState extends State<GlassMemberBox> {
           old.union != widget.union ||
           old.motion != widget.motion ||
           old.hidden != widget.hidden ||
-          old.singleRim != widget.singleRim ||
-          old.origin != widget.origin,
+          old.singleRim != widget.singleRim,
     );
   }
 
@@ -228,9 +214,7 @@ class _GlassMemberBoxState extends State<GlassMemberBox> {
         singleRim: widget.singleRim,
         union: widget.union,
         motion: widget.motion,
-        origin: widget.origin,
       );
-      if (widget.origin != null) _clip = _handle!.clip;
     }
   }
 
@@ -286,12 +270,7 @@ class _GlassMemberBoxState extends State<GlassMemberBox> {
               offset: value.$1,
               child: Transform.scale(scale: value.$2, child: child),
             ),
-            child: widget.origin == null
-                ? layered
-                : ClipPath(
-                    clipper: _GlassClipper(_clip ?? _unclipped),
-                    child: layered,
-                  ),
+            child: layered,
           ),
         ),
       );
@@ -325,21 +304,4 @@ class GlassHidden extends InheritedWidget {
 
   @override
   bool updateShouldNotify(GlassHidden old) => old.hidden != hidden;
-}
-
-/// Clips a bubble's content to its glass while it travels ([GlassMemberHandle.clip]); at rest it
-/// clips nothing.
-class _GlassClipper extends CustomClipper<Path> {
-  _GlassClipper(this.clip) : super(reclip: clip);
-  final ValueListenable<Path?> clip;
-
-  @override
-  Path getClip(Size size) =>
-      clip.value ??
-      (Path()..addRect(
-        Rect.fromLTWH(-1e4, -1e4, size.width + 2e4, size.height + 2e4),
-      ));
-
-  @override
-  bool shouldReclip(_GlassClipper old) => old.clip != clip;
 }

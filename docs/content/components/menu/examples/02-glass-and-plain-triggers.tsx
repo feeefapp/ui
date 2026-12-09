@@ -84,5 +84,5 @@ function OrderMenu({ trigger }: { trigger: React.ReactNode }) {
 export const meta = {
   title: 'Glass and plain triggers',
   description:
-    'Over a busy backdrop: the toolbar button’s menu is born out of its glass and merges back into it; the plain button in content has no glass, so its menu grows out of a droplet at the button’s centre.',
+    'Over a busy backdrop: the toolbar button’s glass gives way at once to its menu’s droplet; the plain button in content fades out as the droplet leaves it. Both menus collapse back into their button, which recoils as it catches the glass.',
 }

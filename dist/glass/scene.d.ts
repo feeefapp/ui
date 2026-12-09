@@ -125,13 +125,6 @@ export declare class GlassScene {
      * whether one of them scrolled since the last measure.
      */
     private clipOf;
-    /**
-     * Where a bubble with an origin comes from and returns to, in the container's pixels
-     * (`glassOrigin`: the origin's rect when it is glass, else a droplet at its centre); null when the
-     * origin is gone.
-     */
-    private originRect;
-    private clearOriginClip;
     private release;
     private scheduleDraw;
     private readDrawInput;

@@ -1,3 +1,21 @@
+## Unreleased
+
+* Menus morph like liquid_glass_widgets' (MIT, a port of its `LiquidMorphPhysics`, fitted to iOS
+  27 `UIMenu` traces): the glass platter grows out of the button's core as a droplet and collapses
+  back into it as a teardrop, the rows scaled with it, clipped to it, ghosting in sharp and blurring
+  away inside it (no more empty glass flying home); the button fades out (a glass one gives way at
+  once), then fades back in, recoils and splashes as it catches the glass. Reversals turn around
+  from the frame on screen. `morph_model.dart` is new (`menuOpenFrame`, `menuCloseFrame`,
+  `MenuMorphSetup`, `MenuMorphFrame`, `MenuTriggerFrame`, `MorphCarry`, `menuFadeIn/Out`);
+  `MenuMorph.closeEnd` is 0.55 s (`--lab-menu-exit` 570 ms). `AnchoredPanelScope.paintTrigger`
+  replaces `hideTrigger`, `glassTrigger` replaces `triggerGlass`.
+* Removed with the old flight: `MenuContentFrame`, `menuContentOpenFrame/CloseFrame`, the glass
+  `origin` option (`GlassOrigin`, `glassOrigin`, `glassOriginId/Springs/Seed/Hug`,
+  `GlassMemberHandle.clip`, `planGlassTransition`'s `origins`) and `Springs.menu/menuDismiss`
+  (web: `GLASS_ORIGIN*`, `glassOrigin`, `SPRINGS.menu/menuDismiss`).
+* `GlassMemberRegistry.requestMeasure()` measures on the same frame (the glass repaints and paint
+  measures first), so `follow` bubbles moved by their host never lag a frame.
+
 ## Kit v0.21.4 (2026-12-08)
 
 * The selection lens (`SegmentedControl`, `TabView`'s tab bar) bends like UIKit's, ported from

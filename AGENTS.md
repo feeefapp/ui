@@ -311,13 +311,12 @@ Menus and floating panels (`src/menu`, `flutter/lib/menu`): a list of commands o
 button is a `MenuSurface` (asChild on the Radix content): a `GlassContainer` with `material="menu"`
 (Flutter `GlassKind.menu`; `GLASS_MENU` in material.ts: the full regular material veiled ≥ 88 %,
 blurred ≥ 20 px, deeper shadow; hairline, pointer light and lens as all container glass) holding one
-bubble whose `origin` is the trigger. A bubble with an origin is born out of it and returns into it
-(`planGlassTransition` origins, `GLASS_ORIGIN_SPRINGS` = `SPRINGS.menu` / `SPRINGS.menuDismiss`),
-its content clipped to its glass while it travels; `glassOrigin` picks the trigger's hugging glass
-bubble, its own rect inside a wider one, or a `GLASS_ORIGIN_SEED` droplet for a plain trigger. The
-rows' fade/blur and the trigger hide/reveal are pure in `morph-model.ts` and its Dart twin (vectors in
+`motion: 'follow'` platter bubble the surface moves every frame. The morph (platter droplet ↔
+teardrop, rows scaled/faded/blurred and clipped to it, trigger fade, recoil and squash) is a port of
+liquid_glass_widgets' `LiquidMorphPhysics`, pure in `morph-model.ts` and its Dart twin (vectors in
 `flutter/test/fixtures/menu.json` via `flutter/tool/generate_menu_fixture.ts`); a closing menu stays
-mounted `MENU_MORPH.closeEnd` (`--lab-menu-exit`) while its glass lands. No menu paints its own glass.
+mounted `MENU_MORPH.closeEnd` (`--lab-menu-exit`) while the trigger catches the glass. Film it with
+`research/liquid-glass/tools/menu_morph.mjs`. No menu paints its own glass.
 It supplies the Radix placement (cover offset, align, collision padding and boundary); don't set those
 on the content. Forms and pickers stay on `PopoverSurface`. Every floating panel respects the app's
 bounds: pass `useFloatingBoundary()` as portal container and `collisionBoundary`; apps in a frame wrap

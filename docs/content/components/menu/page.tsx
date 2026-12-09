@@ -44,8 +44,8 @@ function Overview() {
         <p>
           <C>MenuSurface</C> is the kit’s menu: a list of choices or commands that a button opens.
           It is one glass shape of the kit’s <Link to="/components/glass-container">glass
-          container</Link>, in the thick menu material, born out of the button’s glass and covering
-          it, like menus on iOS 26. The <Link to="/components/actions-bar">Actions bar</Link> overflow and group menus,{' '}
+          container</Link>, in the thick menu material, that grows out of the button as a droplet
+          and covers it, like menus on iOS 26. The <Link to="/components/actions-bar">Actions bar</Link> overflow and group menus,{' '}
           <Link to="/components/select">Select</Link>, the language switcher and the prompt
           composer’s add menu all use it. For a panel that holds a form or a picker (a delivery note,
           a date), use <Link to="/components/popover-surface">PopoverSurface</Link> instead: popovers
@@ -104,22 +104,23 @@ import { MenuSurface } from '@feeef.dev/ui/menu'
 
       <Section title="How it moves">
         <p>
-          The menu’s glass is born out of its button the way a container births a bubble out of its
-          neighbour: the bubble’s <C>origin</C> is the button. A button in its own glass bubble (a
-          toolbar button) gives that bubble, so the menu leaves the button’s glass and, when it
-          closes, flies back and merges into it. A button with no glass (a plain button in content)
-          gives a small droplet at its centre (<C>GLASS_ORIGIN_SEED</C>, 8 px), so a glass copy of
-          the button never pops in: the menu grows out of the point you pressed and shrinks back into
-          it. A button inside a wider bubble (a group of buttons) gives its own rect.
+          The motion is a port of{' '}
+          <a href="https://github.com/sdegenaar/liquid_glass_widgets">liquid_glass_widgets</a>’
+          menu morph (MIT), fitted to frame traces of iOS menus, in <C>morph-model.ts</C> and its
+          Dart twin. Opening, the glass platter starts as a circle the size of the button’s core and
+          grows into the menu on one underdamped spring, a bubble first that relaxes into the menu’s
+          corners, settled by 0.42 s. A plain button fades out as the droplet leaves it; a glass
+          button (a toolbar’s) gives way at once. The rows are laid out at full size and scaled with
+          the platter, clipped to it: they ghost in at about 90 ms and are sharp by 190 ms.
         </p>
         <p>
-          The springs are measured from iOS 26.2 menus (<C>GLASS_ORIGIN_SPRINGS</C>): out on{' '}
-          <C>SPRINGS.menu</C> (response 0.30 s, damping 0.73, settled by about 0.36 s), back on{' '}
-          <C>SPRINGS.menuDismiss</C>, narrowing past the button before it lands by 0.48 s. The rows
-          are in the glass from its first frame, clipped to it, blurred and faint, and sharpen by
-          about 0.42 s; closing, they go within 50 ms, then the glass flies back while the button
-          reappears. Nothing behind the menu dims. Reduced motion shows the glass in place and
-          crossfades the rows; closing, the rows fade first and then the glass leaves.
+          Closing, the platter collapses back into the button as one teardrop: it scales about the
+          button’s centre, rounds into a circle, narrows into a tail and lands at about 280 ms. The
+          rows blur at once and fade with it, so no empty glass flies home. The button fades back in
+          under the landing glass, is pushed away from the menu (up to 17.5 px) and springs back,
+          settled by 0.55 s (<C>--lab-menu-exit</C>). A menu closed while it opens, or reopened
+          while it closes, turns around from the frame on screen. Nothing behind the menu dims.
+          Reduced motion and the light effects tier show the glass in place and crossfade the rows.
         </p>
         <p>
           A submenu has no flight, like macOS ones: it appears beside its row at once, sharp, and
@@ -232,7 +233,7 @@ ActionsMenuAnchor(
             [<C>--lab-menu-tint</C>, '1: the full regular material', 'same', 'same'],
             [<C>--lab-menu-veil</C>, 'the large glass veil, at least 88%', 'same', 'same'],
             [<C>--lab-menu-blur</C>, 'the large glass blur, at least 20px', 'same', 'same'],
-            [<C>--lab-menu-exit</C>, '500ms: mounted until the glass has landed', '120ms with reduced motion', 'same; 0 for a submenu'],
+            [<C>--lab-menu-exit</C>, '570ms: mounted until the button has caught the glass', '120ms with reduced motion', 'same; 0 for a submenu'],
           ]}
         />
         <p>
@@ -296,7 +297,7 @@ export default definePage({
   title: 'Menu',
   group: 'Containment',
   order: 3,
-  summary: 'A glass menu born out of the button that opens it, merging back into it, inside the app.',
+  summary: 'A glass menu that grows out of the button that opens it and collapses back into it, inside the app.',
   importLine: "import { MenuSurface, MenuSearch, FloatingBoundary } from '@feeef.dev/ui/menu'",
   source: 'src/menu/menu-surface.tsx',
   api: ['MenuSurface', 'MenuSearch', 'MenuEmpty', 'FloatingBoundary'],

@@ -1,4 +1,4 @@
-/** Menus: the menu's glass shape (a GlassContainer shape born out of its button), its motion and the app bounds every floating panel respects. */
+/** Menus: the menu's glass shape (a GlassContainer shape growing out of its button), its motion and the app bounds every floating panel respects. */
 export { MenuSurface, MENU_COLLISION_PADDING } from './menu-surface'
 export type { MenuSurfaceProps } from './menu-surface'
 export { MenuSearch, MenuEmpty } from './menu-search'
@@ -11,7 +11,10 @@ export {
   MENU_MORPH,
   menuAlign,
   menuCloseDuration,
-  menuContentCloseFrame,
-  menuContentOpenFrame,
+  menuCloseFrame,
+  menuOpenFrame,
+  menuMorphOrigin,
+  menuOpenValue,
+  menuCloseValue,
 } from './morph-model'
-export type { MenuContentFrame } from './morph-model'
+export type { MenuMorphFrame, MenuMorphSetup, MorphRect } from './morph-model'

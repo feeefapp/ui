@@ -291,10 +291,6 @@ class GlassMemberHandle {
   /// Translation and scale the bubble's content takes to ride with its glass.
   ValueListenable<(Offset, double)> get content => _scene._contentFor(id);
 
-  /// A bubble with an origin shows its content only inside its glass while it travels: the glass's
-  /// outline in the bubble's own pixels then, null at rest.
-  ValueListenable<Path?> get clip => _scene._clipFor(id);
-
   /// Leaves the container, unless another bubble has taken [id] since (an element handed from one
   /// bubble to the next: the one taking the id registers before the old owner lets go).
   void unregister() => _scene._unregister(id, _member);
@@ -305,22 +301,6 @@ abstract final class GlassMember {
   static GlassMemberRegistry? of(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<_GlassRegistryScope>()
       ?.registry;
-}
-
-/// The control a bubble comes out of (a menu's button): the twin of the web kit's
-/// GlassMemberOptions `origin`. The bubble is born out of it and returns into it when it leaves
-/// ([glassOriginSprings]), whatever else is in the container, and its content is clipped to its
-/// glass while it travels ([GlassMemberHandle.clip]). [glass] is the glass bubble around the control
-/// (null when it is not glass): a bubble hugging it gives its own rect, so the new bubble leaves and
-/// rejoins that glass; no glass gives a droplet at the control's centre ([glassOrigin]).
-class GlassOrigin {
-  const GlassOrigin({required this.box, this.glass});
-
-  /// The control's render box.
-  final RenderBox? Function() box;
-
-  /// The glass bubble around the control, or null.
-  final RenderBox? Function()? glass;
 }
 
 /// Registers bubbles with their container.
@@ -336,18 +316,17 @@ class GlassMemberRegistry {
     String? union,
     GlassMotion motion = GlassMotion.spring,
     bool singleRim = false,
-    GlassOrigin? origin,
   }) {
-    final member = _Member(key, radius, union, motion, singleRim, origin);
+    final member = _Member(key, radius, union, motion, singleRim);
     _scene._members[id] = member;
     _scene._requestMeasure();
     return GlassMemberHandle._(_scene, id, member);
   }
 
-  /// Re-measures every bubble after this frame's layout: call it on each frame a host moves its
-  /// bubbles itself (a minimizing tab bar), so `follow` bubbles track them exactly. The twin of the
-  /// web kit's `requestMeasure()`.
-  void requestMeasure() => _scene._requestMeasure();
+  /// Re-measures every bubble against this frame's layout: call it on each frame a host moves its
+  /// bubbles itself (a minimizing tab bar, a menu's platter), so `follow` bubbles track them
+  /// exactly, on the same frame. The twin of the web kit's `requestMeasure()`.
+  void requestMeasure() => _scene._measureThisFrame();
 
   /// For [duration], every bubble's glass follows its layout exactly instead of springing after
   /// it: call it when content inside a bubble starts animating its own size (a segmented control
@@ -1385,20 +1364,12 @@ class _ShadowImage {
 }
 
 class _Member {
-  _Member(
-    this.key,
-    this.radius,
-    this.union,
-    this.motion,
-    this.singleRim,
-    this.origin,
-  );
+  _Member(this.key, this.radius, this.union, this.motion, this.singleRim);
   final GlobalKey key;
   final double Function() radius;
   final String? union;
   final GlassMotion motion;
   final bool singleRim;
-  final GlassOrigin? origin;
 }
 
 /// One bubble's glass: an animated rect, its corner radius and, while alive, its content offset.
@@ -1428,15 +1399,6 @@ class _Shape {
   bool growing = false;
   bool leaving = false;
   int token = 0;
-
-  /// The control it was born out of and returns into ([GlassOrigin]).
-  GlassOrigin? origin;
-
-  /// The spring its next move uses: the origin's while it grows out of it, else the container's.
-  Spring spring = _spring;
-
-  /// Its bubble's box while it is leaving ([layout] is gone by then), for its content's clip.
-  Rect? home;
 
   Rect rect() => Rect.fromLTWH(x.get(), y.get(), width.get(), height.get());
 
@@ -1483,9 +1445,9 @@ class _Shape {
   Future<bool> animate(
     Rect rect, {
     bool instant = false,
-    Spring? spring,
+    Spring spring = _spring,
   }) async {
-    final s = spring ?? this.spring;
+    final s = spring;
     final done = await Future.wait([
       x.animateTo(rect.left, spring: s, instant: instant),
       y.animateTo(rect.top, spring: s, instant: instant),
@@ -1600,31 +1562,6 @@ class _GlassScene extends ChangeNotifier {
   ValueNotifier<(Offset, double)> _contentFor(String id) =>
       _contents.putIfAbsent(id, () => ValueNotifier((Offset.zero, 1)));
 
-  /// Content clips of bubbles with an origin ([GlassMemberHandle.clip]).
-  final _clips = <String, ValueNotifier<Path?>>{};
-  final _pendingClips = <String, Path?>{};
-
-  ValueNotifier<Path?> _clipFor(String id) =>
-      _clips.putIfAbsent(id, () => ValueNotifier(null));
-
-  /// Where [origin] comes from and returns to, in the container's pixels ([glassOrigin]); null
-  /// when its control is gone.
-  Rect? _originRect(GlassOrigin origin, RenderBox host) {
-    Rect? read(RenderBox? box) {
-      if (box == null || !box.attached || !box.hasSize || box.size.isEmpty) {
-        return null;
-      }
-      return MatrixUtils.transformRect(
-        box.getTransformTo(host),
-        Offset.zero & box.size,
-      );
-    }
-
-    final control = read(origin.box());
-    if (control == null) return null;
-    return glassOrigin(control, read(origin.glass?.call()));
-  }
-
   void _unregister(String id, _Member member) {
     if (!identical(_members[id], member)) return;
     _members.remove(id);
@@ -1642,6 +1579,17 @@ class _GlassScene extends ChangeNotifier {
       if (!_disposed) _measure();
     });
     SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Measures on this frame: the glass repaints, and paint measures the layout first
+  /// ([measureInPaint]). Mid-frame (layout or paint) it measures after the frame instead.
+  void _measureThisFrame() {
+    if (_disposed) return;
+    _requestMeasure();
+    if (SchedulerBinding.instance.schedulerPhase !=
+        SchedulerPhase.persistentCallbacks) {
+      notifyListeners();
+    }
   }
 
   /// Paint already knows the final layout: measure there too, so glass appears on the same frame
@@ -1738,10 +1686,7 @@ class _GlassScene extends ChangeNotifier {
     for (final v in _shapes[id]?.values ?? const <MotionValue>[]) {
       v.stop();
     }
-    if (_shapes.remove(id)?.origin != null) {
-      final notifier = _clips[id];
-      if (notifier != null) _setClip(id, notifier, null);
-    }
+    _shapes.remove(id);
   }
 
   /// Reads every bubble's layout box and moves the glass toward it.
@@ -1808,35 +1753,16 @@ class _GlassScene extends ChangeNotifier {
       for (final MapEntry(key: id, value: s) in _shapes.entries) id: s.rect(),
     };
     final next = {for (final e in targets.entries) e.key: e.value.$1};
-    // Bubbles born out of their origin (a menu out of its button), and ones returning into it.
-    final origins = <String, Rect>{};
-    for (final MapEntry(key: id, value: target) in targets.entries) {
-      final origin = target.$3?.origin;
-      if (_shapes.containsKey(id) || origin == null) continue;
-      final rect = _originRect(origin, box);
-      if (rect != null) origins[id] = rect;
-    }
-    for (final MapEntry(key: id, value: shape) in _shapes.entries) {
-      final origin = shape.origin;
-      if (next.containsKey(id) || shape.leaving || origin == null) continue;
-      final rect = _originRect(origin, box);
-      if (rect != null) origins[id] = rect;
-    }
-    // A surface opening out of its button always grows, even in a container that just appeared.
-    final atOnce = reduceMotion || this.instant;
-    final plan = planGlassTransition(previous, next, origins);
+    final plan = planGlassTransition(previous, next);
     for (final birth in plan.births) {
       final target = targets[birth.id]!;
-      final origin = origins.containsKey(birth.id) ? target.$3?.origin : null;
-      final grow = birth is GlassGrow && !(origin != null ? atOnce : instant);
+      final grow = birth is GlassGrow && !instant;
       final shape = _Shape(
         grow ? birth.from : target.$1,
-        grow || instant || origin != null ? 1 : 0,
+        grow || instant ? 1 : 0,
       );
       shape.carry = !grow;
       shape.growing = grow;
-      shape.origin = origin;
-      if (origin != null && grow) shape.spring = glassOriginSprings.grow;
       // A bubble growing out of a neighbour crosses the space between them: no clip (a slot's
       // clip would cut it off at the slot's edge) until it arrives.
       shape.clip = grow ? null : target.$4.clip;
@@ -1848,7 +1774,6 @@ class _GlassScene extends ChangeNotifier {
       final shape = _shapes[death.id];
       if (shape == null || shape.leaving) continue;
       shape.leaving = true;
-      shape.home = shape.layout;
       shape.layout = null;
       // It travels into its neighbour: free of its old slot's clip.
       if (death is GlassAbsorb) shape.clip = null;
@@ -1868,17 +1793,10 @@ class _GlassScene extends ChangeNotifier {
       }
 
       // A bubble that merges into nothing leaves with its element, on this frame.
-      if (death is GlassVanish || (shape.origin != null ? atOnce : instant)) {
+      if (death is GlassVanish || instant) {
         _drop(death.id);
       } else if (death is GlassAbsorb) {
-        shape
-            .animate(
-              death.into,
-              spring: shape.origin != null
-                  ? glassOriginSprings.absorb
-                  : _spring,
-            )
-            .then(done);
+        shape.animate(death.into).then(done);
         // Never leave a departed bubble's glass behind for long, even when frames stop.
         fallback = Timer(const Duration(milliseconds: 900), done);
         _timers.add(fallback);
@@ -1917,17 +1835,14 @@ class _GlassScene extends ChangeNotifier {
       final changed =
           shape.layout == null || !sameRect(shape.layout!, target.$1);
       shape.layout = target.$1;
-      // A bubble out of its origin keeps growing in a container that just appeared.
-      final jump = shape.origin != null ? atOnce : instant;
       if (shape.scale.target != 1) {
-        shape.scale.animateTo(1, spring: _spring, instant: jump);
+        shape.scale.animateTo(1, spring: _spring, instant: instant);
       }
-      if (follow || jump) {
-        if (jump && shape.growing) {
+      if (follow || instant) {
+        if (instant && shape.growing) {
           ++shape.token;
           shape.carry = true;
           shape.growing = false;
-          shape.spring = _spring;
         }
         if (!sameRect(shape.rect(), target.$1) || changed) {
           shape.set(target.$1);
@@ -1942,7 +1857,6 @@ class _GlassScene extends ChangeNotifier {
           if (arrived && shape.token == token) {
             shape.carry = true;
             shape.growing = false;
-            shape.spring = _spring;
             shape.clip = target.$4.clip;
           }
           _changed();
@@ -2004,19 +1918,8 @@ class _GlassScene extends ChangeNotifier {
     );
   }
 
-  /// Moves every bubble's content with its glass and clips a travelling surface's content to
-  /// it. Cheap, so it runs on every change; the outlines wait for the frame ([paths]).
+  /// Moves every bubble's content with its glass. Cheap, so it runs on every change; the outlines wait for the frame ([paths]).
   void _syncContent() {
-    // A surface out of its origin shows its content only inside its glass while it travels.
-    for (final MapEntry(key: id, value: shape) in _shapes.entries) {
-      final notifier = _clips[id];
-      if (notifier == null || shape.origin == null) continue;
-      final home = shape.layout ?? shape.home;
-      final Path? next = (shape.growing || shape.leaving) && home != null
-          ? shapePath(shape.visual().shift(-home.left, -home.top))
-          : null;
-      _setClip(id, notifier, next);
-    }
     // Content rides with its glass (centre to centre) while the bubble moves.
     for (final MapEntry(key: id, value: shape) in _shapes.entries) {
       final layout = shape.layout;
@@ -2047,29 +1950,6 @@ class _GlassScene extends ChangeNotifier {
         _pendingContent.remove(id);
         content.value = next;
       }
-    }
-  }
-
-  void _setClip(String id, ValueNotifier<Path?> notifier, Path? next) {
-    if (notifier.value == null &&
-        next == null &&
-        !_pendingClips.containsKey(id)) {
-      return;
-    }
-    if (_painting) {
-      // Applied after this frame: a listener rebuilding during paint is not allowed.
-      final queued = _pendingClips.containsKey(id);
-      _pendingClips[id] = next;
-      if (!queued) {
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (!_disposed && _pendingClips.containsKey(id)) {
-            notifier.value = _pendingClips.remove(id);
-          }
-        });
-      }
-    } else {
-      _pendingClips.remove(id);
-      notifier.value = next;
     }
   }
 
@@ -2223,9 +2103,6 @@ class _GlassScene extends ChangeNotifier {
     glow = null;
     for (final content in _contents.values) {
       content.dispose();
-    }
-    for (final clip in _clips.values) {
-      clip.dispose();
     }
     _shadowImage?.image.dispose();
     _shadowImage = null;

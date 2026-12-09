@@ -176,7 +176,7 @@ export const GlassContainer = React.forwardRef<HTMLElement, GlassContainerProps>
     if (!host.current || !backdrop.current || !paint.current || !shadow.current) return
     const created = new GlassScene(host.current, backdrop.current, paint.current, shadow.current, uid)
     scene.current = created
-    const own = solo ? created.register(soloId, host.current, { union: solo.union, motion: solo.motion, origin: solo.origin }) : null
+    const own = solo ? created.register(soloId, host.current, { union: solo.union, motion: solo.motion }) : null
     for (const register of pending.current.splice(0)) register()
     created.measure()
     // Paint before the browser does, so the bubbles never show a frame of their own fallback.

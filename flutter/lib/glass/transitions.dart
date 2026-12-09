@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '../physics/spring.dart';
 import 'geometry.dart';
 
 /// How bubbles change when the layout changes, following Apple's glass rules: the twin of
@@ -14,9 +13,7 @@ import 'geometry.dart';
 /// - a leaving bubble is absorbed into the new bubble it overlaps (a merge or a split); any other
 ///   leaves with its element, on the same frame: its glass never travels into a neighbour after
 ///   its content is gone;
-/// - only a bubble with no other bubble in the container materializes;
-/// - a bubble with an origin (a menu and the button that opened it) is born out of its origin and
-///   returns into it, whatever else is in the container ([glassOriginId]).
+/// - only a bubble with no other bubble in the container materializes.
 sealed class GlassBirth {
   const GlassBirth(this.id);
   final String id;
@@ -51,38 +48,6 @@ final class GlassAbsorb extends GlassDeath {
 /// Drop it now, with its element.
 final class GlassVanish extends GlassDeath {
   const GlassVanish(super.id);
-}
-
-/// The `source` of a birth and `target` of a death that come from or go to the bubble's origin:
-/// the control that opened it (`GLASS_ORIGIN`).
-const glassOriginId = 'origin';
-
-/// The springs of a bubble growing out of its origin and returning into it
-/// (`GLASS_ORIGIN_SPRINGS`): iOS 26 menus springing out of their button and flying back into it.
-const glassOriginSprings = (grow: Springs.menu, absorb: Springs.menuDismiss);
-
-/// Side (px) of the droplet a bubble grows out of when its origin is not glass
-/// (`GLASS_ORIGIN_SEED`).
-const double glassOriginSeed = 8;
-
-/// How far (px) a bubble may reach past its origin on each side and still be the origin's glass
-/// (`GLASS_ORIGIN_HUG`).
-const double glassOriginHug = 12;
-
-/// The rect a bubble is born out of and returns into (`glassOrigin`). [origin] is the control's
-/// rect; [glass] the glass bubble around it, or null when it is not glass. A bubble hugging the
-/// control (within [glassOriginHug]) gives its own rect, so the new bubble leaves and rejoins
-/// exactly that glass; a wider one gives the control's rect; no glass gives a [glassOriginSeed]
-/// droplet at the control's centre, so no glass copy of a plain button pops in.
-Rect glassOrigin(Rect origin, Rect? glass) {
-  if (glass != null) {
-    final hugs =
-        glass.width <= origin.width + 2 * glassOriginHug &&
-        glass.height <= origin.height + 2 * glassOriginHug;
-    return hugs ? glass : origin;
-  }
-  final side = math.min(glassOriginSeed, math.min(origin.width, origin.height));
-  return Rect.fromCenter(center: origin.center, width: side, height: side);
 }
 
 double _gap(Rect a, Rect b) =>
@@ -150,13 +115,11 @@ Rect glassSeed(Rect anchor, Rect toward) {
 }
 
 /// Plans births and deaths between two measurements. [previous]: current visual rects of bubbles
-/// drawn before the change (including ones leaving); [next]: targets after the change; [origins]:
-/// the [glassOrigin] rect of bubbles with an origin, born out of it and returning into it.
+/// drawn before the change (including ones leaving); [next]: targets after the change.
 ({List<GlassBirth> births, List<GlassDeath> deaths}) planGlassTransition(
   Map<String, Rect> previous,
-  Map<String, Rect> next, [
-  Map<String, Rect> origins = const {},
-]) {
+  Map<String, Rect> next,
+) {
   final leaving = {
     for (final e in previous.entries)
       if (!next.containsKey(e.key)) e.key: e.value,
@@ -168,11 +131,6 @@ Rect glassSeed(Rect anchor, Rect toward) {
   final births = <GlassBirth>[];
   for (final MapEntry(key: id, value: rect) in next.entries) {
     if (previous.containsKey(id)) continue;
-    final origin = origins[id];
-    if (origin != null) {
-      births.add(GlassGrow(id, glassOriginId, origin));
-      continue;
-    }
     // A bubble that just left right here (a split or a replacement in its place), else the nearest
     // neighbour that stays. Never a leaving one elsewhere: its glass is gone on this frame.
     final source = _covering(rect, leaving) ?? _neighbour(rect, staying);
@@ -194,11 +152,6 @@ Rect glassSeed(Rect anchor, Rect toward) {
   };
   final deaths = <GlassDeath>[];
   for (final MapEntry(key: id, value: rect) in leaving.entries) {
-    final origin = origins[id];
-    if (origin != null) {
-      deaths.add(GlassAbsorb(id, glassOriginId, origin));
-      continue;
-    }
     // In a merge or a split the bubble is absorbed into the new one it overlaps most, so the glass
     // never has a gap; anything else leaves with its element (a neighbour sliding into its place
     // is not a merge).

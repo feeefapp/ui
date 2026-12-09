@@ -98,7 +98,7 @@ export const GlassContainer = React.forwardRef(function GlassContainer({ as = 'd
             return;
         const created = new GlassScene(host.current, backdrop.current, paint.current, shadow.current, uid);
         scene.current = created;
-        const own = solo ? created.register(soloId, host.current, { union: solo.union, motion: solo.motion, origin: solo.origin }) : null;
+        const own = solo ? created.register(soloId, host.current, { union: solo.union, motion: solo.motion }) : null;
         for (const register of pending.current.splice(0))
             register();
         created.measure();

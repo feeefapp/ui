@@ -146,7 +146,7 @@ Toolbars, Accessibility) and its Liquid Glass sessions.
 | Person-defined order | `ListSection onReorder` | up/down buttons on every row |
 | Browsing a few items sideways | `Carousel` | auto-advancing slides |
 | One component, any pane width | `AdaptiveStack`, `ViewThatFits`, `useSizeClass` | window media queries in components |
-| Commands or choices behind a button | `MenuSurface` (a thick glass shape born out of the button's glass, merging back into it) | a popover with a column of buttons |
+| Commands or choices behind a button | `MenuSurface` (a thick glass shape growing out of the button and collapsing back into it) | a popover with a column of buttons |
 | Light, anchored, dismissable extra | `PopoverSurface` | a modal for a color picker |
 | Task actions for the whole view | `Dock` (+ `ActionsBar`) | buttons scattered through content |
 | Fresh data in a list people keep open | `ScrollArea onRefresh` (pull) + a Refresh button on the same `RefreshController` | pull as the only way to reload |
@@ -238,9 +238,8 @@ any page built with the kit.
 
 Menus are glass container shapes (`GlassContainer material="menu"` / `GlassKind.menu`): thicker
 than toolbar glass so their text reads over anything, with the container's hairline, moving light
-and lens. A menu is born out of its button's glass and merges back into it; a button with no glass
-(plain, in content) gives a small droplet at its centre instead, so no glass copy of it pops in.
-Never paint your own menu glass or morph: give the bubble an `origin`.
+and lens. A menu grows out of its button as a droplet and collapses back into it as a teardrop, the
+button giving way and catching it. Never paint your own menu glass or morph: use `MenuSurface`.
 
 Web and Flutter glass retain one theme-aware 1px inside border on the shared silhouette,
 beneath the original directional rim in liquid and transparent modes (solid keeps the border).

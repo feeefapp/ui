@@ -173,6 +173,11 @@ Four UIKit runs (programmatic `dismissMenu()`) and the toolbar `Menu` (tap outsi
 - Shape: the menu briefly brightens (lift) in the first frame. It rounds into a blob with a point toward the button (a droplet), shrinks toward the button, and the button label reappears at about 0.15–0.18 s. A small tail on the far side retracts, and the button sinks the last ~6 pt into place over 0.2 s.
 - Toolbar `Menu` dismissed by a tap outside: same profile (t90 0.10–0.14 s, settled 0.49 s), +3.7 pt width / +7 pt height pop when it lands on the 44 pt circle.
 
+The kit no longer fits these springs itself: since 2026-12-09 `MenuSurface` plays a port of
+liquid_glass_widgets' `LiquidMorphPhysics` (fitted to 60 fps traces of iOS 27 `UIMenu`), which
+keeps the rows inside the collapsing glass instead of flying it back empty. See
+`src/menu/morph-model.ts`; film it with `tools/menu_morph.mjs`.
+
 Low-confidence run: an in-content SwiftUI `Menu` opened by a tap. Its recording dropped frames.
 It agrees on geometry (250 × 209, opens upward, bottom-aligned) and on peak/settle (0.25 s / 0.38–0.46 s),
 but its fits are not used.

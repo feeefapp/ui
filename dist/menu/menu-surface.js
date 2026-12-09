@@ -6,48 +6,57 @@ import { cn } from '../utils.js';
 import { motionOf, onAnimationFrame } from '../physics/motion-value.js';
 import { GlassContainer } from '../glass/container.js';
 import { GLASS_INSTANT_ATTRIBUTE } from '../glass/transitions.js';
+import { GlassContext } from '../glass/context.js';
 import { useGlassMember } from '../glass/member.js';
 import { useFloatingBoundary } from './boundary.js';
-import { MENU_MORPH, menuAlign, menuContentCloseFrame, menuContentOpenFrame } from './morph-model.js';
+import { menuAlign, menuCloseFrame, menuFadeIn, menuFadeOut, menuMorphOrigin, menuOpenFrame, morphCarry, triggerWidthOf, } from './morph-model.js';
 import { physicalMenuSide, sidePanelFallback } from './placement.js';
 import './menu.css';
 /** Minimum distance between a floating panel and the edges of its bounds, in px. */
 export const MENU_COLLISION_PADDING = 12;
-/** The bubble: the menu's one glass shape, born out of `origin` once `ready`, leaving when `leaving`. */
-const MenuBubble = React.forwardRef(function MenuBubble({ origin, ready, children }, ref) {
+/**
+ * The platter: the menu's one glass shape, a GlassContainer bubble that follows this element
+ * exactly while the morph moves it (`runMenu`). `measure` is filled with the container's
+ * re-measure, which the morph calls on every frame it moves the platter.
+ */
+const MenuPlatter = React.forwardRef(function MenuPlatter({ ready, measure }, ref) {
     const element = React.useRef(null);
-    const glass = useGlassMember(element, undefined, { origin, enabled: ready });
+    const registry = React.useContext(GlassContext);
+    const glass = useGlassMember(element, undefined, { motion: 'follow', enabled: ready });
+    measure.current = registry ? () => registry.requestMeasure() : null;
     return (_jsx("div", { ref: (node) => {
             element.current = node;
             if (typeof ref === 'function')
                 ref(node);
             else if (ref)
                 ref.current = node;
-        }, className: "lab-menu__bubble", "data-glass-member": glass ? '' : undefined, children: children }));
+        }, className: "lab-menu__platter", "aria-hidden": "true", "data-glass-member": glass ? '' : undefined }));
 });
 /**
  * The kit's menu: one glass shape, painted by a GlassContainer in the thick menu material (the
- * container's hairline, pointer-following rim light and lens included), born out of the button
- * that opened it (`GLASS_ORIGIN_SPRINGS`: a glass button gives its own glass, a plain one a droplet
- * at its centre) with the rows sharpening inside it, and merging back into the button when it
- * closes. It covers its trigger, lines up with the trigger's edge in toolbars and centres on it
- * elsewhere, and stays inside the nearest `FloatingBoundary` (else the window). With `asChild` it
- * decorates a Radix content part: Radix keeps focus, keyboard and dismissal; the surface supplies
- * placement defaults (`sideOffset`, `align`, `collisionBoundary`, `collisionPadding`) that the
- * content's own props override. Reduced motion shows the glass in place and crossfades the rows;
- * reduced transparency, more contrast and `glass: 'solid'` paint it opaque. A submenu (opened from
- * a menu row) has no flight: it appears beside its row and goes at once, like macOS submenus.
+ * container's hairline, pointer-following rim light and lens included), growing out of the button
+ * that opened it and collapsing back into it as one teardrop (`menuOpenFrame` / `menuCloseFrame`,
+ * the liquid_glass_widgets port in morph-model.ts), its rows laid out at rest, scaled, faded and
+ * blurred with the glass, and the button fading out under it and catching it on the way back. It
+ * covers its trigger, lines up with the trigger's edge in toolbars and centres on it elsewhere, and
+ * stays inside the nearest `FloatingBoundary` (else the window). With `asChild` it decorates a
+ * Radix content part: Radix keeps focus, keyboard and dismissal; the surface supplies placement
+ * defaults (`sideOffset`, `align`, `collisionBoundary`, `collisionPadding`) that the content's own
+ * props override. Reduced motion shows the glass in place and crossfades the rows; reduced
+ * transparency, more contrast and `glass: 'solid'` paint it opaque. A submenu (opened from a menu
+ * row) has no flight: it appears beside its row and goes at once, like macOS submenus.
  */
 export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, side = 'bottom', gap = 4, top, className, children, ...props }, ref) => {
     const boundary = useFloatingBoundary();
     const node = React.useRef(null);
+    const platter = React.useRef(null);
     const bubble = React.useRef(null);
-    const body = React.useRef(null);
+    const sheet = React.useRef(null);
+    const measure = React.useRef(null);
     const placed = React.useRef(false);
     // Radix Select first renders its content into a detached fragment: the menu runs on whichever
     // element is current.
     const [element, setElement] = React.useState(null);
-    const [origin, setOrigin] = React.useState(null);
     const [ready, setReady] = React.useState(!asChild);
     // Opened from a menu row: no flight, it appears beside its row and goes at once (macOS).
     const [submenu, setSubmenu] = React.useState(false);
@@ -66,7 +75,6 @@ export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, si
         const trigger = findTrigger(node.current);
         const sub = isSubmenuTrigger(trigger);
         setSubmenu(sub);
-        setOrigin(sub ? null : trigger);
         const bounds = (boundary ?? trigger?.closest('[data-lab-boundary]') ?? null);
         const rtl = getComputedStyle(node.current).direction === 'rtl';
         const area = bounds?.getBoundingClientRect() ?? {
@@ -113,11 +121,12 @@ export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, si
         placed.current = !!placement;
     }, [placement]);
     React.useLayoutEffect(() => {
-        if (!asChild || !element?.isConnected || !bubble.current || !body.current)
+        if (!asChild || !element?.isConnected || !platter.current || !bubble.current || !sheet.current)
             return;
-        return runMenu(element, bubble.current, body.current, cover, () => placed.current, () => setReady(true));
+        const parts = { platter: platter.current, bubble: bubble.current, sheet: sheet.current };
+        return runMenu(element, parts, cover, () => placed.current, () => setReady(true), () => measure.current?.());
     }, [asChild, cover, element]);
-    const content = (inner) => (_jsx(GlassContainer, { className: "lab-menu__glass", material: "menu", interactive: false, adaptive: false, children: _jsxs(MenuBubble, { ref: bubble, origin: origin, ready: ready, children: [top != null && _jsx("div", { className: "lab-menu__top", children: top }), _jsx("div", { className: "lab-menu__body", ref: body, children: inner })] }) }));
+    const content = (inner) => (_jsxs(GlassContainer, { className: "lab-menu__glass", material: "menu", interactive: false, adaptive: false, children: [_jsx(MenuPlatter, { ref: platter, ready: ready, measure: measure }), _jsx("div", { className: "lab-menu__bubble", ref: bubble, children: _jsxs("div", { className: "lab-menu__sheet", ref: sheet, children: [top != null && _jsx("div", { className: "lab-menu__top", children: top }), _jsx("div", { className: "lab-menu__body", children: inner })] }) })] }));
     if (!asChild)
         return (_jsx("div", { ...props, ref: setNode, className: cn('lab-menu', className), "data-lab-menu-phase": "open", children: content(children) }));
     const child = React.Children.only(children);
@@ -145,44 +154,117 @@ function isToolbarTrigger(trigger) {
     return !!trigger.closest('[role="toolbar"], .lab-toolbar-group, .lab-glass-group, .lab-actions-bar, .lab-dock, .lab-scaffold-app-bar');
 }
 /**
- * Plays one menu around its glass: waits for Radix to place it, then lets its glass be born out of
- * the trigger (`start`), sharpens the rows, hides the covered trigger, and when Radix marks it
- * closed (`data-state="closed"`, or the kit's `data-closing` for Select) fades the rows, sends the
- * glass back into the trigger (`data-glass-hidden`) and shows the trigger again. Returns the cleanup.
+ * Plays one menu: waits for Radix to place it, then grows its platter out of the trigger
+ * (`menuOpenFrame`), and when Radix marks it closed (`data-state="closed"`, or the kit's
+ * `data-closing` for Select) collapses it back into the trigger (`menuCloseFrame`), the trigger
+ * catching it; a menu reopened or closed mid-flight turns around from the frame on screen.
+ * `measure` asks the glass to re-measure the platter. Returns the cleanup.
  */
-function runMenu(content, bubble, body, cover, placed, start) {
+function runMenu(content, { platter, bubble, sheet }, cover, placed, start, measure) {
     let trigger = findTrigger(content);
     // A submenu animates nothing: it appears beside its row and goes at once.
     const motion = isSubmenuTrigger(trigger) ? 'none' : motionOf();
     const lightTier = document.documentElement.getAttribute('data-lab-performance') === 'light';
-    // The light tier's glass takes every change at once and can't fly back into the button: no morph.
+    // The light tier's glass takes every change at once and can't morph: the rows crossfade.
     const reduced = motion !== 'full' || lightTier;
-    const savedOpacity = trigger?.style.opacity ?? '';
-    const savedTransition = trigger?.style.transition ?? '';
-    let hidden = false;
-    const hideTrigger = (hide) => {
-        if (!trigger || !cover || hide === hidden)
-            return;
-        hidden = hide;
-        trigger.style.transition = hide ? 'opacity 60ms linear' : 'opacity 120ms ease-out';
-        trigger.style.opacity = hide ? '0' : savedOpacity;
-    };
+    const saved = { opacity: trigger?.style.opacity ?? '', transform: trigger?.style.transform ?? '' };
     let phase = 'pending';
     let started = 0;
     let waited = 0;
-    let shown = { opacity: 0, blur: 0, settled: false };
-    let closingFrom = shown;
+    let setup = null;
+    let glassTrigger = false;
+    let shown = null;
+    let openStart = 0;
+    let closeStart = 1;
+    let widthFrom = 1;
+    let carry;
+    let fadeFrom = 0;
+    /** The trigger's box at rest, in viewport px (it may be mid-recoil: its transform is undone). */
+    const triggerRect = (element) => {
+        const box = element.getBoundingClientRect();
+        const sx = element.offsetWidth ? box.width / element.offsetWidth : 1;
+        const width = element.offsetWidth * (sx || 1);
+        const height = element.offsetHeight * (sx || 1);
+        const cx = box.left + box.width / 2;
+        const cy = box.top + box.height / 2;
+        return { x: cx - width / 2, y: cy - height / 2, width, height };
+    };
+    const measureSetup = () => {
+        if (!trigger)
+            return null;
+        const box = bubble.getBoundingClientRect();
+        if (!box.width || !box.height)
+            return null;
+        const radius = Number.parseFloat(getComputedStyle(bubble).borderTopLeftRadius) || 0;
+        const scale = bubble.offsetWidth ? box.width / bubble.offsetWidth : 1;
+        return { trigger: triggerRect(trigger), resting: { x: box.left, y: box.top, width: box.width, height: box.height }, radius: radius * scale };
+    };
+    const paintTrigger = (frame) => {
+        if (!trigger || !cover)
+            return;
+        if (!frame) {
+            trigger.style.opacity = saved.opacity;
+            trigger.style.transform = saved.transform;
+            return;
+        }
+        trigger.style.opacity = frame.opacity >= 0.999 ? saved.opacity : String(frame.opacity);
+        const moved = Math.abs(frame.x) > 0.01 || Math.abs(frame.y) > 0.01;
+        const scaled = Math.abs(frame.scaleX - 1) > 1e-4 || Math.abs(frame.scaleY - 1) > 1e-4;
+        trigger.style.transform =
+            moved || scaled
+                ? `${saved.transform} translate(${frame.x.toFixed(2)}px, ${frame.y.toFixed(2)}px) scale(${frame.scaleX.toFixed(4)}, ${frame.scaleY.toFixed(4)})`.trim()
+                : saved.transform;
+    };
+    const paintRows = (opacity, blur, scale) => {
+        sheet.style.opacity = opacity >= 0.999 ? '' : String(Math.max(0, opacity));
+        // The light effects tier only fades the rows: a blur draws them offscreen on every frame.
+        sheet.style.filter = blur > 0.05 && !lightTier ? `blur(${blur.toFixed(2)}px)` : '';
+        sheet.style.scale = Math.abs(scale - 1) < 1e-4 ? '' : scale.toFixed(4);
+    };
+    /** Puts the platter (viewport px) in the menu's own pixels and clips the rows to it. */
+    const paintPlatter = (rect) => {
+        if (!rect) {
+            platter.setAttribute('data-glass-hidden', '');
+            bubble.style.clipPath = 'inset(50%)';
+            measure();
+            return;
+        }
+        platter.removeAttribute('data-glass-hidden');
+        const box = bubble.getBoundingClientRect();
+        const scale = bubble.offsetWidth ? box.width / bubble.offsetWidth : 1;
+        const x = (rect.x - box.left) / scale;
+        const y = (rect.y - box.top) / scale;
+        const width = rect.width / scale;
+        const height = rect.height / scale;
+        const radius = rect.radius / scale;
+        const style = platter.style;
+        style.left = `${(bubble.offsetLeft + x).toFixed(2)}px`;
+        style.top = `${(bubble.offsetTop + y).toFixed(2)}px`;
+        style.width = `${width.toFixed(2)}px`;
+        style.height = `${height.toFixed(2)}px`;
+        style.borderRadius = `${radius.toFixed(2)}px`;
+        const right = bubble.offsetWidth - x - width;
+        const bottom = bubble.offsetHeight - y - height;
+        bubble.style.clipPath = `inset(${y.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${x.toFixed(2)}px round ${radius.toFixed(2)}px)`;
+        measure();
+    };
+    /** The platter back on the rows' box, unclipped. */
+    const rest = () => {
+        for (const name of ['left', 'top', 'width', 'height', 'borderRadius'])
+            platter.style[name] = '';
+        platter.removeAttribute('data-glass-hidden');
+        bubble.style.clipPath = '';
+        measure();
+    };
     const paint = (frame) => {
         shown = frame;
-        body.style.opacity = frame.opacity >= 1 ? '' : String(frame.opacity);
-        // The light effects tier only fades the rows: a blur draws them offscreen on every frame.
-        body.style.filter = frame.blur > 0.05 && !lightTier ? `blur(${frame.blur.toFixed(2)}px)` : '';
+        paintPlatter(frame.platter);
+        paintRows(frame.contentOpacity, frame.contentBlur, frame.contentScale);
+        paintTrigger(frame.trigger);
     };
     // Invisible (but focusable) until Radix has placed it.
-    paint(shown);
+    paintRows(0, 0, 1);
     const isClosing = () => content.getAttribute('data-state') === 'closed' || content.hasAttribute('data-closing');
-    /** The glass leaves: it flies back into the trigger (GlassMemberOptions `origin`). */
-    const leave = () => bubble.setAttribute('data-glass-hidden', '');
     let stop = null;
     const tick = (now) => {
         if (!content.isConnected)
@@ -194,6 +276,11 @@ function runMenu(content, bubble, body, cover, placed, start) {
             if (waited < 30 && (!positioned || !placed()))
                 return;
             trigger = trigger ?? findTrigger(content);
+            glassTrigger = !!trigger?.closest('[data-glass-member]');
+            setup = reduced ? null : measureSetup();
+            sheet.style.transformOrigin = setup
+                ? (({ x, y }) => `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`)(menuMorphOrigin(setup))
+                : '';
             content.setAttribute('data-lab-menu-phase', 'opening');
             phase = 'opening';
             started = now;
@@ -203,44 +290,92 @@ function runMenu(content, bubble, body, cover, placed, start) {
         if (phase === 'opening') {
             if (isClosing())
                 return beginClose(now);
-            const frame = menuContentOpenFrame(elapsed, motion);
-            if (elapsed >= (reduced ? 0 : MENU_MORPH.hideTrigger))
-                hideTrigger(true);
-            paint(frame);
-            if (frame.settled) {
-                phase = 'open';
-                content.setAttribute('data-lab-menu-phase', 'open');
-                stopLoop();
+            if (!setup) {
+                const fade = menuFadeIn(elapsed, motion);
+                paintRows(fadeFrom + (1 - fadeFrom) * fade.opacity, 0, 1);
+                if (cover && trigger)
+                    paintTrigger({ opacity: 0, x: 0, y: 0, scaleX: 1, scaleY: 1 });
+                if (fade.settled)
+                    settleOpen();
+                return;
             }
+            const frame = menuOpenFrame(setup, elapsed, { openStart, glassTrigger, triggerWidthFrom: widthFrom, carry });
+            paint(frame);
+            if (frame.settled)
+                settleOpen();
             return;
         }
         if (phase === 'closing') {
-            const frame = menuContentCloseFrame(elapsed, closingFrom, motion);
+            if (!isClosing())
+                return beginOpen(now);
+            if (!setup) {
+                const fade = menuFadeOut(elapsed, fadeFrom, motion);
+                paintRows(fade.opacity, 0, 1);
+                if (fade.settled) {
+                    paintPlatter(null);
+                    paintTrigger(null);
+                    phase = 'closed';
+                    stopLoop();
+                }
+                return;
+            }
+            const frame = menuCloseFrame(setup, elapsed, { closeStart, triggerWidthFrom: widthFrom, carry });
             paint(frame);
-            // Reduced motion: the glass stays until the rows are gone, then leaves at once.
-            if (reduced && frame.settled)
-                leave();
-            if (reduced || elapsed >= MENU_MORPH.revealTrigger)
-                hideTrigger(false);
-            if (frame.settled && (reduced || elapsed >= MENU_MORPH.revealTrigger)) {
+            if (frame.settled) {
+                paintTrigger(null);
                 phase = 'closed';
                 stopLoop();
             }
         }
     };
+    const settleOpen = () => {
+        phase = 'open';
+        content.setAttribute('data-lab-menu-phase', 'open');
+        paintRows(1, 0, 1);
+        rest();
+        stopLoop();
+    };
     const beginClose = (now) => {
         if (phase === 'closing' || phase === 'closed')
             return;
         if (phase === 'pending') {
-            hideTrigger(false);
+            paintTrigger(null);
             phase = 'closed';
             return;
         }
-        closingFrom = shown;
+        if (setup) {
+            // The menu may have changed size while open (a search filtering its rows).
+            setup = measureSetup() ?? setup;
+            closeStart = Math.min(1, Math.max(0, shown && phase === 'opening' ? shown.value : 1));
+            widthFrom = shown && trigger ? triggerWidthOf(shown, setup.trigger) : 0;
+            if (phase === 'open')
+                widthFrom = 0;
+            const first = menuCloseFrame(setup, 0, { closeStart, triggerWidthFrom: widthFrom });
+            carry = shown && phase === 'opening' ? morphCarry(shown, first) : undefined;
+        }
+        else
+            fadeFrom = Number.parseFloat(sheet.style.opacity || '1');
         phase = 'closing';
         content.setAttribute('data-lab-menu-phase', 'closing');
-        if (!reduced)
-            leave();
+        started = now;
+        startLoop();
+    };
+    /** Reopened while it was closing: it turns around from the frame on screen. */
+    const beginOpen = (now) => {
+        if (setup && shown) {
+            openStart = Math.max(0, Math.min(1, shown.value));
+            widthFrom = trigger ? triggerWidthOf(shown, setup.trigger) : 1;
+            const first = menuOpenFrame(setup, 0, { openStart, glassTrigger, triggerWidthFrom: widthFrom });
+            carry = morphCarry(shown, first);
+            if (!shown.platter)
+                openStart = 0;
+        }
+        else {
+            fadeFrom = Number.parseFloat(sheet.style.opacity || '0');
+            rest();
+        }
+        phase = 'opening';
+        content.setAttribute('data-lab-menu-phase', 'opening');
         started = now;
         startLoop();
     };
@@ -278,6 +413,8 @@ function runMenu(content, bubble, body, cover, placed, start) {
     const observer = new MutationObserver(() => {
         if (isClosing())
             beginClose(performance.now());
+        else if (phase === 'closing' || phase === 'closed')
+            beginOpen(performance.now());
     });
     observer.observe(content, { attributes: true, attributeFilter: ['data-state', 'data-closing'] });
     const finish = () => {
@@ -286,10 +423,7 @@ function runMenu(content, bubble, body, cover, placed, start) {
         content.removeEventListener('pointerdown', onDown, true);
         content.removeEventListener('pointerup', onUp, true);
         doc.removeEventListener('pointermove', onMove, true);
-        if (trigger) {
-            trigger.style.opacity = savedOpacity;
-            trigger.style.transition = savedTransition;
-        }
+        paintTrigger(null);
     };
     startLoop();
     return finish;

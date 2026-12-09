@@ -25,16 +25,17 @@ export type MenuSurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
 };
 /**
  * The kit's menu: one glass shape, painted by a GlassContainer in the thick menu material (the
- * container's hairline, pointer-following rim light and lens included), born out of the button
- * that opened it (`GLASS_ORIGIN_SPRINGS`: a glass button gives its own glass, a plain one a droplet
- * at its centre) with the rows sharpening inside it, and merging back into the button when it
- * closes. It covers its trigger, lines up with the trigger's edge in toolbars and centres on it
- * elsewhere, and stays inside the nearest `FloatingBoundary` (else the window). With `asChild` it
- * decorates a Radix content part: Radix keeps focus, keyboard and dismissal; the surface supplies
- * placement defaults (`sideOffset`, `align`, `collisionBoundary`, `collisionPadding`) that the
- * content's own props override. Reduced motion shows the glass in place and crossfades the rows;
- * reduced transparency, more contrast and `glass: 'solid'` paint it opaque. A submenu (opened from
- * a menu row) has no flight: it appears beside its row and goes at once, like macOS submenus.
+ * container's hairline, pointer-following rim light and lens included), growing out of the button
+ * that opened it and collapsing back into it as one teardrop (`menuOpenFrame` / `menuCloseFrame`,
+ * the liquid_glass_widgets port in morph-model.ts), its rows laid out at rest, scaled, faded and
+ * blurred with the glass, and the button fading out under it and catching it on the way back. It
+ * covers its trigger, lines up with the trigger's edge in toolbars and centres on it elsewhere, and
+ * stays inside the nearest `FloatingBoundary` (else the window). With `asChild` it decorates a
+ * Radix content part: Radix keeps focus, keyboard and dismissal; the surface supplies placement
+ * defaults (`sideOffset`, `align`, `collisionBoundary`, `collisionPadding`) that the content's own
+ * props override. Reduced motion shows the glass in place and crossfades the rows; reduced
+ * transparency, more contrast and `glass: 'solid'` paint it opaque. A submenu (opened from a menu
+ * row) has no flight: it appears beside its row and goes at once, like macOS submenus.
  */
 export declare const MenuSurface: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & {
     /** Decorate the Radix content part (DropdownMenu, Select or Popover `Content`) instead of rendering a div. */

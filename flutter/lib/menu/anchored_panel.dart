@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../glass/container.dart';
 import '../glass/member.dart';
-import 'morph_model.dart' show menuAlign;
+import 'morph_model.dart' show MenuTriggerFrame, menuAlign;
 import 'placement.dart';
 import '../platform/pointer_shield.dart';
 
@@ -64,17 +64,17 @@ class AnchoredPanelScope extends InheritedWidget {
   /// Whether the panel [cover]s its trigger.
   bool get cover => _state.widget.cover;
 
-  /// The trigger's render box, for its corner radius.
+  /// The trigger's render box at rest (its [paintTrigger] transform is inside it).
   RenderBox? get trigger =>
       (_state.widget.anchor ?? _state._anchor).currentContext
               ?.findRenderObject()
           as RenderBox?;
 
-  /// The glass bubble the trigger sits in (a toolbar button's), or null when it is not glass: a
-  /// menu is born out of that glass ([GlassOrigin.glass]).
-  RenderBox? get triggerGlass {
+  /// Whether the trigger sits in a glass bubble (a toolbar button): a menu's platter replaces
+  /// that glass at once instead of fading the button out.
+  bool get glassTrigger {
     final context = (_state.widget.anchor ?? _state._anchor).currentContext;
-    return context == null ? null : GlassMemberBox.glassOf(context);
+    return context != null && GlassMemberBox.glassOf(context) != null;
   }
 
   /// Keeps the panel mounted after it closes until [exited] is called.
@@ -89,8 +89,10 @@ class AnchoredPanelScope extends InheritedWidget {
   /// The panel finished leaving; remove it.
   void exited() => _state._exited();
 
-  /// Hides the trigger while the panel covers it.
-  void hideTrigger(bool hide) => _state._triggerHidden.value = hide;
+  /// Paints the trigger in one frame of a morph (its opacity, recoil and squash); it returns to
+  /// rest when the panel leaves.
+  void paintTrigger(MenuTriggerFrame frame) =>
+      _state._triggerFrame.value = frame;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -115,10 +117,10 @@ class AnchoredPanelScope extends InheritedWidget {
       ..add(EnumProperty<PanelSide>('placedSide', geometry.side))
       ..add(DiagnosticsProperty<RenderBox?>('trigger', trigger))
       ..add(
-        DiagnosticsProperty<RenderBox?>(
-          'triggerGlass',
-          triggerGlass,
-          defaultValue: null,
+        FlagProperty(
+          'glassTrigger',
+          value: glassTrigger,
+          ifTrue: 'glass trigger',
         ),
       );
   }
@@ -232,7 +234,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
   final _portal = OverlayPortalController();
   final _anchor = GlobalKey(debugLabel: 'AnchoredPanel trigger');
   final _openNotifier = ValueNotifier<bool>(false);
-  final _triggerHidden = ValueNotifier<bool>(false);
+  final _triggerFrame = ValueNotifier(MenuTriggerFrame.rest);
   final _geometry = AnchoredGeometry();
   final _relayout = _Relayout();
   final _positions = <ScrollPosition>[];
@@ -256,13 +258,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
           ifFalse: 'closed',
         ),
       )
-      ..add(
-        FlagProperty(
-          'triggerHidden',
-          value: _triggerHidden.value,
-          ifTrue: 'trigger hidden',
-        ),
-      )
+      ..add(DoubleProperty('triggerOpacity', _triggerFrame.value.opacity))
       ..add(IntProperty('exitHolds', _holds, defaultValue: 0))
       ..add(IntProperty('scrollPositions', _positions.length, defaultValue: 0));
   }
@@ -302,7 +298,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
     WidgetsBinding.instance.removeObserver(this);
     _unfollow();
     _openNotifier.dispose();
-    _triggerHidden.dispose();
+    _triggerFrame.dispose();
     _relayout.dispose();
     super.dispose();
   }
@@ -326,7 +322,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
     _openNotifier.value = false;
     if (_holds > 0) return;
     _visible = false;
-    _triggerHidden.value = false;
+    _triggerFrame.value = MenuTriggerFrame.rest;
     _unfollow();
   }
 
@@ -334,7 +330,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
     if (_openNotifier.value || !mounted || !_visible) return;
     void clear() {
       if (!mounted || _openNotifier.value || !_visible) return;
-      _triggerHidden.value = false;
+      _triggerFrame.value = MenuTriggerFrame.rest;
       _unfollow();
       setState(() => _visible = false);
     }
@@ -426,15 +422,25 @@ class _AnchoredPanelState extends State<AnchoredPanel>
           ),
         );
       },
-      child: ValueListenableBuilder<bool>(
-        valueListenable: _triggerHidden,
-        builder: (context, hidden, child) => AnimatedOpacity(
-          opacity: hidden ? 0 : 1,
-          duration: Duration(milliseconds: hidden ? 60 : 120),
-          curve: hidden ? Curves.linear : Curves.easeOut,
-          child: child,
+      // The trigger's box stays at rest (the panel lines up with it); its morph frame is inside.
+      child: KeyedSubtree(
+        key: _anchor,
+        child: ValueListenableBuilder<MenuTriggerFrame>(
+          valueListenable: _triggerFrame,
+          builder: (context, frame, child) => Opacity(
+            opacity: frame.opacity.clamp(0.0, 1.0),
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.translationValues(
+                frame.offset.dx,
+                frame.offset.dy,
+                0,
+              )..scaleByDouble(frame.scaleX, frame.scaleY, 1, 1),
+              child: child,
+            ),
+          ),
+          child: widget.child,
         ),
-        child: KeyedSubtree(key: _anchor, child: widget.child),
       ),
     );
   }

@@ -4,7 +4,7 @@ import { SPRINGS } from '../physics/spring.js';
 import { boundsOf, clampRadius, clipAxes, clipInset, clippedGlassPaths, hostFrame, memberClip, openClip, shapePath, toLocalPoint, toLocalRect, toScreenPoint, translatePath, } from './geometry.js';
 import { DEFAULT_GLASS_LIGHT, glassLightToward, rimGradient, surfaceReflection, surfaceShade, highlightSurface } from './light.js';
 import { glassMemberRect } from './member-bounds.js';
-import { GLASS_FOLLOW_ATTRIBUTE, GLASS_INSTANT_ATTRIBUTE, GLASS_ORIGIN_SPRINGS, GLASS_SETTLED_EVENT, glassChangesAtOnce, glassOrigin, planGlassTransition, sameRect } from './transitions.js';
+import { GLASS_FOLLOW_ATTRIBUTE, GLASS_INSTANT_ATTRIBUTE, GLASS_SETTLED_EVENT, glassChangesAtOnce, planGlassTransition, sameRect } from './transitions.js';
 import { adaptiveGlassTone, backdropTone, parseCssColor } from './adaptive.js';
 import { liveDisplacementMap, rgbaBmpDataUrl, elementImagePlacement, supportsElementRefraction, supportsRefraction } from './refraction.js';
 import { DecodedRefractionMap } from './decoded-refraction-map.js';
@@ -95,12 +95,6 @@ class Shape {
     growing = false;
     leaving = false;
     token = 0;
-    /** The control it was born out of and returns into (GlassMemberOptions `origin`). */
-    origin = null;
-    /** The spring its next move uses: the origin's while it grows out of it, else the container's. */
-    spring = SPRING;
-    /** Its element's box while it is leaving (`layout` is gone by then), for its content's clip. */
-    home = null;
     constructor(rect, scale = 1) {
         this.x = new MotionValue(rect.x, 0.05);
         this.y = new MotionValue(rect.y, 0.05);
@@ -139,7 +133,7 @@ class Shape {
         this.width.set(rect.width);
         this.height.set(rect.height);
     }
-    animate(rect, instant, spring = this.spring) {
+    animate(rect, instant, spring = SPRING) {
         return Promise.all([
             this.x.animateTo(rect.x, { spring, instant }),
             this.y.animateTo(rect.y, { spring, instant }),
@@ -637,45 +631,18 @@ export class GlassScene {
             this.shownAt ??= now;
         const previous = new Map([...this.shapes].map(([id, shape]) => [id, shape.rect()]));
         const next = new Map([...targets].map(([id, target]) => [id, target.rect]));
-        // Bubbles born out of their origin (a menu out of its button), and ones returning into it.
-        const origins = new Map();
-        const originOf = new Map();
-        for (const [id, target] of targets) {
-            const element = target.member?.options.origin;
-            if (this.shapes.has(id) || !element)
-                continue;
-            const rect = this.originRect(element, frame);
-            if (rect) {
-                origins.set(id, rect);
-                originOf.set(id, element);
-            }
-        }
-        for (const [id, shape] of this.shapes) {
-            if (next.has(id) || shape.leaving || !shape.origin)
-                continue;
-            const rect = this.originRect(shape.origin, frame);
-            if (rect)
-                origins.set(id, rect);
-        }
-        // A surface opening out of its button always grows, even in a container that just appeared.
-        const atOnce = this.reduceMotion || this.host.closest(`[${GLASS_INSTANT_ATTRIBUTE}]`) !== null;
-        const plan = planGlassTransition(previous, next, origins);
+        const plan = planGlassTransition(previous, next);
         for (const birth of plan.births) {
             const target = targets.get(birth.id);
-            const origin = originOf.get(birth.id) ?? null;
-            const grow = birth.kind === 'grow' && !(origin ? atOnce : instant);
+            const grow = birth.kind === 'grow' && !instant;
             const shape = new Shape(grow ? birth.from : target.rect, grow || instant ? 1 : 0);
             shape.carry = !grow;
             shape.growing = grow;
             // A bubble growing out of a neighbour crosses the space between them: no clip (a slot's
             // overflow box would cut it off at the slot's edge) until it arrives.
             shape.clip = grow ? undefined : target.clip;
-            shape.origin = origin;
-            if (origin && grow)
-                shape.spring = GLASS_ORIGIN_SPRINGS.grow;
             this.shapes.set(birth.id, shape);
-            // A surface out of its origin fades its own content in.
-            if (!instant && !origin && target.member)
+            if (!instant && target.member)
                 fadeIn(target.member.element);
         }
         for (const death of plan.deaths) {
@@ -683,7 +650,6 @@ export class GlassScene {
             if (!shape || shape.leaving)
                 continue;
             shape.leaving = true;
-            shape.home = shape.layout;
             shape.layout = null;
             // It travels into its neighbour: free of its old slot's clip.
             if (death.kind === 'absorb')
@@ -693,20 +659,17 @@ export class GlassScene {
             const done = () => {
                 if (shape.token === token && shape.leaving && this.shapes.get(death.id) === shape) {
                     this.shapes.delete(death.id);
-                    if (shape.origin)
-                        this.clearOriginClip(death.id);
                 }
                 this.scheduleDraw();
             };
             // A bubble that merges into nothing leaves with its element, on this frame.
-            if (death.kind === 'vanish' || (shape.origin ? atOnce : instant)) {
+            if (death.kind === 'vanish' || instant) {
                 for (const value of shape.values())
                     value.stop();
                 this.shapes.delete(death.id);
-                this.clearOriginClip(death.id);
             }
             else {
-                void shape.animate(death.into, false, shape.origin ? GLASS_ORIGIN_SPRINGS.absorb : SPRING).then(done);
+                void shape.animate(death.into, false).then(done);
                 // Springs only advance on animation frames, which a hidden or background tab pauses:
                 // never leave a departed bubble's glass behind for longer than this.
                 setTimeout(done, 900);
@@ -730,15 +693,13 @@ export class GlassScene {
                     followAll);
             const changed = !shape.layout || !sameRect(shape.layout, target.rect);
             shape.layout = target.rect;
-            // A bubble out of its origin keeps growing in a container that just appeared.
-            const jump = shape.origin ? atOnce : instant;
             if (shape.scale.getTarget() !== 1)
-                void shape.scale.animateTo(1, { spring: SPRING, instant: jump });
-            if (follow || jump) {
+                void shape.scale.animateTo(1, { spring: SPRING, instant });
+            if (follow || instant) {
                 shape.set(target.rect);
                 // A jump ends any growth in progress (its spring's arrival would have): the bubble is its
                 // own shape again, back in its slot's clip, not a bridge out of its neighbour.
-                if (jump && shape.growing) {
+                if (instant && shape.growing) {
                     ++shape.token;
                     shape.carry = true;
                     shape.growing = false;
@@ -752,7 +713,6 @@ export class GlassScene {
                     if (arrived && shape.token === token) {
                         shape.carry = true;
                         shape.growing = false;
-                        shape.spring = SPRING;
                         shape.clip = target.clip;
                     }
                     this.scheduleDraw();
@@ -791,25 +751,6 @@ export class GlassScene {
             clips.push(openClip(toLocalRect(frame, edge), axes));
         }
         return { clip: memberClip(clips), scrolled };
-    }
-    /**
-     * Where a bubble with an origin comes from and returns to, in the container's pixels
-     * (`glassOrigin`: the origin's rect when it is glass, else a droplet at its centre); null when the
-     * origin is gone.
-     */
-    originRect(origin, frame) {
-        if (!origin.isConnected)
-            return null;
-        const box = origin.getBoundingClientRect();
-        if (!box.width || !box.height)
-            return null;
-        const member = origin.closest('[data-glass-member]');
-        return glassOrigin(toLocalRect(frame, box), member ? toLocalRect(frame, member.getBoundingClientRect()) : null);
-    }
-    clearOriginClip(id) {
-        const member = this.members.get(id);
-        if (member)
-            setStyleIfChanged(member.element.style, 'clipPath', '');
     }
     release(shape, id) {
         const member = this.members.get(id);
@@ -890,12 +831,6 @@ export class GlassScene {
             // A solo container's content is the container: it never rides with its own glass.
             if (member?.element === this.host)
                 continue;
-            // A surface out of its origin shows its content only inside its glass while it travels.
-            if (member && shape.origin) {
-                const home = shape.layout ?? shape.home;
-                const travelling = (shape.growing || shape.leaving) && home;
-                setStyleIfChanged(member.element.style, 'clipPath', travelling ? `path('${shapePath({ ...visual, x: visual.x - home.x, y: visual.y - home.y })}')` : '');
-            }
             if (!member || shape.leaving || !shape.layout)
                 continue;
             // Content rides with its glass (centre to centre) while the bubble moves.

@@ -9,7 +9,6 @@ import '../brand/geometry.dart';
 import '../glass/container.dart';
 import '../glass/material.dart';
 import '../glass/member.dart';
-import '../glass/transitions.dart' show glassOriginSprings;
 import '../performance.dart';
 import '../theme.dart';
 import '../theme/css_text.dart';
@@ -216,15 +215,16 @@ final menuShadowColor = Color.from(
   blue: 0,
 );
 
-/// The kit's menu: one glass shape, painted by a [GlassContainer] in the thick menu material (the
-/// container's hairline, pointer-following rim light and lens included), born out of the button
-/// that opened it ([glassOriginSprings]: a glass button gives its own glass, a plain one a droplet
-/// at its centre) with the rows sharpening inside it, and merging back into the button when it
-/// closes. The twin of `MenuSurface` in `@feeef.dev/ui/menu`. Put it in an [AnchoredPanel]
-/// (`cover: true`) as the panel; outside one it shows at rest. [child] is the rows ([MenuRow],
-/// [MenuSeparator], [MenuLabel] or your own); it scrolls when the menu has less room than it needs.
-/// Reduced motion shows the glass in place and crossfades the rows; `GlassStyle.solid` and more
-/// contrast paint it opaque.
+/// The kit's menu: one glass platter, painted by a [GlassContainer] in the thick menu material (the
+/// container's hairline, pointer-following rim light and lens included), that grows out of the
+/// button that opened it as a droplet and collapses back into it as a teardrop, the rows ghosting
+/// in sharp and blurring away inside it, the button giving way and recoiling as it catches the
+/// glass ([menuOpenFrame], [menuCloseFrame]: a port of liquid_glass_widgets' menu morph). The twin
+/// of `MenuSurface` in `@feeef.dev/ui/menu`. Put it in an [AnchoredPanel] (`cover: true`) as the
+/// panel; outside one it shows at rest. [child] is the rows ([MenuRow], [MenuSeparator],
+/// [MenuLabel] or your own); it scrolls when the menu has less room than it needs. Reduced motion
+/// and the light effects tier show the glass in place and crossfade the rows; `GlassStyle.solid`
+/// and more contrast paint it opaque.
 class MenuSurface extends StatefulWidget {
   const MenuSurface({
     super.key,
@@ -240,7 +240,7 @@ class MenuSurface extends StatefulWidget {
   /// Stays above the rows while they scroll: a [MenuSearch].
   final Widget? top;
 
-  /// No flight: the menu appears in place and goes at once (a submenu, like macOS ones).
+  /// No morph: the menu appears in place and goes at once (a submenu, like macOS ones).
   final bool instant;
 
   /// Accessible name of the menu.
@@ -263,26 +263,46 @@ class MenuSurface extends StatefulWidget {
   State<MenuSurface> createState() => _MenuSurfaceState();
 }
 
-enum _Phase { opening, open, closing, closed }
+enum _Phase { pending, opening, open, closing, closed }
+
+/// What the menu paints in one frame: its platter (in its own pixels; null at rest, filling it),
+/// whether the glass is gone, and its rows.
+class _MenuPaint {
+  const _MenuPaint({
+    this.platter,
+    this.gone = false,
+    this.opacity = 1,
+    this.blur = 0,
+    this.scale = 1,
+  });
+
+  static const rest = _MenuPaint();
+
+  final MorphPlatter? platter;
+  final bool gone;
+  final double opacity, blur, scale;
+}
 
 class _MenuSurfaceState extends State<MenuSurface>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
-  final _content = ValueNotifier(
-    const MenuContentFrame(opacity: 1, blur: 0, settled: true),
-  );
+  final _paint = ValueNotifier(_MenuPaint.rest);
+  final _box = GlobalKey(debugLabel: 'MenuSurface');
+  GlassMemberRegistry? _glass;
   AnchoredPanelScope? _scope;
-  GlassOrigin? _origin;
   _Phase _phase = _Phase.open;
   Motion _motion = Motion.full;
-  MenuContentFrame _closingFrom = const MenuContentFrame(
-    opacity: 1,
-    blur: 0,
-    settled: true,
-  );
-
-  /// The glass has left (flying back into the trigger).
-  bool _leaving = false;
+  Duration _now = Duration.zero;
+  Duration _started = Duration.zero;
+  MenuMorphSetup? _setup;
+  MenuMorphFrame? _shown;
+  Offset _origin = Offset.zero;
+  bool _glassTrigger = false;
+  double _openStart = 0;
+  double _closeStart = 1;
+  double _widthFrom = 1;
+  MorphCarry? _carry;
+  double _fadeFrom = 0;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -291,13 +311,13 @@ class _MenuSurfaceState extends State<MenuSurface>
       ..add(EnumProperty<_Phase>('phase', _phase))
       ..add(EnumProperty<Motion>('motion', _motion, defaultValue: Motion.full))
       ..add(FlagProperty('anchored', value: _scope != null, ifFalse: 'at rest'))
-      ..add(FlagProperty('leaving', value: _leaving, ifTrue: 'leaving'))
-      ..add(DoubleProperty('contentOpacity', _content.value.opacity))
-      ..add(DoubleProperty('contentBlur', _content.value.blur));
+      ..add(DoubleProperty('contentOpacity', _paint.value.opacity))
+      ..add(DoubleProperty('contentBlur', _paint.value.blur))
+      ..add(DoubleProperty('contentScale', _paint.value.scale));
   }
 
   /// No morph: reduced motion, or the light effects tier, where the glass takes every change at
-  /// once ([PerformanceTier.glassMotion]) and so can't fly back into the button.
+  /// once ([PerformanceTier.glassMotion]): the rows crossfade.
   bool get _reduced =>
       _motion != Motion.full || !performanceOf(context).glassMotion;
 
@@ -311,23 +331,17 @@ class _MenuSurfaceState extends State<MenuSurface>
     _scope?.releaseExit();
     _scope = scope;
     if (scope == null) {
-      _origin = null;
       _phase = _Phase.open;
+      _paint.value = _MenuPaint.rest;
       return;
     }
-    _origin = widget.instant
-        ? null
-        : GlassOrigin(
-            box: () => scope.trigger,
-            glass: () => scope.triggerGlass,
-          );
     scope.holdExit();
     scope.open.addListener(_openChanged);
     if (scope.open.value) {
-      _open();
+      _pend();
     } else {
       _phase = _Phase.closed;
-      _leaving = true;
+      _paint.value = const _MenuPaint(gone: true, opacity: 0);
     }
   }
 
@@ -336,68 +350,216 @@ class _MenuSurfaceState extends State<MenuSurface>
     _scope?.open.removeListener(_openChanged);
     _scope?.releaseExit();
     _ticker.dispose();
-    _content.dispose();
+    _paint.dispose();
     super.dispose();
   }
 
-  void _restart() {
-    if (_ticker.isActive) _ticker.stop();
-    _ticker.start();
+  /// Invisible (but focusable) until the panel has been laid out and the morph can be measured.
+  void _pend() {
+    _phase = _Phase.pending;
+    _paint.value = const _MenuPaint(gone: true, opacity: 0);
+    _startLoop();
   }
 
-  void _open() {
-    _phase = _Phase.opening;
-    _leaving = false;
-    _content.value = menuContentOpenFrame(0, motion: _motion);
-    _restart();
+  void _startLoop() {
+    if (!_ticker.isActive) {
+      _now = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  void _stopLoop() {
+    if (_ticker.isActive) _ticker.stop();
   }
 
   void _openChanged() {
-    final scope = _scope;
-    if (scope == null) return;
-    if (scope.open.value) {
-      setState(_open);
-      return;
+    if (_scope?.open.value ?? false) {
+      _beginOpen();
+    } else {
+      _beginClose();
     }
-    _closingFrom = _content.value;
-    _phase = _Phase.closing;
-    // Reduced motion: the glass stays until the rows are gone, then leaves at once.
-    if (!_reduced) setState(() => _leaving = true);
-    _restart();
+  }
+
+  double get _elapsed => (_now - _started).inMicroseconds / 1e6;
+
+  /// The trigger's box and the menu's resting box, in the menu's pixels.
+  MenuMorphSetup? _measure() {
+    final menu = _box.currentContext?.findRenderObject();
+    final trigger = _scope?.trigger;
+    if (menu is! RenderBox || !menu.hasSize || menu.size.isEmpty) return null;
+    if (trigger == null || !trigger.attached || !trigger.hasSize) return null;
+    final rect = MatrixUtils.transformRect(
+      trigger.getTransformTo(menu),
+      Offset.zero & trigger.size,
+    );
+    return MenuMorphSetup(
+      trigger: rect,
+      resting: Offset.zero & menu.size,
+      radius: MenuTokens.of(context).radiusIn(context),
+    );
+  }
+
+  void _paintTrigger(MenuTriggerFrame frame) {
+    final scope = _scope;
+    if (scope != null && scope.cover) scope.paintTrigger(frame);
+  }
+
+  void _show(MenuMorphFrame frame) {
+    _shown = frame;
+    _paint.value = _MenuPaint(
+      platter: frame.platter,
+      gone: frame.platter == null,
+      opacity: frame.contentOpacity,
+      blur: frame.contentBlur,
+      scale: frame.contentScale,
+    );
+    _paintTrigger(frame.trigger);
+    // The platter moved: the glass follows it on this frame.
+    _glass?.requestMeasure();
   }
 
   void _tick(Duration elapsed) {
-    final scope = _scope;
-    final t = elapsed.inMicroseconds / 1e6;
+    _now = elapsed;
     switch (_phase) {
+      case _Phase.pending:
+        final placed = _scope?.geometry.placed ?? true;
+        if (!placed && elapsed < const Duration(milliseconds: 500)) return;
+        _setup = _reduced ? null : _measure();
+        _glassTrigger = _scope?.glassTrigger ?? false;
+        final setup = _setup;
+        _origin = setup == null ? Offset.zero : menuMorphOrigin(setup);
+        _openStart = 0;
+        _widthFrom = 1;
+        _carry = null;
+        _fadeFrom = 0;
+        _phase = _Phase.opening;
+        _started = elapsed;
+        _tick(elapsed);
       case _Phase.opening:
-        final frame = menuContentOpenFrame(t, motion: _motion);
-        _content.value = frame;
-        if (_reduced || t >= MenuMorph.hideTrigger) {
-          if (scope?.cover ?? false) scope!.hideTrigger(true);
+        final setup = _setup;
+        if (setup == null) {
+          final fade = menuFadeIn(_elapsed, _motion);
+          _paint.value = _MenuPaint(
+            opacity: _fadeFrom + (1 - _fadeFrom) * fade.opacity,
+          );
+          _paintTrigger(MenuTriggerFrame.hidden);
+          if (fade.settled) _settleOpen();
+          return;
         }
-        if (frame.settled) {
-          _phase = _Phase.open;
-          _ticker.stop();
-        }
+        final frame = menuOpenFrame(
+          setup,
+          _elapsed,
+          openStart: _openStart,
+          glassTrigger: _glassTrigger,
+          triggerWidthFrom: _widthFrom,
+          carry: _carry,
+        );
+        _show(frame);
+        if (frame.settled) _settleOpen();
       case _Phase.closing:
-        final frame = menuContentCloseFrame(t, _closingFrom, motion: _motion);
-        _content.value = frame;
-        if (_reduced && frame.settled && !_leaving) {
-          setState(() => _leaving = true);
+        final setup = _setup;
+        if (setup == null) {
+          final fade = menuFadeOut(_elapsed, _fadeFrom, _motion);
+          _paint.value = _MenuPaint(opacity: fade.opacity);
+          if (fade.settled) {
+            _paint.value = const _MenuPaint(gone: true, opacity: 0);
+            _finishClose();
+          }
+          return;
         }
-        if (_reduced || t >= MenuMorph.revealTrigger) {
-          scope?.hideTrigger(false);
-        }
-        if (t >= menuCloseDuration(_motion) && frame.settled) {
-          _phase = _Phase.closed;
-          _ticker.stop();
-          scope?.exited();
-        }
+        final frame = menuCloseFrame(
+          setup,
+          _elapsed,
+          closeStart: _closeStart,
+          triggerWidthFrom: _widthFrom,
+          carry: _carry,
+        );
+        _show(frame);
+        if (frame.settled) _finishClose();
       case _Phase.open:
       case _Phase.closed:
-        _ticker.stop();
+        _stopLoop();
     }
+  }
+
+  void _settleOpen() {
+    _phase = _Phase.open;
+    _paint.value = _MenuPaint.rest;
+    _glass?.requestMeasure();
+    _stopLoop();
+  }
+
+  void _finishClose() {
+    _phase = _Phase.closed;
+    _paintTrigger(MenuTriggerFrame.rest);
+    _stopLoop();
+    _scope?.exited();
+  }
+
+  void _beginClose() {
+    if (_phase == _Phase.closing || _phase == _Phase.closed) return;
+    if (_phase == _Phase.pending) {
+      _paint.value = const _MenuPaint(gone: true, opacity: 0);
+      _finishClose();
+      return;
+    }
+    final shown = _shown;
+    final opening = _phase == _Phase.opening;
+    final setup = _setup == null ? null : (_measure() ?? _setup);
+    _setup = setup;
+    if (setup != null) {
+      // The menu may have changed size while open (a search filtering its rows).
+      _closeStart = opening && shown != null ? shown.value.clamp(0.0, 1.0) : 1;
+      _widthFrom = opening && shown != null
+          ? triggerWidthOf(shown, setup.trigger)
+          : 0;
+      final first = menuCloseFrame(
+        setup,
+        0,
+        closeStart: _closeStart,
+        triggerWidthFrom: _widthFrom,
+      );
+      _carry = opening && shown != null ? morphCarry(shown, first) : null;
+    } else {
+      _fadeFrom = _paint.value.opacity;
+    }
+    _phase = _Phase.closing;
+    _startLoop();
+    _started = _now;
+  }
+
+  /// Reopened while it was closing: it turns around from the frame on screen.
+  void _beginOpen() {
+    if (_phase == _Phase.opening ||
+        _phase == _Phase.open ||
+        _phase == _Phase.pending) {
+      return;
+    }
+    final setup = _setup;
+    final shown = _shown;
+    if (_phase == _Phase.closed && (setup == null || shown?.platter == null)) {
+      _pend();
+      return;
+    }
+    if (setup != null && shown != null) {
+      _openStart = shown.value.clamp(0.0, 1.0);
+      _widthFrom = triggerWidthOf(shown, setup.trigger);
+      final first = menuOpenFrame(
+        setup,
+        0,
+        openStart: _openStart,
+        glassTrigger: _glassTrigger,
+        triggerWidthFrom: _widthFrom,
+      );
+      _carry = morphCarry(shown, first);
+      if (shown.platter == null) _openStart = 0;
+    } else {
+      _fadeFrom = _paint.value.opacity;
+      _paint.value = _MenuPaint(opacity: _fadeFrom);
+    }
+    _phase = _Phase.opening;
+    _startLoop();
+    _started = _now;
   }
 
   @override
@@ -466,6 +628,76 @@ class _MenuSurfaceState extends State<MenuSurface>
       },
     );
 
+    // The rows: laid out at rest, scaled about the trigger's side of the menu, faded and blurred,
+    // and clipped to the platter.
+    final sheet = ValueListenableBuilder<_MenuPaint>(
+      valueListenable: _paint,
+      builder: (context, paint, child) {
+        final opacity = paint.opacity.clamp(0.0, 1.0);
+        Widget rows;
+        // The light effects tier only fades the rows ([PerformanceTier.motionBlur]).
+        if (paint.blur <= 0.05 ||
+            opacity <= 0.001 ||
+            !performanceOf(context).motionBlur) {
+          rows = Opacity(opacity: opacity, child: child);
+        } else {
+          // Blur and fade in one offscreen pass: the opacity rides on the blur's filter as an
+          // alpha scale (the matrix works on straight alpha), rather than a second layer over it.
+          final blur = ui.ImageFilter.blur(
+            sigmaX: paint.blur,
+            sigmaY: paint.blur,
+          );
+          rows = ImageFiltered(
+            imageFilter: opacity >= 0.999
+                ? blur
+                : ui.ImageFilter.compose(
+                    outer: ColorFilter.matrix([
+                      1, 0, 0, 0, 0, //
+                      0, 1, 0, 0, 0, //
+                      0, 0, 1, 0, 0, //
+                      0, 0, 0, opacity, 0, //
+                    ]),
+                    inner: blur,
+                  ),
+            child: child!,
+          );
+        }
+        rows = Transform.scale(
+          scale: paint.scale,
+          alignment: Alignment(_origin.dx * 2 - 1, _origin.dy * 2 - 1),
+          child: rows,
+        );
+        final platter = paint.platter;
+        return ClipRSuperellipse(
+          clipper: platter == null && !paint.gone
+              ? null
+              : _PlatterClip(platter),
+          borderRadius: BorderRadius.circular(radius),
+          child: rows,
+        );
+      },
+      child: content,
+    );
+
+    // The glass: one platter the container follows exactly, on the rows' box at rest.
+    final glass = ValueListenableBuilder<_MenuPaint>(
+      valueListenable: _paint,
+      builder: (context, paint, _) {
+        _glass = GlassMember.of(context);
+        final platter = paint.platter;
+        final member = GlassMemberBox(
+          radius: platter?.radius ?? radius,
+          motion: GlassMotion.follow,
+          hidden: paint.gone,
+          // A menu always has its container.
+          standalone: (child) => child,
+          child: const SizedBox.expand(),
+        );
+        if (platter == null) return Positioned.fill(child: member);
+        return Positioned.fromRect(rect: platter.rect, child: member);
+      },
+    );
+
     final menu = Semantics(
       container: true,
       explicitChildNodes: true,
@@ -474,55 +706,32 @@ class _MenuSurfaceState extends State<MenuSurface>
         material: GlassKind.menu,
         interactive: false,
         adaptive: false,
-        child: GlassMemberBox(
-          radius: radius,
-          hidden: _leaving,
-          origin: _origin,
-          // A menu always has its container.
-          standalone: (child) => child,
-          child: ClipRSuperellipse(
-            borderRadius: BorderRadius.circular(radius),
-            child: ValueListenableBuilder<MenuContentFrame>(
-              valueListenable: _content,
-              builder: (context, frame, child) {
-                final opacity = frame.opacity.clamp(0.0, 1.0);
-                // The light effects tier only fades the rows ([PerformanceTier.motionBlur]).
-                if (frame.blur <= 0.05 ||
-                    opacity <= 0.001 ||
-                    !performanceOf(context).motionBlur) {
-                  return Opacity(opacity: opacity, child: child);
-                }
-                // Blur and fade in one offscreen pass: the opacity rides on the blur's filter as
-                // an alpha scale (the matrix works on straight alpha), rather than a second
-                // layer over it on every frame of the morph.
-                final blur = ui.ImageFilter.blur(
-                  sigmaX: frame.blur,
-                  sigmaY: frame.blur,
-                );
-                return ImageFiltered(
-                  imageFilter: opacity >= 0.999
-                      ? blur
-                      : ui.ImageFilter.compose(
-                          outer: ColorFilter.matrix([
-                            1, 0, 0, 0, 0, //
-                            0, 1, 0, 0, 0, //
-                            0, 0, 1, 0, 0, //
-                            0, 0, 0, opacity, 0, //
-                          ]),
-                          inner: blur,
-                        ),
-                  child: child!,
-                );
-              },
-              child: content,
-            ),
-          ),
+        child: Stack(
+          key: _box,
+          clipBehavior: Clip.none,
+          children: [glass, sheet],
         ),
       ),
     );
-    // A submenu's glass takes every change at once: no birth out of its row, no flight back.
+    // A submenu's glass takes every change at once.
     return widget.instant ? GlassInstant(instant: true, child: menu) : menu;
   }
+}
+
+/// Clips the rows to the platter (nothing once it has landed).
+class _PlatterClip extends CustomClipper<RSuperellipse> {
+  const _PlatterClip(this.platter);
+  final MorphPlatter? platter;
+
+  @override
+  RSuperellipse getClip(Size size) {
+    final p = platter;
+    if (p == null) return RSuperellipse.zero;
+    return RSuperellipse.fromRectAndRadius(p.rect, Radius.circular(p.radius));
+  }
+
+  @override
+  bool shouldReclip(_PlatterClip old) => old.platter != platter;
 }
 
 /// One row of a [MenuSurface] (`.lab-menu__item`): the menu's row height (44 on touch), inline

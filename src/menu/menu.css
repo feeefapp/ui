@@ -15,8 +15,8 @@ html[data-lab-theme] {
   --lab-menu-radius: var(--lab-radius-glass);
   --lab-menu-font-size: 14px;
   --lab-menu-line-height: 20px;
-  /* How long a closing menu stays mounted while its glass flies back (MENU_MORPH.closeEnd + a frame). */
-  --lab-menu-exit: 500ms;
+  /* How long a closing menu stays mounted: until the button has caught its glass (MENU_MORPH.closeEnd + a frame). */
+  --lab-menu-exit: 570ms;
 }
 html[data-lab-density='compact'][data-lab-theme] {
   --lab-menu-min-width: 220px;
@@ -94,12 +94,31 @@ html[data-lab-density='thin'][data-lab-theme] {
   flex: 1 1 auto;
   min-block-size: 0;
 }
-/* The glass is the container's; the bubble keeps the corner the glass reads and clips its rows. */
+/* The glass is the container's, following the platter: the menu's box at rest, moved by the morph
+(menu-surface.tsx runMenu) while it grows out of its button and collapses back into it. */
+.lab-menu__glass {
+  position: relative;
+}
+.lab-menu__platter {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lab-menu-radius);
+  corner-shape: superellipse(1.5);
+  pointer-events: none;
+}
+/* The rows' box at rest: it keeps the menu's corner and, while the platter morphs, is clipped to it. */
 .lab-menu__bubble {
   position: relative;
   overflow: hidden;
   border-radius: var(--lab-menu-radius);
   corner-shape: superellipse(1.5);
+}
+/* The rows, laid out at rest: the morph scales, fades and blurs them with the platter. */
+.lab-menu__sheet {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
 }
 .lab-menu__body {
   display: flex;
