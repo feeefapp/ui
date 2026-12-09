@@ -24,7 +24,7 @@ import {
 } from './geometry'
 import { DEFAULT_GLASS_LIGHT, glassLightToward, rimGradient, surfaceReflection, surfaceShade, highlightSurface, type GlassLight } from './light'
 import { glassMemberRect } from './member-bounds'
-import { GLASS_FOLLOW_ATTRIBUTE, GLASS_INSTANT_ATTRIBUTE, GLASS_SETTLED_EVENT, glassChangesAtOnce, planGlassTransition, sameRect } from './transitions'
+import { GLASS_FOLLOW_ATTRIBUTE, GLASS_INSTANT_ATTRIBUTE, GLASS_SETTLED_EVENT, glassChangesAtOnce, glassWindowResized, planGlassTransition, sameRect, sameSize } from './transitions'
 import { adaptiveGlassTone, backdropTone, parseCssColor, type BackdropSample, type GlassTone } from './adaptive'
 import { liveDisplacementMap, rgbaBmpDataUrl, elementImagePlacement, supportsElementRefraction, supportsRefraction } from './refraction'
 import { DecodedRefractionMap } from './decoded-refraction-map'
@@ -205,6 +205,8 @@ const radiusOf = (element: HTMLElement) => {
 export class GlassScene {
   private members = new Map<string, Member>()
   private cornerFit = 1
+  /** The window's size at the last measure: a window resize alone moves the glass with it. */
+  private measuredViewport: { width: number; height: number } | null = null
   private shapes = new Map<string, Shape>()
   /** When the container was first measured with a box (null while it has never been rendered). */
   private shownAt: number | null = null
@@ -650,17 +652,21 @@ export class GlassScene {
     const previous = new Map([...this.shapes].map(([id, shape]) => [id, shape.rect()]))
     const next = new Map([...targets].map(([id, target]) => [id, target.rect]))
     const plan = planGlassTransition(previous, next)
+    const layouts = new Map([...this.shapes].flatMap(([id, shape]) => (shape.layout && !shape.leaving ? [[id, shape.layout] as const] : [])))
+    const resized = glassWindowResized(this.measuredViewport, viewport, layouts, next)
+    this.measuredViewport = viewport
     for (const birth of plan.births) {
       const target = targets.get(birth.id)!
-      const grow = birth.kind === 'grow' && !instant
-      const shape = new Shape(grow ? birth.from : target.rect, grow || instant ? 1 : 0)
+      // The same bubble remounted (a re-keyed row): its glass carries on, content riding it.
+      const same = birth.kind === 'grow' && sameSize(birth.from, target.rect)
+      const grow = birth.kind === 'grow' && !instant && !same
+      const shape = new Shape(grow || same ? birth.from : target.rect, grow || same || instant ? 1 : 0)
       shape.carry = !grow
       shape.growing = grow
       // A bubble growing out of the one that left its place may reach past its slot: no clip (the
       // slot's overflow box would cut it off) until it arrives.
       shape.clip = grow ? undefined : target.clip
       this.shapes.set(birth.id, shape)
-      if (!instant && target.member) fadeIn(target.member.element)
     }
     for (const death of plan.deaths) {
       const shape = this.shapes.get(death.id)
@@ -704,6 +710,7 @@ export class GlassScene {
         (target.member?.options.motion === 'follow' ||
           !!target.animated ||
           !!target.scrolled ||
+          resized ||
           followAll)
       const changed = !shape.layout || !sameRect(shape.layout, target.rect)
       shape.layout = target.rect
@@ -1299,10 +1306,6 @@ function nativeMap(key: string, create: () => { key: string; scale: number; href
 function liquidAllowed() {
   return document.documentElement.getAttribute('data-lab-glass') !== 'solid' &&
     !window.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches
-}
-
-function fadeIn(element: HTMLElement) {
-  element.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 80, easing: 'ease-out', fill: 'backwards' })
 }
 
 /**

@@ -291,22 +291,18 @@ class _ToolbarSearchState extends State<ToolbarSearch>
     return item - 6;
   }
 
-  /// Follows the host's width like the web ResizeObserver: the first measure jumps, later ones
-  /// spring.
+  /// Follows the host's width like the web ResizeObserver: a resize follows the row at once; only
+  /// an open or close in flight keeps springing, to the new size. Restarting it would mark the
+  /// controls moving, hence inert, and an inert bubble loses its glass: every resize step would
+  /// make the row's bubbles vanish and regrow.
   void _measure(double compact, double width) {
     final wide = math.max(compact, width);
     if (_measured && compact == _compact && wide == _wide) return;
     _compact = compact;
     _wide = wide;
     _target = _expanded ? _wide : _compact;
-    if (!_measured) {
-      _measured = true;
-      _spring = (position: _target, velocity: 0);
-      return;
-    }
-    if (_spring.position != _target) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _run());
-    }
+    _measured = true;
+    if (!_ticker.isActive) _spring = (position: _target, velocity: 0);
   }
 
   @override

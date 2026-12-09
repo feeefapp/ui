@@ -1,3 +1,14 @@
+## Kit v0.21.10 (2026-12-09)
+
+* Resizing a window no longer breaks a toolbar's glass. ToolbarSearch restarted its spring on every
+  resize, marking its controls inert, so every bubble in the row lost its glass and regrew from
+  nothing; a resize now follows the row at once (web; Flutter follows an open field at once too).
+* A window resize that only moves bubbles (`glassWindowResized`) moves their glass with them: right
+  to left, end-anchored bubbles no longer trail behind their icons.
+* A bubble remounted at its own size carries its glass on, content riding it.
+* SegmentedControl's first fold lands at once (no stretched empty pill on mount). New content is
+  revealed by its growing glass, no longer faded in (web), as in Flutter.
+
 ## Kit v0.21.8 (2026-12-09)
 
 * A bubble's content never sticks out of its glass: while the glass is smaller than its content (a

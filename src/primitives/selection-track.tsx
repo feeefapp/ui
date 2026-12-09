@@ -694,6 +694,10 @@ export function SelectionTrack<const T extends string>({
   const { measurements } = useMeasuredActions(group, measuringRow, `${optionKey}|${menu}`)
   // Inside a Dock the parent says how much it can give (like ActionsBar); elsewhere the row decides.
   const room = useActionsWidth()
+  // The first fit after mounting lands at once: a control that mounts into a narrow row is folded
+  // from its first frames, never seen folding (its glass stretched across the unfolded width).
+  const fitted = useRef(false)
+  const [foldInstant, setFoldInstant] = useState(true)
   useFitRow(group, menu, {
     room,
     widths: () => {
@@ -713,6 +717,10 @@ export function SelectionTrack<const T extends string>({
       }
     },
     fold: (next) => {
+      if (!fitted.current) {
+        fitted.current = true
+        requestAnimationFrame(() => requestAnimationFrame(() => setFoldInstant(false)))
+      }
       setFolded(next)
       if (!next) setMenuOpen(false)
     },
@@ -796,7 +804,7 @@ export function SelectionTrack<const T extends string>({
         menu
           ? ({
               '--lab-segmented-fold-ease': COLLAPSE.easing,
-              '--lab-segmented-fold-duration': `${COLLAPSE.duration}ms`,
+              '--lab-segmented-fold-duration': foldInstant ? '0ms' : `${COLLAPSE.duration}ms`,
             } as CSSProperties)
           : undefined
       }

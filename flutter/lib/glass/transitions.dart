@@ -92,6 +92,34 @@ double _overlap(Rect a, Rect b) =>
   return (births: births, deaths: deaths);
 }
 
+/// True when [a] and [b] have the same size within half a pixel, wherever they sit.
+bool sameSize(Rect a, Rect b) =>
+    (a.width - b.width).abs() < 0.5 && (a.height - b.height).abs() < 0.5;
+
+/// True when the window was resized and the container's bubbles only moved with it: the same
+/// bubbles, each its own size. Their glass then follows the layout exactly: springing through a
+/// window resize leaves every bubble anchored to the far edge (the start, right to left) trailing
+/// behind its content. Bubbles coming, going or resizing still spring, and so does a row whose own
+/// content moved them (the window kept its size). The twin of the web kit's `glassWindowResized`.
+bool glassWindowResized(
+  Size? previousSize,
+  Size size,
+  Map<String, Rect> previous,
+  Map<String, Rect> next,
+) {
+  if (previousSize == null ||
+      ((previousSize.width - size.width).abs() < 0.5 &&
+          (previousSize.height - size.height).abs() < 0.5)) {
+    return false;
+  }
+  if (previous.length != next.length) return false;
+  for (final MapEntry(key: id, value: rect) in next.entries) {
+    final before = previous[id];
+    if (before == null || !sameSize(before, rect)) return false;
+  }
+  return true;
+}
+
 /// True when [a] and [b] describe the same rect within half a pixel.
 bool sameRect(Rect a, Rect b) =>
     (a.left - b.left).abs() < 0.5 &&

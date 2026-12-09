@@ -227,7 +227,12 @@ squares) and light (`light.ts`) are pure and tested in `tests/glass.test.ts`; ke
 are the contract the Flutter twin ports. Bubbles that animate their own size pass
 `glassMotion="follow"`. Content that animates its own size inside a bubble (a segmented control folding
 into its menu) sets `data-glass-follow` (Flutter: `GlassMember.of(context)?.followLayoutFor(…)`) while
-it moves, so every bubble of that container follows its layout instead of springing after it. A bubble
+it moves, so every bubble of that container follows its layout instead of springing after it. A
+window resize that only moves the bubbles (same bubbles, same sizes: `glassWindowResized`) follows the
+layout too; a bubble remounted at its own size carries its glass on. While its glass is smaller than
+its content, the content shows only inside it (`glassContentClip`): new content is revealed by its
+growing glass, never faded in. Never restart a spring or set `inert` on a resize: an inert bubble
+loses its glass (ToolbarSearch once did, so every resize step made the row vanish). A bubble
 born out of a neighbour keeps springing out of it even while its element animates (`growing`). Hide bubbles with `inert`/removal, never with opacity, filter, mask or
 clip-path on a container or its ancestors (they cut the backdrop). Glass is clipped like content: a bubble inside a clipping ancestor below its container (overflow,
 clip-path, contain: paint; Flutter: any render object's `describeApproximatePaintClip`, e.g. a scroll

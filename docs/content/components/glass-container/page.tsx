@@ -31,7 +31,7 @@ function Overview() {
             ['Two bubbles move closer than spacing', 'Their outlines bend toward each other and join below half of it'],
             ['One bubble is replaced by several nearby', 'The new bubbles grow out of the old one and break apart'],
             ['Several bubbles are replaced by one nearby', 'They flow into it'],
-            ['A bubble appears or leaves anywhere else', 'It materializes in its own place as its content fades in, and leaves with its content. Glass never travels to or from another bubble'],
+            ['A bubble appears or leaves anywhere else', 'It materializes in its own place, the growing glass revealing its content, and leaves with its content. Glass never travels to or from another bubble'],
             ['A bubble moves because the layout changed', 'Its glass and content spring to the new place'],
             ['A bubble becomes inert (ToolbarSearch opening over its neighbours)', 'Its glass leaves with its content and comes back in its own place'],
           ]}

@@ -1572,6 +1572,9 @@ class _GlassScene extends ChangeNotifier {
   /// Until when every bubble follows its layout instead of springing (frame time).
   Duration? _followUntil;
 
+  /// The window's size at the last measure: a window resize alone moves the glass with it.
+  Size? _measuredViewport;
+
   void _requestMeasure() {
     if (_measureQueued || _disposed) return;
     _measureQueued = true;
@@ -1755,12 +1758,19 @@ class _GlassScene extends ChangeNotifier {
     };
     final next = {for (final e in targets.entries) e.key: e.value.$1};
     final plan = planGlassTransition(previous, next);
+    final resized = glassWindowResized(_measuredViewport, viewport, {
+      for (final MapEntry(key: id, value: s) in _shapes.entries)
+        if (s.layout != null && !s.leaving) id: s.layout!,
+    }, next);
+    _measuredViewport = viewport;
     for (final birth in plan.births) {
       final target = targets[birth.id]!;
-      final grow = birth is GlassGrow && !instant;
+      // The same bubble remounted (a re-keyed row): its glass carries on, content riding it.
+      final same = birth is GlassGrow && sameSize(birth.from, target.$1);
+      final grow = birth is GlassGrow && !instant && !same;
       final shape = _Shape(
-        grow ? birth.from : target.$1,
-        grow || instant ? 1 : 0,
+        grow || same ? birth.from : target.$1,
+        grow || same || instant ? 1 : 0,
       );
       shape.carry = !grow;
       shape.growing = grow;
@@ -1832,6 +1842,7 @@ class _GlassScene extends ChangeNotifier {
           !shape.growing &&
           (target.$3?.motion == GlassMotion.follow ||
               target.$4.scrolled ||
+              resized ||
               followAll);
       final changed =
           shape.layout == null || !sameRect(shape.layout!, target.$1);

@@ -555,3 +555,18 @@ test('hairline: a 0.5 px ring all round, slivers only at the left and right, mer
   assert.ok(Math.abs(glassHairline(1, 'light').ring - 0.09) < 1e-12)
   assert.deepEqual(glassHairline(0.5, 'dark'), { ring: 0.349, sliver: 0.349 })
 })
+
+test('a window resize with the same bubbles at their own sizes moves the glass with it', async () => {
+  const { glassWindowResized } = await import('../src/glass/transitions.ts')
+  const r = (x: number, width = 44) => ({ x, y: 0, width, height: 44 })
+  const before = new Map([['select', r(900)], ['filters', r(820, 70)]])
+  // Right to left, narrowing by 40: every bubble slides 40 in the container's pixels.
+  const after = new Map([['select', r(860)], ['filters', r(780, 70)]])
+  assert.equal(glassWindowResized({ width: 1000, height: 60 }, { width: 960, height: 60 }, before, after), true)
+  // The window kept its size: the row's own layout changed, which springs.
+  assert.equal(glassWindowResized({ width: 960, height: 60 }, { width: 960, height: 60 }, before, after), false)
+  // A bubble changed size, or one came or went: springs.
+  assert.equal(glassWindowResized({ width: 1000, height: 60 }, { width: 960, height: 60 }, before, new Map([['select', r(860)], ['filters', r(760, 90)]])), false)
+  assert.equal(glassWindowResized({ width: 1000, height: 60 }, { width: 960, height: 60 }, before, new Map([['select', r(860)]])), false)
+  assert.equal(glassWindowResized(null, { width: 960, height: 60 }, before, after), false)
+})

@@ -227,15 +227,19 @@ void main() {
     await finish(tester);
   }, variant: macOS);
 
-  testWidgets('follows a width change with the spring', (tester) async {
-    Widget at(double width) =>
-        _host(const _Harness(defaultExpanded: true), width: width);
-    await tester.pumpWidget(at(400));
-    await frames(tester, 3);
-    await tester.pumpWidget(at(300));
-    await frames(tester);
-    expect(capsuleWidth(tester), closeTo(300, 1e-6));
-    await finish(tester);
+  testWidgets('follows a width change at once, open or closed', (tester) async {
+    for (final open in [true, false]) {
+      Widget at(double width) =>
+          _host(_Harness(defaultExpanded: open), width: width);
+      await tester.pumpWidget(at(400));
+      await frames(tester);
+      await tester.pumpWidget(at(300));
+      await tester.pump();
+      // No spring: a resize never marks the controls moving (inert), which would take their glass.
+      expect(capsuleWidth(tester), closeTo(open ? 300 : 44, 1e-6));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await finish(tester);
+    }
   }, variant: macOS);
 
   for (final direction in TextDirection.values) {
