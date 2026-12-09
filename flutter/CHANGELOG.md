@@ -1,4 +1,4 @@
-## Unreleased
+## Kit v0.21.5 (2026-12-09)
 
 * Menus morph like liquid_glass_widgets' (MIT, a port of its `LiquidMorphPhysics`, fitted to iOS
   27 `UIMenu` traces): the glass platter grows out of the button's core as a droplet and collapses
