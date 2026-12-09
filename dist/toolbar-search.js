@@ -85,12 +85,13 @@ export function ToolbarSearch({ label, value, onValueChange, placeholder, childr
             host.style.setProperty('--lab-search-compact-width', `${compact.current}px`);
             wide.current = Math.max(compact.current, host.clientWidth);
             target.current = requested.current ? wide.current : compact.current;
-            if (initial) {
+            // A resize follows the row at once. Only an open or close in flight keeps springing (to the
+            // new size): restarting it would mark the controls moving, hence inert, and an inert bubble
+            // loses its glass, so every resize step would make the row's bubbles vanish and regrow.
+            if (initial || !frame.current) {
                 spring.current = { position: target.current, velocity: 0 };
                 paint();
             }
-            else
-                run.current();
         };
         measure(true);
         let width = host.clientWidth;

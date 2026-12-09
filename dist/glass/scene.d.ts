@@ -17,6 +17,8 @@ export declare class GlassScene {
     private shadow;
     private members;
     private cornerFit;
+    /** The window's size at the last measure: a window resize alone moves the glass with it. */
+    private measuredViewport;
     private shapes;
     /** When the container was first measured with a box (null while it has never been rendered). */
     private shownAt;

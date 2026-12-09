@@ -45,6 +45,22 @@ export type GlassPlan = {
  * @param next target rects of the bubbles present after the change
  */
 export declare function planGlassTransition(previous: ReadonlyMap<string, GlassRect>, next: ReadonlyMap<string, GlassRect>): GlassPlan;
+/** True when `a` and `b` have the same size within half a pixel, wherever they sit. */
+export declare function sameSize(a: GlassRect, b: GlassRect): boolean;
+/**
+ * True when the window was resized and the container's bubbles only moved with it: the same
+ * bubbles, each its own size. Their glass then follows the layout exactly: springing through a
+ * window resize leaves every bubble anchored to the far edge (the start, right to left) trailing
+ * behind its content. Bubbles coming, going or resizing still spring, and so does a row whose own
+ * content moved them (the window kept its size).
+ */
+export declare function glassWindowResized(previousSize: {
+    width: number;
+    height: number;
+} | null, size: {
+    width: number;
+    height: number;
+}, previous: ReadonlyMap<string, GlassRect>, next: ReadonlyMap<string, GlassRect>): boolean;
 /** True when `a` and `b` describe the same rect within half a pixel. */
 export declare function sameRect(a: GlassRect, b: GlassRect): boolean;
 /**
