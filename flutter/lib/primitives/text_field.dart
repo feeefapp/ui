@@ -47,6 +47,7 @@ class FieldShell extends StatefulWidget {
     this.counter,
     this.minLines = 1,
     this.frameBuilder,
+    this.frameKey,
     required this.child,
   });
 
@@ -90,6 +91,10 @@ class FieldShell extends StatefulWidget {
   /// Wraps the frame (surface, adornments and hint, not the supporting line), for example to make
   /// the whole frame a hit target of the control.
   final Widget Function(BuildContext context, Widget frame)? frameBuilder;
+
+  /// Key of the field's frame (its edge, hint and adornments, without the supporting text): a
+  /// select's menu covers and morphs out of it (`AnchoredPanel.anchor`).
+  final GlobalKey? frameKey;
 
   /// The control, laid out inside the frame's padding.
   final Widget child;
@@ -167,7 +172,8 @@ class FieldShell extends StatefulWidget {
         ObjectFlagProperty<
           Widget Function(BuildContext context, Widget frame)?
         >.has('frameBuilder', frameBuilder),
-      );
+      )
+      ..add(DiagnosticsProperty<GlobalKey?>('frameKey', frameKey));
   }
 
   @override
@@ -481,10 +487,31 @@ class _FieldShellState extends State<FieldShell> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [frame, ?details],
+          children: [
+            FieldFrame(key: widget.frameKey, radius: radius, child: frame),
+            ?details,
+          ],
         ),
       ),
     );
+  }
+}
+
+/// A field's frame (edge, hint and adornments) and its corner [radius]: what a menu covering the
+/// field grows out of and lands back on.
+class FieldFrame extends StatelessWidget {
+  const FieldFrame({super.key, required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('radius', radius));
   }
 }
 

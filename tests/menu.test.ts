@@ -157,3 +157,40 @@ test('a submenu that fits neither side drops below its row, never squeezed', () 
   assert.equal(physicalMenuSide('start', false), 'left')
   assert.equal(physicalMenuSide('top', true), 'top')
 })
+
+test('a select menu grows out of its whole field frame and folds back onto it, edges on edges', () => {
+  const field = { x: 20, y: 100, width: 320, height: 48 }
+  const menu = { x: 20, y: 100, width: 320, height: 300 }
+  const select = { trigger: field, resting: menu, radius: 24, fieldRadius: 12 }
+  const first = menuOpenFrame(select, 0)
+  assert.ok(first.platter)
+  // The frame itself, not a bubble at its centre.
+  assert.deepEqual({ ...first.platter }, { ...field, radius: 12 })
+  assert.equal(first.trigger.opacity, 1)
+  for (let t = 0.016; t < MENU_MORPH.openEnd; t += 0.016) {
+    const frame = menuOpenFrame(select, t)
+    assert.ok(frame.platter)
+    // Grows down from the field's top edge, never narrower than it, no neck drift.
+    assert.ok(Math.abs(frame.platter.y - field.y) < 1e-6)
+    assert.ok(Math.abs(frame.platter.width - field.width) < 1e-6)
+    assert.deepEqual(frame.trigger, { opacity: 0, x: 0, y: 0, scaleX: 1, scaleY: 1 })
+  }
+  const open = menuOpenFrame(select, MENU_MORPH.openEnd)
+  assert.ok(open.settled && open.platter)
+  assert.deepEqual({ ...open.platter }, { ...menu, radius: 24 })
+  let landed = false
+  for (let t = 0; t <= MENU_MORPH.closeEnd; t += 0.008) {
+    const frame = menuCloseFrame(select, t)
+    // The field neither recoils nor squashes: its hint and outline stay on it.
+    assert.deepEqual({ ...frame.trigger, opacity: 0 }, { opacity: 0, x: 0, y: 0, scaleX: 1, scaleY: 1 })
+    if (!frame.platter) {
+      landed = true
+      assert.equal(frame.trigger.opacity, 1)
+      continue
+    }
+    assert.ok(!landed, 'the platter does not come back once it has landed')
+    assert.ok(frame.platter.y >= field.y - 1e-6 && frame.platter.height >= field.height - 1e-6)
+    assert.ok(Math.abs(frame.platter.width - field.width) < 1e-6)
+  }
+  assert.ok(landed)
+})

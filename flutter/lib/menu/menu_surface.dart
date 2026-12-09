@@ -397,6 +397,7 @@ class _MenuSurfaceState extends State<MenuSurface>
       trigger: rect,
       resting: Offset.zero & menu.size,
       radius: MenuTokens.of(context).radiusIn(context),
+      fieldRadius: _scope?.fieldRadius,
     );
   }
 

@@ -326,7 +326,12 @@ teardrop, rows scaled/faded/blurred and clipped to it, trigger fade, recoil and 
 liquid_glass_widgets' `LiquidMorphPhysics`, pure in `morph-model.ts` and its Dart twin (vectors in
 `flutter/test/fixtures/menu.json` via `flutter/tool/generate_menu_fixture.ts`); a closing menu stays
 mounted `MENU_MORPH.closeEnd` (`--lab-menu-exit`) while the trigger catches the glass. Film it with
-`research/liquid-glass/tools/menu_morph.mjs`. No menu paints its own glass.
+`research/liquid-glass/tools/menu_morph.mjs`. No menu paints its own glass. A menu covering a field
+(Select) morphs out of the field's whole frame instead (`fieldRadius` on the setup; web: the
+`.lab-text-field-shell`, Flutter: `FieldShell.frameKey` → `FieldFrame` as the panel's anchor): edges
+on edges, the whole frame (outline, hint, icons) hides under it, no bubble, droplet, recoil or
+narrowing. Never mark a closing menu `inert` (its glass would die; `.lab-menu[data-closing]` already
+takes no pointer), and menu rows show focus with their highlight fill, never a ring.
 It supplies the Radix placement (cover offset, align, collision padding and boundary); don't set those
 on the content. Forms and pickers stay on `PopoverSurface`. Every floating panel respects the app's
 bounds: pass `useFloatingBoundary()` as portal container and `collisionBoundary`; apps in a frame wrap

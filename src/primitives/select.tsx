@@ -298,7 +298,6 @@ export function Select({
           <SelectPrimitive.Content
             className="lab-select-menu"
             data-closing={closing || undefined}
-            inert={closing || undefined}
             position="popper"
             {...(container ? { collisionBoundary: container } : {})}
           >

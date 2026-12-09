@@ -168,6 +168,7 @@ class Select extends StatefulWidget {
 
 class _SelectState extends State<Select> with FieldFormMember<Select> {
   final _trigger = GlobalKey();
+  final _frame = GlobalKey();
   late final FocusNode _ownFocus = FocusNode();
   FocusNode get _focus => widget.focusNode ?? _ownFocus;
   bool _menuOpen = false;
@@ -332,6 +333,7 @@ class _SelectState extends State<Select> with FieldFormMember<Select> {
     Widget trigger;
     if (_decorated) {
       trigger = FieldShell(
+        frameKey: _frame,
         label: widget.label,
         hint: widget.hint,
         labelStyle: widget.labelStyle,
@@ -397,8 +399,9 @@ class _SelectState extends State<Select> with FieldFormMember<Select> {
       );
     }
 
-    // The options grow out of the field as a glass menu that covers it, centred on it.
+    // The options grow out of the field's frame as a glass menu that covers it.
     return AnchoredPanel(
+      anchor: _decorated ? _frame : null,
       open: _menuOpen,
       onDismiss: _closeMenu,
       cover: true,

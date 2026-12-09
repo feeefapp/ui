@@ -1,3 +1,12 @@
+## Kit v0.21.11 (2026-12-09)
+
+* A select's menu grows out of the field's whole frame and folds back onto it, edges on edges (web
+  and Flutter). It used to start as a bubble at the field's centre and land as a droplet that
+  knocked the field aside and narrowed it, so the field's outline, hint and icons parted from it.
+  `MenuMorphSetup.fieldRadius`; Flutter `FieldShell.frameKey` and `FieldFrame`, the panel's anchor.
+* A closing select menu keeps its glass (web): it was marked `inert`, and an inert bubble loses it.
+* Menu rows show keyboard focus with their highlight fill only, no focus ring on the row (web).
+
 ## Kit v0.21.10 (2026-12-09)
 
 * Resizing a window no longer breaks a toolbar's glass. ToolbarSearch restarted its spring on every

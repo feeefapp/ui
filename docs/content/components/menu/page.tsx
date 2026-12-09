@@ -123,6 +123,13 @@ import { MenuSurface } from '@feeef.dev/ui/menu'
           Reduced motion and the light effects tier show the glass in place and crossfade the rows.
         </p>
         <p>
+          A menu that covers a field (a <Link to="/components/select">Select</Link>) grows out of
+          the field’s whole frame instead: the glass starts on the field’s edges and corners and
+          springs open into the menu, and closing folds back onto them. The whole frame (outline,
+          hint and icons) hides under the glass and fades back in as it lands; it never recoils or
+          narrows, so nothing parts from it.
+        </p>
+        <p>
           A submenu has no flight, like macOS ones: it appears beside its row at once, sharp, and
           goes on the frame its row loses the pointer. Its row keeps the highlight while it is open.
           The surface tells a submenu by its trigger (a menu row) and marks it{' '}

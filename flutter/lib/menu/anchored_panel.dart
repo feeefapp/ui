@@ -10,6 +10,7 @@ import '../glass/member.dart';
 import 'morph_model.dart' show MenuTriggerFrame, menuAlign;
 import 'placement.dart';
 import '../platform/pointer_shield.dart';
+import '../primitives/text_field.dart' show FieldFrame;
 
 export 'placement.dart';
 
@@ -70,6 +71,14 @@ class AnchoredPanelScope extends InheritedWidget {
               ?.findRenderObject()
           as RenderBox?;
 
+  /// The corner radius of the field frame the panel covers, when its anchor is one ([FieldFrame]):
+  /// a menu then grows out of the whole frame instead of a bubble at its centre.
+  double? get fieldRadius {
+    if (!cover) return null;
+    final widget = (_state.widget.anchor ?? _state._anchor).currentContext?.widget;
+    return widget is FieldFrame ? widget.radius : null;
+  }
+
   /// Whether the trigger sits in a glass bubble (a toolbar button): a menu's platter replaces
   /// that glass at once instead of fading the button out.
   bool get glassTrigger {
@@ -107,6 +116,7 @@ class AnchoredPanelScope extends InheritedWidget {
         ),
       )
       ..add(FlagProperty('cover', value: cover, ifTrue: 'covers trigger'))
+      ..add(DoubleProperty('fieldRadius', fieldRadius, defaultValue: null))
       ..add(
         FlagProperty(
           'placed',

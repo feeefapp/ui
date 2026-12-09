@@ -256,6 +256,31 @@ double closeDrift(double t, double menuHeight, [double closeStart = 1]) {
 /// A platter: its rect and corner radius.
 typedef MorphPlatter = ({Rect rect, double radius});
 
+/// The platter's open progress [t] into an open from [openStart]: one underdamped spring, its
+/// overshoot fading out by 0.4 s.
+double platterOpenProgress(double t, [double openStart = 0]) {
+  final start = _clamp01(openStart);
+  if (t >= MenuMorph.overshootFadeStart + MenuMorph.overshootFadeDuration) {
+    return 1;
+  }
+  if (t <= 0) return start;
+  final raw = stepResponse(
+    t,
+    MenuMorph.platterSpring.omega,
+    MenuMorph.platterSpring.zeta,
+  );
+  final unit = raw <= 1
+      ? raw
+      : 1 +
+            (raw - 1) *
+                (1 -
+                    _smoothstep01(
+                      (t - MenuMorph.overshootFadeStart) /
+                          MenuMorph.overshootFadeDuration,
+                    ));
+  return start + (1 - start) * unit;
+}
+
 /// The opening platter [t] into the open: [origin] (the trigger's core) growing into [resting].
 ({Rect rect, double radius, double progress}) openingPlatter(
   Rect origin,
@@ -274,23 +299,7 @@ typedef MorphPlatter = ({Rect rect, double radius});
   if (targetW <= 1e-3 || targetH <= 1e-3 || remaining <= 0 || time >= settle) {
     return (rect: resting, radius: restingRadius, progress: 1);
   }
-  final raw = stepResponse(
-    time,
-    MenuMorph.platterSpring.omega,
-    MenuMorph.platterSpring.zeta,
-  );
-  final unit = time <= 0
-      ? 0.0
-      : raw <= 1
-      ? raw
-      : 1 +
-            (raw - 1) *
-                (1 -
-                    _smoothstep01(
-                      (time - MenuMorph.overshootFadeStart) /
-                          MenuMorph.overshootFadeDuration,
-                    ));
-  final r = start + remaining * unit;
+  final r = platterOpenProgress(time, start);
   final coreW = origin.width;
   final coreH = origin.height;
   final tinyFloor = math.max(coreH, 48.0);
@@ -472,11 +481,17 @@ class MenuMorphSetup {
     required this.trigger,
     required this.resting,
     required this.radius,
+    this.fieldRadius,
   });
 
   final Rect trigger;
   final Rect resting;
   final double radius;
+
+  /// Set when the trigger is a field frame the menu covers (a select): the frame's corner radius.
+  /// The menu grows out of the whole frame and lands back on it, corners to corners: no bubble, no
+  /// droplet, and the field neither recoils nor narrows (its label and outline would part from it).
+  final double? fieldRadius;
 }
 
 /// The trigger in one frame: its opacity, offset and scale.
@@ -586,6 +601,15 @@ MenuMorphFrame menuOpenFrame(
   double triggerWidthFrom = 1,
   MorphCarry? carry,
 }) {
+  if (setup.fieldRadius != null) {
+    return _fieldOpenFrame(
+      setup,
+      t,
+      openStart: openStart,
+      glassTrigger: glassTrigger,
+      carry: carry,
+    );
+  }
   final trigger = setup.trigger;
   final resting = setup.resting;
   final time = math.max(0.0, t);
@@ -666,6 +690,9 @@ MenuMorphFrame menuCloseFrame(
   double triggerWidthFrom = 0,
   MorphCarry? carry,
 }) {
+  if (setup.fieldRadius != null) {
+    return _fieldCloseFrame(setup, t, closeStart: closeStart, carry: carry);
+  }
   final trigger = setup.trigger;
   final resting = setup.resting;
   final start = _clamp01(closeStart);
@@ -743,6 +770,114 @@ MenuMorphFrame menuCloseFrame(
     contentOpacity: closeContentOpacity(value, start) * c.opacity,
     contentBlur: math.max(closeContentBlur(value, start), c.blur),
     trigger: triggerFrame,
+    value: value,
+    settled: settled,
+  );
+}
+
+double _lerp(double a, double b, double t) => a + (b - a) * t;
+
+/// A platter between the field frame and the menu, [t] of the way, plus a reversal's carry.
+MorphPlatter _fieldPlatter(
+  MenuMorphSetup setup,
+  double t,
+  MorphCarry? carry,
+  double decay,
+) {
+  final c = carry ?? const MorphCarry();
+  final a = setup.trigger;
+  final b = setup.resting;
+  final rect = Rect.fromLTWH(
+    _lerp(a.left, b.left, t),
+    _lerp(a.top, b.top, t),
+    _lerp(a.width, b.width, t),
+    _lerp(a.height, b.height, t),
+  );
+  final width = math.max(0.0, rect.width + c.dw * decay);
+  final height = math.max(0.0, rect.height + c.dh * decay);
+  final radius =
+      _lerp(setup.fieldRadius ?? 0, setup.radius, _clamp01(t)) + c.dr * decay;
+  return (
+    rect: Rect.fromCenter(
+      center: rect.center + Offset(c.dx * decay, c.dy * decay),
+      width: width,
+      height: height,
+    ),
+    radius: _clamp(radius, 0, math.min(width, height) / 2),
+  );
+}
+
+/// A field's menu [t] into an open: the frame itself springs open into the menu, edges first.
+MenuMorphFrame _fieldOpenFrame(
+  MenuMorphSetup setup,
+  double t, {
+  required double openStart,
+  required bool glassTrigger,
+  MorphCarry? carry,
+}) {
+  final time = math.max(0.0, t);
+  final value = math.min(menuOpenValue(time, openStart), 1.2);
+  final decay = carry != null ? math.exp(-22 * time) : 0.0;
+  final c = carry ?? const MorphCarry();
+  final baseOpacity = openContentOpacity(time, openStart);
+  final baseBlur = openContentBlur(time, openStart);
+  return MenuMorphFrame(
+    platter: _fieldPlatter(
+      setup,
+      platterOpenProgress(time, openStart),
+      carry,
+      decay,
+    ),
+    contentScale: 1,
+    contentOpacity: carry != null
+        ? baseOpacity + (c.opacity - baseOpacity) * decay
+        : baseOpacity,
+    contentBlur: carry != null
+        ? baseBlur + (c.blur - baseBlur) * decay
+        : baseBlur,
+    // The platter covers the frame from the first frame: the field goes under it at once.
+    trigger: glassTrigger || value > 0.001
+        ? MenuTriggerFrame.hidden
+        : MenuTriggerFrame.rest,
+    value: value,
+    settled: time >= MenuMorph.openEnd,
+  );
+}
+
+/// A field's menu [t] into a close: the menu folds back onto the frame, which shows again under it.
+MenuMorphFrame _fieldCloseFrame(
+  MenuMorphSetup setup,
+  double t, {
+  required double closeStart,
+  MorphCarry? carry,
+}) {
+  final start = _clamp01(closeStart);
+  final time = math.max(0.0, t);
+  final value = menuCloseValue(time, start);
+  final u = _clamp01(value);
+  final active = value > 0.001;
+  final trigger = MenuTriggerFrame(
+    opacity: active ? _clamp01((0.5 - u) / 0.4) : 1,
+  );
+  final settled = !active && time > 0;
+  if (!active) {
+    return MenuMorphFrame(
+      platter: null,
+      contentScale: 1,
+      contentOpacity: 0,
+      contentBlur: 0,
+      trigger: trigger,
+      value: value,
+      settled: settled,
+    );
+  }
+  final decay = carry != null ? math.exp(-22 * time) : 0.0;
+  return MenuMorphFrame(
+    platter: _fieldPlatter(setup, u, carry, decay),
+    contentScale: 1,
+    contentOpacity: closeContentOpacity(value, start) * (carry?.opacity ?? 1),
+    contentBlur: math.max(closeContentBlur(value, start), carry?.blur ?? 0),
+    trigger: trigger,
     value: value,
     settled: settled,
   );
