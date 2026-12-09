@@ -15,6 +15,7 @@ class ImageOptions {
     this.quality,
     this.background,
     this.outputFormat,
+    this.thinkingLevel,
   });
 
   /// Reads the options as the Lab API serves them.
@@ -25,6 +26,7 @@ class ImageOptions {
     quality: json['quality'] as String?,
     background: json['background'] as String?,
     outputFormat: json['outputFormat'] as String?,
+    thinkingLevel: json['thinkingLevel'] as String?,
   );
 
   /// `1:1`, `4:5`, `16:9`…
@@ -34,6 +36,9 @@ class ImageOptions {
   final String? size;
   final String? imageSize, quality, background, outputFormat;
 
+  /// How long the model thinks first: `minimal`, `medium`, `high` (Nano Banana 3).
+  final String? thinkingLevel;
+
   Map<String, String> toJson() => {
     'aspectRatio': ?aspectRatio,
     'size': ?size,
@@ -41,6 +46,7 @@ class ImageOptions {
     'quality': ?quality,
     'background': ?background,
     'outputFormat': ?outputFormat,
+    'thinkingLevel': ?thinkingLevel,
   };
 
   @override
@@ -51,7 +57,8 @@ class ImageOptions {
       other.imageSize == imageSize &&
       other.quality == quality &&
       other.background == background &&
-      other.outputFormat == outputFormat;
+      other.outputFormat == outputFormat &&
+      other.thinkingLevel == thinkingLevel;
 
   @override
   int get hashCode => Object.hash(
@@ -61,6 +68,7 @@ class ImageOptions {
     quality,
     background,
     outputFormat,
+    thinkingLevel,
   );
 }
 
@@ -74,6 +82,42 @@ enum ImageOperation {
   // ignore: constant_identifier_names
   remove_bg,
   expand,
+  layers,
+}
+
+/// An extra file of the same answer: SVG layering's SVG, or another image of a layer split.
+@immutable
+class ImageTakeOutput {
+  const ImageTakeOutput({
+    required this.mediaType,
+    required this.role,
+    required this.url,
+    required this.thumbUrl,
+  });
+
+  /// Reads one entry of a take's `outputs` as the Lab API serves it; null when malformed.
+  static ImageTakeOutput? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final mediaType = json['mediaType'], role = json['role'], url = json['url'];
+    if (mediaType is! String ||
+        url is! String ||
+        (role != 'svg' && role != 'image')) {
+      return null;
+    }
+    return ImageTakeOutput(
+      mediaType: mediaType,
+      role: role as String,
+      url: url,
+      thumbUrl: json['thumbUrl'] is String ? json['thumbUrl'] as String : url,
+    );
+  }
+
+  final String mediaType;
+
+  /// `svg` or `image`.
+  final String role;
+  final String url, thumbUrl;
+  bool get isSvg => role == 'svg';
 }
 
 /// The saved state of an image project.
@@ -130,6 +174,7 @@ class ImageTake {
     this.copy,
     this.fileUrl = '',
     this.thumbUrl = '',
+    this.outputs = const [],
   });
 
   final String id;
@@ -162,6 +207,14 @@ class ImageTake {
   final String fileUrl;
   final String thumbUrl;
 
+  /// Extra files of the same answer (SVG layering's SVG, layer-split images).
+  final List<ImageTakeOutput> outputs;
+
+  /// Cut-outs sit on a checkerboard so their edges read.
+  bool get transparent =>
+      operation == ImageOperation.remove_bg ||
+      options.background?.toLowerCase() == 'transparent';
+
   ImageTake copyWith({
     TakeStatus? status,
     String? error,
@@ -189,5 +242,6 @@ class ImageTake {
     copy: copy,
     fileUrl: fileUrl ?? this.fileUrl,
     thumbUrl: thumbUrl ?? this.thumbUrl,
+    outputs: outputs,
   );
 }

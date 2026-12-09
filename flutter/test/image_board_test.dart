@@ -57,6 +57,65 @@ String percent(WidgetTester tester) =>
 
 void main() {
   testWidgets(
+    'cut-outs sit on a checkerboard; extra outputs show SVG and +N tags',
+    (tester) async {
+      const transparent = ImageTake(
+        id: 'cut',
+        operation: ImageOperation.remove_bg,
+        status: TakeStatus.completed,
+        createdAt: _created,
+        options: ImageOptions(aspectRatio: '1:1', background: 'TRANSPARENT'),
+      );
+      const layered = ImageTake(
+        id: 'layers',
+        operation: ImageOperation.layers,
+        status: TakeStatus.completed,
+        createdAt: _created,
+        options: ImageOptions(aspectRatio: '1:1'),
+        outputs: [
+          ImageTakeOutput(
+            mediaType: 'image/svg+xml',
+            role: 'svg',
+            url: 'x.svg',
+            thumbUrl: 'x',
+          ),
+          ImageTakeOutput(
+            mediaType: 'image/png',
+            role: 'image',
+            url: 'a.png',
+            thumbUrl: 'a',
+          ),
+          ImageTakeOutput(
+            mediaType: 'image/png',
+            role: 'image',
+            url: 'b.png',
+            thumbUrl: 'b',
+          ),
+        ],
+      );
+      expect(transparent.transparent, isTrue);
+      expect(layered.transparent, isFalse);
+      await tester.pumpWidget(app(board(takes: [layered, transparent])));
+      await settle(tester);
+      bool checker(Widget w) =>
+          w is CustomPaint && '${w.painter.runtimeType}' == '_CheckerPainter';
+      final cut = find.ancestor(
+        of: find.byKey(const ValueKey('art-cut')),
+        matching: find.byWidgetPredicate(checker),
+      );
+      final layers = find.ancestor(
+        of: find.byKey(const ValueKey('art-layers')),
+        matching: find.byWidgetPredicate(checker),
+      );
+      expect(cut, findsOneWidget);
+      expect(layers, findsNothing);
+      expect(find.text('SVG'), findsOneWidget);
+      expect(find.text('+2'), findsOneWidget);
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
     'authenticated custom image renderers keep decoded tall and wide dimensions',
     (tester) async {
       await tester.pumpWidget(

@@ -12,3 +12,8 @@ export function takeErrorText(take:{error:string|null;errorCode?:string|null},t:
  const key=take.errorCode ? `lab.board.err_${take.errorCode}` : null;
  const coded=key?t(key):null; return coded && coded!==key ? coded : take.error || fallback;
 }
+
+/** Transparent takes sit on a checkerboard so their cut-out edges read. */
+export function takeIsTransparent(take: { operation: string; options: { background?: string } }) {
+  return take.operation === 'remove_bg' || take.options.background?.toLowerCase() === 'transparent'
+}

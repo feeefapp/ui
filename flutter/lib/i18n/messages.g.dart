@@ -45,6 +45,7 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.canvas.op_upscale': 'Upscaled',
     'lab.canvas.op_remove_bg': 'Cutout',
     'lab.canvas.op_expand': 'Expanded',
+    'lab.canvas.op_layers': 'Layers',
     'lab.board.canvasHint':
         'Canvas. Drag to move, pinch or Ctrl+scroll to zoom.',
     'lab.board.creating': 'Creating your image',
@@ -270,6 +271,7 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.canvas.op_upscale': 'كُبّرت',
     'lab.canvas.op_remove_bg': 'قص',
     'lab.canvas.op_expand': 'وُسّعت',
+    'lab.canvas.op_layers': 'طبقات',
     'lab.board.canvasHint': 'اللوحة. اسحب للتحريك، قرّب أو Ctrl+تمرير للتكبير.',
     'lab.board.creating': 'جارٍ إنشاء صورتك',
     'lab.board.describeSignIn':
@@ -497,6 +499,7 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.canvas.op_upscale': 'Agrandie',
     'lab.canvas.op_remove_bg': 'Détourage',
     'lab.canvas.op_expand': 'Étendue',
+    'lab.canvas.op_layers': 'Calques',
     'lab.board.canvasHint':
         'Canevas. Glissez pour déplacer, pincez ou Ctrl+défilez pour zoomer.',
     'lab.board.creating': 'Création de votre image',

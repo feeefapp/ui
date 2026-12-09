@@ -10,7 +10,19 @@ const art = (w: number, h: number, fill: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#e8eae4"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 3}" fill="${fill}"/></svg>`
   )}`
 
-const take = (id: string, status: ImageTake['status'], aspectRatio: string, url = ''): ImageTake => ({
+/** A subject with no backdrop: transparent takes sit on the board's checkerboard. */
+const cutout = (w: number, h: number, fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 3}" fill="${fill}"/></svg>`
+  )}`
+
+const take = (
+  id: string,
+  status: ImageTake['status'],
+  aspectRatio: string,
+  url = '',
+  extra: Partial<ImageTake> = {}
+): ImageTake => ({
   id,
   operation: 'generate',
   parentTakeId: null,
@@ -29,10 +41,20 @@ const take = (id: string, status: ImageTake['status'], aspectRatio: string, url 
   copy: null,
   fileUrl: url,
   thumbUrl: url,
+  ...extra,
 })
 
 // Newest first.
 const TAKES: ImageTake[] = [
+  take('take-5', 'completed', '1:1', art(1000, 1000, '#4f6d8a'), {
+    operation: 'layers',
+    // SVG layering answers with an editable SVG next to the PNG preview.
+    outputs: [{ mediaType: 'image/svg+xml', role: 'svg', url: '#', thumbUrl: '#' }],
+  }),
+  take('take-4', 'completed', '1:1', cutout(1000, 1000, '#c08a5b'), {
+    operation: 'remove_bg',
+    options: { aspectRatio: '1:1', background: 'transparent' },
+  }),
   take('take-3', 'processing', '1:1'),
   take('take-2', 'completed', '4:5', art(800, 1000, '#6f8965')),
   take('take-1', 'completed', '1:1', art(1000, 1000, '#c08a5b')),

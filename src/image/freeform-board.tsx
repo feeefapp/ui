@@ -16,7 +16,7 @@ import {
 import { F7ArrowClockwise, F7ArrowUpLeftArrowDownRight, F7Minus, F7Plus, F7StarFill, F7Trash, F7Xmark } from '../icons'
 import { PixelArtwork, PixelLoader } from '../pixel-art'
 import { revealCovered } from './freeform-frame'
-import { elapsed, stageRatio, takeErrorText } from './board-utils'
+import { elapsed, stageRatio, takeErrorText, takeIsTransparent } from './board-utils'
 import type { ImageTake } from './types'
 import './freeform-board.css'
 import { GlassScope } from '../glass/container'
@@ -395,6 +395,7 @@ export function FreeformBoard({
               data-card={take.id}
               className="lab-ff-card"
               data-status={take.status}
+              data-transparent={takeIsTransparent(take) || undefined}
               aria-current={take.id === selected?.take.id}
               style={{ left: card.x, top: card.y, width: card.w, height: card.h }}
             >
@@ -450,6 +451,14 @@ export function FreeformBoard({
                     t(`lab.canvas.op_${take.operation}`)}{' '}
                   #{card.number}
                 </span>
+                {take.outputs?.some((output) => output.role === 'svg') && (
+                  <span className="lab-ff-label-tag">SVG</span>
+                )}
+                {(take.outputs?.filter((output) => output.role === 'image').length ?? 0) > 0 && (
+                  <span className="lab-ff-label-tag">
+                    +{take.outputs!.filter((output) => output.role === 'image').length}
+                  </span>
+                )}
                 {take.status === 'failed' && <F7Xmark size={11} />}
               </figcaption>
             </figure>

@@ -960,6 +960,12 @@ class _CardLabel extends StatelessWidget {
           children: [
             if (take.starred) F7StarFill(size: 11, color: ink),
             Text('${t('lab.canvas.op_${take.operation.name}')} #$number'),
+            if (take.outputs.any((o) => o.isSvg)) _LabelTag('SVG', color: ink),
+            if (take.outputs.any((o) => !o.isSvg))
+              _LabelTag(
+                '+${take.outputs.where((o) => !o.isSvg).length}',
+                color: ink,
+              ),
             if (take.status == TakeStatus.failed) const F7Icon(F7Icons.xmark),
           ],
         ),
@@ -1126,6 +1132,15 @@ class _CardViewState extends State<_CardView> with TickerProviderStateMixin {
                   gaplessPlayback: true,
                   errorBuilder: (_, _, _) => const SizedBox.expand(),
                 ));
+      final labelled = widget.imageBuilder != null
+          ? Semantics(
+              image: true,
+              label: take.prompt.isNotEmpty
+                  ? take.prompt
+                  : t('lab.board.generatedImage'),
+              child: image,
+            )
+          : image;
       content = AnimatedBuilder(
         animation: _enter,
         builder: (context, child) {
@@ -1138,15 +1153,12 @@ class _CardViewState extends State<_CardView> with TickerProviderStateMixin {
         child: ClipPath(
           clipper: _ShapeClipper(radius),
           child: SizedBox.expand(
-            child: widget.imageBuilder != null
-                ? Semantics(
-                    image: true,
-                    label: take.prompt.isNotEmpty
-                        ? take.prompt
-                        : t('lab.board.generatedImage'),
-                    child: image,
+            child: take.transparent
+                ? CustomPaint(
+                    painter: const _CheckerPainter(),
+                    child: SizedBox.expand(child: labelled),
                   )
-                : image,
+                : labelled,
           ),
         ),
       );
@@ -1516,4 +1528,61 @@ class _Welcome extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `.lab-ff-label-tag`: a small format/count chip after the label (SVG, +3).
+class _LabelTag extends StatelessWidget {
+  const _LabelTag(this.text, {required this.color});
+  final String text;
+  final Color color;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('text', text))
+      ..add(ColorProperty('color', color));
+  }
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    ),
+  );
+}
+
+/// The checkerboard behind transparent takes (20 px squares, white and #e6e6e6), as on the web.
+class _CheckerPainter extends CustomPainter {
+  const _CheckerPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
+    final dark = Paint()..color = const Color(0xFFE6E6E6);
+    const cell = 10.0;
+    for (var y = 0; y * cell < size.height; y++) {
+      for (var x = y.isEven ? 0 : 1; x * cell < size.width; x += 2) {
+        canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), dark);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CheckerPainter old) => false;
 }
