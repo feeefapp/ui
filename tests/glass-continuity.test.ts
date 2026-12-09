@@ -57,14 +57,14 @@ test('moving and adaptive glass keeps its live lens; accessibility still removes
   }
 })
 
-test('a hidden pressed member releases its content transform before it can reappear', () => {
-  const style = { translate: '3px 2px', scale: '1.06' }
+test('a hidden pressed member releases its content transform and clip before it can reappear', () => {
+  const style = { translate: '3px 2px', scale: '1.06', clipPath: 'inset(0px 20px 0px 20px round 22px)' }
   const scene = Object.assign(Object.create(GlassScene.prototype), {
     members: new Map([['member', { element: { style } }]]),
   })
   const shape = { offset: { x: 3, y: 2 }, contentScale: 1.06 }
   scene.release(shape, 'member')
-  assert.deepEqual(style, { translate: '', scale: '' })
+  assert.deepEqual(style, { translate: '', scale: '', clipPath: '' })
   assert.deepEqual(shape, { offset: { x: 0, y: 0 }, contentScale: 1 })
 })
 

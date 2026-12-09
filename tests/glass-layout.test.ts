@@ -18,3 +18,19 @@ test('remeasuring pressed content recovers the same layout throughout a moving s
     for (const key of ['x', 'y', 'width', 'height'] as const) assert.ok(Math.abs(recovered[key] - layout[key]) < 1e-10)
   }
 })
+
+test('content shows only inside glass smaller than it, and is never clipped once the glass covers it', async () => {
+  const { glassContentClip } = await import('../src/glass/press.ts')
+  const layout = { x: 100, y: 10, width: 160, height: 44 }
+  // At rest, and while a press swells the glass past it: no clip.
+  assert.equal(glassContentClip(layout, { x: 0, y: 0 }, { ...layout, radius: 22 }), null)
+  assert.equal(glassContentClip(layout, { x: 0, y: 0 }, { x: 98, y: 8, width: 164, height: 48, radius: 24 }), null)
+  // A title grown wider than its glass, riding centre to centre: cut evenly at both ends.
+  assert.deepEqual(glassContentClip(layout, { x: 0, y: 0 }, { x: 120, y: 10, width: 120, height: 44, radius: 22 }), {
+    top: 0, right: 20, bottom: 0, left: 20, radius: 22,
+  })
+  // Content riding 10 px left with its glass: the cut moves with it.
+  assert.deepEqual(glassContentClip(layout, { x: -10, y: 0 }, { x: 110, y: 10, width: 120, height: 44, radius: 22 }), {
+    top: 0, right: 20, bottom: 0, left: 20, radius: 22,
+  })
+})

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui';
 
 import '../physics/spring.dart';
 import 'geometry.dart';
@@ -54,6 +55,49 @@ double glassGlowRadius(double width) => width > 120 ? width : 120;
 
 /// The drawn shape of a pressed bubble: scaled around its centre, then lengthened toward the
 /// stretch and slightly narrowed across it.
+/// Where a bubble's content sits this frame: how far it rides with its glass, its press swell,
+/// and the clip that keeps it inside its glass ([glassContentClip]).
+typedef GlassContent = ({
+  Offset offset,
+  double scale,
+  ({Rect rect, double radius})? clip,
+});
+
+/// Content at rest: in its place, unscaled, unclipped.
+const GlassContent glassContentAtRest = (
+  offset: Offset.zero,
+  scale: 1,
+  clip: null,
+);
+
+/// The part of a bubble's content box (its own px) that keeps a bubble's content inside its glass while the
+/// glass is smaller than the content (a bubble springing to a wider layout, or materializing), so
+/// the glass reveals the content instead of the content sticking out of it; null when the glass
+/// covers it. [layout] is the content's box, [offset] how far it rides with the glass, [glass]
+/// the glass drawn this frame (unpressed: a press swells content and glass together). The twin of
+/// the web kit's `glassContentClip`.
+({Rect rect, double radius})? glassContentClip(
+  Rect layout,
+  Offset offset,
+  GlassShape glass,
+) {
+  final box = layout.shift(offset);
+  final left = glass.x - box.left;
+  final top = glass.y - box.top;
+  final right = box.right - (glass.x + glass.width);
+  final bottom = box.bottom - (glass.y + glass.height);
+  if ([left, top, right, bottom].reduce(math.max) < 0.5) return null;
+  return (
+    rect: Rect.fromLTRB(
+      math.max(0, left),
+      math.max(0, top),
+      layout.width - math.max(0, right),
+      layout.height - math.max(0, bottom),
+    ),
+    radius: math.max(0, glass.radius),
+  );
+}
+
 GlassShape pressedShape(
   GlassShape shape,
   double scale,

@@ -1,3 +1,11 @@
+## Kit v0.21.8 (2026-12-09)
+
+* A bubble's content never sticks out of its glass: while the glass is smaller than its content (a
+  title growing wider, a bubble materializing) the content shows only inside it, so the glass
+  reveals it as it springs open. Web `glassContentClip` (clip-path on the member), Flutter
+  `glassContentClip` + `GlassContent` (`GlassMemberHandle.content` now carries offset, scale and
+  clip).
+
 ## Kit v0.21.7 (2026-12-09)
 
 * Glass inside a floating surface starts its own layer (`GlassLayer`, new on the web; Flutter's

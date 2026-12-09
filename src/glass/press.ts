@@ -51,6 +51,29 @@ export function glassLayoutRect(rect: GlassRect, offset: { x: number; y: number 
   }
 }
 
+/**
+ * Insets (px, in the content's own box) that keep a bubble's content inside its glass while the
+ * glass is smaller than the content (a bubble springing to a wider layout, or materializing), so
+ * the glass reveals the content instead of the content sticking out of it; null when the glass
+ * covers it. `layout` is the content's box, `offset` how far it rides with the glass, `glass` the
+ * glass drawn this frame (unpressed: a press swells content and glass together).
+ */
+export function glassContentClip(
+  layout: GlassRect,
+  offset: { x: number; y: number },
+  glass: GlassRect & { radius: number }
+): { top: number; right: number; bottom: number; left: number; radius: number } | null {
+  const x = layout.x + offset.x
+  const y = layout.y + offset.y
+  const left = glass.x - x
+  const top = glass.y - y
+  const right = x + layout.width - (glass.x + glass.width)
+  const bottom = y + layout.height - (glass.y + glass.height)
+  if (Math.max(left, top, right, bottom) < 0.5) return null
+  const clamp = (v: number) => Math.max(0, v)
+  return { top: clamp(top), right: clamp(right), bottom: clamp(bottom), left: clamp(left), radius: Math.max(0, glass.radius) }
+}
+
 /** Stretch (px) for a drag of `dx`, `dy` from where the press started: quick at first, then resisting. */
 export function glassStretch(dx: number, dy: number, limit = GLASS_STRETCH_LIMIT) {
   return { x: rubberBand(dx, limit * 4) / 4, y: rubberBand(dy, limit * 4) / 4 }

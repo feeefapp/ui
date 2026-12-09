@@ -54,6 +54,8 @@ export 'glass/refraction.dart';
 export 'glass/refraction_filter.dart' show glassCapabilities;
 export 'glass/member.dart';
 export 'glass/member_bounds.dart';
+export 'glass/press.dart'
+    show GlassContent, glassContentAtRest, glassContentClip;
 export 'i18n/i18n.dart';
 export 'i18n/i18n_core.dart';
 export 'i18n/language_switcher.dart';

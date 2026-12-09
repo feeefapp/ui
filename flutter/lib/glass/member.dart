@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../motion.dart';
 import 'container.dart';
+import 'press.dart' show GlassContent, glassContentAtRest;
 import '../platform/pointer_shield.dart';
 
 /// Joins the nearest [GlassContainer] with [child], so the container paints its glass (the twin of
@@ -137,7 +138,7 @@ class _GlassMemberBoxState extends State<GlassMemberBox> {
 
   /// Inside a container, even while hidden: the bubble never paints its own glass there.
   bool _inContainer = false;
-  static final _still = ValueNotifier<(Offset, double)>((Offset.zero, 1));
+  static final _still = ValueNotifier<GlassContent>(glassContentAtRest);
   String? _id;
   static int _serial = 0;
   late final String _autoId = 'glass-member-${_serial++}';
@@ -264,11 +265,19 @@ class _GlassMemberBoxState extends State<GlassMemberBox> {
       return PointerShield(
         child: KeyedSubtree(
           key: _box,
-          child: ValueListenableBuilder<(Offset, double)>(
+          child: ValueListenableBuilder<GlassContent>(
             valueListenable: _handle?.content ?? _still,
             builder: (context, value, child) => Transform.translate(
-              offset: value.$1,
-              child: Transform.scale(scale: value.$2, child: child),
+              offset: value.offset,
+              child: Transform.scale(
+                scale: value.scale,
+                // While its glass is smaller than it, the content shows only inside the glass.
+                child: ClipRSuperellipse(
+                  clipper: _ContentClip(value.clip),
+                  clipBehavior: value.clip == null ? Clip.none : Clip.antiAlias,
+                  child: child,
+                ),
+              ),
             ),
             child: layered,
           ),
@@ -304,4 +313,21 @@ class GlassHidden extends InheritedWidget {
 
   @override
   bool updateShouldNotify(GlassHidden old) => old.hidden != hidden;
+}
+
+/// The part of a bubble's content its glass covers this frame ([glassContentClip]).
+class _ContentClip extends CustomClipper<RSuperellipse> {
+  const _ContentClip(this.clip);
+  final ({Rect rect, double radius})? clip;
+
+  @override
+  RSuperellipse getClip(Size size) {
+    final c = clip;
+    if (c == null)
+      return RSuperellipse.fromRectAndRadius(Offset.zero & size, Radius.zero);
+    return RSuperellipse.fromRectAndRadius(c.rect, Radius.circular(c.radius));
+  }
+
+  @override
+  bool shouldReclip(_ContentClip old) => old.clip != clip;
 }

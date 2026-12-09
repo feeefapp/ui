@@ -287,8 +287,8 @@ class GlassMemberHandle {
   final String id;
   final _Member _member;
 
-  /// Translation and scale the bubble's content takes to ride with its glass.
-  ValueListenable<(Offset, double)> get content => _scene._contentFor(id);
+  /// Where the bubble's content sits to ride with its glass ([GlassContent]).
+  ValueListenable<GlassContent> get content => _scene._contentFor(id);
 
   /// Leaves the container, unless another bubble has taken [id] since (an element handed from one
   /// bubble to the next: the one taking the id registers before the old owner lets go).
@@ -1408,23 +1408,22 @@ class _Shape {
   Rect target() =>
       Rect.fromLTWH(x.target, y.target, width.target, height.target);
 
-  /// The shape drawn this frame (scaled around its centre while materializing, then pressed).
-  GlassShape visual() {
+  /// The glass this frame before a press swells it (scaled about its centre while materializing).
+  GlassShape unpressed() {
     final s = math.max(0.0, scale.get());
     final w = width.get() * s, h = height.get() * s;
-    return pressedShape(
-      GlassShape(
-        x: x.get() + (width.get() - w) / 2,
-        y: y.get() + (height.get() - h) / 2,
-        width: w,
-        height: h,
-        radius: radius * s,
-      ),
-      press.get(),
-      stretchX.get(),
-      stretchY.get(),
+    return GlassShape(
+      x: x.get() + (width.get() - w) / 2,
+      y: y.get() + (height.get() - h) / 2,
+      width: w,
+      height: h,
+      radius: radius * s,
     );
   }
+
+  /// The shape drawn this frame (scaled around its centre while materializing, then pressed).
+  GlassShape visual() =>
+      pressedShape(unpressed(), press.get(), stretchX.get(), stretchY.get());
 
   List<MotionValue> get values => [
     x,
@@ -1494,10 +1493,10 @@ class _GlassScene extends ChangeNotifier {
 
   final _members = <String, _Member>{};
   final _shapes = <String, _Shape>{};
-  final _contents = <String, ValueNotifier<(Offset, double)>>{};
+  final _contents = <String, ValueNotifier<GlassContent>>{};
 
   /// Content offsets set while painting, applied after the frame unless a newer value lands first.
-  final _pendingContent = <String, (Offset, double)>{};
+  final _pendingContent = <String, GlassContent>{};
   final _unsubscribe = <String, List<void Function()>>{};
   List<GlassPath> _paths = const [];
 
@@ -1561,8 +1560,8 @@ class _GlassScene extends ChangeNotifier {
   })?
   _paintGeometry;
 
-  ValueNotifier<(Offset, double)> _contentFor(String id) =>
-      _contents.putIfAbsent(id, () => ValueNotifier((Offset.zero, 1)));
+  ValueNotifier<GlassContent> _contentFor(String id) =>
+      _contents.putIfAbsent(id, () => ValueNotifier(glassContentAtRest));
 
   void _unregister(String id, _Member member) {
     if (!identical(_members[id], member)) return;
@@ -1779,7 +1778,7 @@ class _GlassScene extends ChangeNotifier {
       shape.layout = null;
       // It springs into the new bubble over it: free of its old slot's clip.
       if (death is GlassAbsorb) shape.clip = null;
-      _contents[death.id]?.value = (Offset.zero, 1);
+      _contents[death.id]?.value = glassContentAtRest;
       dirty = true;
       final token = ++shape.token;
       Timer? fallback;
@@ -1937,7 +1936,12 @@ class _GlassScene extends ChangeNotifier {
       final fy = dy + shape.stretchY.get() * glassContentFollow;
       final offset = Offset(fx.abs() < 0.05 ? 0 : fx, fy.abs() < 0.05 ? 0 : fy);
       final press = shape.press.get();
-      final next = (offset, (press - 1).abs() < 0.001 ? 1.0 : press);
+      final next = (
+        offset: offset,
+        scale: (press - 1).abs() < 0.001 ? 1.0 : press,
+        // Smaller glass than content (resizing, materializing): the glass reveals the content.
+        clip: glassContentClip(layout, offset, shape.unpressed()),
+      );
       if (_painting) {
         // Applied after this frame: a listener rebuilding during paint is not allowed. A newer
         // value set directly in the meantime wins (it clears the pending one).

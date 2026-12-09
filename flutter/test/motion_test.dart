@@ -166,4 +166,30 @@ void velocityTests() {
       expect(t.velocity(), closeTo((c['loose'] as num).toDouble(), 1e-9));
     }
   });
+
+  test('content shows only inside glass smaller than it (the web cases)', () {
+    const layout = Rect.fromLTWH(100, 10, 160, 44);
+    GlassShape glass(double x, double y, double w, double h, double r) =>
+        GlassShape(x: x, y: y, width: w, height: h, radius: r);
+    expect(
+      glassContentClip(layout, Offset.zero, glass(100, 10, 160, 44, 22)),
+      isNull,
+    );
+    expect(
+      glassContentClip(layout, Offset.zero, glass(98, 8, 164, 48, 24)),
+      isNull,
+    );
+    expect(glassContentClip(layout, Offset.zero, glass(120, 10, 120, 44, 22)), (
+      rect: const Rect.fromLTRB(20, 0, 140, 44),
+      radius: 22.0,
+    ));
+    expect(
+      glassContentClip(
+        layout,
+        const Offset(-10, 0),
+        glass(110, 10, 120, 44, 22),
+      ),
+      (rect: const Rect.fromLTRB(20, 0, 140, 44), radius: 22.0),
+    );
+  });
 }
