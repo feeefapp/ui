@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cn } from '../utils.js';
 import { motionOf, onAnimationFrame } from '../physics/motion-value.js';
-import { GlassContainer } from '../glass/container.js';
+import { GlassContainer, GlassLayer } from '../glass/container.js';
 import { GLASS_INSTANT_ATTRIBUTE, sameRect } from '../glass/transitions.js';
 import { GlassContext } from '../glass/context.js';
 import { useGlassMember } from '../glass/member.js';
@@ -126,7 +126,7 @@ export const MenuSurface = React.forwardRef(({ asChild = false, cover = true, si
         const parts = { platter: platter.current, bubble: bubble.current, sheet: sheet.current };
         return runMenu(element, parts, cover, () => placed.current, () => setReady(true), () => measure.current?.());
     }, [asChild, cover, element]);
-    const content = (inner) => (_jsxs(GlassContainer, { className: "lab-menu__glass", material: "menu", interactive: false, adaptive: false, children: [_jsx(MenuPlatter, { ref: platter, ready: ready, measure: measure }), _jsx("div", { className: "lab-menu__bubble", ref: bubble, children: _jsxs("div", { className: "lab-menu__sheet", ref: sheet, children: [top != null && _jsx("div", { className: "lab-menu__top", children: top }), _jsx("div", { className: "lab-menu__body", children: inner })] }) })] }));
+    const content = (inner) => (_jsxs(GlassContainer, { className: "lab-menu__glass", material: "menu", interactive: false, adaptive: false, children: [_jsx(MenuPlatter, { ref: platter, ready: ready, measure: measure }), _jsx("div", { className: "lab-menu__bubble", ref: bubble, children: _jsx("div", { className: "lab-menu__sheet", ref: sheet, children: _jsxs(GlassLayer, { children: [top != null && _jsx("div", { className: "lab-menu__top", children: top }), _jsx("div", { className: "lab-menu__body", children: inner })] }) }) })] }));
     if (!asChild)
         return (_jsx("div", { ...props, ref: setNode, className: cn('lab-menu', className), "data-lab-menu-phase": "open", children: content(children) }));
     const child = React.Children.only(children);

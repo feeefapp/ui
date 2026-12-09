@@ -2,6 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
 import { FloatingPortalScope } from '../menu/boundary.js';
+import { GlassLayer } from '../glass/container.js';
 import { createPortal } from 'react-dom';
 import { cn } from '../utils.js';
 import { InPlaceHost } from './in-place-host.js';
@@ -115,12 +116,12 @@ const PortalPresentationHost = React.forwardRef(function PortalPresentationHost(
                     return;
                 event.stopPropagation();
                 escape.current?.();
-            }, children: _jsx(FloatingPortalScope, { element: layer, children: children }) }), container);
+            }, children: _jsx(FloatingPortalScope, { element: layer, children: _jsx(GlassLayer, { children: children }) }) }), container);
     }
     return createPortal(_jsxs("dialog", { ...shared, ref: setHost, role: role === 'alertdialog' ? 'alertdialog' : undefined, onCancel: (event) => {
             event.preventDefault();
             escape.current?.();
-        }, children: [_jsx(TopLayerEntry, { modal: modal, opener: opener }), _jsx(FloatingPortalScope, { element: layer, children: children })] }), document.body);
+        }, children: [_jsx(TopLayerEntry, { modal: modal, opener: opener }), _jsx(FloatingPortalScope, { element: layer, children: _jsx(GlassLayer, { children: children }) })] }), document.body);
 });
 /**
  * Keeps a surface mounted while it leaves: `mounted` turns true as soon as `open` does, and false

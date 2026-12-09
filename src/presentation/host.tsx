@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { FloatingPortalScope } from '../menu/boundary'
+import { GlassLayer } from '../glass/container'
 import { createPortal } from 'react-dom'
 import { cn } from '../utils'
 import { InPlaceHost, type InPlacePresentation } from './in-place-host'
@@ -159,7 +160,9 @@ const PortalPresentationHost = React.forwardRef<HTMLElement, PresentationHostPro
           escape.current?.()
         }}
       >
-        <FloatingPortalScope element={layer}>{children}</FloatingPortalScope>
+        <FloatingPortalScope element={layer}>
+        <GlassLayer>{children}</GlassLayer>
+      </FloatingPortalScope>
       </div>,
       container
     )
@@ -175,7 +178,9 @@ const PortalPresentationHost = React.forwardRef<HTMLElement, PresentationHostPro
       }}
     >
       <TopLayerEntry modal={modal} opener={opener} />
-      <FloatingPortalScope element={layer}>{children}</FloatingPortalScope>
+      <FloatingPortalScope element={layer}>
+        <GlassLayer>{children}</GlassLayer>
+      </FloatingPortalScope>
     </dialog>,
     document.body
   )

@@ -372,7 +372,10 @@ class GlassOwnPress extends StatelessWidget {
 
 /// Starts a new glass layer: bubbles below it never join a container above it. Overlays (dialogs,
 /// sheets, menus, tooltips) wrap their content in one, because an overlay inherits from the widget
-/// that opened it but paints in the browser's top layer, apart from that widget's glass.
+/// that opened it but paints in the browser's top layer, apart from that widget's glass. A menu's
+/// rows and a popover's content sit in one too, so a glass row in them never joins the surface's
+/// own glass (it would keep its full size while the menu is still a droplet). The twin of the web
+/// kit's `GlassLayer`.
 class GlassLayer extends StatelessWidget {
   const GlassLayer({super.key, required this.child});
   final Widget child;

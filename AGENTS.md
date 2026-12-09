@@ -254,7 +254,10 @@ live is a Gaussian pass on every frame. Any new blurred shadow at rest uses it; 
 changes shape every frame (a lens, a transition) stays live. Keep these when touching the scene.
 Kit rows (ScaffoldAppBar, ScaffoldTopBar, Toolbar, Dock host, ToolbarSearch) are GlassScopes:
 a container unless one encloses them. Wrap any other row of bubbles in GlassScope so they share
-one material. A GlassGroup with no container around it is the only bubble of its own container
+one material. Floating surfaces (dialogs, sheets, menu rows, popover content, the scaffold's
+floating layer) wrap their content in `GlassLayer` (both kits): a portal or overlay inherits the
+opener's context but paints elsewhere, and glass in a menu must never join the menu's own glass.
+A GlassGroup with no container around it is the only bubble of its own container
 (web `GlassContainer solo`, Flutter wraps itself), so every bubble paints the same glass; there is
 no standalone glass look (Flutter's `GlassSurface` is gone). Containers draw their first frame
 before the browser paints, so a bubble never shows its CSS fallback while JavaScript runs.

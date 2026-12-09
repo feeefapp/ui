@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { cn } from '../utils'
-import { GlassContainer } from '../glass/container'
+import { GlassContainer, GlassLayer } from '../glass/container'
 import { useGlassMember } from '../glass/member'
 import './popover-surface.css'
 
@@ -48,7 +48,7 @@ export const PopoverSurface = React.forwardRef<HTMLDivElement, PopoverSurfacePro
             undefined,
             <>
               {glass}
-              {child.props.children}
+              <GlassLayer>{child.props.children}</GlassLayer>
             </>
           )}
         </Slot>
@@ -57,7 +57,7 @@ export const PopoverSurface = React.forwardRef<HTMLDivElement, PopoverSurfacePro
     return (
       <div {...shared}>
         {glass}
-        {children}
+        <GlassLayer>{children}</GlassLayer>
       </div>
     )
   }

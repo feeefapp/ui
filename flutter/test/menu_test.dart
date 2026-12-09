@@ -313,6 +313,78 @@ void main() {
       ),
     );
 
+    int shapesIn(WidgetTester tester, Finder container) =>
+        GlassContainer.debugPathsOf(tester.element(container))
+            .expand((path) => path.shapes)
+            .length;
+
+    Widget glassRow() => ToolbarGroup(
+      label: 'Inner',
+      children: [
+        IconButton(
+          appearance: ButtonAppearance.toolbar,
+          ariaLabel: 'Inner',
+          onClick: () {},
+          icon: const LucideEllipsis(),
+        ),
+      ],
+    );
+
+    testWidgets(
+      'a glass row inside a menu or popover never joins its glass or the glass around it',
+      (tester) async {
+        final outer = find.byWidgetPredicate(
+          (w) => w is GlassContainer && w.material == GlassKind.regular,
+        );
+        await tester.pumpWidget(
+          _frame(
+            _at(
+              Alignment.topLeft,
+              GlassScope(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    glassRow(),
+                    MenuSurface(
+                      label: 'Menu',
+                      top: glassRow(),
+                      child: const SizedBox(height: 80, width: 200),
+                    ),
+                    Popover(
+                      label: 'Note',
+                      trigger: (context, toggle, open) => GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: toggle,
+                        child: const SizedBox(
+                          key: Key('trigger'),
+                          width: 60,
+                          height: 40,
+                        ),
+                      ),
+                      content: (context, close) => glassRow(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const Key('trigger')));
+        await _settle(tester);
+        // The page row alone in the outer glass; the menu's and the popover's glass each one shape.
+        expect(shapesIn(tester, outer.first), 1);
+        for (final element in menuGlass().evaluate()) {
+          expect(
+            GlassContainer.debugPathsOf(element)
+                .expand((path) => path.shapes)
+                .length,
+            1,
+          );
+        }
+        expect(menuGlass(), findsNWidgets(2));
+      },
+    );
+
     testWidgets(
       'grows out of the trigger as a droplet and collapses back into it',
       (tester) async {

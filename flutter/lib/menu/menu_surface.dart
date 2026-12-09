@@ -721,7 +721,11 @@ class _MenuSurfaceState extends State<MenuSurface>
         child: Stack(
           key: _box,
           clipBehavior: Clip.none,
-          children: [glass, sheet],
+          // The rows start their own glass layer: a glass row in them never joins the platter.
+          children: [
+            glass,
+            GlassLayer(child: sheet),
+          ],
         ),
       ),
     );

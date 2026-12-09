@@ -6,7 +6,7 @@ import { cn } from './utils'
 import type { GlassMotion } from './glass/context'
 import { useGlassMember } from './glass/member'
 import { GlassContext } from './glass/context'
-import { GlassContainer } from './glass/container'
+import { GlassContainer, GlassLayer } from './glass/container'
 import './scaffold.css'
 import { prefersReducedMotion } from './physics/motion-value'
 import { useShellGap } from './scroll/shell-gap'
@@ -307,7 +307,7 @@ export function FloatingLayer({
       className={cn('lab-floating-layer', `lab-floating-layer--${slot}`, className)}
       data-lab-floating-slot={slot}
     >
-      {children}
+      <GlassLayer>{children}</GlassLayer>
     </div>,
     target
   )

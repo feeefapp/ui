@@ -2,7 +2,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cn } from '../utils.js';
-import { GlassContainer } from '../glass/container.js';
+import { GlassContainer, GlassLayer } from '../glass/container.js';
 import { useGlassMember } from '../glass/member.js';
 import './popover-surface.css';
 /** The popover's one glass shape: it fills the surface, behind its content. */
@@ -28,9 +28,9 @@ export const PopoverSurface = React.forwardRef(({ asChild = false, className, ch
     };
     if (asChild) {
         const child = React.Children.only(children);
-        return (_jsx(Slot, { ...shared, children: React.cloneElement(child, undefined, _jsxs(_Fragment, { children: [glass, child.props.children] })) }));
+        return (_jsx(Slot, { ...shared, children: React.cloneElement(child, undefined, _jsxs(_Fragment, { children: [glass, _jsx(GlassLayer, { children: child.props.children })] })) }));
     }
-    return (_jsxs("div", { ...shared, children: [glass, children] }));
+    return (_jsxs("div", { ...shared, children: [glass, _jsx(GlassLayer, { children: children })] }));
 });
 PopoverSurface.displayName = 'PopoverSurface';
 //# sourceMappingURL=popover-surface.js.map

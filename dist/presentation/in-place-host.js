@@ -2,6 +2,7 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import * as React from 'react';
 import { FloatingPortalScope } from '../menu/boundary.js';
+import { GlassLayer } from '../glass/container.js';
 import { cn } from '../utils.js';
 /** Never portal or change the element type: native top-layer promotion does not reparent React. */
 export const InPlaceHost = React.forwardRef(function InPlaceHost({ inPlace, kind, label, labelledBy, describedBy, children, className, style, initialFocusRef, returnFocusRef, onEscape }, ref) {
@@ -54,6 +55,6 @@ export const InPlaceHost = React.forwardRef(function InPlaceHost({ inPlace, kind
                 target.focus({ preventScroll: true });
         });
     }, []);
-    return (_jsx("dialog", { ref: setHost, className: cn('lab-presentation', className), style: style, "data-kind": kind, "data-in-place": inPlace.sheet ? 'sheet' : 'column', "data-modal": inPlace.sheet || undefined, hidden: inPlace.hidden, inert: inPlace.hidden || undefined, "aria-hidden": inPlace.hidden || undefined, "aria-label": labelledBy ? undefined : label, "aria-labelledby": labelledBy, "aria-describedby": describedBy, role: inPlace.sheet ? 'dialog' : 'region', "aria-modal": inPlace.sheet && !inPlace.hidden || undefined, tabIndex: -1, onCancel: event => { event.preventDefault(); event.stopPropagation(); onEscape?.(); }, children: _jsx(FloatingPortalScope, { element: layer, children: children }) }));
+    return (_jsx("dialog", { ref: setHost, className: cn('lab-presentation', className), style: style, "data-kind": kind, "data-in-place": inPlace.sheet ? 'sheet' : 'column', "data-modal": inPlace.sheet || undefined, hidden: inPlace.hidden, inert: inPlace.hidden || undefined, "aria-hidden": inPlace.hidden || undefined, "aria-label": labelledBy ? undefined : label, "aria-labelledby": labelledBy, "aria-describedby": describedBy, role: inPlace.sheet ? 'dialog' : 'region', "aria-modal": inPlace.sheet && !inPlace.hidden || undefined, tabIndex: -1, onCancel: event => { event.preventDefault(); event.stopPropagation(); onEscape?.(); }, children: _jsx(FloatingPortalScope, { element: layer, children: _jsx(GlassLayer, { children: children }) }) }));
 });
 //# sourceMappingURL=in-place-host.js.map

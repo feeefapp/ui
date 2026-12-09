@@ -5,7 +5,7 @@ import { createPortal, flushSync } from 'react-dom';
 import { cn } from './utils.js';
 import { useGlassMember } from './glass/member.js';
 import { GlassContext } from './glass/context.js';
-import { GlassContainer } from './glass/container.js';
+import { GlassContainer, GlassLayer } from './glass/container.js';
 import './scaffold.css';
 import { prefersReducedMotion } from './physics/motion-value.js';
 import { useShellGap } from './scroll/shell-gap.js';
@@ -218,7 +218,7 @@ export function FloatingLayer({ children, slot, active = true, edge = 'auto', ga
     if (!ready)
         return null;
     const target = scaffold?.portal ?? document.body;
-    return createPortal(_jsx("div", { ref: region, className: cn('lab-floating-layer', `lab-floating-layer--${slot}`, className), "data-lab-floating-slot": slot, children: children }), target);
+    return createPortal(_jsx("div", { ref: region, className: cn('lab-floating-layer', `lab-floating-layer--${slot}`, className), "data-lab-floating-slot": slot, children: _jsx(GlassLayer, { children: children }) }), target);
 }
 /**
  * One translucent glass material (blur, light edge, neutral shadow) around a group of related

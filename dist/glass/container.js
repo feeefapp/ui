@@ -177,6 +177,17 @@ export const GlassScope = React.forwardRef(function GlassScope({ as = 'div', spa
     return _jsx(GlassContainer, { ...props, as: as, spacing: spacing, cornerShape: cornerShape, light: light, interactive: interactive, adaptive: adaptive, tint: tint, highlightWidth: highlightWidth, highlightProfile: highlightProfile, highlightStrength: highlightStrength, refractionStrength: refractionStrength, refractionProfile: refractionProfile, backdropSource: backdropSource, material: material, ref: ref });
 });
 /**
+ * Starts a new glass layer: bubbles below it never join a container above it. Floating surfaces
+ * (dialogs, sheets, menus, popovers, the scaffold's floating layer) wrap their content in one: a
+ * portal inherits React context from the element that opened it but paints elsewhere, and content
+ * inside a menu or popover must not join that surface's own glass (it would keep its full size
+ * while the menu is still a droplet, and melt into the platter). Glass rows inside start their own
+ * container. The twin of Flutter's `GlassLayer`.
+ */
+export function GlassLayer({ children }) {
+    return _jsx(GlassContext.Provider, { value: null, children: children });
+}
+/**
  * Glass bars floating over scrolling content (a ScrollArea's app bar and dock, a TabView's tab
  * bar): their labels sit on moving content, so every glass inside is at least `GLASS_BAR_TINT`
  * tinted and blurred with the measured blur, whatever the theme's `glassTint` and `glassBlur`

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { cn } from '../utils'
 import { motionOf, onAnimationFrame } from '../physics/motion-value'
-import { GlassContainer } from '../glass/container'
+import { GlassContainer, GlassLayer } from '../glass/container'
 import { GLASS_INSTANT_ATTRIBUTE, sameRect } from '../glass/transitions'
 import { GlassContext } from '../glass/context'
 import { useGlassMember } from '../glass/member'
@@ -184,8 +184,10 @@ export const MenuSurface = React.forwardRef<HTMLDivElement, MenuSurfaceProps>(
         <MenuPlatter ref={platter} ready={ready} measure={measure} />
         <div className="lab-menu__bubble" ref={bubble}>
           <div className="lab-menu__sheet" ref={sheet}>
-            {top != null && <div className="lab-menu__top">{top}</div>}
-            <div className="lab-menu__body">{inner}</div>
+            <GlassLayer>
+              {top != null && <div className="lab-menu__top">{top}</div>}
+              <div className="lab-menu__body">{inner}</div>
+            </GlassLayer>
           </div>
         </div>
       </GlassContainer>

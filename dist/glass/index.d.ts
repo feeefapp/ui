@@ -1,5 +1,5 @@
 /** Liquid glass: one material per row of bubbles, with merging, splitting and moving light. */
-export { GlassBar, GlassContainer, GlassScope, useGlassOptions, useGlassStyle } from './container.js';
+export { GlassBar, GlassContainer, GlassLayer, GlassScope, useGlassOptions, useGlassStyle } from './container.js';
 export type { GlassContainerProps } from './container.js';
 export { GlassContext, GlassBarContext } from './context.js';
 export type { GlassMemberOptions, GlassMotion, GlassRegistry } from './context.js';

@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { FloatingPortalScope } from '../menu/boundary'
+import { GlassLayer } from '../glass/container'
 import { cn } from '../utils'
 import type { PresentationHostProps } from './host'
 
@@ -75,7 +76,9 @@ export const InPlaceHost = React.forwardRef<HTMLElement, PresentationHostProps &
       tabIndex={-1}
       onCancel={event => { event.preventDefault(); event.stopPropagation(); onEscape?.() }}
     >
-      <FloatingPortalScope element={layer}>{children}</FloatingPortalScope>
+      <FloatingPortalScope element={layer}>
+        <GlassLayer>{children}</GlassLayer>
+      </FloatingPortalScope>
     </dialog>
   )
 })

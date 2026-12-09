@@ -1,3 +1,11 @@
+## Kit v0.21.7 (2026-12-09)
+
+* Glass inside a floating surface starts its own layer (`GlassLayer`, new on the web; Flutter's
+  now also wraps a menu's rows and a popover's content). A glass row in a menu or popover (a
+  toolbar, a search row) no longer joins the surface's own glass, where it kept its full size while
+  the menu was still a droplet and melted into the platter; on the web, popover content, dialogs,
+  sheets and the scaffold's floating layer no longer join the glass of the element that opened them.
+
 ## Kit v0.21.6 (2026-12-09)
 
 * Glass never travels to or from another bubble: a new bubble materializes in its own place as its

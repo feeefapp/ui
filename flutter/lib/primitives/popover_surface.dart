@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../glass/container.dart' show GlassContainer;
+import '../glass/container.dart' show GlassContainer, GlassLayer;
 import '../glass/material.dart' show GlassKind;
 import '../glass/member.dart' show GlassMemberBox;
 import '../menu/anchored_panel.dart';
@@ -53,7 +53,10 @@ class PopoverSurface extends StatelessWidget {
           style: TextStyle(color: theme.colors.ink),
           child: Padding(
             padding: const EdgeInsets.all(1),
-            child: Padding(padding: padding, child: child),
+            // Its content starts its own glass layer: glass in it never joins the popover's shape.
+            child: GlassLayer(
+              child: Padding(padding: padding, child: child),
+            ),
           ),
         ),
       ),
