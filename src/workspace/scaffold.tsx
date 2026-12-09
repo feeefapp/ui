@@ -6,6 +6,7 @@ import { PixelShader, PixelTexture } from '../pixel-art'
 import { IconButton } from '../primitives/button'
 import { ScrollArea } from '../scroll'
 import { PresentationHost } from '../presentation/host'
+import { PresentationCloseBubble } from '../presentation/header'
 import { usePresence } from '../motion'
 import { useI18n } from '../i18n'
 import { cn } from '../utils'
@@ -420,7 +421,8 @@ export function ScaffoldSide({ leading, children, trailing, className }: ThreeSl
  * sliver: its glass flows into the neighbouring bubble. Flutter: `appBarTitleMinWidth`. */
 export const APP_BAR_TITLE_MIN_WIDTH = 64
 
-/** Transparent bar for the content panel's `appBar` slot; put controls in ToolbarGroups. A title
+/** Transparent bar for the content panel's `appBar` slot; put controls in ToolbarGroups. At the top of a
+ * Sheet or Modal with no title it also takes that presentation's close bubble (`PresentationCloseBubble`). A title
  * squeezed below `APP_BAR_TITLE_MIN_WIDTH` hides until there is room again. */
 export function ScaffoldAppBar({ leading, children, trailing, className }: ThreeSlots) {
   const title = React.useRef<HTMLDivElement>(null)
@@ -459,7 +461,11 @@ export function ScaffoldAppBar({ leading, children, trailing, className }: Three
       >
         {children}
       </div>
-      <div className="lab-workspace-app-trailing">{trailing}</div>
+      <div className="lab-workspace-app-trailing">
+        {trailing}
+        {/* At the top of a sheet or modal with no title, the bar takes its close bubble. */}
+        <PresentationCloseBubble />
+      </div>
     </GlassScope>
   )
 }

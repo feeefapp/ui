@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useI18n } from '../i18n'
 import { PresentationHost, usePresented } from '../presentation/host'
 import type { InPlacePresentation } from '../presentation/in-place-host'
-import { PresentationHeader } from '../presentation/header'
+import { PresentationCloseSlot, PresentationHeader, usePresentationCloseSlot } from '../presentation/header'
 import { PresentationBody } from '../presentation/body'
 import { ScrollAreaPrimary, type ScrollClaim } from '../scroll/scroll-area'
 import type { PresentationChromeProps } from '../presentation/modal'
@@ -1050,6 +1050,14 @@ function SheetPresentation({
     }),
     [detents[index], presentation]
   )
+  const closeLabel = t('lab.composer.closeLabel', { label })
+  const closeSheet = () => open && onOpenChange(false)
+  // With nothing but the close to show, the content's own top bar takes it (no empty header row).
+  const closeSlot = usePresentationCloseSlot(
+    header === undefined && title == null && leading == null && trailing == null && showClose,
+    closeLabel,
+    closeSheet
+  )
   const top =
     header !== undefined ? (
       header
@@ -1059,8 +1067,8 @@ function SheetPresentation({
         leading={leading}
         titleId={titleId}
         trailing={trailing}
-        onClose={showClose ? () => open && onOpenChange(false) : undefined}
-        closeLabel={t('lab.composer.closeLabel', { label })}
+        onClose={showClose && !closeSlot.claimed ? closeSheet : undefined}
+        closeLabel={closeLabel}
       />
     )
 
@@ -1128,20 +1136,22 @@ function SheetPresentation({
             </div>
           )}
           <SheetContext.Provider value={sheetState}>
-            <PresentationBody
-              ref={viewport}
-              label={label}
-              top={top}
-              bottom={dock}
-              fill
-              contentPadding={contentPadding}
-              onNaturalHeight={(height) => {
-                bodyNatural.current = height
-                measureRef.current()
-              }}
-            >
-              {ownScroll ? <ScrollAreaPrimary.Provider value={claimScroll}>{children}</ScrollAreaPrimary.Provider> : children}
-            </PresentationBody>
+            <PresentationCloseSlot value={closeSlot.value}>
+              <PresentationBody
+                ref={viewport}
+                label={label}
+                top={top}
+                bottom={dock}
+                fill
+                contentPadding={contentPadding}
+                onNaturalHeight={(height) => {
+                  bodyNatural.current = height
+                  measureRef.current()
+                }}
+              >
+                {ownScroll ? <ScrollAreaPrimary.Provider value={claimScroll}>{children}</ScrollAreaPrimary.Provider> : children}
+              </PresentationBody>
+            </PresentationCloseSlot>
           </SheetContext.Provider>
         </div>
       </div>

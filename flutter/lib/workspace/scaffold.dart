@@ -16,6 +16,7 @@ import '../glass/material.dart' show GlassKind;
 import '../icons/f7.dart';
 import '../layout/size_reporter.dart';
 import '../physics/layout_group.dart';
+import '../presentation/header.dart' show PresentationCloseBubble;
 import '../primitives/button.dart';
 import '../scroll/scroll_area.dart';
 import '../theme.dart';
@@ -1671,6 +1672,10 @@ class ScaffoldAppBar extends StatelessWidget {
             ),
           ),
           ?trailing,
+          // At the top of a sheet or modal with no title, the bar takes its close bubble.
+          PresentationCloseBubble(
+            gap: ThemeProvider.of(context).sizes.toolbarGap,
+          ),
         ],
       ),
     ),

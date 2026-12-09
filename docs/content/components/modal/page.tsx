@@ -113,6 +113,7 @@ ${actionsFor(v.actions, v.destructive)
             [<C>title</C>, 'The plain-text title at the start of the floating header. trailing adds glass bubbles after it; the close bubble ends the row unless showClose is false.'],
             [<C>dock</C>, 'Floating actions at the bottom, usually a PresentationDock. They never scroll away.'],
             [<C>header</C>, 'Replaces the whole header with your own glass bars (a search field, range ends). label still names the dialog.'],
+            [<C>PresentationCloseBubble</C>, 'With no title, leading or trailing, the content’s own top bar takes the close bubble and the header row goes away. ScaffoldAppBar does it by itself; put this at the end of any other bar.'],
             [<C>fill</C>, 'Takes the full height (up to 720px) instead of hugging the content: long lists.'],
             [<C>wide</C>, '980px instead of 560px, for side-by-side content.'],
             [<C>{'dismissible={false}'}</C>, 'Escape and the backdrop no longer close it; your own actions and the close bubble still do.'],

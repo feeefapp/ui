@@ -5,7 +5,7 @@ import { useI18n } from '../i18n'
 import { cn } from '../utils'
 import { useLatched } from '../motion'
 import { PresentationHost, usePresented } from './host'
-import { PresentationHeader } from './header'
+import { PresentationCloseSlot, PresentationHeader, usePresentationCloseSlot } from './header'
 import { PresentationBody } from './body'
 import { usePopMotion } from './motion'
 import './presentation.css'
@@ -102,6 +102,13 @@ function ModalPresentation({
   const dismiss = () => {
     if (dismissible) close()
   }
+  const closeLabel = t('lab.composer.closeLabel', { label })
+  // With nothing but the close to show, the content's own top bar takes it (no empty header row).
+  const closeSlot = usePresentationCloseSlot(
+    header === undefined && title == null && leading == null && trailing == null && showClose,
+    closeLabel,
+    close
+  )
   const top =
     header !== undefined ? (
       header
@@ -111,8 +118,8 @@ function ModalPresentation({
         leading={leading}
         titleId={titleId}
         trailing={trailing}
-        onClose={showClose ? close : undefined}
-        closeLabel={t('lab.composer.closeLabel', { label })}
+        onClose={showClose && !closeSlot.claimed ? close : undefined}
+        closeLabel={closeLabel}
       />
     )
   const labelledBy = header === undefined && leading == null && title != null ? titleId : undefined
@@ -132,9 +139,11 @@ function ModalPresentation({
         className={cn('lab-modal', wide && 'lab-modal--wide', className)}
         data-fill={fill || undefined}
       >
-        <PresentationBody label={label} top={top} bottom={dock} fill={fill} edgeGap={edgeGap} contentPadding={contentPadding}>
-          {children}
-        </PresentationBody>
+        <PresentationCloseSlot value={closeSlot.value}>
+          <PresentationBody label={label} top={top} bottom={dock} fill={fill} edgeGap={edgeGap} contentPadding={contentPadding}>
+            {children}
+          </PresentationBody>
+        </PresentationCloseSlot>
       </div>
     </PresentationHost>
   )

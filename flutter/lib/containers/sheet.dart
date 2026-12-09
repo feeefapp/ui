@@ -685,6 +685,7 @@ const _morphClose = Spring(duration: 0.36, bounce: 0.08);
 typedef _Source = ({Rect rect, double radius, _SheetSourceState? state});
 
 class _SheetState extends State<_BottomSheet> {
+  final _closeSlot = PresentationCloseSlot();
   List<SheetDetent> get _detents =>
       widget.sheet.detents ??
       (widget.sheet.regular == SheetRegular.pane
@@ -875,6 +876,7 @@ class _SheetState extends State<_BottomSheet> {
 
   @override
   void dispose() {
+    _closeSlot.dispose();
     FocusManager.instance.removeListener(_onFocus);
     for (final off in _unsubscribe) {
       off();
@@ -1968,95 +1970,116 @@ class _SheetState extends State<_BottomSheet> {
         !widget.sheet.roundedBottom;
     final r = dialog ? s.radiusPanel : _radius;
     final radii = [r, r, attached ? 0.0 : r, attached ? 0.0 : r];
+    final closeLabel = I18n.of(context)
+        .t('lab.composer.closeLabel', {'label': widget.sheet.label});
+    // With nothing but the close to show, the content's own top bar takes it (no empty header row).
+    _closeSlot.update(
+      enabled:
+          widget.sheet.header == null &&
+          widget.sheet.title == null &&
+          widget.sheet.leading == null &&
+          widget.sheet.trailing.isEmpty &&
+          widget.sheet.showClose,
+      label: closeLabel,
+      onClose: _close,
+    );
     final header =
         widget.sheet.header ??
-        PresentationHeader(
-          title: widget.sheet.title,
-          leading: widget.sheet.leading,
-          trailing: widget.sheet.trailing,
-          onClose: widget.sheet.showClose ? _close : null,
-          closeLabel: I18n.of(context)
-              .t('lab.composer.closeLabel', {'label': widget.sheet.label}),
+        ListenableBuilder(
+          listenable: _closeSlot,
+          builder: (context, _) => PresentationHeader(
+            title: widget.sheet.title,
+            leading: widget.sheet.leading,
+            trailing: widget.sheet.trailing,
+            onClose: widget.sheet.showClose && !_closeSlot.claimed
+                ? _close
+                : null,
+            closeLabel: closeLabel,
+          ),
         );
     final dock = widget.sheet.dock;
     final index = _index;
-    final content = SheetScope._(
-      detent: _detents[index],
-      expansion: _expansion,
-      height: _height,
-      presentation: presentation,
-      setDetent: (d) {
-        final i = _detents.indexOf(d);
-        if (i >= 0) _setDetentIndex(i);
-      },
-      // The grabber takes an 8 px band and its button reaches over the body's top gap, above the
-      // floats, so the floating header sits 16 px from the edge.
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.sheet.builder != null)
-                  ..._builtContent(context, header, dock)
-                else
-                  Expanded(
-                    child: PresentationBody(
-                      label: widget.sheet.label,
-                      controller: _scroll,
-                      fill: true,
-                      contentPadding:
-                          widget.sheet.contentPadding ??
-                          (widget.sheet.regular == SheetRegular.pane
-                              ? 16
-                              : null),
-                      // Glass under the floats' washes until the surface turns opaque.
-                      surface: c.surface,
-                      radius: r,
-                      // Keyed so a drag that starts on the chrome is told from one on the content.
-                      top: KeyedSubtree(
-                        key: _topKey,
-                        child: SizeReporter(
-                          onSize: (size) {
-                            if (mounted && size.height != _headerHeight) {
-                              setState(() => _headerHeight = size.height);
-                            }
-                          },
-                          child: header,
+    final content = PresentationCloseSlotScope(
+      slot: _closeSlot,
+      child: SheetScope._(
+        detent: _detents[index],
+        expansion: _expansion,
+        height: _height,
+        presentation: presentation,
+        setDetent: (d) {
+          final i = _detents.indexOf(d);
+          if (i >= 0) _setDetentIndex(i);
+        },
+        // The grabber takes an 8 px band and its button reaches over the body's top gap, above the
+        // floats, so the floating header sits 16 px from the edge.
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.sheet.builder != null)
+                    ..._builtContent(context, header, dock)
+                  else
+                    Expanded(
+                      child: PresentationBody(
+                        label: widget.sheet.label,
+                        controller: _scroll,
+                        fill: true,
+                        contentPadding:
+                            widget.sheet.contentPadding ??
+                            (widget.sheet.regular == SheetRegular.pane
+                                ? 16
+                                : null),
+                        // Glass under the floats' washes until the surface turns opaque.
+                        surface: c.surface,
+                        radius: r,
+                        // Keyed so a drag that starts on the chrome is told from one on the content.
+                        top: KeyedSubtree(
+                          key: _topKey,
+                          child: SizeReporter(
+                            onSize: (size) {
+                              if (mounted && size.height != _headerHeight) {
+                                setState(() => _headerHeight = size.height);
+                              }
+                            },
+                            child: header,
+                          ),
                         ),
+                        bottom: dock == null
+                            ? null
+                            : KeyedSubtree(key: _bottomKey, child: dock),
+                        onNaturalHeight: (height) {
+                          if (height != _bodyNatural) {
+                            setState(() => _bodyNatural = height);
+                          }
+                        },
+                        child: widget.sheet.child,
                       ),
-                      bottom: dock == null
-                          ? null
-                          : KeyedSubtree(key: _bottomKey, child: dock),
-                      onNaturalHeight: (height) {
-                        if (height != _bodyNatural) {
-                          setState(() => _bodyNatural = height);
-                        }
-                      },
-                      child: widget.sheet.child,
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (_showGrabber)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: KeyedSubtree(
-                  key: _grabberKey,
-                  child: SheetGrabber(
-                    onNext: () => _cycle(1),
-                    onPrevious: () => _cycle(-1),
+            if (_showGrabber)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: KeyedSubtree(
+                    key: _grabberKey,
+                    child: SheetGrabber(
+                      onNext: () => _cycle(1),
+                      onPrevious: () => _cycle(-1),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
+
     return RawGestureDetector(
       gestures: {
         _SheetDragRecognizer:

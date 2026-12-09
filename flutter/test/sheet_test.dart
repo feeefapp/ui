@@ -3,10 +3,12 @@ import 'dart:io';
 
 import 'package:feeef_ui/containers/sheet.dart';
 import 'package:feeef_ui/platform/pointer_shield.dart';
+import 'package:feeef_ui/presentation/header.dart';
 import 'package:feeef_ui/scroll/scroll_area.dart';
 import 'package:feeef_ui/primitives/segmented.dart';
 import 'package:feeef_ui/primitives/text_field.dart';
 import 'package:feeef_ui/theme.dart';
+import 'package:feeef_ui/workspace/scaffold.dart' show ScaffoldAppBar;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' hide RadioGroup;
@@ -606,6 +608,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Body'), findsNothing);
   });
+
+  testWidgets(
+    'a sheet with no title gives its close bubble to the content top bar',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var open = true;
+      String? title;
+      late StateSetter rebuild;
+      await tester.pumpWidget(
+        host(
+          Overlay(
+            initialEntries: [
+              OverlayEntry(
+                builder: (context) => StatefulBuilder(
+                  builder: (context, setState) {
+                    rebuild = setState;
+                    return Sheet(
+                      open: open,
+                      onOpenChange: (v) => setState(() => open = v),
+                      label: 'Parcel',
+                      title: title == null ? null : Text(title!),
+                      child: const Column(
+                        children: [
+                          ScaffoldAppBar(child: Text('Bar')),
+                          SizedBox(height: 200, child: Text('Body')),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final inBar = find.descendant(
+        of: find.byType(ScaffoldAppBar),
+        matching: find.byType(CloseBubble),
+      );
+      // One close bubble, at the end of the content's own bar: no row holding only the close.
+      expect(find.byType(CloseBubble), findsOneWidget);
+      expect(inBar, findsOneWidget);
+      final bar = tester.getRect(find.byType(ScaffoldAppBar));
+      expect(tester.getRect(find.byType(CloseBubble)).top, closeTo(bar.top, 1));
+
+      // With a title the header keeps the close, and the bar shows none.
+      rebuild(() => title = 'Parcel');
+      await tester.pumpAndSettle();
+      expect(find.byType(CloseBubble), findsOneWidget);
+      expect(inBar, findsNothing);
+      rebuild(() => title = null);
+      await tester.pumpAndSettle();
+      expect(inBar, findsOneWidget);
+      await tester.tap(find.byType(CloseBubble));
+      await tester.pump();
+      expect(open, isFalse);
+      await tester.pumpAndSettle();
+    },
+  );
 
   group('iOS 26 sheet', () {
     /// A page that counts taps, under a sheet rendered in place.

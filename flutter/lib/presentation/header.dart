@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../glass/container.dart';
@@ -139,6 +140,140 @@ class PresentationTitle extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A Sheet or Modal with no title, leading or trailing would give its close bubble a row of its
+/// own, above the content's own top bar (a [ScaffoldAppBar], a search row). Instead the first such
+/// bar in the content takes the bubble ([PresentationCloseBubble]) and the header row goes away.
+/// The surface keeps one, calls [update] each build ([enabled] is false when the header has
+/// anything else to show; its scope then still blocks an outer surface's slot), and gives
+/// the header `onClose` only while not [claimed]. The twin of `usePresentationCloseSlot` on the
+/// web. Kit-internal (Sheet, Modal).
+class PresentationCloseSlot extends ChangeNotifier {
+  bool _enabled = false;
+  String _label = '';
+  VoidCallback _onClose = _noop;
+  final _owners = <Object>[];
+
+  static void _noop() {}
+
+  bool get enabled => _enabled;
+  String get label => _label;
+  VoidCallback get onClose => _onClose;
+
+  /// Called from the surface's build: its bars and header are below it, so they rebuild now.
+  void update({
+    required bool enabled,
+    required String label,
+    required VoidCallback onClose,
+  }) {
+    final changed = enabled != _enabled || label != _label;
+    _enabled = enabled;
+    _label = label;
+    _onClose = onClose;
+    if (changed) notifyListeners();
+  }
+
+  /// The bar that shows the close bubble now: the first one that claimed it.
+  Object? get owner => _enabled && _owners.isNotEmpty ? _owners.first : null;
+
+  bool get claimed => owner != null;
+
+  void _claim(Object key) {
+    _owners.add(key);
+    _changed();
+  }
+
+  void _release(Object key) {
+    if (_owners.remove(key)) _changed();
+  }
+
+  bool _disposed = false;
+
+  // Claims arrive while the content builds: tell the header after the frame.
+  void _changed() {
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle ||
+        SchedulerBinding.instance.schedulerPhase ==
+            SchedulerPhase.postFrameCallbacks) {
+      notifyListeners();
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
+
+/// Gives a [PresentationCloseSlot] to the content. Kit-internal.
+class PresentationCloseSlotScope
+    extends InheritedNotifier<PresentationCloseSlot> {
+  const PresentationCloseSlotScope({
+    super.key,
+    required PresentationCloseSlot slot,
+    required super.child,
+  }) : super(notifier: slot);
+
+  static PresentationCloseSlot? _of(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<PresentationCloseSlotScope>()
+      ?.notifier;
+}
+
+/// The close bubble of the Sheet or Modal around it, for a top bar of the content's own: it shows
+/// only when that surface has no title (so no header row of its own), and only in the first bar
+/// that asks. Draws nothing elsewhere. [ScaffoldAppBar] puts it at its end by itself; put it at
+/// the end of any other bar that opens a sheet's content. [gap] goes before the bubble when it
+/// shows (a Row's spacing would also space out the empty one). The twin of
+/// `PresentationCloseBubble` on the web.
+class PresentationCloseBubble extends StatefulWidget {
+  const PresentationCloseBubble({super.key, this.gap = 0});
+
+  final double gap;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('gap', gap, defaultValue: 0));
+  }
+
+  @override
+  State<PresentationCloseBubble> createState() =>
+      _PresentationCloseBubbleState();
+}
+
+class _PresentationCloseBubbleState extends State<PresentationCloseBubble> {
+  final _key = Object();
+  PresentationCloseSlot? _slot;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final slot = PresentationCloseSlotScope._of(context);
+    if (slot == _slot) return;
+    _slot?._release(_key);
+    _slot = slot?.._claim(_key);
+  }
+
+  @override
+  void dispose() {
+    _slot?._release(_key);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final slot = _slot;
+    if (slot == null || slot.owner != _key) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: widget.gap),
+      child: CloseBubble(label: slot.label, onClose: slot.onClose),
+    );
+  }
 }
 
 /// The close bubble: one glass group holding the close button (the header's, and the one

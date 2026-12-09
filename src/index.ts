@@ -50,6 +50,7 @@ export type { FloatingBoundaryProps, MenuSurfaceProps } from './menu'
 export {
   PresentationBody,
   PresentationDock,
+  PresentationCloseBubble,
   PresentationHeader,
 } from './presentation'
 export type { SheetDetent, SheetProps, SheetState } from './containers/sheet'

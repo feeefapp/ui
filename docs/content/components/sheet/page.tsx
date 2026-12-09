@@ -154,6 +154,12 @@ function Overview() {
           actions floating at the bottom. Set <C>{'showClose={false}'}</C> when a visible Done or Cancel
           already closes it.
         </p>
+        <p>
+          Content that brings its own top bar (a <C>ScaffoldAppBar</C> with the title, a search row) leaves out{' '}
+          <C>title</C>, <C>leading</C> and <C>trailing</C>: the first such bar then takes the close bubble at its end and
+          the header row goes away, so the sheet never shows a row with nothing but the close. <C>ScaffoldAppBar</C> does
+          this by itself; put <C>{'<PresentationCloseBubble />'}</C> at the end of any other bar. Modal works the same.
+        </p>
       </Section>
 
       <Section title="Dragging">

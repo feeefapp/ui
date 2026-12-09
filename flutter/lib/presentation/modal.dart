@@ -177,6 +177,7 @@ class Modal extends StatefulWidget {
 }
 
 class _ModalState extends State<Modal> with PresentationStateMixin<Modal> {
+  final _closeSlot = PresentationCloseSlot();
   final _motion = PopMotionController();
 
   /// The props the dialog shows: latched while open so the exit fades the last open content.
@@ -201,6 +202,7 @@ class _ModalState extends State<Modal> with PresentationStateMixin<Modal> {
 
   @override
   void dispose() {
+    _closeSlot.dispose();
     _motion.dispose();
     super.dispose();
   }
@@ -232,15 +234,30 @@ class _ModalState extends State<Modal> with PresentationStateMixin<Modal> {
     final width = shown.width ?? (shown.wide ? 980.0 : 560.0);
     final maxHeight = math.max(0.0, screen.height - keyboard - margin);
     final radius = s.radiusPanel;
+    final closeLabel = I18n.of(context)
+        .t('lab.composer.closeLabel', {'label': shown.label});
+    // With nothing but the close to show, the content's own top bar takes it (no empty header row).
+    _closeSlot.update(
+      enabled:
+          shown.header == null &&
+          shown.title == null &&
+          shown.leading == null &&
+          shown.trailing.isEmpty &&
+          shown.showClose,
+      label: closeLabel,
+      onClose: close,
+    );
     final header =
         shown.header ??
-        PresentationHeader(
-          title: shown.title,
-          leading: shown.leading,
-          trailing: shown.trailing,
-          onClose: shown.showClose ? close : null,
-          closeLabel: I18n.of(context)
-              .t('lab.composer.closeLabel', {'label': shown.label}),
+        ListenableBuilder(
+          listenable: _closeSlot,
+          builder: (context, _) => PresentationHeader(
+            title: shown.title,
+            leading: shown.leading,
+            trailing: shown.trailing,
+            onClose: shown.showClose && !_closeSlot.claimed ? close : null,
+            closeLabel: closeLabel,
+          ),
         );
     final body = PresentationBody(
       label: shown.label,
@@ -251,7 +268,7 @@ class _ModalState extends State<Modal> with PresentationStateMixin<Modal> {
       contentPadding: shown.contentPadding,
       surface: c.surface,
       radius: radius - 1,
-      child: shown.child,
+      child: PresentationCloseSlotScope(slot: _closeSlot, child: shown.child),
     );
     final card = ConstrainedBox(
       constraints: BoxConstraints(

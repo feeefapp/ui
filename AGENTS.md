@@ -303,7 +303,9 @@ surface as a layer: motion ticks rebuild only the wrappers around a `RepaintBoun
 surface; a leaving surface keeps its controls' look (handlers ignore a second close); the dialog
 element is shown before its content's layout effects run, so nothing measures inside display:
 none): `PresentationHost` (top layer or container,
-Escape, focus in and back), `PresentationHeader` (glass title, trailing and close bubbles),
+Escape, focus in and back), `PresentationHeader` (glass title, trailing and close bubbles; with
+nothing but the close to show it hands the close to the content's first own top bar,
+`PresentationCloseBubble`, which `ScaffoldAppBar` includes, so no row ever holds only the close),
 `PresentationBody` (a ScrollArea that hugs content + chrome up to its room, or fills) and
 `PresentationDock`. Alert and Modal share the pop motion (`motion.ts`: spring from 1.1, fade out
 only); the alert layout rule is pure (`alert-model.ts`, tested on both sides). Flutter adds
