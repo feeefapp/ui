@@ -192,6 +192,10 @@ html[data-lab-density='thin'][data-lab-theme] {
   border-radius: calc(var(--lab-menu-radius) - var(--lab-menu-inset));
   corner-shape: superellipse(1.5);
 }
+/* The highlight fill is the focus, for the keyboard too (macOS menus): no ring on a row. */
+.lab-menu :is(.lab-menu__item, .lab-actions-menu__item, .lab-pc-menu-item, .lab-select-option):focus-visible {
+  outline: none;
+}
 .lab-menu__item {
   display: flex;
   align-items: center;

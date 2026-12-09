@@ -179,6 +179,18 @@ export function closeDrift(t, menuHeight, closeStart = 1) {
     const peak = menuHeight < 250 ? medium * clamp01((menuHeight - 95) / 155) : medium + (tall - medium) * clamp01((menuHeight - 250) / 270);
     return ((peak * unit) / MENU_MORPH.closeDriftPeak.unit) * clamp01(closeStart);
 }
+/** The platter's open progress `t` into an open from `openStart`: one underdamped spring, its overshoot fading out by 0.4 s. */
+export function platterOpenProgress(t, openStart = 0) {
+    const start = clamp01(openStart);
+    if (t >= MENU_MORPH.overshootFadeStart + MENU_MORPH.overshootFadeDuration)
+        return 1;
+    if (t <= 0)
+        return start;
+    const { omega, zeta } = MENU_MORPH.platterSpring;
+    const raw = stepResponse(t, omega, zeta);
+    const unit = raw <= 1 ? raw : 1 + (raw - 1) * (1 - smoothstep01((t - MENU_MORPH.overshootFadeStart) / MENU_MORPH.overshootFadeDuration));
+    return start + (1 - start) * unit;
+}
 /**
  * The opening platter `t` into the open: the trigger's core (`origin`) growing into `resting` with
  * one underdamped spring, starting from a 250 px square's height, plus the neck drift. Exactly
@@ -194,10 +206,7 @@ export function openingPlatter(origin, resting, targetRadius, t, openStart = 0) 
     const restingRadius = clamp(targetRadius, 0, Math.min(targetW, targetH) / 2);
     if (targetW <= 1e-3 || targetH <= 1e-3 || remaining <= 0 || time >= settle)
         return { rect: resting, radius: restingRadius, progress: 1 };
-    const { omega, zeta } = MENU_MORPH.platterSpring;
-    const raw = stepResponse(time, omega, zeta);
-    const unit = time <= 0 ? 0 : raw <= 1 ? raw : 1 + (raw - 1) * (1 - smoothstep01((time - MENU_MORPH.overshootFadeStart) / MENU_MORPH.overshootFadeDuration));
-    const r = start + remaining * unit;
+    const r = platterOpenProgress(time, start);
     const coreW = origin.width;
     const coreH = origin.height;
     const tinyFloor = Math.max(coreH, 48);
@@ -333,6 +342,8 @@ const NO_CARRY = { dx: 0, dy: 0, dw: 0, dh: 0, dr: 0, opacity: 1, blur: 0 };
  * platter detaches. `carry`: the closing frame it reversed from.
  */
 export function menuOpenFrame(setup, t, options = {}) {
+    if (setup.fieldRadius !== undefined)
+        return fieldOpenFrame(setup, t, options);
     const { trigger, resting, radius } = setup;
     const openStart = options.openStart ?? 0;
     const carry = options.carry ?? null;
@@ -379,6 +390,8 @@ export function menuOpenFrame(setup, t, options = {}) {
  * vanishes at ~283 ms; the trigger fades back in under it and finishes its recoil and splash by 550 ms.
  */
 export function menuCloseFrame(setup, t, options = {}) {
+    if (setup.fieldRadius !== undefined)
+        return fieldCloseFrame(setup, t, options);
     const { trigger, resting, radius } = setup;
     const closeStart = clamp01(options.closeStart ?? 1);
     const carry = options.carry ?? null;
@@ -421,6 +434,70 @@ export function menuCloseFrame(setup, t, options = {}) {
         contentOpacity: closeContentOpacity(value, closeStart) * c.opacity,
         contentBlur: Math.max(closeContentBlur(value, closeStart), c.blur),
         trigger: triggerFrame,
+        value,
+        settled,
+    };
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpRect = (a, b, t) => ({
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    width: lerp(a.width, b.width, t),
+    height: lerp(a.height, b.height, t),
+});
+const AT_REST = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
+/** A platter `rect` between the field frame and the menu, `t` of the way, plus a reversal's carry. */
+function fieldPlatter(setup, t, carry, decay) {
+    const c = carry ?? NO_CARRY;
+    const rect = lerpRect(setup.trigger, setup.resting, t);
+    const width = Math.max(0, rect.width + c.dw * decay);
+    const height = Math.max(0, rect.height + c.dh * decay);
+    const cx = rect.x + rect.width / 2 + c.dx * decay;
+    const cy = rect.y + rect.height / 2 + c.dy * decay;
+    const radius = lerp(setup.fieldRadius ?? 0, setup.radius, clamp01(t)) + c.dr * decay;
+    return { ...fromCenter(cx, cy, width, height), radius: clamp(radius, 0, Math.min(width, height) / 2) };
+}
+/** A field's menu `t` into an open: the frame itself springs open into the menu, edges first. */
+function fieldOpenFrame(setup, t, options) {
+    const openStart = options.openStart ?? 0;
+    const carry = options.carry ?? null;
+    const time = Math.max(0, t);
+    const value = Math.min(menuOpenValue(time, openStart), 1.2);
+    const decay = carry ? Math.exp(-22 * time) : 0;
+    const platter = fieldPlatter(setup, platterOpenProgress(time, openStart), carry, decay);
+    const c = carry ?? NO_CARRY;
+    const baseOpacity = openContentOpacity(time, openStart);
+    const baseBlur = openContentBlur(time, openStart);
+    return {
+        platter,
+        contentScale: 1,
+        contentOpacity: carry ? baseOpacity + (c.opacity - baseOpacity) * decay : baseOpacity,
+        contentBlur: carry ? baseBlur + (c.blur - baseBlur) * decay : baseBlur,
+        // The platter covers the frame from the first frame: the field goes under it at once.
+        trigger: { opacity: options.glassTrigger || value > 0.001 ? 0 : 1, ...AT_REST },
+        value,
+        settled: time >= MENU_MORPH.openEnd,
+    };
+}
+/** A field's menu `t` into a close: the menu folds back onto the frame, which shows again under it. */
+function fieldCloseFrame(setup, t, options) {
+    const closeStart = clamp01(options.closeStart ?? 1);
+    const carry = options.carry ?? null;
+    const time = Math.max(0, t);
+    const value = menuCloseValue(time, closeStart);
+    const u = clamp01(value);
+    const active = value > 0.001;
+    const trigger = { opacity: active ? clamp01((0.5 - u) / 0.4) : 1, ...AT_REST };
+    const settled = !active && time > 0;
+    if (!active)
+        return { platter: null, contentScale: 1, contentOpacity: 0, contentBlur: 0, trigger, value, settled };
+    const decay = carry ? Math.exp(-22 * time) : 0;
+    return {
+        platter: fieldPlatter(setup, u, carry, decay),
+        contentScale: 1,
+        contentOpacity: closeContentOpacity(value, closeStart) * (carry?.opacity ?? 1),
+        contentBlur: Math.max(closeContentBlur(value, closeStart), carry?.blur ?? 0),
+        trigger,
         value,
         settled,
     };

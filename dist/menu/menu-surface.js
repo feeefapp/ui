@@ -162,12 +162,16 @@ function isToolbarTrigger(trigger) {
  */
 function runMenu(content, { platter, bubble, sheet }, cover, placed, start, measure) {
     let trigger = findTrigger(content);
+    // A field (a select's frame: its outline, hint and icons) is what the menu covers: it grows out of
+    // the whole frame and the whole frame hides under it, not just the control inside.
+    const frameOf = (element) => (cover ? element?.closest('.lab-text-field-shell') : null) ?? element;
+    let host = frameOf(trigger);
     // A submenu animates nothing: it appears beside its row and goes at once.
     const motion = isSubmenuTrigger(trigger) ? 'none' : motionOf();
     const lightTier = document.documentElement.getAttribute('data-lab-performance') === 'light';
     // The light tier's glass takes every change at once and can't morph: the rows crossfade.
     const reduced = motion !== 'full' || lightTier;
-    const saved = { opacity: trigger?.style.opacity ?? '', transform: trigger?.style.transform ?? '' };
+    const saved = { opacity: host?.style.opacity ?? '', transform: host?.style.transform ?? '' };
     let phase = 'pending';
     let started = 0;
     let waited = 0;
@@ -191,14 +195,19 @@ function runMenu(content, { platter, bubble, sheet }, cover, placed, start, meas
         return { x: cx - width / 2, y: cy - height / 2, width, height };
     };
     const measureSetup = () => {
-        if (!trigger)
+        if (!host)
             return null;
         const box = bubble.getBoundingClientRect();
         if (!box.width || !box.height)
             return null;
         const radius = Number.parseFloat(getComputedStyle(bubble).borderTopLeftRadius) || 0;
         const scale = bubble.offsetWidth ? box.width / bubble.offsetWidth : 1;
-        return { trigger: triggerRect(trigger), resting: { x: box.left, y: box.top, width: box.width, height: box.height }, radius: radius * scale };
+        const resting = { x: box.left, y: box.top, width: box.width, height: box.height };
+        if (host === trigger)
+            return { trigger: triggerRect(host), resting, radius: radius * scale };
+        const frame = triggerRect(host);
+        const fieldRadius = Number.parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0;
+        return { trigger: frame, resting, radius: radius * scale, fieldRadius: Math.min(fieldRadius * scale, frame.height / 2) };
     };
     /** The rows scale about the trigger's side of the menu. */
     const placeOrigin = (at) => {
@@ -207,17 +216,17 @@ function runMenu(content, { platter, bubble, sheet }, cover, placed, start, meas
             : '';
     };
     const paintTrigger = (frame) => {
-        if (!trigger || !cover)
+        if (!host || !cover)
             return;
         if (!frame) {
-            trigger.style.opacity = saved.opacity;
-            trigger.style.transform = saved.transform;
+            host.style.opacity = saved.opacity;
+            host.style.transform = saved.transform;
             return;
         }
-        trigger.style.opacity = frame.opacity >= 0.999 ? saved.opacity : String(frame.opacity);
+        host.style.opacity = frame.opacity >= 0.999 ? saved.opacity : String(frame.opacity);
         const moved = Math.abs(frame.x) > 0.01 || Math.abs(frame.y) > 0.01;
         const scaled = Math.abs(frame.scaleX - 1) > 1e-4 || Math.abs(frame.scaleY - 1) > 1e-4;
-        trigger.style.transform =
+        host.style.transform =
             moved || scaled
                 ? `${saved.transform} translate(${frame.x.toFixed(2)}px, ${frame.y.toFixed(2)}px) scale(${frame.scaleX.toFixed(4)}, ${frame.scaleY.toFixed(4)})`.trim()
                 : saved.transform;
@@ -288,6 +297,7 @@ function runMenu(content, { platter, bubble, sheet }, cover, placed, start, meas
             if (waited < 30 && (!positioned || !placed() || !still))
                 return;
             trigger = trigger ?? findTrigger(content);
+            host = host ?? frameOf(trigger);
             glassTrigger = !!trigger?.closest('[data-glass-member]');
             setup = reduced ? null : measureSetup();
             placeOrigin(setup);

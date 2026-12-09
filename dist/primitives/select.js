@@ -123,7 +123,7 @@ export function Select({ children, value: suppliedValue, onValueChange, classNam
                     event.preventDefault();
                     touched.current = true;
                     trigger.current?.focus();
-                } })), _jsx(SelectPrimitive.Portal, { container: container, children: _jsx(MenuSurface, { asChild: true, children: _jsx(SelectPrimitive.Content, { className: "lab-select-menu", "data-closing": closing || undefined, inert: closing || undefined, position: "popper", ...(container ? { collisionBoundary: container } : {}), children: _jsx(SelectPrimitive.Viewport, { children: children }) }) }) })] }));
+                } })), _jsx(SelectPrimitive.Portal, { container: container, children: _jsx(MenuSurface, { asChild: true, children: _jsx(SelectPrimitive.Content, { className: "lab-select-menu", "data-closing": closing || undefined, position: "popper", ...(container ? { collisionBoundary: container } : {}), children: _jsx(SelectPrimitive.Viewport, { children: children }) }) }) })] }));
 }
 /** One choice in a `Select` menu. A check marks the selected option. */
 export function Option({ value, children, }) {

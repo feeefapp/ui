@@ -114,6 +114,8 @@ export declare function closeCornerRadius(width: number, height: number, resting
 export declare function openDrift(t: number, menuHeight: number, openStart?: number): number;
 /** The closing neck's drift away from the trigger (unsigned px): ~49 px within 75 ms, back by ~300 ms. */
 export declare function closeDrift(t: number, menuHeight: number, closeStart?: number): number;
+/** The platter's open progress `t` into an open from `openStart`: one underdamped spring, its overshoot fading out by 0.4 s. */
+export declare function platterOpenProgress(t: number, openStart?: number): number;
 /**
  * The opening platter `t` into the open: the trigger's core (`origin`) growing into `resting` with
  * one underdamped spring, starting from a 250 px square's height, plus the neck drift. Exactly
@@ -177,6 +179,12 @@ export type MenuMorphSetup = {
     resting: MorphRect;
     /** The menu's corner radius at rest. */
     radius: number;
+    /**
+     * Set when the trigger is a field frame the menu covers (a select): the frame's corner radius.
+     * The menu grows out of the whole frame and lands back on it, corners to corners: no bubble, no
+     * droplet, and the field neither recoils nor narrows (its label and outline would part from it).
+     */
+    fieldRadius?: number;
 };
 /** One frame of the morph, everything the host paints. */
 export type MenuMorphFrame = {
