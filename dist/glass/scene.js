@@ -12,7 +12,7 @@ import { RefractionWork } from './refraction-work.js';
 import { obsoleteRimRegions, rimBufferCapacity } from './rim-buffer.js';
 import { GLASS_MENU, GLASS_SHADOW, LIQUID_FROST, liquidFrost, liquidHairline, glassEdgeTerms, glassHairline, glassKindBlur, glassMaterial, glassMenuMaterial, glassSize } from './material.js';
 import { bandPath, hairlineBands } from './hairline.js';
-import { GLASS_CONTENT_FOLLOW, GLASS_GLOW_START, HELD_GLOW_RADIUS, GLASS_HELD_GLOW, GLASS_PRESS_SCALE, glassGlowRadius, glassLayoutRect, glassStretch, heldGlowStops, pressedShape } from './press.js';
+import { GLASS_CONTENT_FOLLOW, GLASS_GLOW_START, HELD_GLOW_RADIUS, GLASS_HELD_GLOW, GLASS_PRESS_SCALE, glassContentClip, glassGlowRadius, glassLayoutRect, glassStretch, heldGlowStops, pressedShape } from './press.js';
 import { cornerFit, cssCornerRadius, cssCornerShape, trueCornerRadius } from '../brand/corner-fit.js';
 /** How far (px) a member may reach past the container and still be drawn (overshoot, growing bubbles). */
 export const GLASS_MARGIN = 32;
@@ -110,6 +110,13 @@ class Shape {
         return { x: this.x.getTarget(), y: this.y.getTarget(), width: this.width.getTarget(), height: this.height.getTarget() };
     }
     /** The rect drawn this frame (scaled around its centre while materializing). */
+    /** The glass this frame before a press swells it (scaled about its centre while materializing). */
+    unpressed() {
+        const s = Math.max(0, this.scale.get());
+        const w = this.width.get() * s;
+        const h = this.height.get() * s;
+        return { x: this.x.get() + (this.width.get() - w) / 2, y: this.y.get() + (this.height.get() - h) / 2, width: w, height: h, radius: this.radius * s };
+    }
     visual() {
         const s = Math.max(0, this.scale.get());
         const w = this.width.get() * s;
@@ -547,6 +554,7 @@ export class GlassScene {
         for (const member of this.members.values()) {
             member.element.style.translate = '';
             member.element.style.scale = '';
+            member.element.style.clipPath = '';
         }
         this.host.removeAttribute('data-glass-backdrop');
         this.disposed = true;
@@ -756,6 +764,7 @@ export class GlassScene {
         if (member) {
             member.element.style.translate = '';
             member.element.style.scale = '';
+            member.element.style.clipPath = '';
         }
         shape.offset = { x: 0, y: 0 };
         shape.contentScale = 1;
@@ -846,6 +855,9 @@ export class GlassScene {
             const press = shape.press.get();
             shape.contentScale = Math.abs(press - 1) < 0.001 ? 1 : press;
             setStyleIfChanged(member.element.style, 'scale', shape.contentScale === 1 ? '' : String(shape.contentScale));
+            // Smaller glass than content (resizing, materializing): the glass reveals the content.
+            const cut = glassContentClip(shape.layout, shape.offset, shape.unpressed());
+            setStyleIfChanged(member.element.style, 'clipPath', cut ? `inset(${cut.top.toFixed(1)}px ${cut.right.toFixed(1)}px ${cut.bottom.toFixed(1)}px ${cut.left.toFixed(1)}px round ${cut.radius.toFixed(1)}px)` : '');
         }
         const placed = visuals;
         const key = `${this.cornerShape}|${this.spacing}|${placed.map((v) => `${v.x.toFixed(1)},${v.y.toFixed(1)},${v.width.toFixed(1)},${v.height.toFixed(1)},${v.radius.toFixed(1)}`).join(';')}|${clips.map((c) => (c ? `${c.x.toFixed(1)},${c.y.toFixed(1)},${c.width.toFixed(1)},${c.height.toFixed(1)}` : '')).join(';')}`;
