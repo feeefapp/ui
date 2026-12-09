@@ -425,14 +425,7 @@
    "births": [
     {
      "id": "title",
-     "kind": "grow",
-     "source": "brand",
-     "from": {
-      "x": 114,
-      "y": 8,
-      "width": 44,
-      "height": 44
-     }
+     "kind": "materialize"
     }
    ],
    "deaths": []
@@ -470,36 +463,30 @@
    ]
   },
   {
-   "name": "same row first",
+   "name": "replaced in place",
    "previous": {
-    "side": {
+    "old": {
      "x": 0,
      "y": 0,
      "width": 80,
      "height": 46
     },
-    "below": {
-     "x": 300,
-     "y": 50,
+    "side": {
+     "x": 200,
+     "y": 0,
      "width": 80,
      "height": 46
     }
    },
    "next": {
-    "side": {
+    "new": {
      "x": 0,
      "y": 0,
-     "width": 80,
+     "width": 140,
      "height": 46
     },
-    "below": {
-     "x": 300,
-     "y": 50,
-     "width": 80,
-     "height": 46
-    },
-    "new": {
-     "x": 300,
+    "side": {
+     "x": 200,
      "y": 0,
      "width": 80,
      "height": 46
@@ -509,16 +496,28 @@
     {
      "id": "new",
      "kind": "grow",
-     "source": "side",
+     "source": "old",
      "from": {
-      "x": 34,
+      "x": 0,
       "y": 0,
-      "width": 46,
+      "width": 80,
       "height": 46
      }
     }
    ],
-   "deaths": []
+   "deaths": [
+    {
+     "id": "old",
+     "kind": "absorb",
+     "target": "new",
+     "into": {
+      "x": 0,
+      "y": 0,
+      "width": 140,
+      "height": 46
+     }
+    }
+   ]
   },
   {
    "name": "stacked",
@@ -547,14 +546,7 @@
    "births": [
     {
      "id": "under",
-     "kind": "grow",
-     "source": "top",
-     "from": {
-      "x": 40,
-      "y": 4,
-      "width": 60,
-      "height": 40
-     }
+     "kind": "materialize"
     }
    ],
    "deaths": []

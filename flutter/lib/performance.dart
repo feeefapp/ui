@@ -58,7 +58,7 @@ enum PerformanceTier {
   /// Bubbles within a container's spacing blend into one shape.
   bool get merge => this == full;
 
-  /// Glass springs between layouts, grows out of its neighbours and answers presses. Below that it
+  /// Glass springs between layouts, grows bubbles in place and answers presses. Below that it
   /// takes every change at once: a moving bubble rebuilds its outline, clip and backdrop on every
   /// frame of the spring.
   bool get glassMotion => this != light;

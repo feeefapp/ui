@@ -221,7 +221,7 @@ member CSS radii remain configurable.
 Liquid glass (`src/glass`): `GlassContainer` paints ONE material for every GlassGroup, ToolbarGroup
 and Dock inside it: a backdrop clipped to the blended outline plus an SVG edge, pointer-following
 rim light and masked shadow. Bubbles keep layout, focus and semantics; the container springs their
-glass (`SPRINGS.snappy`) and plans splits, merges, births out of the nearest neighbour (same row first; only a lone bubble materializes) and absorption into it in
+glass (`SPRINGS.snappy`) and plans splits and merges where bubbles stand, births in place and deaths with their element (glass never travels to or from another bubble) in
 `transitions.ts`. Geometry (`geometry.ts`: superellipse SDF, smooth union with k = spacing, marching
 squares) and light (`light.ts`) are pure and tested in `tests/glass.test.ts`; keep them pure, they
 are the contract the Flutter twin ports. Bubbles that animate their own size pass

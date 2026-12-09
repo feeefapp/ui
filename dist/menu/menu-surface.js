@@ -5,7 +5,7 @@ import { Slot } from '@radix-ui/react-slot';
 import { cn } from '../utils.js';
 import { motionOf, onAnimationFrame } from '../physics/motion-value.js';
 import { GlassContainer } from '../glass/container.js';
-import { GLASS_INSTANT_ATTRIBUTE } from '../glass/transitions.js';
+import { GLASS_INSTANT_ATTRIBUTE, sameRect } from '../glass/transitions.js';
 import { GlassContext } from '../glass/context.js';
 import { useGlassMember } from '../glass/member.js';
 import { useFloatingBoundary } from './boundary.js';
@@ -179,6 +179,7 @@ function runMenu(content, { platter, bubble, sheet }, cover, placed, start, meas
     let widthFrom = 1;
     let carry;
     let fadeFrom = 0;
+    let placedAt = null;
     /** The trigger's box at rest, in viewport px (it may be mid-recoil: its transform is undone). */
     const triggerRect = (element) => {
         const box = element.getBoundingClientRect();
@@ -198,6 +199,12 @@ function runMenu(content, { platter, bubble, sheet }, cover, placed, start, meas
         const radius = Number.parseFloat(getComputedStyle(bubble).borderTopLeftRadius) || 0;
         const scale = bubble.offsetWidth ? box.width / bubble.offsetWidth : 1;
         return { trigger: triggerRect(trigger), resting: { x: box.left, y: box.top, width: box.width, height: box.height }, radius: radius * scale };
+    };
+    /** The rows scale about the trigger's side of the menu. */
+    const placeOrigin = (at) => {
+        sheet.style.transformOrigin = at
+            ? (({ x, y }) => `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`)(menuMorphOrigin(at))
+            : '';
     };
     const paintTrigger = (frame) => {
         if (!trigger || !cover)
@@ -273,14 +280,17 @@ function runMenu(content, { platter, bubble, sheet }, cover, placed, start, meas
             const wrapper = content.parentElement;
             const positioned = !wrapper?.style.transform.includes('-200%');
             waited++;
-            if (waited < 30 && (!positioned || !placed()))
+            // Placed, and where it was on the last frame: Radix's first pass may still flip or resize it.
+            const box = bubble.getBoundingClientRect();
+            const at = { x: box.left, y: box.top, width: box.width, height: box.height };
+            const still = placedAt !== null && sameRect(at, placedAt);
+            placedAt = at;
+            if (waited < 30 && (!positioned || !placed() || !still))
                 return;
             trigger = trigger ?? findTrigger(content);
             glassTrigger = !!trigger?.closest('[data-glass-member]');
             setup = reduced ? null : measureSetup();
-            sheet.style.transformOrigin = setup
-                ? (({ x, y }) => `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`)(menuMorphOrigin(setup))
-                : '';
+            placeOrigin(setup);
             content.setAttribute('data-lab-menu-phase', 'opening');
             phase = 'opening';
             started = now;
@@ -298,6 +308,13 @@ function runMenu(content, { platter, bubble, sheet }, cover, placed, start, meas
                 if (fade.settled)
                     settleOpen();
                 return;
+            }
+            // Radix may still move or resize it (a searchable menu flipping side once its available height
+            // is known, rows arriving late): the glass heads for where the menu is now.
+            const fresh = measureSetup();
+            if (fresh && !sameRect(fresh.resting, setup.resting)) {
+                setup = { ...setup, resting: fresh.resting, radius: fresh.radius };
+                placeOrigin(setup);
             }
             const frame = menuOpenFrame(setup, elapsed, { openStart, glassTrigger, triggerWidthFrom: widthFrom, carry });
             paint(frame);

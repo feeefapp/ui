@@ -68,7 +68,7 @@ void main() {
   });
 
   test(
-    'births and deaths match the web plan (neighbours, droplets, splits)',
+    'births and deaths match the web plan (in place, splits, replacements)',
     () {
       Rect rect(dynamic r) =>
           Rect.fromLTWH(n(r['x']), n(r['y']), n(r['width']), n(r['height']));

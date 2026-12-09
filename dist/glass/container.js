@@ -38,9 +38,9 @@ export function useGlassOptions() {
  * Apple's GlassEffectContainer. The app's ThemeConfig `glass` sets the style: `liquid` (moving
  * light, press response, the bend), `transparent` (fixed light, no press, unbent) or `solid` (opaque); `glassTint`,
  * `glassBlur` and `glassRefraction` set the material. Bubbles that come within `spacing` bend toward each other and
- * merge; a bubble that splits into several grows them out of itself; a new bubble is born out of
- * its nearest neighbour (same row first), so only a lone bubble materializes; a removed one leaves
- * with its element (absorbed only into a new bubble it overlaps). Bubbles keep their layout, focus and semantics; only the paint moves here. Without
+ * merge; a bubble that splits into several grows them out of itself where it stood; any other new
+ * bubble materializes in its own place and a removed one leaves with its element: glass never
+ * travels to or from another bubble. Bubbles keep their layout, focus and semantics; only the paint moves here. Without
  * JavaScript, or in forced colors, every bubble paints its own glass as before.
  */
 export const GlassContainer = React.forwardRef(function GlassContainer({ as = 'div', spacing = 8, cornerShape = 'superellipse', light = 'pointer', interactive = true, adaptive = true, highlightWidth = 1, highlightProfile = 'rim', highlightStrength = 1, refractionStrength = 1, refractionProfile = 'regular', tint, backdropSource, material = 'regular', solo, className, children, ...props }, ref) {

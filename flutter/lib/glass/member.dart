@@ -45,9 +45,9 @@ class GlassMemberBox extends StatefulWidget {
   /// Corner radius of the bubble's glass.
   final double radius;
 
-  /// Leaves the container's glass (absorbed into its nearest neighbour) while the content keeps its place: the web
+  /// Leaves the container's glass (in its own place) while the content keeps its place: the web
   /// kit's `data-glass-hidden`, for a bar title that fades in and out. A bubble inside a closing
-  /// [Presence] leaves the glass the same way, so its glass flows away while its content fades.
+  /// [Presence] leaves the glass the same way, so its glass leaves while its content fades.
   final bool hidden;
 
   /// Keeps control surfaces to one rim independently of their label width.
@@ -282,7 +282,7 @@ class _GlassMemberBoxState extends State<GlassMemberBox> {
   }
 }
 
-/// Takes every bubble below it out of the container's glass (absorbed into its nearest neighbour)
+/// Takes every bubble below it out of the container's glass (each in its own place)
 /// while [hidden], their content keeping its place: the web kit's `data-glass-hidden` on an
 /// ancestor. A [ScaffoldAppBar] uses it for a title squeezed out of room.
 class GlassHidden extends InheritedWidget {

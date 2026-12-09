@@ -9,6 +9,7 @@ import '../brand/geometry.dart';
 import '../glass/container.dart';
 import '../glass/material.dart';
 import '../glass/member.dart';
+import '../glass/transitions.dart';
 import '../performance.dart';
 import '../theme.dart';
 import '../theme/css_text.dart';
@@ -436,6 +437,17 @@ class _MenuSurfaceState extends State<MenuSurface>
         _started = elapsed;
         _tick(elapsed);
       case _Phase.opening:
+        // The menu may still move or resize (rows arriving late, a search filtering them): the
+        // glass heads for where it is now.
+        final was = _setup;
+        final fresh = was == null ? null : _measure();
+        if (was != null &&
+            fresh != null &&
+            (!sameRect(fresh.resting, was.resting) ||
+                !sameRect(fresh.trigger, was.trigger))) {
+          _setup = fresh;
+          _origin = menuMorphOrigin(fresh);
+        }
         final setup = _setup;
         if (setup == null) {
           final fade = menuFadeIn(_elapsed, _motion);

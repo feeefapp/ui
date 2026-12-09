@@ -41,5 +41,5 @@ export default function Appear() {
 export const meta = {
   title: 'Bubbles that come and go',
   description:
-    'A new bubble is born out of its nearest neighbour in the row and stretches to its place; bubbles that move because of it slide with their content. Removing it flows its glass back into that neighbour.',
+    'A new bubble materializes in its own place as its content fades in; bubbles that move because of it slide with their content. Removing it takes its glass away with its content: glass never travels to or from a neighbour.',
 }

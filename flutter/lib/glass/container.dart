@@ -35,9 +35,8 @@ const _spring = Springs.snappy;
 /// Draws ONE glass material for every bubble inside it (GlassGroup, ToolbarGroup, Dock, …), like
 /// Apple's GlassEffectContainer: the twin of `GlassContainer` in `@feeef.dev/ui/glass`. Bubbles
 /// that come within [spacing] bend toward each other and merge; a bubble that splits grows its
-/// parts out of itself; a new bubble is born out of its nearest neighbour (same row first), so only
-/// a lone bubble materializes; a removed one leaves with its element (absorbed only into a new
-/// bubble it overlaps). Bubbles keep their layout, focus and
+/// parts out of itself where it stood; any other new bubble materializes in its own place and a
+/// removed one leaves with its element: glass never travels to or from another bubble. Bubbles keep their layout, focus and
 /// semantics; only the paint moves here. The theme's `glass` sets the style; `glassTint`,
 /// `glassBlur` and `glassRefraction` set the material. More contrast (MediaQuery) makes it solid.
 class GlassContainer extends StatefulWidget {
@@ -1395,7 +1394,7 @@ class _Shape {
   /// Content follows the glass only for moves of the same bubble, not while growing out of another.
   bool carry = true;
 
-  /// Growing out of a neighbour: springs to its place even when its bubble follows its layout.
+  /// Growing out of the bubble that left its place: springs to its rect even when it follows its layout.
   bool growing = false;
   bool leaving = false;
   int token = 0;
@@ -1763,8 +1762,8 @@ class _GlassScene extends ChangeNotifier {
       );
       shape.carry = !grow;
       shape.growing = grow;
-      // A bubble growing out of a neighbour crosses the space between them: no clip (a slot's
-      // clip would cut it off at the slot's edge) until it arrives.
+      // A bubble growing out of the one that left its place may reach past its slot: no clip
+      // until it arrives.
       shape.clip = grow ? null : target.$4.clip;
       _shapes[birth.id] = shape;
       _watch(birth.id, shape);
@@ -1775,7 +1774,7 @@ class _GlassScene extends ChangeNotifier {
       if (shape == null || shape.leaving) continue;
       shape.leaving = true;
       shape.layout = null;
-      // It travels into its neighbour: free of its old slot's clip.
+      // It springs into the new bubble over it: free of its old slot's clip.
       if (death is GlassAbsorb) shape.clip = null;
       _contents[death.id]?.value = (Offset.zero, 1);
       dirty = true;

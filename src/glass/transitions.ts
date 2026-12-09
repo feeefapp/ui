@@ -1,26 +1,23 @@
-import { rectGap, type GlassRect } from './geometry'
+import type { GlassRect } from './geometry'
 
 /**
- * How bubbles change when the layout changes, following Apple's glass rules: inside one container
- * the glass is one material, so a bubble is never born or lost on its own while another is there.
- * - a new bubble overlapping a bubble that just left grows out of it (one bubble splitting into
- *   several, or a replacement in its place);
- * - otherwise a new bubble is born out of its nearest neighbour, preferring one in the same row: a
- *   droplet at the neighbour's facing edge (`glassSeed`) that stretches out to its place;
- * - a leaving bubble is absorbed into the new bubble it overlaps (several merging into one, or one
- *   splitting into several); any other leaves with its element, on the same frame: its glass never
- *   travels into a neighbour after its content is gone;
- * - only a bubble with no other bubble in the container materializes in place.
+ * How bubbles change when the layout changes. A bubble's glass belongs to its content: it never
+ * travels to or from another bubble.
+ * - a new bubble overlapping a bubble that just left grows out of it (a replacement in its place,
+ *   or one bubble splitting into several where it stood);
+ * - any other new bubble materializes in its own place, its content fading in with it;
+ * - a leaving bubble is absorbed into the new bubble it overlaps (several merging into one where
+ *   they stood); any other leaves with its element, on the same frame.
  */
 export type GlassBirth =
-  /** Start at `from` (the source bubble's rect, or a droplet at its facing edge) and spring to the target. */
+  /** Start at `from` (the bubble that just left there) and spring to the target. */
   | { id: string; kind: 'grow'; source: string; from: GlassRect }
   /** Start as a point at the target's centre and spring open. */
   | { id: string; kind: 'materialize' }
 
 export type GlassDeath =
-  /** Keep drawing the leaving bubble while it springs into `into` (the bubble it merges into, or a
-   * droplet at that bubble's facing edge), then drop it. */
+  /** Keep drawing the leaving bubble while it springs into `into` (the new bubble it overlaps),
+   * then drop it. */
   | { id: string; kind: 'absorb'; target: string; into: GlassRect }
   /** Drop it now, with its element. */
   | { id: string; kind: 'vanish' }
@@ -30,11 +27,6 @@ export type GlassPlan = { births: GlassBirth[]; deaths: GlassDeath[] }
 const overlap = (a: GlassRect, b: GlassRect) =>
   Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y))
-
-/** True when `a` and `b` share some height: bubbles of one row. */
-export function sameGlassRow(a: GlassRect, b: GlassRect) {
-  return Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0
-}
 
 /** The candidate `rect` overlaps most, if any. */
 function covering(rect: GlassRect, candidates: ReadonlyMap<string, GlassRect>) {
@@ -46,45 +38,6 @@ function covering(rect: GlassRect, candidates: ReadonlyMap<string, GlassRect>) {
   return best
 }
 
-/** Closest candidate at any distance: one in the same row first, then the smallest gap. */
-function neighbour(rect: GlassRect, candidates: ReadonlyMap<string, GlassRect>) {
-  let best: { id: string; rect: GlassRect; row: boolean; gap: number } | null = null
-  for (const [id, other] of candidates) {
-    const row = sameGlassRow(rect, other)
-    const gap = rectGap(rect, other)
-    if (!best || (row && !best.row) || (row === best.row && gap < best.gap)) best = { id, rect: other, row, gap }
-  }
-  return best
-}
-
-/**
- * The droplet a bubble is born from at `anchor`'s end facing `toward`: a round
- * drop as tall (stacked: as wide) as the smaller of the two, tucked inside that end so it is hidden
- * in the anchor's glass. A new bubble stretches out of its neighbour from there instead of sliding
- * out from under it.
- */
-export function glassSeed(anchor: GlassRect, toward: GlassRect): GlassRect {
-  const ax = anchor.x + anchor.width / 2
-  const ay = anchor.y + anchor.height / 2
-  const tx = toward.x + toward.width / 2
-  const ty = toward.y + toward.height / 2
-  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi))
-  const horizontal =
-    sameGlassRow(anchor, toward) || Math.abs(tx - ax) * anchor.height >= Math.abs(ty - ay) * anchor.width
-  if (horizontal) {
-    const height = Math.min(anchor.height, toward.height)
-    const width = Math.min(height, toward.width, anchor.width)
-    const x = tx >= ax ? anchor.x + anchor.width - width : anchor.x
-    const cy = clamp(ty, anchor.y + height / 2, anchor.y + anchor.height - height / 2)
-    return { x, y: cy - height / 2, width, height }
-  }
-  const width = Math.min(anchor.width, toward.width)
-  const height = Math.min(width, toward.height, anchor.height)
-  const y = ty >= ay ? anchor.y + anchor.height - height : anchor.y
-  const cx = clamp(tx, anchor.x + width / 2, anchor.x + anchor.width - width / 2)
-  return { x: cx - width / 2, y, width, height }
-}
-
 /**
  * Plans births and deaths between two measurements.
  * @param previous current visual rects of bubbles drawn before the change (including ones leaving)
@@ -92,28 +45,16 @@ export function glassSeed(anchor: GlassRect, toward: GlassRect): GlassRect {
  */
 export function planGlassTransition(previous: ReadonlyMap<string, GlassRect>, next: ReadonlyMap<string, GlassRect>): GlassPlan {
   const leaving = new Map([...previous].filter(([id]) => !next.has(id)))
-  const staying = new Map([...previous].filter(([id]) => next.has(id)))
   const births: GlassBirth[] = []
   for (const [id, rect] of next) {
     if (previous.has(id)) continue
-    // A bubble that just left right here (a split or a replacement in its place), else the nearest
-    // neighbour that stays. Never a leaving one elsewhere: its glass is gone on this frame.
-    const source = covering(rect, leaving) ?? neighbour(rect, staying)
-    if (!source) births.push({ id, kind: 'materialize' })
-    else
-      births.push({
-        id,
-        kind: 'grow',
-        source: source.id,
-        from: overlap(source.rect, rect) > 0 ? source.rect : glassSeed(source.rect, rect),
-      })
+    const source = covering(rect, leaving)
+    births.push(source ? { id, kind: 'grow', source: source.id, from: source.rect } : { id, kind: 'materialize' })
   }
   const born = new Map([...next].filter(([id]) => !previous.has(id)))
   const deaths: GlassDeath[] = []
   for (const [id, rect] of leaving) {
-    // In a merge or a split the bubble is absorbed into the new one it overlaps most, so the glass
-    // never has a gap; anything else leaves with its element (a neighbour sliding into its place
-    // is not a merge).
+    // A neighbour sliding into its place is not a merge: only a new bubble takes its glass.
     const target = covering(rect, born)
     deaths.push(target ? { id, kind: 'absorb', target: target.id, into: target.rect } : { id, kind: 'vanish' })
   }

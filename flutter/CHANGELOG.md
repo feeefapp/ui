@@ -1,3 +1,13 @@
+## Kit v0.21.6 (2026-12-09)
+
+* Glass never travels to or from another bubble: a new bubble materializes in its own place as its
+  content fades in, and a leaving one goes with its content. Only a replacement in a bubble's place
+  (or a split or merge where they stand) grows out of the old glass. Removed `glassSeed` and
+  `sameGlassRow` (web) / `glassSeed` and `sameGlassRow` (Flutter).
+* Menus follow where they are while opening: a menu Radix places or sizes late (a searchable menu
+  flipping side once its height is known) or whose rows change mid-open no longer flies to a stale
+  spot and snaps into place at the end.
+
 ## Kit v0.21.5 (2026-12-09)
 
 * Menus morph like liquid_glass_widgets' (MIT, a port of its `LiquidMorphPhysics`, fitted to iOS

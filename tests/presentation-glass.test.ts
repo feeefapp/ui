@@ -6,7 +6,6 @@ import {
   GLASS_INSTANT_ATTRIBUTE,
   GLASS_SETTLE_MS,
   glassChangesAtOnce,
-  glassSeed,
 } from '../src/glass/transitions.ts'
 import { POP_MOTION, popPlan, slidePlan } from '../src/presentation/motion.ts'
 
@@ -129,9 +128,8 @@ test('settled glass still materializes a new bubble (the contrast)', (t) => {
   for (const value of shape.values()) value.stop()
 })
 
-test('a bubble that fades in with a transition is still born out of its neighbour', (t) => {
-  // The docs title bubble: its element animates (opacity and translate) as it appears, which would
-  // otherwise make the glass follow it and pop in at full size.
+test('a bubble that fades in with a transition materializes in its own place, not out of its neighbour', (t) => {
+  // The docs title bubble: its element animates (opacity and translate) as it appears.
   for (const options of [{ animated: true }, { followAll: true }]) {
     const { scene, member } = fakeScene(t, { instant: false, shownAt: -10_000, ...options })
     const brand = { x: 8, y: 8, width: 150, height: 44 }
@@ -141,9 +139,9 @@ test('a bubble that fades in with a transition is still born out of its neighbou
     scene.members.set('title', member(title))
     scene.measure()
     const shape = scene.shapes.get('title')
-    assert.deepEqual(shape.rect(), glassSeed(brand, title), 'starts as a drop inside the brand bubble')
-    assert.ok(shape.x.isAnimating() || shape.width.isAnimating(), 'and springs out to its place')
-    assert.equal(shape.growing, true)
+    assert.deepEqual(shape.rect(), title, 'in its own place')
+    assert.equal(shape.growing, false)
+    assert.ok(shape.scale.isAnimating(), 'and grows in there')
     for (const s of scene.shapes.values()) for (const value of s.values()) value.stop()
   }
 })

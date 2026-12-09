@@ -5,7 +5,7 @@ import { Slot } from '@radix-ui/react-slot'
 import { cn } from '../utils'
 import { motionOf, onAnimationFrame } from '../physics/motion-value'
 import { GlassContainer } from '../glass/container'
-import { GLASS_INSTANT_ATTRIBUTE } from '../glass/transitions'
+import { GLASS_INSTANT_ATTRIBUTE, sameRect } from '../glass/transitions'
 import { GlassContext } from '../glass/context'
 import { useGlassMember } from '../glass/member'
 import { useFloatingBoundary } from './boundary'
@@ -285,6 +285,7 @@ function runMenu(
   let widthFrom = 1
   let carry: MorphCarry | undefined
   let fadeFrom = 0
+  let placedAt: MorphRect | null = null
 
   /** The trigger's box at rest, in viewport px (it may be mid-recoil: its transform is undone). */
   const triggerRect = (element: HTMLElement): MorphRect => {
@@ -303,6 +304,13 @@ function runMenu(
     const radius = Number.parseFloat(getComputedStyle(bubble).borderTopLeftRadius) || 0
     const scale = bubble.offsetWidth ? box.width / bubble.offsetWidth : 1
     return { trigger: triggerRect(trigger), resting: { x: box.left, y: box.top, width: box.width, height: box.height }, radius: radius * scale }
+  }
+
+  /** The rows scale about the trigger's side of the menu. */
+  const placeOrigin = (at: MenuMorphSetup | null) => {
+    sheet.style.transformOrigin = at
+      ? (({ x, y }) => `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`)(menuMorphOrigin(at))
+      : ''
   }
 
   const paintTrigger = (frame: MenuMorphFrame['trigger'] | null) => {
@@ -382,13 +390,16 @@ function runMenu(
       const wrapper = content.parentElement
       const positioned = !wrapper?.style.transform.includes('-200%')
       waited++
-      if (waited < 30 && (!positioned || !placed())) return
+      // Placed, and where it was on the last frame: Radix's first pass may still flip or resize it.
+      const box = bubble.getBoundingClientRect()
+      const at = { x: box.left, y: box.top, width: box.width, height: box.height }
+      const still = placedAt !== null && sameRect(at, placedAt)
+      placedAt = at
+      if (waited < 30 && (!positioned || !placed() || !still)) return
       trigger = trigger ?? findTrigger(content)
       glassTrigger = !!trigger?.closest('[data-glass-member]')
       setup = reduced ? null : measureSetup()
-      sheet.style.transformOrigin = setup
-        ? (({ x, y }) => `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`)(menuMorphOrigin(setup))
-        : ''
+      placeOrigin(setup)
       content.setAttribute('data-lab-menu-phase', 'opening')
       phase = 'opening'
       started = now
@@ -403,6 +414,13 @@ function runMenu(
         if (cover && trigger) paintTrigger({ opacity: 0, x: 0, y: 0, scaleX: 1, scaleY: 1 })
         if (fade.settled) settleOpen()
         return
+      }
+      // Radix may still move or resize it (a searchable menu flipping side once its available height
+      // is known, rows arriving late): the glass heads for where the menu is now.
+      const fresh = measureSetup()
+      if (fresh && !sameRect(fresh.resting, setup.resting)) {
+        setup = { ...setup, resting: fresh.resting, radius: fresh.radius }
+        placeOrigin(setup)
       }
       const frame = menuOpenFrame(setup, elapsed, { openStart, glassTrigger, triggerWidthFrom: widthFrom, carry })
       paint(frame)

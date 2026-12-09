@@ -13,7 +13,7 @@ import {
   unionLoops,
   type GlassShape,
 } from '../src/glass/geometry.ts'
-import { glassSeed, planGlassTransition, sameGlassRow, sameRect } from '../src/glass/transitions.ts'
+import { planGlassTransition, sameRect } from '../src/glass/transitions.ts'
 import { DEFAULT_GLASS_LIGHT, glassLightToward, rimGradient } from '../src/glass/light.ts'
 
 test('original rim gradient spans the box along the light, including translated and merged bounds', () => {
@@ -180,18 +180,12 @@ test('a lone bubble materializes, and leaves with its element: nothing else is i
   assert.deepEqual(gone.deaths, [{ id: 'old', kind: 'vanish' }])
 })
 
-test('a far bubble is born out of its nearest neighbour and leaves with its element', () => {
-  // A title bubble appearing 120px right of the brand bubble: a drop tucked in the brand's right end.
+test('a bubble next to others materializes in its own place and leaves with its content', () => {
+  // A title bubble appearing 120px right of the brand bubble: never out of the brand.
   const brand = pill(0, 120)
   const plan = planGlassTransition(map([['brand', brand]]), map([['brand', brand], ['title', pill(240, 100)]]))
-  assert.equal(plan.births.length, 1)
-  const birth = plan.births[0]
-  assert.equal(birth.kind, 'grow')
-  if (birth.kind !== 'grow') return
-  assert.equal(birth.source, 'brand')
-  assert.deepEqual(birth.from, { x: 120 - 46, y: 0, width: 46, height: 46 })
+  assert.deepEqual(plan.births, [{ id: 'title', kind: 'materialize' }])
   const back = planGlassTransition(map([['brand', brand], ['title', pill(240, 100)]]), map([['brand', brand]]))
-  // Never regroups into the brand once its content is gone.
   assert.deepEqual(back.deaths, [{ id: 'title', kind: 'vanish' }])
 })
 
@@ -201,34 +195,9 @@ test('a far replacement never grows out of glass that is already gone', () => {
   assert.deepEqual(plan.deaths.map((d) => [d.id, d.kind]), [['old', 'vanish']])
 })
 
-test('births prefer a neighbour in the same row over a closer one in another', () => {
-  // `below` is 4px under the new bubble; `side` is 200px away in its row.
-  const previous = map([['side', pill(0)], ['below', pill(300, 80, 50)]])
-  const next = map([...previous, ['new', pill(300)]])
-  const plan = planGlassTransition(previous, next)
-  assert.deepEqual(plan.births.map((b) => (b.kind === 'grow' ? b.source : b.kind)), ['side'])
-  const back = planGlassTransition(next, previous)
-  assert.deepEqual(back.deaths.map((d) => (d.kind === 'absorb' ? d.target : d.kind)), ['vanish'])
-})
-
 test('a neighbour sliding into the place of a leaving bubble is not a merge', () => {
   const plan = planGlassTransition(map([['a', pill(0)], ['b', pill(92)], ['c', pill(184)]]), map([['a', pill(0)], ['c', pill(92)]]))
   assert.deepEqual(plan.deaths, [{ id: 'b', kind: 'vanish' }])
-})
-
-test('a new bubble prefers a living neighbour over one that is leaving far away', () => {
-  const plan = planGlassTransition(map([['stay', pill(500)], ['gone', pill(0)]]), map([['stay', pill(500)], ['new', pill(200)]]))
-  assert.deepEqual(plan.births.map((b) => (b.kind === 'grow' ? b.source : b.kind)), ['stay'])
-})
-
-test('glassSeed tucks a drop inside the anchor end facing the other bubble', () => {
-  const anchor = { x: 100, y: 0, width: 120, height: 44 }
-  // To the left, taller: a drop as tall as the anchor, inside its left end.
-  assert.deepEqual(glassSeed(anchor, { x: 0, y: -10, width: 60, height: 64 }), { x: 100, y: 0, width: 44, height: 44 })
-  // Below: a drop as wide as the smaller bubble, inside the bottom edge.
-  assert.deepEqual(glassSeed(anchor, { x: 150, y: 200, width: 40, height: 40 }), { x: 150, y: 4, width: 40, height: 40 })
-  assert.ok(sameGlassRow(anchor, { x: 0, y: 40, width: 10, height: 10 }))
-  assert.ok(!sameGlassRow(anchor, { x: 0, y: 44, width: 10, height: 10 }))
 })
 
 test('sameRect tolerates sub-pixel noise', () => {

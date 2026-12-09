@@ -38,7 +38,7 @@ export declare function Presence({ open, exitMs, render, }: {
     exitMs?: number;
     /** Draws the content. Put the state on `data-state` so CSS can animate open and closed. While
      * closing, the frozen element also gets `data-glass-hidden`: glass bubbles in it leave the glass
-     * (absorbed into their nearest neighbour) while their content fades. */
+     * (each in its own place, never into a neighbour) while their content fades. */
     render: (state: PresenceState) => React.ReactNode;
 }): React.JSX.Element | null;
 /**

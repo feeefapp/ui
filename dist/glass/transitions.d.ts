@@ -1,18 +1,15 @@
-import { type GlassRect } from './geometry.js';
+import type { GlassRect } from './geometry.js';
 /**
- * How bubbles change when the layout changes, following Apple's glass rules: inside one container
- * the glass is one material, so a bubble is never born or lost on its own while another is there.
- * - a new bubble overlapping a bubble that just left grows out of it (one bubble splitting into
- *   several, or a replacement in its place);
- * - otherwise a new bubble is born out of its nearest neighbour, preferring one in the same row: a
- *   droplet at the neighbour's facing edge (`glassSeed`) that stretches out to its place;
- * - a leaving bubble is absorbed into the new bubble it overlaps (several merging into one, or one
- *   splitting into several); any other leaves with its element, on the same frame: its glass never
- *   travels into a neighbour after its content is gone;
- * - only a bubble with no other bubble in the container materializes in place.
+ * How bubbles change when the layout changes. A bubble's glass belongs to its content: it never
+ * travels to or from another bubble.
+ * - a new bubble overlapping a bubble that just left grows out of it (a replacement in its place,
+ *   or one bubble splitting into several where it stood);
+ * - any other new bubble materializes in its own place, its content fading in with it;
+ * - a leaving bubble is absorbed into the new bubble it overlaps (several merging into one where
+ *   they stood); any other leaves with its element, on the same frame.
  */
 export type GlassBirth = 
-/** Start at `from` (the source bubble's rect, or a droplet at its facing edge) and spring to the target. */
+/** Start at `from` (the bubble that just left there) and spring to the target. */
 {
     id: string;
     kind: 'grow';
@@ -25,8 +22,8 @@ export type GlassBirth =
     kind: 'materialize';
 };
 export type GlassDeath = 
-/** Keep drawing the leaving bubble while it springs into `into` (the bubble it merges into, or a
- * droplet at that bubble's facing edge), then drop it. */
+/** Keep drawing the leaving bubble while it springs into `into` (the new bubble it overlaps),
+ * then drop it. */
 {
     id: string;
     kind: 'absorb';
@@ -42,15 +39,6 @@ export type GlassPlan = {
     births: GlassBirth[];
     deaths: GlassDeath[];
 };
-/** True when `a` and `b` share some height: bubbles of one row. */
-export declare function sameGlassRow(a: GlassRect, b: GlassRect): boolean;
-/**
- * The droplet a bubble is born from at `anchor`'s end facing `toward`: a round
- * drop as tall (stacked: as wide) as the smaller of the two, tucked inside that end so it is hidden
- * in the anchor's glass. A new bubble stretches out of its neighbour from there instead of sliding
- * out from under it.
- */
-export declare function glassSeed(anchor: GlassRect, toward: GlassRect): GlassRect;
 /**
  * Plans births and deaths between two measurements.
  * @param previous current visual rects of bubbles drawn before the change (including ones leaving)

@@ -90,8 +90,8 @@ class Shape {
     contentScale = 1;
     /** Content follows the glass only for moves of the same bubble, not while growing out of another. */
     carry = true;
-    /** Growing out of a neighbour: springs to its place even while its element is animated, so a
-     * bubble that fades in with a transition is still born out of the neighbour, not popped in place. */
+    /** Growing out of the bubble that left its place: springs to its rect even while its element is
+     * animated, so a replacement that fades in with a transition still grows, not pops. */
     growing = false;
     leaving = false;
     token = 0;
@@ -481,8 +481,7 @@ export class GlassScene {
         if (!(event.target instanceof Node) || !event.target.contains(this.host))
             return;
         // Growth that started while the surface rode its transform ends here: an unchanged layout
-        // starts no spring whose arrival would end it, and a growing bubble draws as part of its
-        // neighbour. The measure below restores its slot's clip.
+        // starts no spring whose arrival would end it, and a growing bubble draws free of its slot. The measure below restores its slot's clip.
         for (const shape of this.shapes.values()) {
             if (!shape.growing || !shape.layout || shape.leaving)
                 continue;
@@ -638,8 +637,8 @@ export class GlassScene {
             const shape = new Shape(grow ? birth.from : target.rect, grow || instant ? 1 : 0);
             shape.carry = !grow;
             shape.growing = grow;
-            // A bubble growing out of a neighbour crosses the space between them: no clip (a slot's
-            // overflow box would cut it off at the slot's edge) until it arrives.
+            // A bubble growing out of the one that left its place may reach past its slot: no clip (the
+            // slot's overflow box would cut it off) until it arrives.
             shape.clip = grow ? undefined : target.clip;
             this.shapes.set(birth.id, shape);
             if (!instant && target.member)
@@ -651,7 +650,7 @@ export class GlassScene {
                 continue;
             shape.leaving = true;
             shape.layout = null;
-            // It travels into its neighbour: free of its old slot's clip.
+            // It springs into the new bubble over it: free of its old slot's clip.
             if (death.kind === 'absorb')
                 shape.clip = undefined;
             this.release(shape, death.id);
@@ -698,7 +697,7 @@ export class GlassScene {
             if (follow || instant) {
                 shape.set(target.rect);
                 // A jump ends any growth in progress (its spring's arrival would have): the bubble is its
-                // own shape again, back in its slot's clip, not a bridge out of its neighbour.
+                // own shape again, back in its slot's clip, not a bridge out of the bubble it replaced.
                 if (instant && shape.growing) {
                     ++shape.token;
                     shape.carry = true;
