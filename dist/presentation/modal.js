@@ -5,7 +5,7 @@ import { useI18n } from '../i18n.js';
 import { cn } from '../utils.js';
 import { useLatched } from '../motion.js';
 import { PresentationHost, usePresented } from './host.js';
-import { PresentationHeader } from './header.js';
+import { PresentationCloseSlot, PresentationHeader, usePresentationCloseSlot } from './header.js';
 import { PresentationBody } from './body.js';
 import { usePopMotion } from './motion.js';
 import './presentation.css';
@@ -37,8 +37,11 @@ function ModalPresentation({ open, onOpenChange, label, title, leading, trailing
         if (dismissible)
             close();
     };
-    const top = header !== undefined ? (header) : (_jsx(PresentationHeader, { title: title, leading: leading, titleId: titleId, trailing: trailing, onClose: showClose ? close : undefined, closeLabel: t('lab.composer.closeLabel', { label }) }));
+    const closeLabel = t('lab.composer.closeLabel', { label });
+    // With nothing but the close to show, the content's own top bar takes it (no empty header row).
+    const closeSlot = usePresentationCloseSlot(header === undefined && title == null && leading == null && trailing == null && showClose, closeLabel, close);
+    const top = header !== undefined ? (header) : (_jsx(PresentationHeader, { title: title, leading: leading, titleId: titleId, trailing: trailing, onClose: showClose && !closeSlot.claimed ? close : undefined, closeLabel: closeLabel }));
     const labelledBy = header === undefined && leading == null && title != null ? titleId : undefined;
-    return (_jsxs(PresentationHost, { kind: "modal", label: label, labelledBy: labelledBy, container: container, initialFocusRef: initialFocusRef, returnFocusRef: returnFocusRef, onEscape: dismiss, children: [_jsx("div", { ref: scrim, className: "lab-presentation-scrim", "aria-hidden": "true", onClick: dismiss }), _jsx("div", { ref: surface, className: cn('lab-modal', wide && 'lab-modal--wide', className), "data-fill": fill || undefined, children: _jsx(PresentationBody, { label: label, top: top, bottom: dock, fill: fill, edgeGap: edgeGap, contentPadding: contentPadding, children: children }) })] }));
+    return (_jsxs(PresentationHost, { kind: "modal", label: label, labelledBy: labelledBy, container: container, initialFocusRef: initialFocusRef, returnFocusRef: returnFocusRef, onEscape: dismiss, children: [_jsx("div", { ref: scrim, className: "lab-presentation-scrim", "aria-hidden": "true", onClick: dismiss }), _jsx("div", { ref: surface, className: cn('lab-modal', wide && 'lab-modal--wide', className), "data-fill": fill || undefined, children: _jsx(PresentationCloseSlot, { value: closeSlot.value, children: _jsx(PresentationBody, { label: label, top: top, bottom: dock, fill: fill, edgeGap: edgeGap, contentPadding: contentPadding, children: children }) }) })] }));
 }
 //# sourceMappingURL=modal.js.map

@@ -24,6 +24,35 @@ export type PresentationHeaderProps = {
  * nothing to show.
  */
 export declare function PresentationHeader({ title, leading, titleId, trailing, onClose, closeLabel, closeDisabled, className, }: PresentationHeaderProps): React.JSX.Element | null;
+type CloseSlot = {
+    label: string;
+    onClose: () => void;
+    /** The bar that shows the close bubble now: the first one that claimed it. */
+    owner: symbol | null;
+    claim: (key: symbol) => () => void;
+};
+/**
+ * A Sheet or Modal with no title, leading or trailing would give its close bubble a row of its
+ * own, above the content's own top bar (a `ScaffoldAppBar`, a search row). Instead the first such
+ * bar in the content takes the bubble (`PresentationCloseBubble`) and the header row goes away.
+ * `enabled` is false when the header has anything else to show; the provider then still blocks an
+ * outer presentation's slot, since portals inherit context. Kit-internal (Sheet, Modal).
+ */
+export declare function usePresentationCloseSlot(enabled: boolean, label: string, onClose: () => void): {
+    value: CloseSlot | null;
+    claimed: boolean;
+};
+/** Provides a `usePresentationCloseSlot` value to the content. Kit-internal. */
+export declare const PresentationCloseSlot: React.Provider<CloseSlot | null>;
+/**
+ * The close bubble of the Sheet or Modal around it, for a top bar of the content's own: it shows
+ * only when that presentation has no title (so no header row of its own), and only in the first
+ * bar that asks. Renders nothing elsewhere. `ScaffoldAppBar` puts it at its end by itself; put it
+ * at the end of any other bar that opens a sheet's content (a search row, a wizard step's bar).
+ */
+export declare function PresentationCloseBubble({ className }: {
+    className?: string;
+}): React.JSX.Element | null;
 /** The close bubble: one glass group holding the close button. Kit-internal (header and a sheet's pane). */
 export declare function CloseBubble({ label, disabled, onClose, className, }: {
     label: string;
@@ -31,4 +60,5 @@ export declare function CloseBubble({ label, disabled, onClose, className, }: {
     onClose: () => void;
     className?: string;
 }): React.JSX.Element;
+export {};
 //# sourceMappingURL=header.d.ts.map

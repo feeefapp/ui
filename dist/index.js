@@ -12,7 +12,7 @@ export { useMotion, useReducedMotion } from './physics/react.js';
 export { Button, SquareSlot, Input, Textarea, Select, Option, Label, Alert, Modal, Sheet, useSheet, Box, Text, Link, Form, List, ListItem, Divider, } from './ui.js';
 export { ScaffoldProvider, GlassGroup, FloatingLayer, ViewTransition, useNavigation, useFloatingReserve, } from './scaffold.js';
 export { FloatingBoundary, MenuSurface, useFloatingBoundary } from './menu/index.js';
-export { PresentationBody, PresentationDock, PresentationHeader, } from './presentation/index.js';
+export { PresentationBody, PresentationDock, PresentationCloseBubble, PresentationHeader, } from './presentation/index.js';
 export { Panel, PanelHost, PanelStack, usePanelStack } from './containers/panel-host.js';
 export { allocatePanelWidths, pushPanel, replacePanel, closePanel } from './containers/panel-model.js';
 export { RefreshController, ScrollArea, ScrollAreaPrimary, ScrollGradientOverlay, useRefreshController, useScrollAreaPrimary, useShellGap } from './scroll/index.js';

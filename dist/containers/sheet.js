@@ -3,7 +3,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
 import { useI18n } from '../i18n.js';
 import { PresentationHost, usePresented } from '../presentation/host.js';
-import { PresentationHeader } from '../presentation/header.js';
+import { PresentationCloseSlot, PresentationHeader, usePresentationCloseSlot } from '../presentation/header.js';
 import { PresentationBody } from '../presentation/body.js';
 import { ScrollAreaPrimary } from '../scroll/scroll-area.js';
 import { attachPan, canChildPan } from '../physics/gesture.js';
@@ -923,7 +923,11 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
                 setDetentRef.current(i);
         },
     }), [detents[index], presentation]);
-    const top = header !== undefined ? (header) : (_jsx(PresentationHeader, { title: title, leading: leading, titleId: titleId, trailing: trailing, onClose: showClose ? () => open && onOpenChange(false) : undefined, closeLabel: t('lab.composer.closeLabel', { label }) }));
+    const closeLabel = t('lab.composer.closeLabel', { label });
+    const closeSheet = () => open && onOpenChange(false);
+    // With nothing but the close to show, the content's own top bar takes it (no empty header row).
+    const closeSlot = usePresentationCloseSlot(header === undefined && title == null && leading == null && trailing == null && showClose, closeLabel, closeSheet);
+    const top = header !== undefined ? (header) : (_jsx(PresentationHeader, { title: title, leading: leading, titleId: titleId, trailing: trailing, onClose: showClose && !closeSlot.claimed ? closeSheet : undefined, closeLabel: closeLabel }));
     return (_jsxs(PresentationHost, { ref: host, inPlace: inPlace, kind: "sheet", label: label, labelledBy: header === undefined && leading == null && title != null ? titleId : undefined, modal: hostModal, container: container, initialFocusRef: initialFocusRef ?? panel, returnFocusRef: returnFocusRef, onEscape: collapse, children: [(dims || inPlace) && _jsx("div", { ref: scrim, className: "lab-sheet-scrim", "aria-hidden": "true", onClick: collapse }), _jsx("div", { ref: probe, className: "lab-sheet-safe-probe", "aria-hidden": "true" }), _jsx("div", { ref: tokens, className: "lab-sheet-token-probe", "aria-hidden": "true" }), _jsxs("div", { ref: panel, className: cn('lab-sheet', className), "data-own-scroll": ownScroll ? '' : undefined, "data-presentation": presentation, "data-mode": mode, "data-detent": typeof detents[index] === 'string' ? detents[index] : undefined, "data-ready": metrics ? '' : undefined, style: presentation === 'card' ? { '--lab-sheet-card-width': `${cardWidth}px` } : undefined, tabIndex: -1, onKeyDown: (event) => {
                     // A non-modal host gets no cancel event: Escape still lowers or closes the sheet.
                     if (event.key !== 'Escape' || hostModal || event.defaultPrevented)
@@ -942,9 +946,9 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
                                             event.preventDefault();
                                             cycle(event.key === 'ArrowUp' ? 1 : -1);
                                         }
-                                    } }) })), _jsx(SheetContext.Provider, { value: sheetState, children: _jsx(PresentationBody, { ref: viewport, label: label, top: top, bottom: dock, fill: true, contentPadding: contentPadding, onNaturalHeight: (height) => {
-                                        bodyNatural.current = height;
-                                        measureRef.current();
-                                    }, children: ownScroll ? _jsx(ScrollAreaPrimary.Provider, { value: claimScroll, children: children }) : children }) })] })] })] }));
+                                    } }) })), _jsx(SheetContext.Provider, { value: sheetState, children: _jsx(PresentationCloseSlot, { value: closeSlot.value, children: _jsx(PresentationBody, { ref: viewport, label: label, top: top, bottom: dock, fill: true, contentPadding: contentPadding, onNaturalHeight: (height) => {
+                                            bodyNatural.current = height;
+                                            measureRef.current();
+                                        }, children: ownScroll ? _jsx(ScrollAreaPrimary.Provider, { value: claimScroll, children: children }) : children }) }) })] })] })] }));
 }
 //# sourceMappingURL=sheet.js.map

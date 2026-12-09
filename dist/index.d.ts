@@ -19,7 +19,7 @@ export { Button, SquareSlot, Input, Textarea, Select, Option, Label, Alert, Moda
 export { ScaffoldProvider, GlassGroup, FloatingLayer, ViewTransition, useNavigation, useFloatingReserve, } from './scaffold.js';
 export { FloatingBoundary, MenuSurface, useFloatingBoundary } from './menu/index.js';
 export type { FloatingBoundaryProps, MenuSurfaceProps } from './menu/index.js';
-export { PresentationBody, PresentationDock, PresentationHeader, } from './presentation/index.js';
+export { PresentationBody, PresentationDock, PresentationCloseBubble, PresentationHeader, } from './presentation/index.js';
 export type { SheetDetent, SheetProps, SheetState } from './containers/sheet.js';
 export { Panel, PanelHost, PanelStack, usePanelStack } from './containers/panel-host.js';
 export type { PanelProps, PanelEntry, PanelHostProps, PanelStackState, PanelChangeReason } from './containers/panel-host.js';

@@ -4,7 +4,7 @@ export type { AlertAction, AlertActionRole, AlertProps } from './alert.js';
 export { alertActionOrder, alertActionsFit } from './alert-model.js';
 export { Modal } from './modal.js';
 export type { ModalProps, PresentationChromeProps } from './modal.js';
-export { PresentationHeader } from './header.js';
+export { PresentationCloseBubble, PresentationHeader } from './header.js';
 export type { PresentationHeaderProps } from './header.js';
 export { PresentationBody } from './body.js';
 export type { PresentationBodyProps } from './body.js';
