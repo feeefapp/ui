@@ -21,7 +21,12 @@ export type ImageOperation =
   | 'upscale'
   | 'remove_bg'
   | 'expand'
+  /** An editable SVG next to a PNG preview (Nano Banana 3 SVG layering). */
   | 'layers'
+  /** Full-canvas raster layers: the filled-in background, then each element on alpha. */
+  | 'split'
+  /** One transparent cut-out per object. */
+  | 'objects'
 
 /** An extra file of the same answer: SVG layering's SVG, or another image of a layer split. */
 export type ImageTakeOutput = {
@@ -66,5 +71,30 @@ export type ImageTake = {
   fileUrl: string
   thumbUrl: string
   outputs?: ImageTakeOutput[]
+  /** Set on the takes made from a multi-image answer's later images (a layer split's layers, an
+   * object cut-out): 1 for the answer's second image, and so on. The first image's take has none. */
+  outputIndex?: number
+}
+
+/** One layer of a take, drawn as a tile above its card on the board. */
+export type BoardLayer = {
+  /** Stable key within the stack. */
+  id: string
+  /** Set when the layer is a take of its own: its tile selects that take like a card. */
+  takeId?: string
+  label: string
+  thumbUrl: string
+  /** Left out of the card's picture. */
+  hidden: boolean
+}
+
+/** A take shown as layers: tiles above its card, and the card drawn from the visible ones. */
+export type BoardLayerStack = {
+  /** Back to front. */
+  layers: BoardLayer[]
+  /** Pictures stacked in the card, back to front, in place of the take's own file. */
+  composite: string[]
+  /** Hides or shows one layer in the card. Without it the tiles only select. */
+  onToggle?(id: string): void
 }
 

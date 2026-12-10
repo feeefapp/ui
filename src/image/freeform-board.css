@@ -233,3 +233,105 @@
 }
 
 .lab-ff[data-embedded] { position: absolute; }
+
+/* Layer stacks: a layered take's layers as tiles above its card (SVG layering, layer splits,
+   object cut-outs); the card shows the visible ones stacked. */
+.lab-ff-composite {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.lab-ff-composite > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lab-ff-tile {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    conic-gradient(
+        color-mix(in srgb, var(--lab-ink) 7%, transparent) 25%,
+        transparent 0 50%,
+        color-mix(in srgb, var(--lab-ink) 7%, transparent) 0 75%,
+        transparent 0
+      )
+      0 0 / 16px 16px,
+    var(--lab-surface, #fff);
+  box-shadow: var(--lab-glass-shadow);
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+.lab-ff-tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.lab-ff-tile[data-hidden] > img {
+  opacity: 0.35;
+}
+.lab-ff-tile[aria-current='true'] {
+  outline: 2px solid var(--lab-primary);
+  outline-offset: 3px;
+}
+.lab-ff-tile-bar {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 12px);
+  transform-origin: 0 100%;
+}
+.lab-ff-tile-label {
+  overflow: hidden;
+  padding: 3px 6px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--lab-surface) 70%, transparent);
+  color: var(--lab-ink);
+  font: 600 10px/1.1 var(--lab-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+.lab-ff-tile-eye {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--lab-surface) 70%, transparent);
+  color: var(--lab-ink);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.lab-ff-tile-eye[aria-pressed='false'] {
+  color: var(--lab-muted);
+}
+.lab-ff-layers-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.lab-ff-layers-toggle[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--lab-primary) 22%, transparent);
+  color: var(--lab-ink);
+}
+.lab-ff-card[data-layer-picked] {
+  outline: 2px dashed color-mix(in srgb, var(--lab-primary) 60%, transparent);
+  outline-offset: 3px;
+}

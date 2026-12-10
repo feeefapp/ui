@@ -4,6 +4,7 @@ import { Button } from '../ui'
 import { useI18n } from '../i18n'
 import { GlassGroup } from '../scaffold'
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -13,11 +14,22 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { F7ArrowClockwise, F7ArrowUpLeftArrowDownRight, F7Minus, F7Plus, F7StarFill, F7Trash, F7Xmark } from '../icons'
+import {
+  F7ArrowClockwise,
+  F7ArrowUpLeftArrowDownRight,
+  F7Eye,
+  F7EyeSlash,
+  F7Minus,
+  F7Plus,
+  F7SquareStack3dUp,
+  F7StarFill,
+  F7Trash,
+  F7Xmark,
+} from '../icons'
 import { PixelArtwork, PixelLoader } from '../pixel-art'
 import { revealCovered } from './freeform-frame'
 import { elapsed, stageRatio, takeErrorText, takeIsTransparent } from './board-utils'
-import type { ImageTake } from './types'
+import type { BoardLayerStack, ImageTake } from './types'
 import './freeform-board.css'
 import { GlassScope } from '../glass/container'
 import { prefersReducedMotion } from '../physics/motion-value'
@@ -32,6 +44,33 @@ const GAP = 72
 const MIN_SCALE = 0.08
 const MAX_SCALE = 4
 const SCENE_PADDING = 16
+/** Layer tiles above a card: their height as a share of the card's, and the space between. */
+const TILE_SHARE = 0.24
+const TILE_GAP = 14
+const TILE_LIFT = 36
+
+type TileRect = { id: string; x: number; y: number; w: number; h: number }
+
+/** Tiles of a card's layer stack in one row above it, centred on the card. */
+export function layoutTiles(card: Card, count: number): TileRect[] {
+  const h = Math.round(card.h * TILE_SHARE)
+  const w = Math.round(h * (card.w / card.h))
+  const row = count * w + (count - 1) * TILE_GAP
+  const x0 = card.x + (card.w - row) / 2
+  return Array.from({ length: count }, (_, i) => ({
+    id: String(i),
+    x: Math.round(x0 + i * (w + TILE_GAP)),
+    y: card.y - TILE_LIFT - h,
+    w,
+    h,
+  }))
+}
+
+/** Work that takes Google a minute or more: layers, cut-outs, and 4K/8K output. */
+const slowTake = (take: ImageTake) =>
+  ['layers', 'split', 'objects'].includes(take.operation) ||
+  take.options.imageSize === '4K' ||
+  take.options.imageSize === '8K'
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 
@@ -92,7 +131,11 @@ export function FreeformBoard({
   emptyContent,
   emptyScene,
   modelLabel,
+  layersOf,
 }: {
+  /** A take shown as layers (SVG layering, a layer split, object cut-outs): tiles above its card
+   * that select a layer or hide it from the card's picture, opened and closed from under the card. */
+  layersOf?(take: ImageTake): BoardLayerStack | undefined
   /** Display name of a take's model for its card label ("{model} #{n}"). Defaults to a tidied id. */
   modelLabel?(modelId: string): string | undefined
   /** Fills its positioned parent instead of the whole window (`position: fixed`). */
@@ -145,7 +188,20 @@ export function FreeformBoard({
   const suppressSceneClick = useRef(false)
   const [grabbing, setGrabbing] = useState(false)
   const cards = useMemo(() => layoutCards(takes, ratios), [takes, ratios])
-  const selected = cards.find((card) => card.take.id === selectedId) ?? cards[cards.length - 1]
+  const stacks = new Map<string, BoardLayerStack>()
+  for (const card of cards) {
+    const stack = card.take.status === 'completed' ? layersOf?.(card.take) : undefined
+    if (stack?.layers.length) stacks.set(card.take.id, stack)
+  }
+  /** Stacks whose tiles the user folded away under the card. */
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
+  const openStack = (id: string) => (folded.has(id) ? undefined : stacks.get(id))
+  const selected =
+    cards.find((card) => card.take.id === selectedId) ??
+    cards.find((card) =>
+      stacks.get(card.take.id)?.layers.some((layer) => layer.takeId && layer.takeId === selectedId)
+    ) ??
+    cards[cards.length - 1]
   const scene = cards.length === 0 ? emptyScene : undefined
   const hasScene = scene != null
   const roomW = size.w - insets.left - insets.right
@@ -181,12 +237,17 @@ export function FreeformBoard({
   const fitCard = useCallback(
     (card: Card | undefined, instant = false) => {
       if (!card) return
-      const fitted = fitView(card, size, insets, 28, card.take.status === 'completed' ? 1.4 : 1)
+      // An open layer stack is fitted with its tiles above the card.
+      const open = !folded.has(card.take.id) && stacks.has(card.take.id)
+      const lift = open ? Math.round(card.h * TILE_SHARE) + TILE_LIFT : 0
+      const rect = { ...card, y: card.y - lift, h: card.h + lift }
+      const fitted = fitView(rect, size, insets, 28, card.take.status === 'completed' ? 1.4 : 1)
       // Centering the selection leaves the poster beside it under the rail
       // whenever the free area is wider than the card. Pull that neighbor clear.
       glide(revealCovered(fitted, cards, card, size, insets, 28), instant)
     },
-    [glide, size, insets, cards]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [glide, size, insets, cards, folded, stacks.size]
   )
   const fitAll = () => {
     if (!cards.length) return
@@ -196,7 +257,8 @@ export function FreeformBoard({
 
   // Bring the selection (or a new version) into the free area whenever it, the panels or the window change.
   const layoutKey = cards.map((card) => `${card.take.id}:${card.x}:${card.w}`).join('|')
-  const key = `${selected?.take.id}:${layoutKey}:${size.w}x${size.h}:${insets.left},${insets.top},${insets.right},${insets.bottom}:${scene ? `${sceneWidth},${sceneSize.h},${sceneReady}` : ''}`
+  const stackKey = [...stacks.keys()].filter((id) => !folded.has(id)).join(',')
+  const key = `${selected?.take.id}:${stackKey}:${layoutKey}:${size.w}x${size.h}:${insets.left},${insets.top},${insets.right},${insets.bottom}:${scene ? `${sceneWidth},${sceneSize.h},${sceneReady}` : ''}`
   useLayoutEffect(() => {
     if (scene) {
       if (!sceneReady) return
@@ -389,17 +451,84 @@ export function FreeformBoard({
         {cards.map((card) => {
           const take = card.take
           const busy = take.status === 'pending' || take.status === 'processing'
+          const stack = stacks.get(take.id)
+          const open = openStack(take.id)
+          const tiles = open ? layoutTiles(card, open.layers.length) : []
+          // One of its layers (a take of its own) is selected rather than the card itself.
+          const layerPicked =
+            take.id !== selectedId &&
+            !!stack?.layers.some((layer) => layer.takeId && layer.takeId === selectedId)
           return (
+            <Fragment key={take.id}>
+            {open?.layers.map((layer, i) => {
+              const tile = tiles[i]
+              return (
+                <div
+                  key={layer.id}
+                  className="lab-ff-tile"
+                  data-card={layer.takeId}
+                  data-hidden={layer.hidden || undefined}
+                  aria-current={!!layer.takeId && layer.takeId === selectedId}
+                  style={{ left: tile.x, top: tile.y, width: tile.w, height: tile.h }}
+                >
+                  <img src={layer.thumbUrl} alt={layer.label} draggable={false} />
+                  <span
+                    className="lab-ff-tile-bar"
+                    style={{ transform: `scale(${Math.min(3, 1 / view.scale)})` }}
+                  >
+                    <span className="lab-ff-tile-label">{layer.label}</span>
+                    {open.onToggle && (
+                      <button
+                        type="button"
+                        className="lab-ff-tile-eye"
+                        aria-pressed={!layer.hidden}
+                        aria-label={
+                          layer.hidden
+                            ? t('lab.board.showLayer', { name: layer.label })
+                            : t('lab.board.hideLayer', { name: layer.label })
+                        }
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => open.onToggle!(layer.id)}
+                      >
+                        {layer.hidden ? <F7EyeSlash size={14} /> : <F7Eye size={14} />}
+                      </button>
+                    )}
+                  </span>
+                </div>
+              )
+            })}
             <figure
               key={take.id}
               data-card={take.id}
               className="lab-ff-card"
               data-status={take.status}
               data-transparent={takeIsTransparent(take) || undefined}
-              aria-current={take.id === selected?.take.id}
+              aria-current={take.id === selected?.take.id && !layerPicked}
+              data-layer-picked={layerPicked || undefined}
               style={{ left: card.x, top: card.y, width: card.w, height: card.h }}
             >
-              {take.status === 'completed' ? (
+              {take.status === 'completed' && stack ? (
+                <span className="lab-ff-composite">
+                  {stack.composite.map((url, i) => (
+                    <img
+                      key={url}
+                      src={url}
+                      alt={i === 0 ? take.prompt || t('lab.board.generatedImage') : ''}
+                      draggable={false}
+                      onLoad={
+                        i === 0
+                          ? (e) => {
+                              const img = e.currentTarget
+                              const r = img.naturalWidth / Math.max(1, img.naturalHeight)
+                              if (Number.isFinite(r) && Math.abs((ratios[take.id] ?? 0) - r) > 0.01)
+                                setRatios((old) => ({ ...old, [take.id]: r }))
+                            }
+                          : undefined
+                      }
+                    />
+                  ))}
+                </span>
+              ) : take.status === 'completed' ? (
                 <img
                   src={take.fileUrl}
                   alt={take.prompt || t('lab.board.generatedImage')}
@@ -415,7 +544,10 @@ export function FreeformBoard({
                 <div className="lab-ff-state" role="status">
                   <PixelLoader size={40} label={t('lab.board.creating')} />
                   <b>{t('lab.board.takingShape')}</b>
-                  <small>{elapsed(take.createdAt, now)} · {t('lab.board.usually')}</small>
+                  <small>
+                    {elapsed(take.createdAt, now)} ·{' '}
+                    {t(slowTake(take) ? 'lab.board.usuallyLong' : 'lab.board.usually')}
+                  </small>
                 </div>
               ) : (
                 <div className="lab-ff-state" role="alert">
@@ -454,14 +586,35 @@ export function FreeformBoard({
                 {take.outputs?.some((output) => output.role === 'svg') && (
                   <span className="lab-ff-label-tag">SVG</span>
                 )}
-                {(take.outputs?.filter((output) => output.role === 'image').length ?? 0) > 0 && (
-                  <span className="lab-ff-label-tag">
-                    +{take.outputs!.filter((output) => output.role === 'image').length}
-                  </span>
+                {stack ? (
+                  <button
+                    type="button"
+                    className="lab-ff-label-tag lab-ff-layers-toggle"
+                    aria-expanded={!!open}
+                    aria-label={open ? t('lab.board.hideLayers') : t('lab.board.showLayers')}
+                    title={open ? t('lab.board.hideLayers') : t('lab.board.showLayers')}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() =>
+                      setFolded((old) => {
+                        const next = new Set(old)
+                        if (!next.delete(take.id)) next.add(take.id)
+                        return next
+                      })
+                    }
+                  >
+                    <F7SquareStack3dUp size={12} /> {stack.layers.length}
+                  </button>
+                ) : (
+                  (take.outputs?.filter((output) => output.role === 'image').length ?? 0) > 0 && (
+                    <span className="lab-ff-label-tag">
+                      +{take.outputs!.filter((output) => output.role === 'image').length}
+                    </span>
+                  )
                 )}
                 {take.status === 'failed' && <F7Xmark size={11} />}
               </figcaption>
             </figure>
+            </Fragment>
           )
         })}
       </div>
