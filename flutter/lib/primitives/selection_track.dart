@@ -2121,7 +2121,7 @@ class _RenderInkOverlay extends RenderProxyBox {
       for (final hole in holes)
         if (hole.attached && hole.hasSize) hole,
     ];
-    void paintInk(PaintingContext context, Offset offset) {
+    void paintFlat(PaintingContext context, Offset offset) {
       context.pushColorFilter(
         offset,
         ColorFilter.mode(inkColor, BlendMode.srcIn),
@@ -2136,6 +2136,22 @@ class _RenderInkOverlay extends RenderProxyBox {
           (context, offset) => context.paintChild(hole, offset),
         );
       }
+    }
+
+    // The glass magnifies what it holds about its centre ([lensContentMagnify]); the warp then
+    // bends the magnified ink in screen pixels, so its rim keeps the optics' size.
+    final magnify = glass == null ? 1.0 : lensMagnify(amount);
+    void paintInk(PaintingContext context, Offset offset) {
+      if (magnify == 1) return paintFlat(context, offset);
+      final c = glass!.rect.center;
+      context.pushTransform(
+        needsCompositing,
+        offset,
+        Matrix4.translationValues(c.dx, c.dy, 0)
+          ..multiply(Matrix4.diagonal3Values(magnify, magnify, 1))
+          ..multiply(Matrix4.translationValues(-c.dx, -c.dy, 0)),
+        paintFlat,
+      );
     }
 
     // Before placement only the selected option shows its ink, whole.

@@ -1,3 +1,14 @@
+## Kit v0.21.17 (2026-12-10)
+
+* The held lens magnifies what it holds as iOS 26 (1.18×, `lensMagnify` / `LENS_CONTENT_MAGNIFY`):
+  a tab's icon and label grow, and its badge reaches into the rim, where the content warp smears it.
+* The rim band mirrors the page around the lens, as iOS's: the glass reads up to 24 px past its edge
+  (`LENS_BACKDROP_REACH`, Flutter `pillReach`) and pulls it in 18 px over a 10 px band, linearly
+  (`lensBackdropProfile` is now `t`; was 12 px over 36, a dome), so stripes show as crisp rings
+  with a clear inner edge and the inside stays flat. Field smoothing 1.5 px (was 4), band blur
+  0.8 px (was 1.6). `lensWarpMaps` takes a `margin`.
+* Safari and Firefox: the held lens's shine keeps its rim depth (the shine had none since v0.21.16).
+
 ## Kit v0.21.16 (2026-12-10)
 
 * The held lens's light lies over what it holds: a new shine layer (web `.lab-lens-shine`, passed

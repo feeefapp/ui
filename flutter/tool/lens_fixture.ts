@@ -1,6 +1,7 @@
 /** The glass lens vectors shared by tests/lens.test.ts and the Dart twin's test. */
 import {
   CONTENT_PRESS_SCALE,
+  LENS_CONTENT_MAGNIFY,
   LENS_PILL_LIFT,
   LENS_STRETCH_TIME,
   LENS_THUMB_SCALE,
@@ -37,6 +38,7 @@ export function lensFixture() {
       switchSlopTouch: SWITCH_SLOP.touch,
       contentPressScale: CONTENT_PRESS_SCALE,
       lensPillLift: LENS_PILL_LIFT,
+      lensContentMagnify: LENS_CONTENT_MAGNIFY,
     },
     stretch: VELOCITIES.map((v) => [v, round(lensStretch(v))]),
     dragPosition: TRAVELS.flatMap((travel) =>

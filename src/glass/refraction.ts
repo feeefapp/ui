@@ -260,18 +260,18 @@ export const LENS_BEND = {
  * `UISegmentedControl` held lifted on the iOS 27 simulator. Two warps, both along the rim normal bent
  * `ovalization` of the way toward the inscribed ellipse's normal, by `displacement × profile` where a
  * sample `d` px in from the rim has `t = 1 - d / bevel`:
- * - backdrop (the bar and the page behind the lens): `profile = 1 - √(1 - t²)`, outward, so what sits
- *   just outside is pulled into the edge; samples stay inside the capsule (1 px in), so the edge
- *   smears instead of reaching past the lens.
+ * - backdrop (the bar and the page behind the lens): `profile = t`, outward, so the rim band mirrors
+ *   what lies outside the lens, squeezed in from up to `LENS_BACKDROP_REACH` px past it, evenly,
+ *   ending in a clear inner edge: iOS's held tab bar shows the page's stripes as rings at its caps.
  * - content (the options' selected-colour copy): `profile = (1.0198 - √(1.04 - t²)) / 0.8198`,
  *   inward, so the rim band shows a mirrored, compressed copy of what lies further in: a label or a
  *   badge crossing the edge folds back on itself. Its outer 0.65 → 2 px stay clear for the rim light.
  * On top, red and blue split across the outer `aberrationBand` px (`aberration` px at the rim, fading
  * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. The segmented
- * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. The
- * kit does not magnify the items (UIKit's tab bar draws them 1.16×; owner's call, 2026-12-08).
- * The backdrop pulls 12 px, not UIKit's 9, and its field is smoothed (`LENS_BACKDROP_SMOOTH`): the
- * owner wanted the band deeper and running out in a long curve at the corners (2026-12-10).
+ * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. What
+ * the lens holds is magnified about its centre (`lensMagnify`, iOS's 1.18×). The backdrop pulls 18 px
+ * over a 10 px band, its field lightly smoothed (`LENS_BACKDROP_SMOOTH`): matched by eye to iOS 26's
+ * held tab bar over 6 pt stripes (owner, 2026-12-10).
  */
 export type LensOptics = {
   contentDisplacement: number
@@ -284,8 +284,8 @@ export type LensOptics = {
 }
 
 export const LENS_OPTICS = {
-  tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 12, backdropBevel: 36, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
-  segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 12, backdropBevel: 36, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
+  tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 18, backdropBevel: 10, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
+  segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 18, backdropBevel: 10, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
 } as const satisfies Record<string, LensOptics>
 
 /** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
@@ -307,10 +307,10 @@ export const LENS_SMOOTH = 0.4
 /** How far apart the spectrum's taps sit, as a share of the split: the backdrop's and the content's. */
 export const LENS_SPECTRUM_STEP = { backdrop: 0.65, content: 0.85 } as const
 
-/** The backdrop warp's profile at depth `d` px inside a lens whose bevel is `bevel` px (0 … 1). */
+/** The backdrop warp's profile at depth `d` px inside a lens whose bevel is `bevel` px (0 … 1):
+ * linear, so the band mirrors what lies outside evenly and ends in a clear inner edge. */
 export function lensBackdropProfile(d: number, bevel: number) {
-  const t = Math.min(1, Math.max(0, 1 - d / Math.max(bevel, 1e-3)))
-  return 1 - Math.sqrt(Math.max(0, 1 - t * t))
+  return Math.min(1, Math.max(0, 1 - d / Math.max(bevel, 1e-3)))
 }
 
 /** The content warp's profile: the backdrop's dome eased by a small regulariser at the rim (UIKit's
@@ -377,19 +377,23 @@ export type LensMap = { width: number; height: number; data: Uint8ClampedArray; 
 /**
  * The maps of a selection lens `width` × `height` px with corners `radius` (its own box, at 0, 0),
  * at full lift, for `optics` (`LENS_OPTICS`): `backdrop` and `content` hold each warp's shift (the
- * backdrop's kept 1 px inside the capsule; alpha the lens, the content's also clear over its outer
+ * backdrop's kept 1 px inside the capsule grown by `margin`, the px the map's box reaches past the
+ * lens on every side; alpha the lens, the content's also clear over its outer
  * 0.65 → 2 px), `spectrum` the split's direction times how much of it shows (unit at the rim, scale 2:
  * a filter scales it by the split and the tap). Every shift is linear in the lift, so an owner eases
  * a lens in by scaling `scale`.
  */
-export function lensWarpMaps(width: number, height: number, radius: number, optics: LensOptics) {
+export function lensWarpMaps(width: number, height: number, radius: number, optics: LensOptics, margin = 0) {
   const logicalWidth = Number.isFinite(width) ? Math.max(1, width) : 1
   const logicalHeight = Number.isFinite(height) ? Math.max(1, height) : 1
-  const density = Math.min(3, Math.sqrt(LENS_MAP_PIXELS / logicalWidth / logicalHeight))
-  const w = Math.max(1, Math.floor(logicalWidth * density))
-  const h = Math.max(1, Math.floor(logicalHeight * density))
-  const pixelWidth = logicalWidth / w
-  const pixelHeight = logicalHeight / h
+  const m = Number.isFinite(margin) ? Math.max(0, margin) : 0
+  const boxWidth = logicalWidth + 2 * m
+  const boxHeight = logicalHeight + 2 * m
+  const density = Math.min(3, Math.sqrt(LENS_MAP_PIXELS / boxWidth / boxHeight))
+  const w = Math.max(1, Math.floor(boxWidth * density))
+  const h = Math.max(1, Math.floor(boxHeight * density))
+  const pixelWidth = boxWidth / w
+  const pixelHeight = boxHeight / h
   const coverageWidth = Math.max(pixelWidth, pixelHeight)
   const field = lensField(logicalWidth, logicalHeight, radius, optics.ovalization)
   const hx = logicalWidth / 2
@@ -397,8 +401,9 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
   const r = Math.min(radius, hx, hy)
   const segX = hx - r
   const segY = hy - r
-  const inner = Math.max(r - 1, 0.5)
-  // A sample point pulled back inside the capsule (1 px in), as UIKit's margin-less capture.
+  // A sample point pulled back inside the capsule (1 px in), or, with a `margin` (the box reaches
+  // that far past the lens), inside the capsule grown by it.
+  const inner = Math.max(r - 1, 0.5) + m
   const inside = (sx: number, sy: number): [number, number] => {
     const cx = Math.max(-segX, Math.min(segX, sx))
     const cy = Math.max(-segY, Math.min(segY, sy))
@@ -415,7 +420,7 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
   const soft = new Uint8ClampedArray(n)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x
-    const f = field((x + 0.5) * pixelWidth, (y + 0.5) * pixelHeight)
+    const f = field((x + 0.5) * pixelWidth - m, (y + 0.5) * pixelHeight - m)
     coverage[i] = Math.round(Math.min(1, Math.max(0, 0.5 - f.d / coverageWidth)) * 255)
     if (!coverage[i]) continue
     const d = Math.max(0, -f.d)
@@ -450,8 +455,8 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x
     if (!coverage[i]) continue
-    const px = (x + 0.5) * pixelWidth - hx
-    const py = (y + 0.5) * pixelHeight - hy
+    const px = (x + 0.5) * pixelWidth - m - hx
+    const py = (y + 0.5) * pixelHeight - m - hy
     const sx = px + backdrop[i * 2]
     const sy = py + backdrop[i * 2 + 1]
     const cx = Math.max(-segX, Math.min(segX, sx))
@@ -478,19 +483,25 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
 
 /**
  * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the
- * lens. The raw field keeps every sample inside the capsule, so at the corners, where the rim curves
- * across the bar's edge, the page pulled into the rim band stopped in a hard step; smoothed, the
- * band runs out in a long curve, as on a real drop of water.
+ * lens: enough to round the corners' steps, little enough to keep the band's rings crisp.
  */
-export const LENS_BACKDROP_SMOOTH = 4
+export const LENS_BACKDROP_SMOOTH = 1.5
+
+/**
+ * How far (px) past its edge a selection lens reads what lies behind it. iOS's rim band shows the
+ * page from well outside the lens squeezed into it (the held tab bar's cap shows four or five of
+ * the 6 pt stripes around it); a backdrop filter only reads behind its own box, so the glass element
+ * grows by this much on every side and its map cuts the capsule back out.
+ */
+export const LENS_BACKDROP_REACH = 24
 
 /**
  * The held lens's rim band, blurred: what it pulls in is blurred by `blur` px (a Gaussian's standard
- * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads soft and milky where ours
- * was cut glass, and only there: what lies under the glass (a tab's icon and badge) stays crisp
+ * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads a touch soft, and only
+ * there: what lies under the glass (a tab's icon and badge) stays crisp
  * (owner, 2026-12-10). The backdrop map's blue carries it.
  */
-export const LENS_BAND_SOFT = { blur: 1.6, depth: 5 } as const
+export const LENS_BAND_SOFT = { blur: 0.8, depth: 5 } as const
 
 /** Blurs a two-channel field in place by about a Gaussian of `sigma` map pixels (two box passes
  * per axis, running sums: the cost doesn't grow with `sigma`), counting only covered samples;

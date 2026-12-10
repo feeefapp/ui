@@ -16,7 +16,8 @@
         "x": 12,
         "y": 8
       }
-    }
+    },
+    "lensContentMagnify": 1.18
   },
   "stretch": [
     [
@@ -987,8 +988,8 @@
     "tab": {
       "contentDisplacement": -17.5,
       "contentBevel": 11.2,
-      "backdropDisplacement": 12,
-      "backdropBevel": 36,
+      "backdropDisplacement": 18,
+      "backdropBevel": 10,
       "ovalization": 0.5,
       "aberration": 2.7,
       "aberrationBand": 14
@@ -996,8 +997,8 @@
     "segmented": {
       "contentDisplacement": -17.5,
       "contentBevel": 11.2,
-      "backdropDisplacement": 12,
-      "backdropBevel": 36,
+      "backdropDisplacement": 18,
+      "backdropBevel": 10,
       "ovalization": 0.5,
       "aberration": 1.7,
       "aberrationBand": 8.8
@@ -1042,31 +1043,31 @@
     ],
     [
       0.5,
-      0.833913
+      0.95
     ],
     [
       2,
-      0.671329
+      0.8
     ],
     [
       5,
-      0.491583
+      0.5
     ],
     [
       9,
-      0.338562
+      0.1
     ],
     [
       14,
-      0.208455
+      0
     ],
     [
       22.5,
-      0.072975
+      0
     ],
     [
       30,
-      0.013987
+      0
     ],
     [
       40,

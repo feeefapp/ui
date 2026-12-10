@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+  LENS_CONTENT_MAGNIFY,
   LENS_PILL_LIFT,
   LENS_THUMB_SCALE,
   SWITCH_OVERDRAG,
+  lensMagnify,
   lensPillShape,
   lensStretch,
   switchDragPosition,
@@ -93,10 +95,10 @@ test('a thumb lens is iOS 26.2\'s 57 × 37 over its 37 × 24 thumb', () => {
 
 test('the selection lens keeps UIKit\'s optics (liquid_glass_widgets IndicatorLensOptics)', () => {
   const near = (a: number, b: number, tolerance = 1e-6) => assert.ok(Math.abs(a - b) <= tolerance, `${a} ≈ ${b}`)
-  // Backdrop: nothing past the bevel, the whole +9 px at the rim, a dome between.
-  assert.equal(lensBackdropProfile(36, 36), 0)
-  assert.equal(lensBackdropProfile(0, 36), 1)
-  near(lensBackdropProfile(18, 36), 1 - Math.sqrt(0.75))
+  // Backdrop: nothing past the bevel, the whole pull at the rim, linear between.
+  assert.equal(lensBackdropProfile(10, 10), 0)
+  assert.equal(lensBackdropProfile(0, 10), 1)
+  near(lensBackdropProfile(5, 10), 0.5)
   // Content: the regularised dome, 0 past the bevel, 1 at the rim.
   near(lensContentProfile(11.2, 11.2), 0)
   near(lensContentProfile(0, 11.2), 1)
@@ -258,4 +260,11 @@ test('only a slider thumb softens its edge band', () => {
   assert.ok(blue('thumb', 3) > 0 && blue('thumb', 3) < blue('thumb', 0.5))
   assert.equal(blue('thumb', LENS_BEND.thumb.soft + 1), 0, 'sharp past the band')
   assert.equal(blue('switch', 0.5), 0)
+})
+
+test('the held glass magnifies what it holds as iOS (Home label 27.3 → 32.1 pt)', () => {
+  assert.ok(Math.abs(27.3 * LENS_CONTENT_MAGNIFY - 32.1) < 0.2)
+  assert.equal(lensMagnify(0), 1)
+  assert.equal(lensMagnify(1), LENS_CONTENT_MAGNIFY)
+  assert.ok(Math.abs(lensMagnify(0.5) - (1 + (LENS_CONTENT_MAGNIFY - 1) / 2)) < 1e-9)
 })

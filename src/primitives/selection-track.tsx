@@ -38,7 +38,7 @@ import {
   type SegmentSpan,
   type SelectionSemantics,
 } from './segmented-model'
-import { lensPillShape } from './lens-model'
+import { lensMagnify, lensPillShape } from './lens-model'
 import { JELLY_REST, JellyDriver } from './indicator-jelly'
 import { GlassLensLayer, LensContentWarp, lensMode } from '../glass/lens-layer'
 import { LENS_OPTICS } from '../glass/refraction'
@@ -393,6 +393,9 @@ export function SelectionTrack<const T extends string>({
     // backdrop warp only the bar and the page.
     const lensShows = mode !== 'off' && lensAmount > 0.001
     const cutShape = lensShows ? glass : { ...shape, radius }
+    // The glass magnifies what it holds about its centre (LENS_CONTENT_MAGNIFY): the ink is scaled
+    // there, so its cut and its warp are laid out in its own, unscaled pixels.
+    const m = lensShows ? lensMagnify(lensAmount) : 1
     const optics = tab ? LENS_OPTICS.tab : LENS_OPTICS.segmented
     const warps = contentWarps.current
     buttons().forEach((button, i) => {
@@ -401,8 +404,12 @@ export function SelectionTrack<const T extends string>({
       const b = box.border
       // The copy moves onto the plain content's pixels; the cut is in each copy's own pixels.
       const t = box.content ? { x: box.content.plain.x - box.content.ink.x, y: box.content.plain.y - box.content.ink.y } : { x: 0, y: 0 }
-      const ink = { x: cutShape.x - (box.x + b) - t.x, y: cutShape.y - (box.y + b) - t.y, width: cutShape.width, height: cutShape.height, radius: cutShape.radius }
+      const cx = cutShape.x - (box.x + b) - t.x + cutShape.width / 2
+      const cy = cutShape.y - (box.y + b) - t.y + cutShape.height / 2
+      const ink = { x: cx - cutShape.width / 2 / m, y: cy - cutShape.height / 2 / m, width: cutShape.width / m, height: cutShape.height / m, radius: cutShape.radius / m }
       button.style.setProperty('--lab-segmented-clip', capsulePath(ink.x, ink.y, ink.width, ink.height, ink.radius))
+      button.style.setProperty('--lab-segmented-ink-scale', m.toFixed(4))
+      button.style.setProperty('--lab-segmented-ink-origin', `${cx}px ${cy}px`)
       const plain = box.content?.plain
       if (plain) {
         const px = cutShape.x - (box.x + b) - (plain.x - plain.width / 2)
@@ -411,7 +418,7 @@ export function SelectionTrack<const T extends string>({
       }
       if (!warps[i]) warps[i] = new LensContentWarp(optics)
       const inkEl = button.querySelector<HTMLElement>(':scope > .lab-segmented-ink')
-      const filter = inkEl && lensShows ? warps[i].update(inkEl, ink, lensAmount) : (warps[i].dispose(), '')
+      const filter = inkEl && lensShows ? warps[i].update(inkEl, ink, lensAmount, m) : (warps[i].dispose(), '')
       button.style.setProperty('--lab-segmented-warp', filter || 'none')
       button.style.setProperty('--lab-segmented-ink-shift', `${t.x}px ${t.y}px`)
     })

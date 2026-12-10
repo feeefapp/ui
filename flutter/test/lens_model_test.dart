@@ -22,6 +22,9 @@ void main() {
     expect(switchSlopMouse, n(c['switchSlopMouse']));
     expect(switchSlopTouch, n(c['switchSlopTouch']));
     expect(contentPressScale, n(c['contentPressScale']));
+    expect(lensContentMagnify, n(c['lensContentMagnify']));
+    expect(lensMagnify(0), 1);
+    expect(lensMagnify(1), lensContentMagnify);
     final lift = c['lensPillLift'] as Map<String, dynamic>;
     for (final kind in LensPillKind.values) {
       final web = lift[kind.name] as Map<String, dynamic>;

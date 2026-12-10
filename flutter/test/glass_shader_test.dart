@@ -143,12 +143,13 @@ void main() {
     }
 
     // Halfway down the capsule's left end the depth is x + 0.5 and the warp runs along x: outward
-    // by 9 × (1 - √(1 - t²)), never past 1 px inside the capsule.
+    // by displacement × t, past the capsule into what lies outside it (the texture's edge here).
     final pill = await render(LensKind.pill);
-    for (final x in [0, 4, 10, 20]) {
+    // (Clear of the band's inner edge, where pillSmooth rounds the step.)
+    for (final x in [0, 4, 20]) {
       final d = x + 0.5;
       final expected = math.max(
-        1.0,
+        0.5,
         d -
             LensOptics.tab.backdropDisplacement *
                 lensBackdropProfile(d, LensOptics.tab.backdropBevel),

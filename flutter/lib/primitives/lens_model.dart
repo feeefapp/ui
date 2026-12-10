@@ -14,6 +14,16 @@ import '../physics/spring.dart';
 /// [lensPillLift] instead.
 const double lensThumbScale = 1.54;
 
+/// How much a held pill lens magnifies what it holds, about its centre, at full lift: iOS 26's held
+/// tab bar draws its Home label 32.1 pt wide under the glass against 27.3 pt at rest (×1.18; the
+/// badge keeps its size and is carried into the rim, where the glass smears it). The web kit's
+/// `LENS_CONTENT_MAGNIFY`.
+const double lensContentMagnify = 1.18;
+
+/// The magnification at lift [lens] (0 rest … 1 glass): 1 at rest.
+double lensMagnify(double lens) =>
+    1 + (lensContentMagnify - 1) * (lens.isFinite ? lens.clamp(0.0, 1.0) : 0.0);
+
 /// Which control a pill lens belongs to: its lift differs ([lensPillLift]).
 enum LensPillKind { tab, segmented }
 

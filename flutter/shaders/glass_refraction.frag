@@ -173,8 +173,8 @@ vec2 pillInside(vec2 c, vec2 seg, float inner) {
 }
 
 // The backdrop warp's raw shift at `c` (from the pill's centre): outward along the rim normal (bent
-// toward the inscribed ellipse's) by displacement × (1 - √(1 - t²)), t = 1 - depth / bevel, the
-// sample kept inside the capsule. `w` is 0 outside the pill.
+// toward the inscribed ellipse's) by displacement × t, t = 1 - depth / bevel, the sample kept
+// inside the capsule grown by pillReach. `w` is 0 outside the pill.
 vec2 pillShift(vec2 c, vec2 hs, float r, vec2 seg, float inner, out float w) {
   vec2 q = abs(c) - hs + r;
   float sd = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
@@ -188,17 +188,21 @@ vec2 pillShift(vec2 c, vec2 hs, float r, vec2 seg, float inner, out float w) {
   float nl = length(n);
   n = nl > 1e-6 ? n / nl : rim;
   float t = clamp(1.0 - max(-sd, 0.0) / max(uPillLens.y, 1e-3), 0.0, 1.0);
-  return pillInside(c + n * (uPillLens.x * (1.0 - sqrt(max(0.0, 1.0 - t * t)))), seg, inner) - c;
+  return pillInside(c + n * (uPillLens.x * t), seg, inner) - c;
 }
 
 // How much (px) the backdrop warp's field is smoothed across the lens (the web kit's
 // LENS_BACKDROP_SMOOTH): the page pulled into the rim band runs out at the corners in a long curve
 // instead of a hard step.
-const float pillSmooth = 4.0;
+const float pillSmooth = 1.5;
+
+// How far (px) past its edge the lens reads the backdrop (the web kit's LENS_BACKDROP_REACH): the rim
+// band mirrors the page around the lens.
+const float pillReach = 24.0;
 
 // The rim band blurred (the web kit's LENS_BAND_SOFT): by pillBandBlur px at the rim, fading to
 // sharp pillBandDepth px in, so the band reads soft and milky.
-const float pillBandBlur = 1.6;
+const float pillBandBlur = 0.8;
 const float pillBandDepth = 5.0;
 
 // The selection pill's lens, UIKit's (glass/refraction.dart LensOptics): the backdrop warp
@@ -214,7 +218,7 @@ vec4 pillLens(vec2 frag, vec2 p) {
   if (sd >= 0.0) return sampleAt(frag);
   float d = -sd;
   vec2 seg = hs - r;
-  float inner = max(r - 1.0, 0.5);
+  float inner = max(r - 1.0, 0.5) + pillReach;
   vec2 centre = uRect0.xy + hs;
   vec2 shift = vec2(0.0);
   float total = 0.0;
