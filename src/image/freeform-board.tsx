@@ -183,6 +183,8 @@ export function FreeformBoard({
     vy: number
     moved: boolean
     card?: string
+    /** A stack's layer tile under the press (stacks that pick their own layers). */
+    layer?: { stack: string; id: string }
   } | null>(null)
   const pinch = useRef(new Map<number, { x: number; y: number }>())
   const suppressSceneClick = useRef(false)
@@ -335,6 +337,10 @@ export function FreeformBoard({
     return () => el.removeEventListener('wheel', wheel)
   }, [])
 
+  const layerAt = (target: HTMLElement) => {
+    const tile = target.closest<HTMLElement>('[data-layer]')
+    return tile ? { stack: tile.dataset.stack!, id: tile.dataset.layer! } : undefined
+  }
   const down = (event: ReactPointerEvent) => {
     if (event.button !== 0 && event.button !== 1) return
     if (pinch.current.size === 0) suppressSceneClick.current = false
@@ -352,8 +358,10 @@ export function FreeformBoard({
         vx: view.x,
         vy: view.y,
         moved: false,
-        // Captured pointers report the board as their target on release, so the card is read here.
+        // Captured pointers report the board as their target on release, so the card (or a
+        // stack's layer tile) is read here.
         card: (event.target as HTMLElement).closest<HTMLElement>('[data-card]')?.dataset.card,
+        layer: layerAt(event.target as HTMLElement),
       }
     setAnimate(false)
   }
@@ -390,7 +398,8 @@ export function FreeformBoard({
     const d = drag.current
     if (d?.id === event.pointerId) {
       // A click (no drag) on a card selects it.
-      if (!d.moved && d.card) onSelect(d.card)
+      if (!d.moved && d.layer) stacks.get(d.layer.stack)?.onSelectLayer?.(d.layer.id)
+      else if (!d.moved && d.card) onSelect(d.card)
       drag.current = null
       setGrabbing(false)
     }
@@ -474,7 +483,8 @@ export function FreeformBoard({
                       ? layer.id === open.selectedLayerId
                       : !!layer.takeId && layer.takeId === selectedId && layer.takeId !== take.id
                   }
-                  onClick={open.onSelectLayer ? () => open.onSelectLayer!(layer.id) : undefined}
+                  data-layer={open.onSelectLayer ? layer.id : undefined}
+                  data-stack={open.onSelectLayer ? take.id : undefined}
                   style={{ left: tile.x, top: tile.y, width: tile.w, height: tile.h }}
                 >
                   <img src={layer.thumbUrl} alt={layer.label} draggable={false} />
