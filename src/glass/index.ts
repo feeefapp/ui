@@ -36,7 +36,7 @@ export {
   LENS_OPTICS,
   LENS_SPECTRUM,
   LENS_SPECTRUM_STEP,
-  lensBackdropProfile,
+  lensBackdropPull,
   lensBend,
   lensContentProfile,
   lensDisplacementMap,

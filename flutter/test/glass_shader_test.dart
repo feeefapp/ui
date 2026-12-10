@@ -121,7 +121,8 @@ void main() {
         // A pill: the tab bar's backdrop warp, no split (so green reads the column).
         LensOptics.tab.backdropDisplacement,
         LensOptics.tab.backdropBevel,
-        LensOptics.tab.ovalization,
+        LensOptics.tab.backdropRimDisplacement,
+        1, // full lift
         0, 1,
       ];
       for (var i = 0; i < uniforms.length; i++) {
@@ -143,16 +144,14 @@ void main() {
     }
 
     // Halfway down the capsule's left end the depth is x + 0.5 and the warp runs along x: outward
-    // by displacement × t, past the capsule into what lies outside it (the texture's edge here).
+    // by lensBackdropPull, past the capsule into what lies outside it (the texture's edge here).
     final pill = await render(LensKind.pill);
     // (Clear of the band's inner edge, where pillSmooth rounds the step.)
     for (final x in [0, 4, 20]) {
       final d = x + 0.5;
       final expected = math.max(
         0.5,
-        d -
-            LensOptics.tab.backdropDisplacement *
-                lensBackdropProfile(d, LensOptics.tab.backdropBevel),
+        d - lensBackdropPull(d, LensOptics.tab),
       );
       expect(pill(x, height ~/ 2), closeTo(expected, 1), reason: 'x $x');
     }

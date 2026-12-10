@@ -100,25 +100,25 @@ double lensSplit(double d, double minor) {
 /// read it from a native `UITabBar` and `UISegmentedControl` held lifted. Two warps, both along the
 /// rim normal bent [ovalization] of the way toward the inscribed ellipse's normal, by
 /// `displacement × profile` where a sample `d` px in from the rim has `t = 1 - d / bevel`:
-/// - backdrop (the bar and the page behind the lens): [lensBackdropProfile], outward, so the rim band
-///   mirrors what lies outside the lens, squeezed in from up to [lensBackdropReach] px past it, as
-///   iOS's held tab bar shows the page around it (rings at its caps).
+/// - backdrop (the bar and the page behind the lens): [lensBackdropPull], outward along the capsule's
+///   own normal, so the rim band shows the thin ring just inside the rim stretched across it, as
+///   iOS's held tab bar (stripes cross its ends in rings and its sides straight), ending in a clear
+///   inner contour.
 /// - content (the options' selected-colour copy): [lensContentProfile], inward, so the rim band
 ///   shows a mirrored, compressed copy of what lies further in: a label crossing the edge folds back
 ///   on itself. Its outer 0.65 → 2 px stay clear for the rim light.
 /// On top, red and blue split across the outer [aberrationBand] px ([aberration] px at the rim,
 /// fading to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum
 /// ([lensSpectrum]). Lengths are px. What the lens holds is magnified about its centre
-/// ([lensContentMagnify]). The backdrop pulls 18 px over a 10 px band, linearly (owner, 2026-12-10:
-/// iOS's band, a clear inner edge, its field smoothed by the shader's `pillSmooth`, the web kit's
-/// `LENS_BACKDROP_SMOOTH`). The twin of the web kit's `LENS_OPTICS`.
+/// ([lensContentMagnify]). The twin of the web kit's `LENS_OPTICS`.
 @immutable
 class LensOptics {
   const LensOptics({
     this.contentDisplacement = -17.5,
     this.contentBevel = 11.2,
-    this.backdropDisplacement = 18,
-    this.backdropBevel = 10,
+    this.backdropDisplacement = 4.7,
+    this.backdropBevel = 7.7,
+    this.backdropRimDisplacement = 1,
     this.ovalization = 0.5,
     this.aberration = 2.7,
     this.aberrationBand = 14,
@@ -137,6 +137,7 @@ class LensOptics {
   final double contentBevel;
   final double backdropDisplacement;
   final double backdropBevel;
+  final double backdropRimDisplacement;
   final double ovalization;
   final double aberration;
   final double aberrationBand;
@@ -148,6 +149,7 @@ class LensOptics {
       other.contentBevel == contentBevel &&
       other.backdropDisplacement == backdropDisplacement &&
       other.backdropBevel == backdropBevel &&
+      other.backdropRimDisplacement == backdropRimDisplacement &&
       other.ovalization == ovalization &&
       other.aberration == aberration &&
       other.aberrationBand == aberrationBand;
@@ -158,6 +160,7 @@ class LensOptics {
     contentBevel,
     backdropDisplacement,
     backdropBevel,
+    backdropRimDisplacement,
     ovalization,
     aberration,
     aberrationBand,
@@ -182,14 +185,17 @@ final List<({double at, double red, double green, double blue})> lensSpectrum =
 const double lensSpectrumStepBackdrop = 0.65;
 const double lensSpectrumStepContent = 0.85;
 
-/// The backdrop warp's profile at depth [d] px inside a lens whose bevel is [bevel] px (0 … 1):
-/// linear, so the band mirrors what lies outside evenly and ends in a clear inner edge.
-double lensBackdropProfile(double d, double bevel) =>
-    (1 - d / math.max(bevel, 1e-3)).clamp(0.0, 1.0);
-
-/// How far (px) past its edge a selection lens reads what lies behind it (the web kit's
-/// `LENS_BACKDROP_REACH`): its rim band shows the page from outside the lens.
-const double lensBackdropReach = 24;
+/// How far (px, outward) the backdrop warp pulls a sample [d] px inside the rim (the web kit's
+/// `lensBackdropPull`, fitted to iOS's held tab bar): `backdropRimDisplacement` at the rim, rising
+/// to `backdropDisplacement` at the band's inner edge (`backdropBevel`), then nothing.
+double lensBackdropPull(double d, LensOptics optics) {
+  final band = math.max(optics.backdropBevel, 1e-3);
+  if (!(d >= 0) || d >= band) return 0;
+  final rim = optics.backdropRimDisplacement;
+  return d +
+      rim -
+      (band - optics.backdropDisplacement + rim) * math.sqrt(d / band);
+}
 
 /// The content warp's profile: the backdrop's dome eased by a small regulariser at the rim, so
 /// glyphs folding there are never crushed to a line.

@@ -988,8 +988,9 @@
     "tab": {
       "contentDisplacement": -17.5,
       "contentBevel": 11.2,
-      "backdropDisplacement": 18,
-      "backdropBevel": 10,
+      "backdropDisplacement": 4.7,
+      "backdropBevel": 7.7,
+      "backdropRimDisplacement": 1,
       "ovalization": 0.5,
       "aberration": 2.7,
       "aberrationBand": 14
@@ -997,8 +998,9 @@
     "segmented": {
       "contentDisplacement": -17.5,
       "contentBevel": 11.2,
-      "backdropDisplacement": 18,
-      "backdropBevel": 10,
+      "backdropDisplacement": 4.7,
+      "backdropBevel": 7.7,
+      "backdropRimDisplacement": 1,
       "ovalization": 0.5,
       "aberration": 1.7,
       "aberrationBand": 8.8
@@ -1043,19 +1045,19 @@
     ],
     [
       0.5,
-      0.95
+      0.480706
     ],
     [
       2,
-      0.8
+      0.961411
     ],
     [
       5,
-      0.5
+      2.776708
     ],
     [
       9,
-      0.1
+      0
     ],
     [
       14,

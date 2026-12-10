@@ -490,9 +490,10 @@ class _RenderRefraction extends RenderBox {
     set(config.glintWidth * 1.2);
     // A pill's lens: the backdrop warp and the split, both × the lift.
     final optics = lens == LensKind.pill ? config.optics : null;
-    set((optics?.backdropDisplacement ?? 0) * config.strength);
+    set(optics?.backdropDisplacement ?? 0);
     set(optics?.backdropBevel ?? 1);
-    set(optics?.ovalization ?? 0);
+    set(optics?.backdropRimDisplacement ?? 0);
+    set(optics == null ? 0 : config.strength);
     set((optics?.aberration ?? 0) * config.strength);
     set(optics?.aberrationBand ?? 1);
     // Two passes, never one composed filter: blur and colour first (sharing the container's

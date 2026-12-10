@@ -103,6 +103,7 @@ void main() {
       expect(value.contentBevel, n(o['contentBevel']));
       expect(value.backdropDisplacement, n(o['backdropDisplacement']));
       expect(value.backdropBevel, n(o['backdropBevel']));
+      expect(value.backdropRimDisplacement, n(o['backdropRimDisplacement']));
       expect(value.ovalization, n(o['ovalization']));
       expect(value.aberration, n(o['aberration']));
       expect(value.aberrationBand, n(o['aberrationBand']));
@@ -118,7 +119,7 @@ void main() {
     for (final row in fixture['backdropProfile'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();
       expect(
-        lensBackdropProfile(v[0], LensOptics.tab.backdropBevel),
+        lensBackdropPull(v[0], LensOptics.tab),
         closeTo(v[1], 1e-6),
       );
     }

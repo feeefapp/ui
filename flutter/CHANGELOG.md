@@ -1,3 +1,12 @@
+## Kit v0.21.20 (2026-12-10)
+
+* The held lens's rim band is fitted to iOS 26's: it shows the thin ring just inside the rim
+  stretched across the band, so page stripes cross a tab's ends as rings and its sides straight,
+  ending in a clear inner contour. `lensBackdropPull(d, optics)` replaces `lensBackdropProfile`:
+  1 px at the rim (`backdropRimDisplacement`, new), 4.7 px at the band's inner edge 7.7 px in,
+  then 0, along the capsule's own normal. Reach 4 px (was 24), field smoothing 0.75 px (was 1.5),
+  band blur 0.3 px (was 0.8). Flutter: `uPillLens` is a vec4 (its lift in `w`).
+
 ## Kit v0.21.19 (2026-12-10)
 
 * The held lens magnifies what it holds as iOS 26 (1.18×, `lensMagnify` / `LENS_CONTENT_MAGNIFY`):

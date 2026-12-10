@@ -19,7 +19,7 @@ import {
   LENS_BEND,
   LENS_OPTICS,
   LENS_SPECTRUM,
-  lensBackdropProfile,
+  lensBackdropPull,
   lensBend,
   lensContentProfile,
   lensDisplacementMap,
@@ -95,10 +95,13 @@ test('a thumb lens is iOS 26.2\'s 57 × 37 over its 37 × 24 thumb', () => {
 
 test('the selection lens keeps UIKit\'s optics (liquid_glass_widgets IndicatorLensOptics)', () => {
   const near = (a: number, b: number, tolerance = 1e-6) => assert.ok(Math.abs(a - b) <= tolerance, `${a} ≈ ${b}`)
-  // Backdrop: nothing past the bevel, the whole pull at the rim, linear between.
-  assert.equal(lensBackdropProfile(10, 10), 0)
-  assert.equal(lensBackdropProfile(0, 10), 1)
-  near(lensBackdropProfile(5, 10), 0.5)
+  // Backdrop (fitted to iOS): 1 px at the rim, the full pull at the band's inner edge, nothing past
+  // it; between, every sample reads close to the ring 1.7 px inside the rim.
+  const tab = LENS_OPTICS.tab
+  near(lensBackdropPull(0, tab), tab.backdropRimDisplacement)
+  near(lensBackdropPull(tab.backdropBevel - 1e-9, tab), tab.backdropDisplacement, 1e-6)
+  assert.equal(lensBackdropPull(tab.backdropBevel, tab), 0)
+  for (const d of [3.7, 5, 6.3]) assert.ok(Math.abs(d - lensBackdropPull(d, tab) - 2) < 0.7, `depth ${d}`)
   // Content: the regularised dome, 0 past the bevel, 1 at the rim.
   near(lensContentProfile(11.2, 11.2), 0)
   near(lensContentProfile(0, 11.2), 1)
@@ -135,7 +138,7 @@ test('the selection lens maps: backdrop pulled outward at the rim, content inwar
   assert.equal(backdrop(0.5, 0.5).alpha, 0, 'the cut corner')
 })
 
-test('the backdrop warp runs out smoothly into the corners: no step along the rim band', () => {
+test('the backdrop warp runs smoothly along the rim band from an end into a side (its inner contour is the one step)', () => {
   const width = 120
   const height = 70
   const map = lensWarpMaps(width, height, 35, LENS_OPTICS.tab).backdrop
@@ -144,7 +147,7 @@ test('the backdrop warp runs out smoothly into the corners: no step along the ri
     const i = (Math.floor(y * density) * map.width + Math.floor(x * density)) * 4
     return ((map.data[i + 1] - 128) / 127) * (map.scale / 2)
   }
-  for (const y of [3, 5, 8]) {
+  for (const y of [3, 5, 6.5]) {
     let previous = dy(30, y)
     for (let x = 31; x <= 90; x++) {
       const value = dy(x, y)
@@ -152,8 +155,9 @@ test('the backdrop warp runs out smoothly into the corners: no step along the ri
       previous = value
     }
   }
-  // Deeper in the middle than toward the corners, and still outward.
-  assert.ok(dy(60, 3) < dy(30, 3) && dy(30, 3) < 0)
+  // Outward (up) all along, and nothing past the band.
+  assert.ok(dy(60, 3) < 0 && dy(30, 3) < 0)
+  assert.ok(Math.abs(dy(60, 12)) < 0.05)
 })
 
 test('the rim splits red and blue along the outline, growing with the lens', () => {

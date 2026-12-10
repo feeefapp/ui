@@ -43,9 +43,9 @@ uniform vec3 uFace; // transmission, luminance lift, chroma gain
 uniform vec3 uEmission;
 uniform float uRegularity;
 uniform vec2 uGlint; // strength, width in logical px
-// A pill lens's backdrop warp (logical px, already × its lift): displacement, bevel, ovalization;
-// and its split: amount (× lift), band.
-uniform vec3 uPillLens;
+// A pill lens's backdrop warp (logical px): displacement at the band's inner edge, the band, the
+// displacement at the rim, the lift; and its split: amount (× lift), band.
+uniform vec4 uPillLens;
 uniform vec2 uPillSplit;
 
 uniform sampler2D uTexture;
@@ -172,37 +172,34 @@ vec2 pillInside(vec2 c, vec2 seg, float inner) {
   return far > inner ? spine + delta * (inner / far) : c;
 }
 
-// The backdrop warp's raw shift at `c` (from the pill's centre): outward along the rim normal (bent
-// toward the inscribed ellipse's) by displacement × t, t = 1 - depth / bevel, the sample kept
-// inside the capsule grown by pillReach. `w` is 0 outside the pill.
+// The backdrop warp's raw shift at `c` (from the pill's centre): outward along the capsule's normal
+// by the pull (glass/refraction.dart lensBackdropPull: uPillLens.z at the rim, uPillLens.x at the
+// band's inner edge uPillLens.y px in, then 0), the sample kept inside the capsule grown by
+// pillReach. `w` is 0 outside the pill.
 vec2 pillShift(vec2 c, vec2 hs, float r, vec2 seg, float inner, out float w) {
   vec2 q = abs(c) - hs + r;
   float sd = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
   w = sd < 0.0 ? 1.0 : 0.0;
   vec2 s = vec2(c.x >= 0.0 ? 1.0 : -1.0, c.y >= 0.0 ? 1.0 : -1.0);
   vec2 rim = q.x > 0.0 && q.y > 0.0 ? normalize(q) * s : (q.x > q.y ? vec2(s.x, 0.0) : vec2(0.0, s.y));
-  vec2 ellipse = c / (hs * hs);
-  float el = length(ellipse);
-  ellipse = el > 1e-6 ? ellipse / el : rim;
-  vec2 n = mix(rim, ellipse, uPillLens.z);
-  float nl = length(n);
-  n = nl > 1e-6 ? n / nl : rim;
-  float t = clamp(1.0 - max(-sd, 0.0) / max(uPillLens.y, 1e-3), 0.0, 1.0);
-  return pillInside(c + n * (uPillLens.x * t), seg, inner) - c;
+  float d = max(-sd, 0.0);
+  float band = max(uPillLens.y, 1e-3);
+  float pull = d < band ? d + uPillLens.z - (band - uPillLens.x + uPillLens.z) * sqrt(d / band) : 0.0;
+  return pillInside(c + rim * (pull * uPillLens.w), seg, inner) - c;
 }
 
 // How much (px) the backdrop warp's field is smoothed across the lens (the web kit's
 // LENS_BACKDROP_SMOOTH): the page pulled into the rim band runs out at the corners in a long curve
 // instead of a hard step.
-const float pillSmooth = 1.5;
+const float pillSmooth = 0.75;
 
 // How far (px) past its edge the lens reads the backdrop (the web kit's LENS_BACKDROP_REACH): the rim
 // band mirrors the page around the lens.
-const float pillReach = 24.0;
+const float pillReach = 4.0;
 
 // The rim band blurred (the web kit's LENS_BAND_SOFT): by pillBandBlur px at the rim, fading to
 // sharp pillBandDepth px in, so the band reads soft and milky.
-const float pillBandBlur = 0.8;
+const float pillBandBlur = 0.3;
 const float pillBandDepth = 5.0;
 
 // The selection pill's lens, UIKit's (glass/refraction.dart LensOptics): the backdrop warp
