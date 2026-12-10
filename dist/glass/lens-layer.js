@@ -1,5 +1,5 @@
 import { lensMaterial } from './material.js';
-import { LENS_DISPERSION, LENS_SMOOTH, LENS_BACKDROP_REACH, LENS_BAND_SOFT, LENS_SOFT, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsElementRefraction, supportsRefraction, } from './refraction.js';
+import { LENS_DISPERSION, LENS_SMOOTH, LENS_BACKDROP_REACH, LENS_BAND_SOFT, LENS_SOFT, LENS_SPECTRUM, LENS_BACKDROP_SPECTRUM, LENS_CONTENT_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsElementRefraction, supportsRefraction, } from './refraction.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const PLAIN_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)';
 let plainQuery;
@@ -69,7 +69,7 @@ function warpMaps(width, height, radius, optics, margin = 0) {
     else {
         const pixels = lensWarpMaps(width, height, radius, optics, margin);
         const encode = (m) => ({ scale: m.scale, href: rgbaBmpDataUrl(m.width, m.height, m.data) });
-        map = { backdrop: encode(pixels.backdrop), content: encode(pixels.content), spectrum: encode(pixels.spectrum) };
+        map = { backdrop: encode(pixels.backdrop), content: encode(pixels.content), spectrum: encode(pixels.spectrum), backdropSpectrum: encode(pixels.backdropSpectrum) };
     }
     warps.set(key, map);
     if (warps.size > MAPS_KEPT)
@@ -109,11 +109,11 @@ function filterRoot() {
  * (the content's taps over the lens's own colour), so a channel a tap misses reads as the lens, not
  * as black. Returns the nodes; `scales` sets the taps' moves on every frame.
  */
-function spectrumNodes(input, warp, spectrum, result, over) {
+function spectrumNodes(input, warp, spectrum, result, over, taps = LENS_SPECTRUM) {
     const nodes = [];
     const moves = [];
     const bends = [];
-    LENS_SPECTRUM.forEach((tap, i) => {
+    taps.forEach((tap, i) => {
         let source = input;
         if (tap.at !== 0) {
             const move = node('feDisplacementMap', { in: input, in2: spectrum, xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result: `${result}Move${i}` });
@@ -135,7 +135,7 @@ function spectrumNodes(input, warp, spectrum, result, over) {
         const values = [`${tap.red} 0 0 0 0`, `0 ${tap.green} 0 0 0`, `0 0 ${tap.blue} 0 0`, '0 0 0 1 0'].join('  ');
         nodes.push(node('feColorMatrix', { in: tapped, type: 'matrix', values, result: `${result}Weighed${i}` }));
     });
-    for (let i = 1; i < LENS_SPECTRUM.length; i++) {
+    for (let i = 1; i < taps.length; i++) {
         nodes.push(node('feComposite', {
             in: i === 1 ? `${result}Weighed0` : `${result}Sum${i - 1}`,
             in2: `${result}Weighed${i}`,
@@ -144,7 +144,7 @@ function spectrumNodes(input, warp, spectrum, result, over) {
             k2: 1,
             k3: 1,
             k4: 0,
-            result: i === LENS_SPECTRUM.length - 1 ? result : `${result}Sum${i}`,
+            result: i === taps.length - 1 ? result : `${result}Sum${i}`,
         }));
     }
     const scales = (warpScale, split) => {
@@ -257,7 +257,9 @@ export class GlassLensLayer {
             ['--lab-lens-line-outer', material.line.outer],
             ['--lab-lens-line-bottom', material.line.bottom],
             ['--lab-lens-shadow', material.shadow],
-            ['--lab-lens-glow', material.glow],
+            ['--lab-lens-rim-glow', material.rimGlow],
+            ['--lab-lens-rim-glow-width', material.rimGlowWidth],
+            ['--lab-lens-band-shade', material.bandShade],
         ];
         for (const target of [style, this.body?.style, this.shine?.style])
             if (target)
@@ -291,7 +293,7 @@ export class GlassLensLayer {
     }
     /**
      * The selection pill's SVG backdrop filter: UIKit's backdrop warp (`LENS_OPTICS`), the bar and the
-     * page pulled outward into the rim, through the five-tap spectrum, cut to the shape. Both the warp
+     * page pulled outward into the rim, split into three copies along it (LENS_BACKDROP_SPECTRUM), cut to the shape. Both the warp
      * and the split scale with the lift `t`.
      */
     warp(width, height, radius, t, optics, el) {
@@ -306,7 +308,7 @@ export class GlassLensLayer {
         let filter = this.filter;
         if (!filter || !filter.isConnected) {
             filter = node('filter', { 'id': this.id, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'x': 0, 'y': 0 });
-            const spectrum = spectrumNodes('SourceGraphic', 'warp', 'spectrum', 'bent');
+            const spectrum = spectrumNodes('SourceGraphic', 'warp', 'spectrum', 'bent', undefined, LENS_BACKDROP_SPECTRUM);
             this.scales = spectrum.scales;
             filter.append(node('feImage', { result: 'warp', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feImage', { result: 'spectrum', preserveAspectRatio: 'none', x: 0, y: 0 }), ...spectrum.nodes, 
             // Nearest-pixel samples, smoothed (LENS_SMOOTH).
@@ -326,8 +328,8 @@ export class GlassLensLayer {
             setAttribute(element, 'height', (height + 2 * reach).toFixed(2));
         }
         setAttribute(image, 'href', maps.backdrop.href);
-        setAttribute(spectrumImage, 'href', maps.spectrum.href);
-        this.scales?.(maps.backdrop.scale * t, optics.aberration * LENS_SPECTRUM_STEP.backdrop * t);
+        setAttribute(spectrumImage, 'href', maps.backdropSpectrum.href);
+        this.scales?.(maps.backdrop.scale * t, optics.backdropAberration * t);
         return `url(#${this.id})`;
     }
     /** A thumb's SVG backdrop filter: the bend per colour channel (a switch's red and blue split along the rim, LENS_DISPERSION), cut to the shape. */
@@ -493,7 +495,7 @@ export class LensContentWarp {
         }
         setAttribute(image, 'href', maps.content.href);
         setAttribute(spectrumImage, 'href', maps.spectrum.href);
-        this.scales?.(maps.content.scale * t, optics.aberration * LENS_SPECTRUM_STEP.content * t);
+        this.scales?.(maps.content.scale * t, optics.aberration * LENS_CONTENT_SPECTRUM_STEP * t);
         return `url(#${this.id})`;
     }
     dispose() {

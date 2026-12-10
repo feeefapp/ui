@@ -4,17 +4,17 @@ import { type LensKind, type LensOptics } from './refraction.js';
  * The real glass of a control's lens: the moving part of a slider, a switch, a segmented control or
  * a tab bar, pressed or dragged (lens.css `.lab-lens`), as iOS 26.2 draws it (research/liquid-glass/
  * LENS-MEASURED.md). The twin of Flutter's `GlassLens`. Clear: never blurred, lifted or magnified;
- * the measured veil and shade (`lensMaterial`), the rim light, the shadow and the touch glow, all
+ * the measured veil and shade (`lensMaterial`), the rim light, the rim band's shade and the shadow, all
  * eased in by the lens amount. Liquid glass also bends what is behind it through an SVG backdrop
  * filter where the browser can (`supportsRefraction`, Chromium): a thumb by its measured profile
  * (`lensBend`), the selection pill by UIKit's lens (`LENS_OPTICS`: the backdrop pulled outward into
- * the rim, split through a five-tap spectrum). Transparent glass and other browsers keep the clear
+ * the rim, split into three copies along it: `LENS_BACKDROP_SPECTRUM`). Transparent glass and other browsers keep the clear
  * lens unbent. Solid glass, reduced transparency, more contrast and forced colours show no lens:
  * owners keep their rest paint.
  *
  * The element must sit above what it should bend (the track). A lens over content of its own (a
  * selection pill over its options) passes a `body` laid under that content, which takes the veil,
- * the shade and the shadow, and a `shine` laid over it, which takes the rim light and the glow, so
+ * the shades and the shadow, and a `shine` laid over it, which takes the rim light, so
  * the content is lit by the glass like the page; the element keeps the bend (lens.css
  * `[data-lens-split]`). That content's selected-colour copy is bent by `LensContentWarp`; its plain
  * copy is cut out under the lens, so the backdrop warp only ever shows the bar and the page.
@@ -64,7 +64,7 @@ export declare class GlassLensLayer {
     update(lens: number, shape?: GlassShape): void;
     /**
      * The selection pill's SVG backdrop filter: UIKit's backdrop warp (`LENS_OPTICS`), the bar and the
-     * page pulled outward into the rim, through the five-tap spectrum, cut to the shape. Both the warp
+     * page pulled outward into the rim, split into three copies along it (LENS_BACKDROP_SPECTRUM), cut to the shape. Both the warp
      * and the split scale with the lift `t`.
      */
     private warp;

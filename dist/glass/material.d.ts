@@ -258,8 +258,11 @@ export declare function liftFilter(gain: number, offset: number): {
  *   about 1 px). The pill's is even all round, the thumb's lit at its sides.
  * - `line`: black along a thumb's top edge, `inner` over its inner 1 px and `outer` over 0.5 px
  *   outside it, and `bottom` along its bottom edge: a dark line that shows on light backdrops.
- * - `glow`: white at this alpha, blurred along the inside of the rim (the pill's milky band: the held
- *   iOS lens reads rounded, lit from within at its edge, not a flat cut; owner, 2026-12-10).
+ * - `rimGlow`: white at `alpha` over the rim's outer `width` px, fading out over 2 px more (the held
+ *   iOS 26 tab bar's rim reads lit: 0.8 for 2 pt over light, a thin 0.15 over dark).
+ * - `bandShade`: black at this alpha over the pill's rim band (its outer 6 px, fading over 1.5 px
+ *   more): on the held iOS 26 tab bar the band reads 6 % darker than the page it shows in light, 5 %
+ *   in dark.
  * - `shadow`: black at `alpha` under it, `dy` px down, blurred by `blur` (CSS blur radius, px).
  * There is no hairline and no glint: iOS draws neither around control lenses (the rim is even on
  * every side, LENS-MEASURED.md §7).
@@ -309,9 +312,19 @@ export declare const LENS_MATERIAL: {
                 readonly bottom: 0;
             };
         };
-        readonly glow: {
-            readonly light: 0.7;
-            readonly dark: 0.12;
+        readonly rimGlow: {
+            readonly light: {
+                readonly alpha: 0.8;
+                readonly width: 2;
+            };
+            readonly dark: {
+                readonly alpha: 0.15;
+                readonly width: 1.5;
+            };
+        };
+        readonly bandShade: {
+            readonly light: 0.06;
+            readonly dark: 0.05;
         };
     };
     readonly thumb: {
@@ -358,7 +371,17 @@ export declare const LENS_MATERIAL: {
                 readonly bottom: 0;
             };
         };
-        readonly glow: {
+        readonly rimGlow: {
+            readonly light: {
+                readonly alpha: 0;
+                readonly width: 0;
+            };
+            readonly dark: {
+                readonly alpha: 0;
+                readonly width: 0;
+            };
+        };
+        readonly bandShade: {
             readonly light: 0;
             readonly dark: 0;
         };
@@ -407,7 +430,17 @@ export declare const LENS_MATERIAL: {
                 readonly bottom: 0.6;
             };
         };
-        readonly glow: {
+        readonly rimGlow: {
+            readonly light: {
+                readonly alpha: 0;
+                readonly width: 0;
+            };
+            readonly dark: {
+                readonly alpha: 0;
+                readonly width: 0;
+            };
+        };
+        readonly bandShade: {
             readonly light: 0;
             readonly dark: 0;
         };
@@ -442,7 +475,9 @@ export declare function lensMaterial(kind: 'pill' | 'thumb' | 'switch', lens: nu
         outer: number;
         bottom: number;
     };
-    glow: number;
+    rimGlow: number;
+    rimGlowWidth: 0 | 2 | 1.5;
+    bandShade: number;
     shadow: number;
 };
 /**

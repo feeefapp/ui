@@ -126,6 +126,7 @@ export type LensOptics = {
     backdropDisplacement: number;
     backdropBevel: number;
     backdropRimDisplacement: number;
+    backdropAberration: number;
     ovalization: number;
     aberration: number;
     aberrationBand: number;
@@ -137,6 +138,7 @@ export declare const LENS_OPTICS: {
         readonly backdropDisplacement: 4.7;
         readonly backdropBevel: 7.7;
         readonly backdropRimDisplacement: 1;
+        readonly backdropAberration: 1.6;
         readonly ovalization: 0.5;
         readonly aberration: 2.7;
         readonly aberrationBand: 14;
@@ -147,6 +149,7 @@ export declare const LENS_OPTICS: {
         readonly backdropDisplacement: 4.7;
         readonly backdropBevel: 7.7;
         readonly backdropRimDisplacement: 1;
+        readonly backdropAberration: 1.6;
         readonly ovalization: 0.5;
         readonly aberration: 1.7;
         readonly aberrationBand: 8.8;
@@ -168,11 +171,22 @@ export declare const LENS_SPECTRUM: {
  * folds (its map's blue: the outer few px), so labels stay sharp.
  */
 export declare const LENS_SMOOTH = 0.4;
-/** How far apart the spectrum's taps sit, as a share of the split: the backdrop's and the content's. */
-export declare const LENS_SPECTRUM_STEP: {
-    readonly backdrop: 0.65;
-    readonly content: 0.85;
+/** How far apart the content spectrum's taps sit, as a share of its split. */
+export declare const LENS_CONTENT_SPECTRUM_STEP = 0.85;
+/** A spectrum tap: where along the split it samples (-1 … 1) and its weight in each colour. */
+export type SpectrumTap = {
+    at: number;
+    red: number;
+    green: number;
+    blue: number;
 };
+/**
+ * The backdrop's split, read off iOS 26's held tab bar over 6 pt stripes: across the rim band each
+ * stripe shows whole, plus a red copy `backdropAberration` px one way along the rim (left along the
+ * top, right along the bottom) and a blue copy as far the other way, each about 0.4 of its channel,
+ * the same at every depth of the band and nothing past its inner contour. Three taps.
+ */
+export declare const LENS_BACKDROP_SPECTRUM: readonly SpectrumTap[];
 /**
  * How far (px, outward) the backdrop warp pulls a sample `d` px inside the lens's rim: the band
  * (`backdropBevel` px) shows the thin ring just inside the rim stretched across it, as iOS's (fitted
@@ -205,6 +219,7 @@ export declare function lensWarpMaps(width: number, height: number, radius: numb
     backdrop: LensMap;
     content: LensMap;
     spectrum: LensMap;
+    backdropSpectrum: LensMap;
 };
 /**
  * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the

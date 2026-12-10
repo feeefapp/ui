@@ -225,8 +225,8 @@ export const LENS_BEND = {
     switch: { rim: 6, rimWidth: 0.6, peak: 4.3, at: 5, decay: 10.5, radial: 1.5, scale: 0.67, zoom: { x: 0.04, y: 0 } },
 };
 export const LENS_OPTICS = {
-    tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 4.7, backdropBevel: 7.7, backdropRimDisplacement: 1, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
-    segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 4.7, backdropBevel: 7.7, backdropRimDisplacement: 1, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
+    tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 4.7, backdropBevel: 7.7, backdropRimDisplacement: 1, backdropAberration: 1.6, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
+    segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 4.7, backdropBevel: 7.7, backdropRimDisplacement: 1, backdropAberration: 1.6, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
 };
 /** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
  * there: a triangle 1.2 wide around its own end (green the middle), normalised. */
@@ -242,8 +242,19 @@ export const LENS_SPECTRUM = [-1, -0.5, 0, 0.5, 1].map((at) => {
  * folds (its map's blue: the outer few px), so labels stay sharp.
  */
 export const LENS_SMOOTH = 0.4;
-/** How far apart the spectrum's taps sit, as a share of the split: the backdrop's and the content's. */
-export const LENS_SPECTRUM_STEP = { backdrop: 0.65, content: 0.85 };
+/** How far apart the content spectrum's taps sit, as a share of its split. */
+export const LENS_CONTENT_SPECTRUM_STEP = 0.85;
+/**
+ * The backdrop's split, read off iOS 26's held tab bar over 6 pt stripes: across the rim band each
+ * stripe shows whole, plus a red copy `backdropAberration` px one way along the rim (left along the
+ * top, right along the bottom) and a blue copy as far the other way, each about 0.4 of its channel,
+ * the same at every depth of the band and nothing past its inner contour. Three taps.
+ */
+export const LENS_BACKDROP_SPECTRUM = [
+    { at: -1, red: 0.4, green: 0, blue: 0 },
+    { at: 0, red: 0.6, green: 1, blue: 0.6 },
+    { at: 1, red: 0, green: 0, blue: 0.4 },
+];
 /**
  * How far (px, outward) the backdrop warp pulls a sample `d` px inside the lens's rim: the band
  * (`backdropBevel` px) shows the thin ring just inside the rim stretched across it, as iOS's (fitted
@@ -358,6 +369,7 @@ export function lensWarpMaps(width, height, radius, optics, margin = 0) {
     const backdrop = new Float32Array(n * 2);
     const content = new Float32Array(n * 2);
     const spectrum = new Float32Array(n * 2);
+    const backdropSpectrum = new Float32Array(n * 2);
     const coverage = new Uint8ClampedArray(n);
     const reveal = new Uint8ClampedArray(n);
     const band = new Uint8ClampedArray(n);
@@ -397,6 +409,11 @@ export function lensWarpMaps(width, height, radius, optics, margin = 0) {
                 spectrum[i * 2] = (ax / al) * amount;
                 spectrum[i * 2 + 1] = (ay / al) * amount;
             }
+            // The backdrop's: the whole split across the band, none past its inner contour.
+            if (al > 1e-4 && d < optics.backdropBevel) {
+                backdropSpectrum[i * 2] = ax / al;
+                backdropSpectrum[i * 2 + 1] = ay / al;
+            }
         }
     smoothField(backdrop, coverage, w, h, LENS_BACKDROP_SMOOTH * density);
     // Smoothed, a rim sample can lean past the capsule again: pull it back in.
@@ -432,7 +449,12 @@ export function lensWarpMaps(width, height, radius, optics, margin = 0) {
         }
         return { width: w, height: h, data, scale: 2 * largest };
     };
-    return { backdrop: encode(backdrop, coverage, false, soft), content: encode(content, reveal, false, band), spectrum: encode(spectrum, coverage, true) };
+    return {
+        backdrop: encode(backdrop, coverage, false, soft),
+        content: encode(content, reveal, false, band),
+        spectrum: encode(spectrum, coverage, true),
+        backdropSpectrum: encode(backdropSpectrum, coverage, true),
+    };
 }
 /**
  * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the

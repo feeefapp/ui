@@ -39,10 +39,11 @@ and glass: 'solid'. */
     inset 0 -1px rgb(255 255 255 / var(--lab-lens-rim-bottom, 0)),
     inset 1px 0 rgb(255 255 255 / var(--lab-lens-rim-side, 0)),
     inset -1px 0 rgb(255 255 255 / var(--lab-lens-rim-side, 0)),
-    /* The pill's milky band: white blurred along the inside of the rim (--lab-lens-glow), so the
-    glass reads rounded, lit from within at its edge. */
-    inset 0 0 9px 1px rgb(255 255 255 / var(--lab-lens-glow, 0)),
-    inset 0 0 3px 0 rgb(255 255 255 / calc(0.6 * var(--lab-lens-glow, 0)));
+    /* The pill's lit rim (--lab-lens-rim-glow over --lab-lens-rim-glow-width px). */
+    inset 0 0 2px calc(var(--lab-lens-rim-glow-width, 0) * 1px) rgb(255 255 255 / var(--lab-lens-rim-glow, 0));
+  /* The pill's rim band a little darker than the page it shows (--lab-lens-band-shade), over its
+  outer 6 px, under the content. */
+  --lab-lens-band: inset 0 0 1.5px 6px rgb(0 0 0 / var(--lab-lens-band-shade, 0));
   /* Outside: the thumb's outer top line, then material.ts LENS_SHADOW. */
   --lab-lens-drop:
     0 -0.5px rgb(0 0 0 / var(--lab-lens-line-outer, 0)),
@@ -50,7 +51,7 @@ and glass: 'solid'. */
 }
 .lab-lens {
   background: var(--lab-lens-paint);
-  box-shadow: var(--lab-lens-light), var(--lab-lens-drop);
+  box-shadow: var(--lab-lens-light), var(--lab-lens-band), var(--lab-lens-drop);
 }
 /* Split around content it bends (lens-layer.ts `body`): the body under the content takes the veil,
 the shade and the shadow; the lens over it bends the content (its backdrop filter) and lays the rim
@@ -61,9 +62,9 @@ light on top, so what lies under the glass reads through it, bent at the rim but
 }
 .lab-lens-body {
   background: var(--lab-lens-paint);
-  box-shadow: var(--lab-lens-drop);
+  box-shadow: var(--lab-lens-band), var(--lab-lens-drop);
 }
-/* Lit over its content (lens-layer.ts `shine`): the rim light and the glow move onto a layer laid
+/* Lit over its content (lens-layer.ts `shine`): the rim light moves onto a layer laid
 over the content, so an icon or a badge under the glass is lit by it like the page. */
 .lab-lens[data-lens-shine] {
   box-shadow: none;
@@ -84,7 +85,7 @@ the top, scaled by the rim's own strength (so by the lift and the scheme). */
     inset -5px 0 8px -4px rgb(255 255 255 / calc(1.1 * var(--lab-lens-rim-edge-side, 0)));
 }
 .lab-lens[data-lens-flat] {
-  box-shadow: var(--lab-lens-light), var(--lab-lens-depth), var(--lab-lens-drop);
+  box-shadow: var(--lab-lens-light), var(--lab-lens-depth), var(--lab-lens-band), var(--lab-lens-drop);
 }
 .lab-lens[data-lens-split][data-lens-flat] {
   box-shadow: var(--lab-lens-light), var(--lab-lens-depth);
