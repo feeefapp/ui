@@ -456,8 +456,9 @@ export function FreeformBoard({
           const tiles = open ? layoutTiles(card, open.layers.length) : []
           // One of its layers (a take of its own) is selected rather than the card itself.
           const layerPicked =
-            take.id !== selectedId &&
-            !!stack?.layers.some((layer) => layer.takeId && layer.takeId === selectedId)
+            !!stack?.selectedLayerId ||
+            (take.id !== selectedId &&
+              !!stack?.layers.some((layer) => layer.takeId && layer.takeId === selectedId))
           return (
             <Fragment key={take.id}>
             {open?.layers.map((layer, i) => {
@@ -466,9 +467,14 @@ export function FreeformBoard({
                 <div
                   key={layer.id}
                   className="lab-ff-tile"
-                  data-card={layer.takeId}
+                  data-card={open.onSelectLayer ? undefined : layer.takeId}
                   data-hidden={layer.hidden || undefined}
-                  aria-current={!!layer.takeId && layer.takeId === selectedId}
+                  aria-current={
+                    open.selectedLayerId !== undefined
+                      ? layer.id === open.selectedLayerId
+                      : !!layer.takeId && layer.takeId === selectedId && layer.takeId !== take.id
+                  }
+                  onClick={open.onSelectLayer ? () => open.onSelectLayer!(layer.id) : undefined}
                   style={{ left: tile.x, top: tile.y, width: tile.w, height: tile.h }}
                 >
                   <img src={layer.thumbUrl} alt={layer.label} draggable={false} />
@@ -488,7 +494,10 @@ export function FreeformBoard({
                             : t('lab.board.hideLayer', { name: layer.label })
                         }
                         onPointerDown={(e) => e.stopPropagation()}
-                        onClick={() => open.onToggle!(layer.id)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          open.onToggle!(layer.id)
+                        }}
                       >
                         {layer.hidden ? <F7EyeSlash size={14} /> : <F7Eye size={14} />}
                       </button>
