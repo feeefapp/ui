@@ -107,18 +107,18 @@ export declare const LENS_BEND: {
  * `UISegmentedControl` held lifted on the iOS 27 simulator. Two warps, both along the rim normal bent
  * `ovalization` of the way toward the inscribed ellipse's normal, by `displacement × profile` where a
  * sample `d` px in from the rim has `t = 1 - d / bevel`:
- * - backdrop (the bar and the page behind the lens): `profile = 1 - √(1 - t²)`, outward, so what sits
- *   just outside is pulled into the edge; samples stay inside the capsule (1 px in), so the edge
- *   smears instead of reaching past the lens.
+ * - backdrop (the bar and the page behind the lens): `profile = t`, outward, so the rim band mirrors
+ *   what lies outside the lens, squeezed in from up to `LENS_BACKDROP_REACH` px past it, evenly,
+ *   ending in a clear inner edge: iOS's held tab bar shows the page's stripes as rings at its caps.
  * - content (the options' selected-colour copy): `profile = (1.0198 - √(1.04 - t²)) / 0.8198`,
  *   inward, so the rim band shows a mirrored, compressed copy of what lies further in: a label or a
  *   badge crossing the edge folds back on itself. Its outer 0.65 → 2 px stay clear for the rim light.
  * On top, red and blue split across the outer `aberrationBand` px (`aberration` px at the rim, fading
  * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. The segmented
- * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. The
- * kit does not magnify the items (UIKit's tab bar draws them 1.16×; owner's call, 2026-12-08).
- * The backdrop pulls 12 px, not UIKit's 9, and its field is smoothed (`LENS_BACKDROP_SMOOTH`): the
- * owner wanted the band deeper and running out in a long curve at the corners (2026-12-10).
+ * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. What
+ * the lens holds is magnified about its centre (`lensMagnify`, iOS's 1.18×). The backdrop pulls 18 px
+ * over a 10 px band, its field lightly smoothed (`LENS_BACKDROP_SMOOTH`): matched by eye to iOS 26's
+ * held tab bar over 6 pt stripes (owner, 2026-12-10).
  */
 export type LensOptics = {
     contentDisplacement: number;
@@ -133,8 +133,8 @@ export declare const LENS_OPTICS: {
     readonly tab: {
         readonly contentDisplacement: -17.5;
         readonly contentBevel: 11.2;
-        readonly backdropDisplacement: 12;
-        readonly backdropBevel: 36;
+        readonly backdropDisplacement: 18;
+        readonly backdropBevel: 10;
         readonly ovalization: 0.5;
         readonly aberration: 2.7;
         readonly aberrationBand: 14;
@@ -142,8 +142,8 @@ export declare const LENS_OPTICS: {
     readonly segmented: {
         readonly contentDisplacement: -17.5;
         readonly contentBevel: 11.2;
-        readonly backdropDisplacement: 12;
-        readonly backdropBevel: 36;
+        readonly backdropDisplacement: 18;
+        readonly backdropBevel: 10;
         readonly ovalization: 0.5;
         readonly aberration: 1.7;
         readonly aberrationBand: 8.8;
@@ -170,7 +170,8 @@ export declare const LENS_SPECTRUM_STEP: {
     readonly backdrop: 0.65;
     readonly content: 0.85;
 };
-/** The backdrop warp's profile at depth `d` px inside a lens whose bevel is `bevel` px (0 … 1). */
+/** The backdrop warp's profile at depth `d` px inside a lens whose bevel is `bevel` px (0 … 1):
+ * linear, so the band mirrors what lies outside evenly and ends in a clear inner edge. */
 export declare function lensBackdropProfile(d: number, bevel: number): number;
 /** The content warp's profile: the backdrop's dome eased by a small regulariser at the rim (UIKit's
  * rasterised SDF height map), so glyphs folding there are never crushed to a line. */
@@ -186,31 +187,37 @@ export type LensMap = {
 /**
  * The maps of a selection lens `width` × `height` px with corners `radius` (its own box, at 0, 0),
  * at full lift, for `optics` (`LENS_OPTICS`): `backdrop` and `content` hold each warp's shift (the
- * backdrop's kept 1 px inside the capsule; alpha the lens, the content's also clear over its outer
+ * backdrop's kept 1 px inside the capsule grown by `margin`, the px the map's box reaches past the
+ * lens on every side; alpha the lens, the content's also clear over its outer
  * 0.65 → 2 px), `spectrum` the split's direction times how much of it shows (unit at the rim, scale 2:
  * a filter scales it by the split and the tap). Every shift is linear in the lift, so an owner eases
  * a lens in by scaling `scale`.
  */
-export declare function lensWarpMaps(width: number, height: number, radius: number, optics: LensOptics): {
+export declare function lensWarpMaps(width: number, height: number, radius: number, optics: LensOptics, margin?: number): {
     backdrop: LensMap;
     content: LensMap;
     spectrum: LensMap;
 };
 /**
  * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the
- * lens. The raw field keeps every sample inside the capsule, so at the corners, where the rim curves
- * across the bar's edge, the page pulled into the rim band stopped in a hard step; smoothed, the
- * band runs out in a long curve, as on a real drop of water.
+ * lens: enough to round the corners' steps, little enough to keep the band's rings crisp.
  */
-export declare const LENS_BACKDROP_SMOOTH = 4;
+export declare const LENS_BACKDROP_SMOOTH = 1.5;
+/**
+ * How far (px) past its edge a selection lens reads what lies behind it. iOS's rim band shows the
+ * page from well outside the lens squeezed into it (the held tab bar's cap shows four or five of
+ * the 6 pt stripes around it); a backdrop filter only reads behind its own box, so the glass element
+ * grows by this much on every side and its map cuts the capsule back out.
+ */
+export declare const LENS_BACKDROP_REACH = 24;
 /**
  * The held lens's rim band, blurred: what it pulls in is blurred by `blur` px (a Gaussian's standard
- * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads soft and milky where ours
- * was cut glass, and only there: what lies under the glass (a tab's icon and badge) stays crisp
+ * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads a touch soft, and only
+ * there: what lies under the glass (a tab's icon and badge) stays crisp
  * (owner, 2026-12-10). The backdrop map's blue carries it.
  */
 export declare const LENS_BAND_SOFT: {
-    readonly blur: 1.6;
+    readonly blur: 0.8;
     readonly depth: 5;
 };
 /**

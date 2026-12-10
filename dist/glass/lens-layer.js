@@ -1,5 +1,5 @@
 import { lensMaterial } from './material.js';
-import { LENS_DISPERSION, LENS_SMOOTH, LENS_BAND_SOFT, LENS_SOFT, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsElementRefraction, supportsRefraction, } from './refraction.js';
+import { LENS_DISPERSION, LENS_SMOOTH, LENS_BACKDROP_REACH, LENS_BAND_SOFT, LENS_SOFT, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsElementRefraction, supportsRefraction, } from './refraction.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const PLAIN_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)';
 let plainQuery;
@@ -51,13 +51,23 @@ function lensMap(width, height, radius, kind, split = 0) {
     return map;
 }
 const warps = new Map();
-function warpMaps(width, height, radius, optics) {
-    const key = `${width}|${height}|${radius}|${Object.values(optics).join(',')}`;
+/** The content's optics drawn `by` times their size: its band, fold and split (the backdrop's keep). */
+function scaledOptics(optics, by) {
+    return {
+        ...optics,
+        contentDisplacement: optics.contentDisplacement * by,
+        contentBevel: optics.contentBevel * by,
+        aberration: optics.aberration * by,
+        aberrationBand: optics.aberrationBand * by,
+    };
+}
+function warpMaps(width, height, radius, optics, margin = 0) {
+    const key = `${width}|${height}|${radius}|${margin}|${Object.values(optics).join(',')}`;
     let map = warps.get(key);
     if (map)
         warps.delete(key);
     else {
-        const pixels = lensWarpMaps(width, height, radius, optics);
+        const pixels = lensWarpMaps(width, height, radius, optics, margin);
         const encode = (m) => ({ scale: m.scale, href: rgbaBmpDataUrl(m.width, m.height, m.data) });
         map = { backdrop: encode(pixels.backdrop), content: encode(pixels.content), spectrum: encode(pixels.spectrum) };
     }
@@ -260,7 +270,7 @@ export class GlassLensLayer {
         this.shine?.toggleAttribute('data-lens-flat', flat);
         const value = mode === 'liquid' && lensBends()
             ? this.kind === 'pill' && this.optics
-                ? this.warp(size.width, size.height, radius, t, this.optics)
+                ? this.warp(size.width, size.height, radius, t, this.optics, el)
                 : this.kind !== 'pill'
                     ? this.refraction(size.width, size.height, radius, t, this.kind)
                     : null
@@ -271,6 +281,8 @@ export class GlassLensLayer {
         }
         else {
             this.dropFilter();
+            if (style.getPropertyValue('margin'))
+                style.removeProperty('margin');
             if (style.getPropertyValue('backdrop-filter')) {
                 style.removeProperty('backdrop-filter');
                 style.removeProperty('-webkit-backdrop-filter');
@@ -282,7 +294,15 @@ export class GlassLensLayer {
      * page pulled outward into the rim, through the five-tap spectrum, cut to the shape. Both the warp
      * and the split scale with the lift `t`.
      */
-    warp(width, height, radius, t, optics) {
+    warp(width, height, radius, t, optics, el) {
+        // The element reaches LENS_BACKDROP_REACH past the lens, so the rim can pull the page in from
+        // beyond it; the map's alpha cuts the capsule back out.
+        const reach = LENS_BACKDROP_REACH;
+        const style = el.style;
+        setProperty(style, 'margin', `${-reach}px`);
+        setProperty(style, 'width', `${width + 2 * reach}px`);
+        setProperty(style, 'height', `${height + 2 * reach}px`);
+        setProperty(style, 'border-radius', `${radius + reach}px`);
         let filter = this.filter;
         if (!filter || !filter.isConnected) {
             filter = node('filter', { 'id': this.id, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'x': 0, 'y': 0 });
@@ -299,11 +319,11 @@ export class GlassLensLayer {
             this.filter = filter;
         }
         const { mapWidth, mapHeight, mapRadius } = gridded(width, height, radius);
-        const maps = warpMaps(mapWidth, mapHeight, mapRadius, optics);
+        const maps = warpMaps(mapWidth, mapHeight, mapRadius, optics, reach);
         const [image, spectrumImage] = Array.from(filter.children);
         for (const element of [filter, image, spectrumImage]) {
-            setAttribute(element, 'width', width.toFixed(2));
-            setAttribute(element, 'height', height.toFixed(2));
+            setAttribute(element, 'width', (width + 2 * reach).toFixed(2));
+            setAttribute(element, 'height', (height + 2 * reach).toFixed(2));
         }
         setAttribute(image, 'href', maps.backdrop.href);
         setAttribute(spectrumImage, 'href', maps.spectrum.href);
@@ -427,7 +447,13 @@ export class LensContentWarp {
     constructor(optics) {
         this.optics = optics;
     }
-    update(el, lens, t) {
+    /**
+     * Bends `el` inside `lens` (in `el`'s own pixels) at lift `t`. `scale` is how much `el` is then
+     * magnified on screen (the held glass, `LENS_CONTENT_MAGNIFY`): the rim's band, fold and split are
+     * laid out that much smaller, so on screen they keep the optics' size and a magnified label clears
+     * them.
+     */
+    update(el, lens, t, scale = 1) {
         if (!(t > 0.001) || !(lens.width > 0 && lens.height > 0) || !lensWarpsContent()) {
             this.dispose();
             return '';
@@ -453,7 +479,10 @@ export class LensContentWarp {
             this.filter = filter;
         }
         const { mapWidth, mapHeight, mapRadius } = gridded(lens.width, lens.height, lens.radius);
-        const maps = warpMaps(mapWidth, mapHeight, mapRadius, this.optics);
+        // Quantised, so a lift reuses its maps.
+        const k = Math.round(Math.max(1, scale) * 50) / 50;
+        const optics = k === 1 ? this.optics : scaledOptics(this.optics, 1 / k);
+        const maps = warpMaps(mapWidth, mapHeight, mapRadius, optics);
         const [image, spectrumImage, flood] = Array.from(filter.children);
         setAttribute(flood, 'flood-opacity', lensScheme(el) === 'light' ? '1' : '0');
         for (const element of [filter, image, spectrumImage]) {
@@ -464,7 +493,7 @@ export class LensContentWarp {
         }
         setAttribute(image, 'href', maps.content.href);
         setAttribute(spectrumImage, 'href', maps.spectrum.href);
-        this.scales?.(maps.content.scale * t, this.optics.aberration * LENS_SPECTRUM_STEP.content * t);
+        this.scales?.(maps.content.scale * t, optics.aberration * LENS_SPECTRUM_STEP.content * t);
         return `url(#${this.id})`;
     }
     dispose() {

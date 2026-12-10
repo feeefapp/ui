@@ -19,6 +19,15 @@ export const LENS_THUMB_SCALE = 1.54;
  * (liquid_glass_widgets' iOS 27 `indicatorExpansion`, LENS-MEASURED.md §1). Flutter's
  * `lensPillLift`. */
 export const LENS_PILL_LIFT = { tab: { x: 8.5, y: 8.2 }, segmented: { x: 12, y: 8 } };
+/** How much a held pill lens magnifies what it holds, about its centre, at full lift: iOS 26's held
+ * tab bar draws its Home label 32.1 pt wide under the glass against 27.3 pt at rest (×1.18; the
+ * badge keeps its size and is carried into the rim, where the glass smears it). Flutter's
+ * `lensContentMagnify`. */
+export const LENS_CONTENT_MAGNIFY = 1.18;
+/** The magnification at lift `lens` (0 rest … 1 glass): 1 at rest. */
+export function lensMagnify(lens) {
+    return 1 + (LENS_CONTENT_MAGNIFY - 1) * clampLens(lens);
+}
 /**
  * The glass a pill turns into at `lens` (0 rest … 1 glass): liquid glass (`lifts`, in every
  * browser, bent or not) lifts out by `LENS_PILL_LIFT` (corners grow with it), out past the track as

@@ -28,6 +28,13 @@ export declare const LENS_PILL_LIFT: {
     };
 };
 export type LensPillKind = keyof typeof LENS_PILL_LIFT;
+/** How much a held pill lens magnifies what it holds, about its centre, at full lift: iOS 26's held
+ * tab bar draws its Home label 32.1 pt wide under the glass against 27.3 pt at rest (×1.18; the
+ * badge keeps its size and is carried into the rim, where the glass smears it). Flutter's
+ * `lensContentMagnify`. */
+export declare const LENS_CONTENT_MAGNIFY = 1.18;
+/** The magnification at lift `lens` (0 rest … 1 glass): 1 at rest. */
+export declare function lensMagnify(lens: number): number;
 /**
  * The glass a pill turns into at `lens` (0 rest … 1 glass): liquid glass (`lifts`, in every
  * browser, bent or not) lifts out by `LENS_PILL_LIFT` (corners grow with it), out past the track as

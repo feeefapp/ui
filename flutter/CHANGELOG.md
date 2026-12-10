@@ -1,4 +1,4 @@
-## Kit v0.21.17 (2026-12-10)
+## Kit v0.21.19 (2026-12-10)
 
 * The held lens magnifies what it holds as iOS 26 (1.18×, `lensMagnify` / `LENS_CONTENT_MAGNIFY`):
   a tab's icon and label grow, and its badge reaches into the rim, where the content warp smears it.

@@ -88,13 +88,19 @@ export declare class LensContentWarp {
     private readonly id;
     private scales;
     constructor(optics: LensOptics);
+    /**
+     * Bends `el` inside `lens` (in `el`'s own pixels) at lift `t`. `scale` is how much `el` is then
+     * magnified on screen (the held glass, `LENS_CONTENT_MAGNIFY`): the rim's band, fold and split are
+     * laid out that much smaller, so on screen they keep the optics' size and a magnified label clears
+     * them.
+     */
     update(el: Element, lens: {
         x: number;
         y: number;
         width: number;
         height: number;
         radius: number;
-    }, t: number): string;
+    }, t: number, scale?: number): string;
     dispose(): void;
 }
 //# sourceMappingURL=lens-layer.d.ts.map

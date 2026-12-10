@@ -172,6 +172,10 @@ html[data-lab-theme] .lab-segmented[data-lens] .lab-segmented-track > .lab-segme
   /* Moved onto the plain content by the fraction of a pixel their layouts differ by
   (selection-track.tsx). */
   translate: var(--lab-segmented-ink-shift, 0 0);
+  /* Magnified by the held glass about its centre (selection-track.tsx, LENS_CONTENT_MAGNIFY); its
+  cut and its warp are in its own pixels, so they land on the lens once scaled. */
+  scale: var(--lab-segmented-ink-scale, 1);
+  transform-origin: var(--lab-segmented-ink-origin, 50% 50%);
   /* At rest the pill's ink; as a drop, the lens ink (its fill is gone, the glass is clear). */
   color: color-mix(in srgb, var(--lab-segmented-pill-ink) calc((1 - var(--lab-lens)) * 100%), var(--lab-segmented-lens-ink));
   clip-path: var(--lab-segmented-clip);
