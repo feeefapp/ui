@@ -311,7 +311,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('iOS 26 bar: a 62pt capsule of equal tabs overlapping by 20/3', (
+  testWidgets('iOS 26 bar: a 62pt capsule of equal tabs, each a tenth wider than its share', (
     tester,
   ) async {
     double? reserved;
@@ -326,10 +326,12 @@ void main() {
     final home = tester.getRect(button('home'));
     final orders = tester.getRect(button('orders'));
     final more = tester.getRect(button('more'));
-    expect(home.width, closeTo((286 - 2 - 6 + 40 / 3) / 3, 1e-6));
+    // A step is the 278pt inside over 3.1; each tab 1.1 steps, overlapping the one before by 0.1.
+    const step = (286 - 2 - 6) / 3.1;
+    expect(home.width, closeTo(1.1 * step, 1e-6));
     expect(orders.width, home.width);
     expect(home.height, 54);
-    expect(orders.left, closeTo(home.right - 20 / 3, 1e-6));
+    expect(orders.left, closeTo(home.right - 0.1 * step, 1e-6));
     expect(more.right, closeTo(tester.getRect(bar).right - 4, 1e-6));
   });
 
@@ -363,7 +365,7 @@ void main() {
     );
     expect(
       tester.getRect(button('home')).width,
-      closeTo((286 - 2 - 6 + 40 / 3) / 3, 0.01),
+      closeTo(1.1 * (286 - 2 - 6) / 3.1, 0.01),
     );
     // The reserve keeps the full bar's height.
     expect(reserved, 70);

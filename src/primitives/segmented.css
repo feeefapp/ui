@@ -237,7 +237,8 @@ html[data-lab-density='thin'][data-lab-theme] .lab-segmented-track > .lab-segmen
 }
 
 /* Stacked (a tab): the icon over the label, the badge on the icon's corner as a count that needs
-action. It keeps its own colours in the selected ink too, so the plain badge and the ink copy's
+action, as iOS 26.3 draws it (CtlLab, `badge=5`): a 20pt red circle, regular 12pt white figures,
+starting 1.5pt inside the icon's trailing edge, 4pt above it. It keeps its own colours in the selected ink too, so the plain badge and the ink copy's
 coincide and it reads whole as the pill passes; under the lens it bends with the rest. The host
 sets the option's size and type (tab-view.css). */
 .lab-segmented[data-layout='stacked'] .lab-segmented-content {
@@ -262,8 +263,13 @@ sets the option's size and type (tab-view.css). */
 .lab-segmented[data-layout='stacked'] .lab-segmented-icon > .lab-segmented-badge {
   position: absolute;
   z-index: 1;
-  top: -5px;
-  inset-inline-start: 14px;
+  top: -4px;
+  inset-inline-start: calc(100% - 1.5px);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: calc(10px * var(--lab-capsule-scale, 1));
+  font: 400 12px/20px var(--lab-font);
   background: var(--lab-badge);
   color: var(--lab-on-badge);
   font-variant-numeric: normal;

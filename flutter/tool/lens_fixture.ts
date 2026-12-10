@@ -36,8 +36,7 @@ export function lensFixture() {
       switchSlopMouse: SWITCH_SLOP.mouse,
       switchSlopTouch: SWITCH_SLOP.touch,
       contentPressScale: CONTENT_PRESS_SCALE,
-      lensPillLiftX: LENS_PILL_LIFT.x,
-      lensPillLiftY: LENS_PILL_LIFT.y,
+      lensPillLift: LENS_PILL_LIFT,
     },
     stretch: VELOCITIES.map((v) => [v, round(lensStretch(v))]),
     dragPosition: TRAVELS.flatMap((travel) =>

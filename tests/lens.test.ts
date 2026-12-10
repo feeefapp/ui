@@ -69,17 +69,22 @@ test('the shared fixture is current', () => {
   assert.deepEqual(file, JSON.parse(JSON.stringify(lensFixture())), 'run npx tsx flutter/tool/generate_lens_fixture.ts')
 })
 
-test('a bending pill lens grows as iOS 27: segment 96 × 28 → 120 × 44, tab 54 pt → 70 pt', () => {
-  const segment = lensPillShape({ x: 0, y: 0, width: 96, height: 28 }, 14, 1, true)
-  assert.deepEqual(segment, { x: -12, y: -8, width: 120, height: 44, radius: 22 })
-  assert.equal(lensPillShape({ x: 0, y: 0, width: 75.5, height: 54 }, 27, 1, true).height, 70)
+test('a bending pill lens grows as iOS: tab 94.7 × 53.7 → 111.7 × 70.1, segment 96 × 28 → 120 × 44', () => {
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.2, `${a} ≈ ${b}`)
+  const tab = lensPillShape({ x: 0, y: 0, width: 94.7, height: 53.7 }, 26.85, 1, true, 'tab')
+  near(tab.width, 111.7)
+  near(tab.height, 70.1)
+  near(tab.radius, 70.1 / 2)
+  const segment = lensPillShape({ x: 0, y: 0, width: 96, height: 28 }, 14, 1, true, 'segmented')
+  near(segment.width, 120)
+  near(segment.height, 44)
   const pill = { x: 53, y: 184, width: 96, height: 28 }
-  assert.deepEqual(lensPillShape(pill, 14, 0, true), { ...pill, radius: 14 }, 'no lens, no lift')
-  const half = lensPillShape(pill, 14, 0.5, true)
-  assert.equal(half.width, 96 + LENS_PILL_LIFT.x)
-  assert.equal(half.height, 28 + LENS_PILL_LIFT.y)
-  assert.deepEqual(lensPillShape(pill, 14, 1, false), { ...pill, radius: 14 }, 'a lens that cannot bend keeps the pill box')
-  assert.equal(lensPillShape(pill, 80, 0, true).radius, 14, 'the corner never passes half the shorter side')
+  assert.deepEqual(lensPillShape(pill, 14, 0, true, 'segmented'), { ...pill, radius: 14 }, 'no lens, no lift')
+  const half = lensPillShape(pill, 14, 0.5, true, 'segmented')
+  assert.equal(half.width, 96 + LENS_PILL_LIFT.segmented.x)
+  assert.equal(half.height, 28 + LENS_PILL_LIFT.segmented.y)
+  assert.deepEqual(lensPillShape(pill, 14, 1, false, 'tab'), { ...pill, radius: 14 }, 'a lens that cannot bend keeps the pill box')
+  assert.equal(lensPillShape(pill, 80, 0, true, 'tab').radius, 14, 'the corner never passes half the shorter side')
 })
 
 test('a thumb lens is iOS 26.2\'s 57 × 37 over its 37 × 24 thumb', () => {

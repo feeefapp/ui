@@ -1,3 +1,14 @@
+## Kit v0.21.15 (2026-12-10)
+
+* The tab bar matches iOS 26.3 side by side (CtlLab's four-tab bar, `compare/tabbar.html`): each tab
+  is a tenth wider than its share and overlaps the one before by that tenth (was a fixed 20/3 px;
+  Flutter `SelectionTrackSizes.overlapShare` replaces `overlap`), and its held lens grows 8.5 px
+  across and 8.2 px along: 111.4 × 70.4 against iOS's 111.7 × 70.1.
+* `LENS_PILL_LIFT` / `lensPillLift` hold a lift per control (`tab`, `segmented`);
+  `lensPillShape` takes the kind (Flutter `LensPillKind`). Segments keep 12 × 8.
+* A tab's badge is iOS's: a 20 px circle, regular 12 px figures, 1.5 px inside the icon's trailing
+  edge and 4 px above it (was 18 px, semibold 11).
+
 ## Kit v0.21.14 (2026-12-10)
 
 * The tab bar and segmented lens match iOS's size: it reaches 12 px past the pill on the sides and

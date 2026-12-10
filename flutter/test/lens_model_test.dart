@@ -22,30 +22,43 @@ void main() {
     expect(switchSlopMouse, n(c['switchSlopMouse']));
     expect(switchSlopTouch, n(c['switchSlopTouch']));
     expect(contentPressScale, n(c['contentPressScale']));
-    expect(lensPillLiftX, n(c['lensPillLiftX']));
-    expect(lensPillLiftY, n(c['lensPillLiftY']));
+    final lift = c['lensPillLift'] as Map<String, dynamic>;
+    for (final kind in LensPillKind.values) {
+      final web = lift[kind.name] as Map<String, dynamic>;
+      expect(lensPillLift[kind]!.x, n(web['x']));
+      expect(lensPillLift[kind]!.y, n(web['y']));
+    }
   });
   test('lensPillShape lifts a liquid pill from its rest size', () {
-    // iOS 27: the 96 × 28 segment pill becomes a 120 × 44 lens, the 54 pt tab pill a 70 pt one,
-    // centred.
+    // iOS 26.3: CtlLab's 94.7 × 53.7 tab pill becomes a 111.7 × 70.1 lens; iOS 27's 96 × 28
+    // segment pill a 120 × 44 one, centred.
     final segment = lensPillShape(
       const Rect.fromLTWH(0, 0, 96, 28),
       14,
       1,
       true,
+      LensPillKind.segmented,
     );
     expect(segment.rect.width, 120);
     expect(segment.rect.height, 44);
     expect(segment.radius, 22);
-    final tab = lensPillShape(const Rect.fromLTWH(0, 0, 75.5, 54), 27, 1, true);
-    expect(tab.rect.height, 70);
+    final tab = lensPillShape(
+      const Rect.fromLTWH(0, 0, 94.7, 53.7),
+      26.85,
+      1,
+      true,
+      LensPillKind.tab,
+    );
+    expect(tab.rect.width, closeTo(111.7, 0.05));
+    expect(tab.rect.height, closeTo(70.1, 0.05));
     const rest = Rect.fromLTWH(53, 184, 96, 28);
-    final half = lensPillShape(rest, 14, 0.5, true);
+    final half = lensPillShape(rest, 14, 0.5, true, LensPillKind.segmented);
     expect(half.rect.center, rest.center);
-    expect(half.rect.width, closeTo(96 + lensPillLiftX, 1e-9));
-    expect(half.rect.height, closeTo(28 + lensPillLiftY, 1e-9));
+    final lift = lensPillLift[LensPillKind.segmented]!;
+    expect(half.rect.width, closeTo(96 + lift.x, 1e-9));
+    expect(half.rect.height, closeTo(28 + lift.y, 1e-9));
     // A lens that can't bend keeps the pill's own box; corners clamp to the shorter side.
-    final plain = lensPillShape(rest, 40, 1, false);
+    final plain = lensPillShape(rest, 40, 1, false, LensPillKind.tab);
     expect(plain.rect, rest);
     expect(plain.radius, 14);
   });

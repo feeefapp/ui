@@ -7,8 +7,16 @@
     "switchSlopMouse": 4,
     "switchSlopTouch": 10,
     "contentPressScale": 1.03,
-    "lensPillLiftX": 12,
-    "lensPillLiftY": 8
+    "lensPillLift": {
+      "tab": {
+        "x": 8.5,
+        "y": 8.2
+      },
+      "segmented": {
+        "x": 12,
+        "y": 8
+      }
+    }
   },
   "stretch": [
     [

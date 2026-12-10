@@ -374,7 +374,7 @@ export function SelectionTrack<const T extends string>({
     // LENS-MEASURED.md §7).
     const mode = lensMode()
     const lifts = mode === 'liquid'
-    const glass = lensPillShape(rest, (Math.min(rest.width, rest.height) / 2) * corner, lensAmount, lifts)
+    const glass = lensPillShape(rest, (Math.min(rest.width, rest.height) / 2) * corner, lensAmount, lifts, tab ? 'tab' : 'segmented')
     for (const part of [lensRef.current, lensBodyRef.current]) {
       if (!part) continue
       part.style.transform = `translate(${glass.x}px, ${glass.y}px)`
@@ -897,7 +897,7 @@ export function SelectionTrack<const T extends string>({
     >
       {/* Scrolls when the options don't fit; the track holds the options and the pill. */}
       <div ref={scrollerRef} className="lab-segmented-scroller">
-        <div ref={trackRef} className="lab-segmented-track">
+        <div ref={trackRef} className="lab-segmented-track" style={{ '--lab-segmented-count': options.length } as CSSProperties}>
           <span ref={pillRef} className="lab-segmented-pill" aria-hidden="true" data-hidden="">
             <span className="lab-segmented-fill" />
           </span>
@@ -952,7 +952,7 @@ export function SelectionTrack<const T extends string>({
         <>
           {/* Real options, inert and hidden, keep font/zoom measurement exact (like ActionsBar). */}
           <div className="lab-segmented-measure" aria-hidden="true" inert>
-            <div ref={measuringRow} className="lab-segmented-track">
+            <div ref={measuringRow} className="lab-segmented-track" style={{ '--lab-segmented-count': options.length } as CSSProperties}>
               {options.map((option) => (
                 <Button
                   key={option.value}

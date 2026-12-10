@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tab bar twin</title>
+    <style>
+      html, body { margin: 0; padding: 0; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; }
+      /* The tunnel shows through the tab view: only its own fills go, the kit's surface stays. */
+      .lab-tab-view, .lab-tab-panel { background: transparent !important; }
+      /* CtlLab's phone layout: the bar and accessory 21pt from the sides and bottom (the kit's default
+      is one shell gap), so native and kit frames line up pixel for pixel. */
+      .lab-tab-view { --lab-toolbar-inset: 21px; }
+      #root { position: relative; width: 402px; height: 874px; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./tabbar.tsx"></script>
+  </body>
+</html>

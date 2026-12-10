@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Rect, Size;
+import 'dart:ui' show Rect;
 
 import '../glass/press.dart';
 import '../physics/spring.dart';
@@ -11,22 +11,24 @@ import '../physics/spring.dart';
 
 /// How much a pressed switch or slider thumb grows into its lens: iOS 26.2's 37 × 24 thumb becomes
 /// a 57 × 37 lens (`research/liquid-glass/LENS-MEASURED.md` §1). A segmented pill grows by
-/// [lensPillLiftX] and [lensPillLiftY] instead.
+/// [lensPillLift] instead.
 const double lensThumbScale = 1.54;
 
-/// How far (px) a liquid pill lens (segmented control, tab bar) reaches past its rest pill on the
-/// left and the right, whatever its size: UIKit's on iOS 27 (liquid_glass_widgets'
-/// `indicatorExpansion`). The web kit's `LENS_PILL_LIFT.x`.
-const double lensPillLiftX = 12;
+/// Which control a pill lens belongs to: its lift differs ([lensPillLift]).
+enum LensPillKind { tab, segmented }
 
-/// How far (px) a liquid pill lens reaches past its rest pill above and below (its corners grow
-/// by the same): a 54 pt tab pill becomes a 70 pt lens, 4 pt past its 62 pt bar, as the held iOS
-/// tab bar. The web kit's `LENS_PILL_LIFT.y`.
-const double lensPillLiftY = 8;
+/// How far (px) a liquid pill lens reaches past its rest pill on each side, `x` left and right,
+/// `y` above and below, per control, measured on iOS 26.3: the held tab bar grows a 94.7 × 53.7 pt
+/// rest pill into a 111.7 × 70.1 pt lens; a segment's 96 × 28 pill becomes 120 × 44
+/// (liquid_glass_widgets' iOS 27 `indicatorExpansion`). The web kit's `LENS_PILL_LIFT`.
+const Map<LensPillKind, ({double x, double y})> lensPillLift = {
+  LensPillKind.tab: (x: 8.5, y: 8.2),
+  LensPillKind.segmented: (x: 12, y: 8),
+};
 
 /// The glass a pill [rect] at rest (corner [radius]) turns into at [lens] (0 rest … 1 glass): a
 /// lens that bends what is behind it ([lifts]: liquid glass where refraction runs) lifts out by
-/// [lensPillLiftX] and [lensPillLiftY] (corners grow with it), out past the track as iOS's, its rim showing what lies
+/// [lensPillLift] for its [kind] (corners grow with it), out past the track as iOS's, its rim showing what lies
 /// just beyond it; one that can't bend keeps the pill's own box, so it never shows
 /// the track's edge or what is past it. The twin of the web kit's `lensPillShape`.
 ({Rect rect, double radius}) lensPillShape(
@@ -34,10 +36,12 @@ const double lensPillLiftY = 8;
   double radius,
   double lens,
   bool lifts,
+  LensPillKind kind,
 ) {
   final t = lifts && lens.isFinite ? lens.clamp(0.0, 1.0) : 0.0;
-  final x = lensPillLiftX * t;
-  final y = lensPillLiftY * t;
+  final lift = lensPillLift[kind]!;
+  final x = lift.x * t;
+  final y = lift.y * t;
   final r = math.min(radius, math.min(rect.width, rect.height) / 2);
   return (
     rect: Rect.fromLTRB(

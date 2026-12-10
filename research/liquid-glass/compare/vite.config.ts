@@ -26,6 +26,6 @@ export default defineConfig({
   build: {
     outDir: process.env.OUT_DIR ?? 'dist',
     emptyOutDir: true,
-    rollupOptions: { input: ['index.html', 'lens.html', 'tunnel.html'].map((page) => fileURLToPath(new URL(page, import.meta.url))) },
+    rollupOptions: { input: ['index.html', 'lens.html', 'tunnel.html', 'tabbar.html'].map((page) => fileURLToPath(new URL(page, import.meta.url))) },
   },
 })

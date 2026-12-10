@@ -78,7 +78,7 @@ class SelectionTrackSizes {
     this.minWidth = 0,
     this.maxWidth = double.infinity,
     this.direction = Axis.vertical,
-    this.overlap = 0,
+    this.overlapShare = 0,
     this.paddingTop = 0,
     this.paddingBottom = 0,
     this.iconLine = 24,
@@ -108,9 +108,11 @@ class SelectionTrackSizes {
   /// Stacked options: the icon over the label ([Axis.vertical]) or beside it (a wide tab bar).
   final Axis direction;
 
-  /// How far each option reaches over the one before it (equal-width tracks; iOS 27 tabs overlap
-  /// by 8pt: a negative `margin-inline-start`).
-  final double overlap;
+  /// How much wider than its share each option is, reaching over the one before it by that much
+  /// (equal-width tracks; iOS 26.3 tabs are a tenth wider: a negative `margin-inline-start` of
+  /// `10% / (n + 0.1)` of the track). With n options in a track W wide, a step is
+  /// `W / (n + overlapShare)`.
+  final double overlapShare;
 
   /// An option's top and bottom padding: its content centres in the height between them.
   final double paddingTop, paddingBottom;
@@ -138,7 +140,7 @@ class SelectionTrackSizes {
       other.minWidth == minWidth &&
       other.maxWidth == maxWidth &&
       other.direction == direction &&
-      other.overlap == overlap &&
+      other.overlapShare == overlapShare &&
       other.paddingTop == paddingTop &&
       other.paddingBottom == paddingBottom &&
       other.iconLine == iconLine &&
@@ -158,7 +160,7 @@ class SelectionTrackSizes {
     minWidth,
     maxWidth,
     direction,
-    overlap,
+    overlapShare,
     paddingTop,
     paddingBottom,
     iconLine,
@@ -493,6 +495,9 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       math.min(rest.width, rest.height) / 2 * _radiusScale,
       lens.get().clamp(0.0, 1.0),
       _lifts,
+      widget.semantics == SelectionSemantics.tab
+          ? LensPillKind.tab
+          : LensPillKind.segmented,
     );
   }
 
@@ -1326,9 +1331,10 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     // The track: the options and, painted behind them, the pill.
     final tab = widget.semantics == SelectionSemantics.tab;
     final Widget row = widget.equalWidth
-        // Equal options sharing the width (CSS `flex: 1 1 0`), overlapping by the host's overlap.
+        // Equal options sharing the width (CSS `flex: 1 1 0`), overlapping by the host's share.
         ? _EqualRow(
-            spacing: gap - (sizes?.overlap ?? 0),
+            spacing: gap,
+            overlapShare: sizes?.overlapShare ?? 0,
             minChildWidth: sizes?.minWidth ?? 0,
             textDirection: Directionality.of(context),
             children: [
@@ -1647,15 +1653,17 @@ class _PillDragRecognizer extends OneSequenceGestureRecognizer {
 /// Equal options sharing the track's width (CSS `flex: 1 1 0`), [spacing] apart; a negative
 /// spacing overlaps them, later options on top (iOS 27 tabs). Given a bounded width it fills it
 /// (`width: 100%`); unbounded, it takes the options' summed natural widths, shared equally. No
-/// option is narrower than [minChildWidth].
+/// option is narrower than [minChildWidth]. [overlapShare] widens each option by that share of its
+/// step over the one before it (`SelectionTrackSizes.overlapShare`).
 class _EqualRow extends MultiChildRenderObjectWidget {
   const _EqualRow({
     required this.spacing,
+    this.overlapShare = 0,
     required this.minChildWidth,
     required this.textDirection,
     required super.children,
   });
-  final double spacing, minChildWidth;
+  final double spacing, overlapShare, minChildWidth;
   final TextDirection textDirection;
 
   @override
@@ -1663,18 +1671,20 @@ class _EqualRow extends MultiChildRenderObjectWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('spacing', spacing))
+      ..add(DoubleProperty('overlapShare', overlapShare))
       ..add(DoubleProperty('minChildWidth', minChildWidth))
       ..add(EnumProperty<TextDirection>('textDirection', textDirection));
   }
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderEqualRow(spacing, minChildWidth, textDirection);
+      _RenderEqualRow(spacing, overlapShare, minChildWidth, textDirection);
 
   @override
   void updateRenderObject(BuildContext context, _RenderEqualRow renderObject) {
     renderObject
       ..spacing = spacing
+      ..overlapShare = overlapShare
       ..minChildWidth = minChildWidth
       ..textDirection = textDirection;
   }
@@ -1686,7 +1696,12 @@ class _RenderEqualRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _EqualRowParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _EqualRowParentData> {
-  _RenderEqualRow(this._spacing, this._minChildWidth, this._textDirection);
+  _RenderEqualRow(
+    this._spacing,
+    this._overlapShare,
+    this._minChildWidth,
+    this._textDirection,
+  );
 
   double _spacing;
   set spacing(double value) {
@@ -1694,6 +1709,18 @@ class _RenderEqualRow extends RenderBox
     _spacing = value;
     markNeedsLayout();
   }
+
+  double _overlapShare;
+  set overlapShare(double value) {
+    if (value == _overlapShare) return;
+    _overlapShare = value;
+    markNeedsLayout();
+  }
+
+  /// The spacing at [width]: the gap less the overlap, `overlapShare / (n + overlapShare)` of it.
+  double _spacingAt(double width) => childCount < 2 || _overlapShare == 0
+      ? _spacing
+      : _spacing - _overlapShare * width / (childCount + _overlapShare);
 
   double _minChildWidth;
   set minChildWidth(double value) {
@@ -1714,6 +1741,7 @@ class _RenderEqualRow extends RenderBox
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('spacing', _spacing))
+      ..add(DoubleProperty('overlapShare', _overlapShare))
       ..add(DoubleProperty('minChildWidth', _minChildWidth))
       ..add(EnumProperty<TextDirection>('textDirection', _textDirection));
   }
@@ -1749,7 +1777,7 @@ class _RenderEqualRow extends RenderBox
       ? 0
       : math.max(
           _minChildWidth,
-          (width - _spacing * (childCount - 1)) / childCount,
+          (width - _spacingAt(width) * (childCount - 1)) / childCount,
         );
 
   @override
@@ -1805,8 +1833,9 @@ class _RenderEqualRow extends RenderBox
     child = firstChild;
     var i = 0;
     final rtl = _textDirection == TextDirection.rtl;
+    final spacing = _spacingAt(width);
     while (child != null) {
-      final x = i * (each + _spacing);
+      final x = i * (each + spacing);
       (child.parentData! as _EqualRowParentData).offset = Offset(
         rtl ? size.width - x - each : x,
         (size.height - child.size.height) / 2,
@@ -2623,14 +2652,31 @@ class _SegmentState<T> extends State<_Segment<T>> {
                   ),
                   child: icon,
                 ),
+                // Starting 1.5 px inside the icon's trailing edge, 4 px above it (iOS 26.3).
                 if (badge != null)
                   PositionedDirectional(
-                    top: -5,
-                    start: 14,
-                    child: _InkHole(
-                      child: _IconBadge(
-                        text: badge,
-                        radiusScale: widget.radiusScale,
+                    top: -4,
+                    end: 0,
+                    child: Transform.translate(
+                      offset: Offset(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? 1.5
+                            : -1.5,
+                        0,
+                      ),
+                      child: FractionalTranslation(
+                        translation: Offset(
+                          Directionality.of(context) == TextDirection.rtl
+                              ? -1
+                              : 1,
+                          0,
+                        ),
+                        child: _InkHole(
+                          child: _IconBadge(
+                            text: badge,
+                            radiusScale: widget.radiusScale,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -2936,8 +2982,8 @@ class _Badge extends StatelessWidget {
   );
 }
 
-/// A tab's count on its icon's corner (stacked `.lab-segmented-badge`): a badge-red pill, 18px tall,
-/// 11px semibold white figures, that needs action.
+/// A tab's count on its icon's corner (stacked `.lab-segmented-badge`): a badge-red pill, 20px tall,
+/// 12px regular white figures, that needs action (iOS 26.3's tab badge).
 class _IconBadge extends StatelessWidget {
   const _IconBadge({required this.text, required this.radiusScale});
   final String text;
@@ -2955,26 +3001,26 @@ class _IconBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ThemeProvider.of(context).colors;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 18),
+      constraints: const BoxConstraints(minWidth: 20),
       child: Container(
-        height: 18,
-        padding: const EdgeInsets.symmetric(horizontal: 5),
+        height: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: ShapeDecoration(
           color: c.badge,
-          shape: SuperellipseBorder(radius: 9 * radiusScale),
+          shape: SuperellipseBorder(radius: 10 * radiusScale),
         ),
         alignment: Alignment.center,
         child: CssBaseline(
-          lineHeight: 18,
+          lineHeight: 20,
           child: Text(
             text,
             textAlign: TextAlign.center,
             maxLines: 1,
             softWrap: false,
             style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              height: 18 / 11,
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
+              height: 20 / 12,
               leadingDistribution: TextLeadingDistribution.even,
               color: c.onBadge,
             ),

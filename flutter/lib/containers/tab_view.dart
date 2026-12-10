@@ -765,17 +765,17 @@ Color tabInk(ColorTokens c, {required bool dark}) {
   );
 }
 
-/// `.lab-tab-track` (iOS 27): 54pt tabs in a 4pt inset sharing the bar equally, overlapping by
-/// 8pt, at least 72 wide; padding 6 / 8 / 7, the glyph in a 28pt line over a Semibold 10 / 12
+/// `.lab-tab-track` (iOS 27): 54pt tabs in a 4pt inset sharing the bar equally, each a tenth
+/// wider than its share, at least 72 wide; padding 6 / 8 / 7, the glyph in a 28pt line over a Semibold 10 / 12
 /// label, 0.5pt apart. The inset counts the bubble's 1px border (the web track overlaps it), so
 /// the bar is 62 tall.
 const _tabs = SelectionTrackSizes(
   height: 54,
   inset: 3,
   gap: 0,
-  // iOS 26.3 (the light tunnel): four 75.5pt pills span a 290pt bar's 282pt inside, so
-  // neighbours overlap by a third of 20pt.
-  overlap: 20 / 3,
+  // iOS 26.3: four 75.5pt pills in the light tunnel's 282pt inside, four 94.7pt pills in
+  // CtlLab's 352pt: a tenth wider than a share, overlapping the one before by that tenth.
+  overlapShare: 0.1,
   padding: 8,
   paddingTop: 6,
   paddingBottom: 7,
