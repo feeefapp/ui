@@ -109,13 +109,15 @@ double lensSplit(double d, double minor) {
 /// On top, red and blue split across the outer [aberrationBand] px ([aberration] px at the rim,
 /// fading to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum
 /// ([lensSpectrum]). Lengths are px. The kit does not magnify the items (UIKit's tab bar draws them
-/// 1.16×). The twin of the web kit's `LENS_OPTICS`.
+/// 1.16×). The backdrop pulls 12 px, not UIKit's 9, its field smoothed by the shader's
+/// `pillSmooth` (the web kit's `LENS_BACKDROP_SMOOTH`): deeper, curving out at the corners. The twin
+/// of the web kit's `LENS_OPTICS`.
 @immutable
 class LensOptics {
   const LensOptics({
     this.contentDisplacement = -17.5,
     this.contentBevel = 11.2,
-    this.backdropDisplacement = 9,
+    this.backdropDisplacement = 12,
     this.backdropBevel = 36,
     this.ovalization = 0.5,
     this.aberration = 2.7,

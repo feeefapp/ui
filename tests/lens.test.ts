@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  lensPillLift,
+  LENS_PILL_LIFT,
   LENS_THUMB_SCALE,
   SWITCH_OVERDRAG,
   lensPillShape,
@@ -69,21 +69,15 @@ test('the shared fixture is current', () => {
   assert.deepEqual(file, JSON.parse(JSON.stringify(lensFixture())), 'run npx tsx flutter/tool/generate_lens_fixture.ts')
 })
 
-test('a bending pill lens grows as iOS 26.2: segment 96.6 × 27.7 → 119.7 × 43.3, tab 75.5 × 54 → 96 × 74.3', () => {
-  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.6, `${a} ≈ ${b}`)
-  const segment = lensPillShape({ x: 0, y: 0, width: 96.6, height: 27.7 }, 13.85, 1, true)
-  near(segment.width, 119.7)
-  near(segment.height, 43.3)
-  near(segment.radius, 43.3 / 2)
-  const tab = lensPillShape({ x: 0, y: 0, width: 75.5, height: 54 }, 27, 1, true)
-  near(tab.width, 96)
-  near(tab.height, 74.3)
+test('a bending pill lens grows as iOS 27: segment 96 × 28 → 120 × 44, tab 54 pt → 70 pt', () => {
+  const segment = lensPillShape({ x: 0, y: 0, width: 96, height: 28 }, 14, 1, true)
+  assert.deepEqual(segment, { x: -12, y: -8, width: 120, height: 44, radius: 22 })
+  assert.equal(lensPillShape({ x: 0, y: 0, width: 75.5, height: 54 }, 27, 1, true).height, 70)
   const pill = { x: 53, y: 184, width: 96, height: 28 }
   assert.deepEqual(lensPillShape(pill, 14, 0, true), { ...pill, radius: 14 }, 'no lens, no lift')
-  const lift = lensPillLift(96, 28)
   const half = lensPillShape(pill, 14, 0.5, true)
-  assert.equal(half.width, 96 + lift.x)
-  assert.equal(half.height, 28 + lift.y)
+  assert.equal(half.width, 96 + LENS_PILL_LIFT.x)
+  assert.equal(half.height, 28 + LENS_PILL_LIFT.y)
   assert.deepEqual(lensPillShape(pill, 14, 1, false), { ...pill, radius: 14 }, 'a lens that cannot bend keeps the pill box')
   assert.equal(lensPillShape(pill, 80, 0, true).radius, 14, 'the corner never passes half the shorter side')
 })
@@ -132,6 +126,27 @@ test('the selection lens maps: backdrop pulled outward at the rim, content inwar
   assert.ok(Math.abs(spectrum(48, 1).dx) > Math.abs(spectrum(48, 1).dy))
   assert.ok(Math.abs(spectrum(48, 27).dx) < 0.05)
   assert.equal(backdrop(0.5, 0.5).alpha, 0, 'the cut corner')
+})
+
+test('the backdrop warp runs out smoothly into the corners: no step along the rim band', () => {
+  const width = 120
+  const height = 70
+  const map = lensWarpMaps(width, height, 35, LENS_OPTICS.tab).backdrop
+  const dy = (x: number, y: number) => {
+    const density = map.width / width
+    const i = (Math.floor(y * density) * map.width + Math.floor(x * density)) * 4
+    return ((map.data[i + 1] - 128) / 127) * (map.scale / 2)
+  }
+  for (const y of [3, 5, 8]) {
+    let previous = dy(30, y)
+    for (let x = 31; x <= 90; x++) {
+      const value = dy(x, y)
+      assert.ok(Math.abs(value - previous) < 0.4, `step ${value - previous} at ${x}, ${y}`)
+      previous = value
+    }
+  }
+  // Deeper in the middle than toward the corners, and still outward.
+  assert.ok(dy(60, 3) < dy(30, 3) && dy(30, 3) < 0)
 })
 
 test('the rim splits red and blue along the outline, growing with the lens', () => {
@@ -210,6 +225,11 @@ test('the lens material: clear, a shade from the top, the measured rim and shado
     }
   }
   assert.equal(LENS_MATERIAL.pill.veil, 0, 'the pill never veils: black stays black')
+  // The pill's milky band glows along its rim, more over light than dark; thumbs don't.
+  assert.equal(lensMaterial('pill', 1, 'light').glow, 0.7)
+  assert.equal(lensMaterial('pill', 1, 'dark').glow, 0.12)
+  assert.equal(lensMaterial('pill', 0.5, 'light').glow, 0.35)
+  assert.equal(lensMaterial('thumb', 1, 'light').glow, 0)
 })
 
 test('a switch leans its lip away from the centre and zooms its middle out', () => {

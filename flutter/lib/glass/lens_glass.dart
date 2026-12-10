@@ -306,6 +306,30 @@ class _LensPainter extends CustomPainter {
     rim(const Offset(0, _edge), _white, m.edge.top);
     rim(const Offset(0, -1), _black, m.line.bottom);
     rim(const Offset(0, 1), _black, m.line.inner);
+    // The pill's milky band (`inset 0 0 9px 1px` and `inset 0 0 3px`): white blurred along the
+    // inside of the rim, so the glass reads rounded, lit from within at its edge.
+    if (m.glow > 0.001) {
+      Path around(double spread) => Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(bounds.inflate(30))
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            bounds.deflate(spread),
+            Radius.circular(math.max(0, radius - spread)),
+          ),
+        );
+      for (final (spread, sigma, alpha) in [
+        (1.0, 4.5, m.glow),
+        (0.0, 1.5, 0.6 * m.glow),
+      ]) {
+        canvas.drawPath(
+          around(spread),
+          Paint()
+            ..color = _white.withValues(alpha: alpha.clamp(0.0, 1.0))
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+        );
+      }
+    }
     if (flat) {
       // A crisp 0.5 px edge and soft inner bands, brightest along the top (`inset 0 4px 7px -3px`
       // and its siblings), scaled by the rim's own strength.

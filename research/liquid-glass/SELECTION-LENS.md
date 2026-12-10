@@ -38,6 +38,20 @@ mixed `ovalization` (0.5) toward the inscribed ellipse's normal.
 
 **Not ported, on purpose:** UIKit draws tab items at 1.16×. The owner wants items unzoomed.
 
+## Size and edge (since v0.21.14)
+
+- **Lift.** A constant 12 px across and 8 px along (`LENS_PILL_LIFT`, LGW's iOS 27
+  `indicatorExpansion`): a 54 pt tab pill becomes 70 pt, 4 pt past its 62 pt bar, as the held iOS
+  tab bar (70.5 pt). The iOS 26.2 tunnel fit (`0.09 h + 5.3`, 74 pt) read too tall by eye. The ends
+  stay true half-circles: the held reference fits a capsule to 0.01 of its height.
+- **Edge.** The backdrop pulls 12 px (UIKit 9) and its field is smoothed (σ 4 px,
+  `LENS_BACKDROP_SMOOTH`; Flutter `pillSmooth`, 13 taps), then clamped inside again. The page
+  pulled into the rim band now curves out into the corners instead of stopping in a step.
+- **Depth.** The rim band is blurred (1.6 px at the rim, sharp by 12 px in: `LENS_BAND_SOFT`,
+  Flutter `pillBandBlur`) and a white glow runs inside the edge (`inset 0 0 9px 1px` at
+  `--lab-lens-glow`, 0.7 light / 0.12 dark; Flutter `_LensPainter`), as the held iOS lens reads
+  milky and rounded, not cut glass.
+
 ## Motion (since v0.21.13)
 
 - **Travel lift.** The lens shows while the pill is held *or travelling* (LGW's

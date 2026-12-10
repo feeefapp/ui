@@ -7,14 +7,8 @@
     "switchSlopMouse": 4,
     "switchSlopTouch": 10,
     "contentPressScale": 1.03,
-    "lensPillLiftX": {
-      "share": 0.06,
-      "px": 5.8
-    },
-    "lensPillLiftY": {
-      "share": 0.09,
-      "px": 5.3
-    }
+    "lensPillLiftX": 12,
+    "lensPillLiftY": 8
   },
   "stretch": [
     [
@@ -985,7 +979,7 @@
     "tab": {
       "contentDisplacement": -17.5,
       "contentBevel": 11.2,
-      "backdropDisplacement": 9,
+      "backdropDisplacement": 12,
       "backdropBevel": 36,
       "ovalization": 0.5,
       "aberration": 2.7,
@@ -994,7 +988,7 @@
     "segmented": {
       "contentDisplacement": -17.5,
       "contentBevel": 11.2,
-      "backdropDisplacement": 9,
+      "backdropDisplacement": 12,
       "backdropBevel": 36,
       "ovalization": 0.5,
       "aberration": 1.7,

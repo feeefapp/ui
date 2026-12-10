@@ -1,3 +1,13 @@
+## Kit v0.21.14 (2026-12-10)
+
+* The tab bar and segmented lens match iOS's size: it reaches 12 px past the pill on the sides and
+  8 px above and below (it was taller and narrower). `LENS_PILL_LIFT` / `lensPillLiftX/Y` are now
+  plain numbers; `lensPillLift` is gone.
+* The lens's edge bend is smoother and deeper: what it pulls in at the rim curves out into the
+  corners instead of ending in a hard step (web and Flutter).
+* The lens reads rounded, like iOS's: its rim band is blurred (`LENS_BAND_SOFT`) and a soft white
+  glow runs inside its edge (`lensMaterial(...).glow`: 0.7 light, 0.12 dark), in every browser.
+
 ## Kit v0.21.13 (2026-12-10)
 
 * Segmented controls and tab bars move like liquid glass (web and Flutter). A tap on another option

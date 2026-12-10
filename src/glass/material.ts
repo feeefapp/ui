@@ -262,6 +262,8 @@ export function liftFilter(gain: number, offset: number) {
  *   about 1 px). The pill's is even all round, the thumb's lit at its sides.
  * - `line`: black along a thumb's top edge, `inner` over its inner 1 px and `outer` over 0.5 px
  *   outside it, and `bottom` along its bottom edge: a dark line that shows on light backdrops.
+ * - `glow`: white at this alpha, blurred along the inside of the rim (the pill's milky band: the held
+ *   iOS lens reads rounded, lit from within at its edge, not a flat cut; owner, 2026-12-10).
  * - `shadow`: black at `alpha` under it, `dy` px down, blurred by `blur` (CSS blur radius, px).
  * There is no hairline and no glint: iOS draws neither around control lenses (the rim is even on
  * every side, LENS-MEASURED.md §7).
@@ -280,6 +282,7 @@ export const LENS_MATERIAL = {
       dark: { band: { top: 0.25, side: 0.25, bottom: 0.25 }, edge: { top: 0.35, side: 0.35, bottom: 0.35 } },
     },
     line: { light: { inner: 0, outer: 0, bottom: 0 }, dark: { inner: 0, outer: 0, bottom: 0 } },
+    glow: { light: 0.7, dark: 0.12 },
   },
   thumb: {
     veil: 0.09,
@@ -289,6 +292,7 @@ export const LENS_MATERIAL = {
       dark: { band: { top: 0, side: 0.15, bottom: 0.15 }, edge: { top: 0, side: 0.18, bottom: 0.18 } },
     },
     line: { light: { inner: 0.35, outer: 0.23, bottom: 0 }, dark: { inner: 0.24, outer: 0.31, bottom: 0 } },
+    glow: { light: 0, dark: 0 },
   },
   // The switch thumb: the slider thumb's veil and shade, a dark line along its top and bottom edges
   // with the rim light over it (on white 0.4–0.55, on black 0.3–0.5 at those edges).
@@ -300,6 +304,7 @@ export const LENS_MATERIAL = {
       dark: { band: { top: 0.2, side: 0.2, bottom: 0.3 }, edge: { top: 0.25, side: 0.25, bottom: 0.45 } },
     },
     line: { light: { inner: 0.55, outer: 0, bottom: 0.6 }, dark: { inner: 0.5, outer: 0, bottom: 0.6 } },
+    glow: { light: 0, dark: 0 },
   },
 } as const
 
@@ -319,6 +324,7 @@ export function lensMaterial(kind: 'pill' | 'thumb' | 'switch', lens: number, sc
     rim: { top: rim.band.top * t, side: rim.band.side * t, bottom: rim.band.bottom * t },
     rimEdge: { top: rim.edge.top * t, side: rim.edge.side * t, bottom: rim.edge.bottom * t },
     line: { inner: m.line[scheme].inner * t, outer: m.line[scheme].outer * t, bottom: m.line[scheme].bottom * t },
+    glow: m.glow[scheme] * t,
     shadow: LENS_SHADOW.alpha * t,
   }
 }

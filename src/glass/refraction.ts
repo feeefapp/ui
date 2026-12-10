@@ -270,6 +270,8 @@ export const LENS_BEND = {
  * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. The segmented
  * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. The
  * kit does not magnify the items (UIKit's tab bar draws them 1.16×; owner's call, 2026-12-08).
+ * The backdrop pulls 12 px, not UIKit's 9, and its field is smoothed (`LENS_BACKDROP_SMOOTH`): the
+ * owner wanted the band deeper and running out in a long curve at the corners (2026-12-10).
  */
 export type LensOptics = {
   contentDisplacement: number
@@ -282,8 +284,8 @@ export type LensOptics = {
 }
 
 export const LENS_OPTICS = {
-  tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 9, backdropBevel: 36, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
-  segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 9, backdropBevel: 36, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
+  tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 12, backdropBevel: 36, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
+  segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 12, backdropBevel: 36, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
 } as const satisfies Record<string, LensOptics>
 
 /** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
@@ -396,6 +398,13 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
   const segX = hx - r
   const segY = hy - r
   const inner = Math.max(r - 1, 0.5)
+  // A sample point pulled back inside the capsule (1 px in), as UIKit's margin-less capture.
+  const inside = (sx: number, sy: number): [number, number] => {
+    const cx = Math.max(-segX, Math.min(segX, sx))
+    const cy = Math.max(-segY, Math.min(segY, sy))
+    const away = Math.hypot(sx - cx, sy - cy)
+    return away > inner ? [cx + ((sx - cx) * inner) / away, cy + ((sy - cy) * inner) / away] : [sx, sy]
+  }
   const n = w * h
   const backdrop = new Float32Array(n * 2)
   const content = new Float32Array(n * 2)
@@ -403,6 +412,7 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
   const coverage = new Uint8ClampedArray(n)
   const reveal = new Uint8ClampedArray(n)
   const band = new Uint8ClampedArray(n)
+  const soft = new Uint8ClampedArray(n)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x
     const f = field((x + 0.5) * pixelWidth, (y + 0.5) * pixelHeight)
@@ -411,17 +421,11 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
     const d = Math.max(0, -f.d)
     // The backdrop: outward, then back inside the capsule.
     const push = optics.backdropDisplacement * lensBackdropProfile(d, optics.backdropBevel)
-    let sx = f.px + f.nx * push
-    let sy = f.py + f.ny * push
-    const cx = Math.max(-segX, Math.min(segX, sx))
-    const cy = Math.max(-segY, Math.min(segY, sy))
-    const away = Math.hypot(sx - cx, sy - cy)
-    if (away > inner) {
-      sx = cx + ((sx - cx) * inner) / away
-      sy = cy + ((sy - cy) * inner) / away
-    }
+    const [sx, sy] = inside(f.px + f.nx * push, f.py + f.ny * push)
     backdrop[i * 2] = sx - f.px
     backdrop[i * 2 + 1] = sy - f.py
+    const s = Math.min(1, Math.max(0, d / LENS_BAND_SOFT.depth))
+    soft[i] = Math.round((1 - s * s * (3 - 2 * s)) * 255)
     // The content: inward (a negative displacement), folding the rim band back.
     const profile = lensContentProfile(d, optics.contentBevel)
     const fold = optics.contentDisplacement * profile
@@ -441,6 +445,22 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
       spectrum[i * 2 + 1] = (ay / al) * amount
     }
   }
+  smoothField(backdrop, coverage, w, h, LENS_BACKDROP_SMOOTH * density)
+  // Smoothed, a rim sample can lean past the capsule again: pull it back in.
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x
+    if (!coverage[i]) continue
+    const px = (x + 0.5) * pixelWidth - hx
+    const py = (y + 0.5) * pixelHeight - hy
+    const sx = px + backdrop[i * 2]
+    const sy = py + backdrop[i * 2 + 1]
+    const cx = Math.max(-segX, Math.min(segX, sx))
+    const cy = Math.max(-segY, Math.min(segY, sy))
+    const away = Math.hypot(sx - cx, sy - cy)
+    if (away <= inner) continue
+    backdrop[i * 2] = cx + ((sx - cx) * inner) / away - px
+    backdrop[i * 2 + 1] = cy + ((sy - cy) * inner) / away - py
+  }
   const encode = (shifts: Float32Array, alpha: Uint8ClampedArray, unit = false, blue?: Uint8ClampedArray): LensMap => {
     let largest = unit ? 1 : 0
     if (!unit) for (let i = 0; i < n * 2; i++) largest = Math.max(largest, Math.abs(shifts[i]))
@@ -453,7 +473,73 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
     }
     return { width: w, height: h, data, scale: 2 * largest }
   }
-  return { backdrop: encode(backdrop, coverage), content: encode(content, reveal, false, band), spectrum: encode(spectrum, coverage, true) }
+  return { backdrop: encode(backdrop, coverage, false, soft), content: encode(content, reveal, false, band), spectrum: encode(spectrum, coverage, true) }
+}
+
+/**
+ * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the
+ * lens. The raw field keeps every sample inside the capsule, so at the corners, where the rim curves
+ * across the bar's edge, the page pulled into the rim band stopped in a hard step; smoothed, the
+ * band runs out in a long curve, as on a real drop of water.
+ */
+export const LENS_BACKDROP_SMOOTH = 4
+
+/**
+ * The held lens's rim band, blurred: what it pulls in is blurred by `blur` px (a Gaussian's standard
+ * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads soft and milky where ours
+ * was cut glass (owner, 2026-12-10). The backdrop map's blue carries it.
+ */
+export const LENS_BAND_SOFT = { blur: 1.6, depth: 12 } as const
+
+/** Blurs a two-channel field in place by about a Gaussian of `sigma` map pixels (two box passes
+ * per axis, running sums: the cost doesn't grow with `sigma`), counting only covered samples;
+ * uncovered ones stay as they are. */
+function smoothField(field: Float32Array, weight: Uint8ClampedArray, w: number, h: number, sigma: number) {
+  if (!(sigma > 0.25)) return
+  const n = w * h
+  // Per sample: the weighted shift (x, y) and the weight, blurred alike, then divided.
+  const data = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) {
+    if (!weight[i]) continue
+    data[i * 3] = field[i * 2]
+    data[i * 3 + 1] = field[i * 2 + 1]
+    data[i * 3 + 2] = 1
+  }
+  // Two passes of a box of `2 · half + 1` have the Gaussian's variance.
+  const half = Math.max(1, Math.round((Math.sqrt(6 * sigma * sigma + 1) - 1) / 2))
+  const line = new Float32Array(Math.max(w, h) * 3)
+  const box = (count: number, stride: number, start: number) => {
+    let x = 0, y = 0, c = 0
+    for (let k = 0; k < Math.min(half, count); k++) {
+      const j = (start + k * stride) * 3
+      x += data[j]; y += data[j + 1]; c += data[j + 2]
+    }
+    for (let k = 0; k < count; k++) {
+      if (k + half < count) {
+        const j = (start + (k + half) * stride) * 3
+        x += data[j]; y += data[j + 1]; c += data[j + 2]
+      }
+      if (k - half - 1 >= 0) {
+        const j = (start + (k - half - 1) * stride) * 3
+        x -= data[j]; y -= data[j + 1]; c -= data[j + 2]
+      }
+      line[k * 3] = x; line[k * 3 + 1] = y; line[k * 3 + 2] = c
+    }
+    for (let k = 0; k < count; k++) {
+      const j = (start + k * stride) * 3
+      data[j] = line[k * 3]; data[j + 1] = line[k * 3 + 1]; data[j + 2] = line[k * 3 + 2]
+    }
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = 0; y < h; y++) box(w, 1, y * w)
+    for (let x = 0; x < w; x++) box(h, w, x)
+  }
+  for (let i = 0; i < n; i++) {
+    const c = data[i * 3 + 2]
+    if (!weight[i] || c <= 0) continue
+    field[i * 2] = data[i * 3] / c
+    field[i * 2 + 1] = data[i * 3 + 1] / c
+  }
 }
 
 /**

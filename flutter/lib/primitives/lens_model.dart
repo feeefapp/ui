@@ -15,24 +15,18 @@ import '../physics/spring.dart';
 const double lensThumbScale = 1.54;
 
 /// How far (px) a liquid pill lens (segmented control, tab bar) reaches past its rest pill on the
-/// left and the right: [share] of the pill's width plus [px]. iOS 26.2's 96.6 × 27.7 segment pill
-/// becomes a 119.7 × 43.3 lens and its 75.5 × 54 tab pill a 96 × 74.3 one (the light tunnel,
-/// LENS-MEASURED.md §7). The web kit's `LENS_PILL_LIFT.x`.
-const ({double share, double px}) lensPillLiftX = (share: 0.06, px: 5.8);
+/// left and the right, whatever its size: UIKit's on iOS 27 (liquid_glass_widgets'
+/// `indicatorExpansion`). The web kit's `LENS_PILL_LIFT.x`.
+const double lensPillLiftX = 12;
 
 /// How far (px) a liquid pill lens reaches past its rest pill above and below (its corners grow
-/// by the same): [share] of the pill's height plus [px]. The web kit's `LENS_PILL_LIFT.y`.
-const ({double share, double px}) lensPillLiftY = (share: 0.09, px: 5.3);
-
-/// The lift (px, each side) of a [size] pill at full lens. The web kit's `lensPillLift`.
-({double x, double y}) lensPillLift(Size size) => (
-  x: lensPillLiftX.share * size.width + lensPillLiftX.px,
-  y: lensPillLiftY.share * size.height + lensPillLiftY.px,
-);
+/// by the same): a 54 pt tab pill becomes a 70 pt lens, 4 pt past its 62 pt bar, as the held iOS
+/// tab bar. The web kit's `LENS_PILL_LIFT.y`.
+const double lensPillLiftY = 8;
 
 /// The glass a pill [rect] at rest (corner [radius]) turns into at [lens] (0 rest … 1 glass): a
 /// lens that bends what is behind it ([lifts]: liquid glass where refraction runs) lifts out by
-/// [lensPillLift] (corners grow with it), out past the track as iOS's, its rim showing what lies
+/// [lensPillLiftX] and [lensPillLiftY] (corners grow with it), out past the track as iOS's, its rim showing what lies
 /// just beyond it; one that can't bend keeps the pill's own box, so it never shows
 /// the track's edge or what is past it. The twin of the web kit's `lensPillShape`.
 ({Rect rect, double radius}) lensPillShape(
@@ -42,9 +36,8 @@ const ({double share, double px}) lensPillLiftY = (share: 0.09, px: 5.3);
   bool lifts,
 ) {
   final t = lifts && lens.isFinite ? lens.clamp(0.0, 1.0) : 0.0;
-  final lift = lensPillLift(rect.size);
-  final x = lift.x * t;
-  final y = lift.y * t;
+  final x = lensPillLiftX * t;
+  final y = lensPillLiftY * t;
   final r = math.min(radius, math.min(rect.width, rect.height) / 2);
   return (
     rect: Rect.fromLTRB(

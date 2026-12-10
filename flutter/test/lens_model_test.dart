@@ -22,32 +22,28 @@ void main() {
     expect(switchSlopMouse, n(c['switchSlopMouse']));
     expect(switchSlopTouch, n(c['switchSlopTouch']));
     expect(contentPressScale, n(c['contentPressScale']));
-    final liftX = c['lensPillLiftX'] as Map<String, dynamic>;
-    final liftY = c['lensPillLiftY'] as Map<String, dynamic>;
-    expect(lensPillLiftX, (share: n(liftX['share']), px: n(liftX['px'])));
-    expect(lensPillLiftY, (share: n(liftY['share']), px: n(liftY['px'])));
+    expect(lensPillLiftX, n(c['lensPillLiftX']));
+    expect(lensPillLiftY, n(c['lensPillLiftY']));
   });
   test('lensPillShape lifts a liquid pill from its rest size', () {
-    // iOS 26.2: the 96.6 × 27.7 segment pill becomes a 119.7 × 43.3 lens, the 75.5 × 54 tab pill a
-    // 96 × 74.3 one, centred.
+    // iOS 27: the 96 × 28 segment pill becomes a 120 × 44 lens, the 54 pt tab pill a 70 pt one,
+    // centred.
     final segment = lensPillShape(
-      const Rect.fromLTWH(0, 0, 96.6, 27.7),
-      13.85,
+      const Rect.fromLTWH(0, 0, 96, 28),
+      14,
       1,
       true,
     );
-    expect(segment.rect.width, closeTo(119.7, 0.6));
-    expect(segment.rect.height, closeTo(43.3, 0.6));
-    expect(segment.radius, closeTo(43.3 / 2, 0.6));
+    expect(segment.rect.width, 120);
+    expect(segment.rect.height, 44);
+    expect(segment.radius, 22);
     final tab = lensPillShape(const Rect.fromLTWH(0, 0, 75.5, 54), 27, 1, true);
-    expect(tab.rect.width, closeTo(96, 0.6));
-    expect(tab.rect.height, closeTo(74.3, 0.6));
+    expect(tab.rect.height, 70);
     const rest = Rect.fromLTWH(53, 184, 96, 28);
-    final lift = lensPillLift(rest.size);
     final half = lensPillShape(rest, 14, 0.5, true);
     expect(half.rect.center, rest.center);
-    expect(half.rect.width, closeTo(96 + lift.x, 1e-9));
-    expect(half.rect.height, closeTo(28 + lift.y, 1e-9));
+    expect(half.rect.width, closeTo(96 + lensPillLiftX, 1e-9));
+    expect(half.rect.height, closeTo(28 + lensPillLiftY, 1e-9));
     // A lens that can't bend keeps the pill's own box; corners clamp to the shorter side.
     final plain = lensPillShape(rest, 40, 1, false);
     expect(plain.rect, rest);
@@ -171,6 +167,10 @@ void main() {
     expect(half.veil, closeTo(0.045, 1e-12));
     expect(half.shadow, closeTo(0.065, 1e-12));
     expect(lensMaterial(kind: LensKind.pill, lens: 0, dark: false).shadow, 0);
+    // The pill's milky band, as the web kit's `glow`.
+    expect(lensMaterial(kind: LensKind.pill, lens: 1, dark: false).glow, 0.7);
+    expect(lensMaterial(kind: LensKind.pill, lens: 1, dark: true).glow, 0.12);
+    expect(lensMaterial(kind: LensKind.thumb, lens: 1, dark: false).glow, 0);
   });
   test('lensStretch', () {
     for (final v in fixture['stretch'] as List) {

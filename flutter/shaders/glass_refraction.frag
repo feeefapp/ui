@@ -164,18 +164,21 @@ vec4 blurredAt(vec2 frag, float sigma) {
   return sum / total;
 }
 
-// The selection pill's lens, UIKit's (glass/refraction.dart LensOptics): the backdrop pulled
-// outward along the rim normal (bent toward the inscribed ellipse's) by displacement ×
-// (1 - √(1 - t²)), t = 1 - depth / bevel, kept inside the capsule (1 px in) so the edge smears;
-// red and blue split across the outer band along the position's normalised (y, x) through five taps
-// (lensSpectrum). No colour change: the lens's material is painted over it.
-vec4 pillLens(vec2 frag, vec2 p) {
-  vec2 hs = max(uRect0.zw * 0.5, vec2(0.5));
-  float r = clamp(uRadiusA.x, 0.0, min(hs.x, hs.y));
-  vec2 c = p - (uRect0.xy + hs);
+// A point `c` (from the pill's centre) pulled back inside its capsule, 1 px in.
+vec2 pillInside(vec2 c, vec2 seg, float inner) {
+  vec2 spine = clamp(c, -seg, seg);
+  vec2 delta = c - spine;
+  float far = length(delta);
+  return far > inner ? spine + delta * (inner / far) : c;
+}
+
+// The backdrop warp's raw shift at `c` (from the pill's centre): outward along the rim normal (bent
+// toward the inscribed ellipse's) by displacement × (1 - √(1 - t²)), t = 1 - depth / bevel, the
+// sample kept inside the capsule. `w` is 0 outside the pill.
+vec2 pillShift(vec2 c, vec2 hs, float r, vec2 seg, float inner, out float w) {
   vec2 q = abs(c) - hs + r;
   float sd = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
-  if (sd >= 0.0) return sampleAt(frag);
+  w = sd < 0.0 ? 1.0 : 0.0;
   vec2 s = vec2(c.x >= 0.0 ? 1.0 : -1.0, c.y >= 0.0 ? 1.0 : -1.0);
   vec2 rim = q.x > 0.0 && q.y > 0.0 ? normalize(q) * s : (q.x > q.y ? vec2(s.x, 0.0) : vec2(0.0, s.y));
   vec2 ellipse = c / (hs * hs);
@@ -184,30 +187,65 @@ vec4 pillLens(vec2 frag, vec2 p) {
   vec2 n = mix(rim, ellipse, uPillLens.z);
   float nl = length(n);
   n = nl > 1e-6 ? n / nl : rim;
+  float t = clamp(1.0 - max(-sd, 0.0) / max(uPillLens.y, 1e-3), 0.0, 1.0);
+  return pillInside(c + n * (uPillLens.x * (1.0 - sqrt(max(0.0, 1.0 - t * t)))), seg, inner) - c;
+}
+
+// How much (px) the backdrop warp's field is smoothed across the lens (the web kit's
+// LENS_BACKDROP_SMOOTH): the page pulled into the rim band runs out at the corners in a long curve
+// instead of a hard step.
+const float pillSmooth = 4.0;
+
+// The rim band blurred (the web kit's LENS_BAND_SOFT): by pillBandBlur px at the rim, fading to
+// sharp pillBandDepth px in, so the band reads soft and milky.
+const float pillBandBlur = 1.6;
+const float pillBandDepth = 12.0;
+
+// The selection pill's lens, UIKit's (glass/refraction.dart LensOptics): the backdrop warp
+// (pillShift), smoothed by pillSmooth over the pill (13 taps, as blurredAt) and kept inside the
+// capsule again; red and blue split across the outer band along the position's normalised (y, x)
+// through five taps (lensSpectrum). No colour change: the lens's material is painted over it.
+vec4 pillLens(vec2 frag, vec2 p) {
+  vec2 hs = max(uRect0.zw * 0.5, vec2(0.5));
+  float r = clamp(uRadiusA.x, 0.0, min(hs.x, hs.y));
+  vec2 c = p - (uRect0.xy + hs);
+  vec2 q = abs(c) - hs + r;
+  float sd = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+  if (sd >= 0.0) return sampleAt(frag);
   float d = -sd;
-  float t = clamp(1.0 - d / max(uPillLens.y, 1e-3), 0.0, 1.0);
-  vec2 point = c + n * (uPillLens.x * (1.0 - sqrt(max(0.0, 1.0 - t * t))));
-  // Every sample stays inside the capsule, 1 px in.
   vec2 seg = hs - r;
   float inner = max(r - 1.0, 0.5);
   vec2 centre = uRect0.xy + hs;
+  vec2 shift = vec2(0.0);
+  float total = 0.0;
+  float inPill;
+  float s1 = pillSmooth;
+  for (int k = 0; k < 13; k++) {
+    vec2 o = k == 0 ? vec2(0.0)
+      : k < 5 ? vec2(k == 1 ? s1 : k == 2 ? -s1 : 0.0, k == 3 ? s1 : k == 4 ? -s1 : 0.0)
+      : k < 9 ? vec2(k == 5 || k == 7 ? s1 : -s1, k < 7 ? s1 : -s1)
+      : vec2(k == 9 ? 2.0 * s1 : k == 10 ? -2.0 * s1 : 0.0, k == 11 ? 2.0 * s1 : k == 12 ? -2.0 * s1 : 0.0);
+    float g = k == 0 ? 1.0 : k < 5 ? 0.60653066 : k < 9 ? 0.36787944 : 0.13533528;
+    vec2 at = pillShift(c + o, hs, r, seg, inner, inPill);
+    shift += at * g * inPill;
+    total += g * inPill;
+  }
+  vec2 point = pillInside(c + shift / max(total, 1e-6), seg, inner);
   float amount = uPillSplit.x * clamp(1.0 - d / max(uPillSplit.y, 1e-3), 0.0, 1.0);
   vec2 rel = c / hs;
   vec2 dir = vec2(rel.y, rel.x);
   float dl = length(dir);
   dir = dl > 1e-4 ? dir / dl : vec2(0.0);
   vec2 step = dir * amount * 0.65;
+  float band = 1.0 - smoothstep(0.0, pillBandDepth, d);
   vec3 sum = vec3(0.0);
   float alpha = 0.0;
   for (int i = 0; i < 5; i++) {
     float at = float(i) * 0.5 - 1.0;
     if (amount <= 0.01 && i != 2) continue;
-    vec2 tap = point + step * at;
-    vec2 spine = clamp(tap, -seg, seg);
-    vec2 delta = tap - spine;
-    float far = length(delta);
-    if (far > inner) tap = spine + delta * (inner / far);
-    vec4 colour = sampleAt((centre + tap) * uDpr + uOrigin);
+    vec2 tap = pillInside(point + step * at, seg, inner);
+    vec2 at2 = (centre + tap) * uDpr + uOrigin;
+    vec4 colour = band > 0.01 ? mix(sampleAt(at2), blurredAt(at2, pillBandBlur * uDpr), band) : sampleAt(at2);
     if (amount <= 0.01) return colour;
     vec3 w = max(vec3(0.0), vec3(1.0) - abs(vec3(at) - vec3(1.0, 0.0, -1.0)) / 1.2);
     sum += colour.rgb * w;
