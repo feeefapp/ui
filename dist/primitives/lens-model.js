@@ -12,22 +12,23 @@ import { projectMomentum, rubberBandClamp } from '../physics/spring.js';
  * a 57 × 37 lens (research/liquid-glass/LENS-MEASURED.md §1). A segmented pill grows by
  * `LENS_PILL_LIFT` instead. */
 export const LENS_THUMB_SCALE = 1.54;
-/** How far (px) a liquid pill lens (segmented control, tab bar) reaches past its pill on each side:
- * `x` left and right, `y` above and below, whatever the pill's size. UIKit's on iOS 27
- * (liquid_glass_widgets' `indicatorExpansion`): a 54 pt tab pill becomes a 70 pt lens, 4 pt past
- * its 62 pt bar, as the held iOS tab bar (`reference/lens-tabbar-ios-*-held.png`, 70.5 pt); a
- * 96 × 28 segment pill becomes 120 × 44 (LENS-MEASURED.md §1). Flutter's `lensPillLiftX/Y`. */
-export const LENS_PILL_LIFT = { x: 12, y: 8 };
+/** How far (px) a liquid pill lens reaches past its pill on each side, `x` left and right, `y`
+ * above and below, per control, measured on iOS 26.3: the held tab bar
+ * (`reference/lens-tabbar-ios-*-held.png`, 3.08 px/pt by its labels) grows CtlLab's 94.7 × 53.7 pt
+ * rest pill (`plain` scene) into a 111.7 × 70.1 pt lens; a segment's 96 × 28 pill becomes 120 × 44
+ * (liquid_glass_widgets' iOS 27 `indicatorExpansion`, LENS-MEASURED.md §1). Flutter's
+ * `lensPillLift`. */
+export const LENS_PILL_LIFT = { tab: { x: 8.5, y: 8.2 }, segmented: { x: 12, y: 8 } };
 /**
  * The glass a pill turns into at `lens` (0 rest … 1 glass): liquid glass (`lifts`, in every
  * browser, bent or not) lifts out by `LENS_PILL_LIFT` (corners grow with it), out past the track as
  * iOS's, its rim showing what lies just beyond it; transparent glass keeps the pill's own box.
  * `radius` is the pill's corner radius.
  */
-export function lensPillShape(pill, radius, lens, lifts) {
+export function lensPillShape(pill, radius, lens, lifts, kind) {
     const t = lifts ? clampLens(lens) : 0;
-    const x = LENS_PILL_LIFT.x * t;
-    const y = LENS_PILL_LIFT.y * t;
+    const x = LENS_PILL_LIFT[kind].x * t;
+    const y = LENS_PILL_LIFT[kind].y * t;
     return {
         x: pill.x - x,
         y: pill.y - y,

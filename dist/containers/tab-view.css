@@ -137,7 +137,7 @@ fill the scaled bar exactly); the labels fade and every icon glides to the middl
 }
 
 /* iOS 27's tab bar (FIGMA-27.md): a 62pt capsule as wide as the chrome allows (90pt a tab, like
-Figma's bars), tabs sharing its width equally and overlapping by 8pt. */
+Figma's bars), tabs sharing its width equally, each a tenth wider than its share. */
 html[data-lab-theme] .lab-tab-bar.lab-glass-group {
   display: flex;
   flex: 1 1 0%;
@@ -240,10 +240,11 @@ html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option
   font: 500 10px/12px var(--lab-font);
   letter-spacing: 0;
 }
-/* iOS 26.3 (the light tunnel): four 75.5pt pills span a 290pt bar's 282pt inside, so neighbours
-overlap by a third of 20pt. */
+/* iOS 26.3: each tab is a tenth wider than its share of the inside, overlapping the one before by
+that tenth: four 75.5pt pills in the light tunnel's 282pt inside, four 94.7pt pills in CtlLab's
+352pt (`plain` scene). A step s = inside / (n + 0.1), an overlap 0.1 s. */
 html[data-lab-theme] .lab-tab-track .lab-segmented-track > .lab-segmented-option.lab-control[data-variant] + .lab-segmented-option {
-  margin-inline-start: calc(-20px / 3);
+  margin-inline-start: calc(-10% / (var(--lab-segmented-count, 4) + 0.1));
 }
 .lab-tab-track[data-layout='stacked'] .lab-segmented-content {
   gap: 0.5px;
