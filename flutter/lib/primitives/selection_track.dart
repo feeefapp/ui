@@ -1368,10 +1368,11 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // Pressed or dragged, the pill turns into real glass under the options: its body (veil,
-            // shade, shadow), then its glass (the backdrop warp, the rim light), then the options
-            // (liquid_glass_widgets' order). Their plain content is cut out under it; their ink,
-            // bent by its own warp ([LensContentWarp]), clears over its rim's outer 2 px.
+            // Pressed or dragged, the pill turns into real glass around the options: its body
+            // (veil, shade, shadow), then its glass (the backdrop warp), then the options
+            // (liquid_glass_widgets' order), then its shine (the rim light, the glow), so the
+            // icons and badges under it are lit by it like the page. Their plain content is cut out
+            // under it; their ink is bent by its own warp ([LensContentWarp]).
             if (!solid) lensPart(LensPart.body),
             if (!solid) lensPart(LensPart.glass),
             tab
@@ -1384,6 +1385,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
                     child: row,
                   )
                 : row,
+            if (!solid) lensPart(LensPart.shine),
           ],
         ),
       ),

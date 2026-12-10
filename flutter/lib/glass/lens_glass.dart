@@ -23,10 +23,11 @@ import 'refraction_filter.dart';
 /// every part in, so the owner's rest paint can fade out under it.
 ///
 /// It fills its parent and draws over [rect] (in the parent's pixels) with corner [radius]. Put it
-/// above what it should bend. A selection pill is drawn in two [part]s under its options:
-/// [LensPart.body] (the veil, the shade and the shadow), then [LensPart.glass] (the backdrop warp and
-/// the rim light); the options' selected ink is bent by its own warp ([LensContentWarp]) and never
-/// washed. Off for solid glass, more contrast and reduced transparency, where owners keep their rest
+/// above what it should bend. A selection pill is drawn in three [part]s around its options:
+/// [LensPart.body] (the veil, the shade and the shadow), then [LensPart.glass] (the backdrop warp)
+/// under them, and [LensPart.shine] (the rim light and the glow) over them, so an icon or a badge
+/// under the glass is lit by it like the page; the options' selected ink is bent by its own warp
+/// ([LensContentWarp]) and never washed. Off for solid glass, more contrast and reduced transparency, where owners keep their rest
 /// paint.
 class GlassLens extends StatelessWidget {
   const GlassLens({
@@ -66,7 +67,8 @@ class GlassLens extends StatelessWidget {
   /// How a pill bends: [LensOptics.tab] or [LensOptics.segmented]. Thumbs ignore it.
   final LensOptics optics;
 
-  /// Which of the lens this draws: all of it, or the body under content or the glass over it.
+  /// Which of the lens this draws: all of it, or the body or the glass under content, or the shine
+  /// over it.
   final LensPart part;
 
   @override
@@ -125,7 +127,8 @@ class GlassLens extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 // The bend is the liquid effect; transparent lenses are plain clear glass.
-                if (part != LensPart.body && bendsOf(context))
+                if ((part == LensPart.whole || part == LensPart.glass) &&
+                    bendsOf(context))
                   ClipPath(
                     clipper: _PathClip(outline),
                     child: GlassRefraction(
@@ -178,8 +181,11 @@ enum LensPart {
   /// The veil, the shade and the shadow.
   body,
 
-  /// The backdrop warp and the rim light, over the body.
+  /// The backdrop warp, over the body.
   glass,
+
+  /// The rim light and the glow, over the content.
+  shine,
 }
 
 class _PathClip extends CustomClipper<Path> {
@@ -234,8 +240,8 @@ class _LensPainter extends CustomPainter {
       canvas.drawPath(path, Paint()..color = colour.withValues(alpha: alpha));
     }
 
-    final body = part != LensPart.glass;
-    final glass = part != LensPart.body;
+    final body = part == LensPart.whole || part == LensPart.body;
+    final light = part == LensPart.whole || part == LensPart.shine;
     // `0 6px 11px` black, only outside the lens (a CSS box shadow never shows through it).
     if (body && m.shadow > 0.001) {
       canvas.save();
@@ -288,7 +294,7 @@ class _LensPainter extends CustomPainter {
     }
     // The rim (CSS paints the last inset shadow first): 1 px bands, then the outermost third,
     // then a thumb's dark lines inside its bottom and top edges.
-    if (!glass) {
+    if (!light) {
       canvas.restore();
       return;
     }

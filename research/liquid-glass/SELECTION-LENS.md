@@ -54,10 +54,15 @@ mixed `ovalization` (0.5) toward the inscribed ellipse's normal.
 - **Edge.** The backdrop pulls 12 px (UIKit 9) and its field is smoothed (σ 4 px,
   `LENS_BACKDROP_SMOOTH`; Flutter `pillSmooth`, 13 taps), then clamped inside again. The page
   pulled into the rim band now curves out into the corners instead of stopping in a step.
-- **Depth.** The rim band is blurred (1.6 px at the rim, sharp by 12 px in: `LENS_BAND_SOFT`,
+- **Depth.** The rim band is blurred (1.6 px at the rim, sharp by 5 px in since v0.21.16: `LENS_BAND_SOFT`,
   Flutter `pillBandBlur`) and a white glow runs inside the edge (`inset 0 0 9px 1px` at
   `--lab-lens-glow`, 0.7 light / 0.12 dark; Flutter `_LensPainter`), as the held iOS lens reads
   milky and rounded, not cut glass.
+- **Layers** (v0.21.16). Body (veil, shade, shadow), glass (backdrop warp), the options (their ink
+  bent by its own warp), then the shine (rim light, glow) on top, so what the glass holds is lit by
+  it. Tried and dropped: the glass itself over the options. Its backdrop warp then bends them too,
+  but the deep bend (bevel 36 px) and the spectrum's taps shift and smear a tab's label 9–21 px
+  from the rim, where iOS keeps it sharp.
 
 ## Motion (since v0.21.13)
 

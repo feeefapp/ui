@@ -8,7 +8,8 @@ options, with its body under them) and writes --lab-lens (0 rest … 1 glass) on
 keep their rest paint where the lens is off: reduced transparency, more contrast, forced colours
 and glass: 'solid'. */
 .lab-lens,
-.lab-lens-body {
+.lab-lens-body,
+.lab-lens-shine {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
@@ -62,6 +63,14 @@ light on top, so what lies under the glass reads through it, bent at the rim but
   background: var(--lab-lens-paint);
   box-shadow: var(--lab-lens-drop);
 }
+/* Lit over its content (lens-layer.ts `shine`): the rim light and the glow move onto a layer laid
+over the content, so an icon or a badge under the glass is lit by it like the page. */
+.lab-lens[data-lens-shine] {
+  box-shadow: none;
+}
+.lab-lens-shine {
+  box-shadow: var(--lab-lens-light);
+}
 /* Liquid glass this browser can't bend behind (Firefox, Safari: lens-layer.ts sets data-lens-flat).
 Where Chromium bends the backdrop into the rim, the rim reads as a thick, bright band of glass; here
 that depth is painted as light instead: a crisp 0.5 px edge and soft inner bands, brightest along
@@ -78,16 +87,24 @@ the top, scaled by the rim's own strength (so by the lift and the scheme). */
 .lab-lens[data-lens-split][data-lens-flat] {
   box-shadow: var(--lab-lens-light), var(--lab-lens-depth);
 }
+.lab-lens[data-lens-shine][data-lens-flat] {
+  box-shadow: none;
+}
+.lab-lens-shine[data-lens-flat] {
+  box-shadow: var(--lab-lens-light), var(--lab-lens-depth);
+}
 .lab-lens[data-hidden],
-.lab-lens-body[data-hidden] {
+.lab-lens-body[data-hidden],
+.lab-lens-shine[data-hidden] {
   visibility: hidden;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .lab-lens,
-  .lab-lens-body {
+  .lab-lens-body,
+  .lab-lens-shine {
     display: none;
   }
 }
-html[data-lab-glass='solid'] :is(.lab-lens, .lab-lens-body) {
+html[data-lab-glass='solid'] :is(.lab-lens, .lab-lens-body, .lab-lens-shine) {
   display: none;
 }

@@ -1,3 +1,12 @@
+## Kit v0.21.16 (2026-12-10)
+
+* The held lens's light lies over what it holds: a new shine layer (web `.lab-lens-shine`, passed
+  to `GlassLensLayer` as `shine`; Flutter `LensPart.shine`) carries the rim light and the milky
+  glow over the options, so a tab's icon, label and badge are lit by the glass like the page
+  instead of sitting flat on it. `LensPart.glass` is now the backdrop warp only.
+* The rim band's blur stays at the edge: sharp by 5 px in (`LENS_BAND_SOFT.depth`, Flutter
+  `pillBandDepth`; was 12).
+
 ## Kit v0.21.15 (2026-12-10)
 
 * The tab bar matches iOS 26.3 side by side (CtlLab's four-tab bar, `compare/tabbar.html`): each tab

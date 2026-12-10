@@ -134,10 +134,6 @@ html[data-lab-theme] .lab-segmented[data-equal-width] .lab-segmented-track > .la
 html[data-lab-theme] .lab-segmented-track > .lab-segmented-option.lab-control[data-selected] {
   --lab-segmented-clip: inset(0);
 }
-/* While the lens shows, the options lie over its glass (.lab-segmented-lens). */
-html[data-lab-theme] .lab-segmented[data-lens] .lab-segmented-track > .lab-segmented-option.lab-control[data-variant] {
-  z-index: 3;
-}
 /* The pill is the selected option's paint: the option itself stays clear under it. */
 html[data-lab-theme] .lab-segmented-track > .lab-segmented-option.lab-control[data-selected]:is(:hover, :active, :focus-visible) {
   background: transparent;
@@ -161,6 +157,10 @@ html[data-lab-theme] .lab-segmented[data-dragging] .lab-segmented-track > .lab-s
   gap: 6px;
   min-width: 0;
   max-width: 100%;
+}
+/* While the lens shows, the options lie over its glass (.lab-segmented-lens), under its shine. */
+html[data-lab-theme] .lab-segmented[data-lens] .lab-segmented-track > .lab-segmented-option.lab-control[data-variant] {
+  z-index: 3;
 }
 /* The selected ink: a copy of the content laid over it, cut to the pill or the lens
 (--lab-segmented-clip) and bent by the lens (--lab-segmented-warp, LensContentWarp). */
@@ -396,11 +396,12 @@ options (.lab-segmented-lens, glass/lens-layer.ts; its body casts the shadow) an
   visibility: hidden;
 }
 /* The pill's glass (lens.css), placed by selection-track.tsx and free to lift out past the track:
-its body (veil, shade, shadow) over the pill, the glass (the backdrop warp, the rim light) over the
-track, and the options over both while it shows (liquid_glass_widgets' order: glass, then the
-selected content, which its own warp bends, LensContentWarp). Their plain content is cut out under
-it and their ink clears over its rim's outer 2 px, so the rim light shows there. */
-.lab-segmented-track > :is(.lab-segmented-lens, .lab-segmented-lens-body) {
+its body (veil, shade, shadow) over the pill, the glass (the backdrop warp) over the track, the
+options over both while it shows (liquid_glass_widgets' order: glass, then the selected content,
+which its own warp bends into the rim, LensContentWarp), and the shine (the rim light and the milky
+glow) over everything, so the icons and badges under the glass are lit by it like the page (the
+owner, 2026-12-10). Their plain content is cut out under it. */
+.lab-segmented-track > :is(.lab-segmented-lens, .lab-segmented-lens-body, .lab-segmented-lens-shine) {
   inset: auto;
   left: 0;
   top: 0;
@@ -410,6 +411,9 @@ it and their ink clears over its rim's outer 2 px, so the rim light shows there.
 }
 .lab-segmented-track > .lab-segmented-lens {
   z-index: 2;
+}
+.lab-segmented-track > .lab-segmented-lens-shine {
+  z-index: 4;
 }
 .lab-segmented-pill > span {
   position: absolute;

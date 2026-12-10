@@ -199,7 +199,7 @@ const float pillSmooth = 4.0;
 // The rim band blurred (the web kit's LENS_BAND_SOFT): by pillBandBlur px at the rim, fading to
 // sharp pillBandDepth px in, so the band reads soft and milky.
 const float pillBandBlur = 1.6;
-const float pillBandDepth = 12.0;
+const float pillBandDepth = 5.0;
 
 // The selection pill's lens, UIKit's (glass/refraction.dart LensOptics): the backdrop warp
 // (pillShift), smoothed by pillSmooth over the pill (13 taps, as blurredAt) and kept inside the

@@ -30,8 +30,9 @@ import {
  * owners keep their rest paint.
  *
  * The element must sit above what it should bend (the track). A lens over content of its own (a
- * selection pill over its options) passes a `body` laid under that content: the body takes the
- * veil, the shade and the shadow and the element keeps the bend and the rim light (lens.css
+ * selection pill over its options) passes a `body` laid under that content, which takes the veil,
+ * the shade and the shadow, and a `shine` laid over it, which takes the rim light and the glow, so
+ * the content is lit by the glass like the page; the element keeps the bend (lens.css
  * `[data-lens-split]`). That content's selected-colour copy is bent by `LensContentWarp`; its plain
  * copy is cut out under the lens, so the backdrop warp only ever shows the bar and the page.
  */
@@ -232,9 +233,11 @@ export class GlassLensLayer {
     private readonly kind: LensKind,
     measure = false,
     private readonly body: HTMLElement | null = null,
-    private readonly optics: LensOptics | null = null
+    private readonly optics: LensOptics | null = null,
+    private readonly shine: HTMLElement | null = null
   ) {
     if (body) el.setAttribute('data-lens-split', '')
+    if (shine) el.setAttribute('data-lens-shine', '')
     if (measure && typeof ResizeObserver !== 'undefined') {
       this.observer = new ResizeObserver(() => {
         this.measure()
@@ -273,6 +276,7 @@ export class GlassLensLayer {
     }
     el.removeAttribute('data-hidden')
     this.body?.removeAttribute('data-hidden')
+    this.shine?.removeAttribute('data-hidden')
     const material = lensMaterial(this.kind, t, lensScheme(el))
     const style = el.style
     const values: [string, number][] = [
@@ -291,11 +295,13 @@ export class GlassLensLayer {
       ['--lab-lens-shadow', material.shadow],
       ['--lab-lens-glow', material.glow],
     ]
-    for (const target of this.body ? [style, this.body.style] : [style])
+    for (const target of [style, this.body?.style, this.shine?.style]) if (target)
       for (const [name, value] of values) setProperty(target, name, value.toFixed(4))
     const radius = Math.min(size.radius, size.width / 2, size.height / 2)
     // Liquid glass this browser can't bend behind (Firefox, Safari): lens.css paints its rim's depth.
-    el.toggleAttribute('data-lens-flat', mode === 'liquid' && !lensBends())
+    const flat = mode === 'liquid' && !lensBends()
+    el.toggleAttribute('data-lens-flat', flat)
+    this.shine?.toggleAttribute('data-lens-flat', flat)
     const value =
       mode === 'liquid' && lensBends()
         ? this.kind === 'pill' && this.optics
@@ -431,7 +437,7 @@ export class GlassLensLayer {
 
   private hide() {
     if (!this.el.hasAttribute('data-hidden')) this.el.setAttribute('data-hidden', '')
-    if (this.body && !this.body.hasAttribute('data-hidden')) this.body.setAttribute('data-hidden', '')
+    for (const part of [this.body, this.shine]) if (part && !part.hasAttribute('data-hidden')) part.setAttribute('data-hidden', '')
     const style = this.el.style
     if (style.getPropertyValue('backdrop-filter')) {
       style.removeProperty('backdrop-filter')

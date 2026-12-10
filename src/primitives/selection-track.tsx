@@ -196,6 +196,7 @@ export function SelectionTrack<const T extends string>({
   const pillRef = useRef<HTMLSpanElement>(null)
   const lensRef = useRef<HTMLSpanElement>(null)
   const lensBodyRef = useRef<HTMLSpanElement>(null)
+  const lensShineRef = useRef<HTMLSpanElement>(null)
   const lensLayer = useRef<GlassLensLayer | null>(null)
   /** Each option's content warp (its selected ink bent by the lens), by index. */
   const contentWarps = useRef<LensContentWarp[]>([])
@@ -375,7 +376,7 @@ export function SelectionTrack<const T extends string>({
     const mode = lensMode()
     const lifts = mode === 'liquid'
     const glass = lensPillShape(rest, (Math.min(rest.width, rest.height) / 2) * corner, lensAmount, lifts, tab ? 'tab' : 'segmented')
-    for (const part of [lensRef.current, lensBodyRef.current]) {
+    for (const part of [lensRef.current, lensBodyRef.current, lensShineRef.current]) {
       if (!part) continue
       part.style.transform = `translate(${glass.x}px, ${glass.y}px)`
       part.style.width = `${glass.width}px`
@@ -421,7 +422,7 @@ export function SelectionTrack<const T extends string>({
     if (!el) return
     // The selection's own lens: a clear capsule with iOS's measured lip and rim colour split, its
     // body under the options.
-    const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current, tab ? LENS_OPTICS.tab : LENS_OPTICS.segmented)
+    const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current, tab ? LENS_OPTICS.tab : LENS_OPTICS.segmented, lensShineRef.current)
     lensLayer.current = layer
     return () => {
       layer.dispose()
@@ -944,8 +945,10 @@ export function SelectionTrack<const T extends string>({
               </Button>
             )
           })}
-          {/* The pill's glass over the options: it bends them and lays its rim light on top. */}
+          {/* The pill's glass under the options (they lie over it while it shows): it bends the bar and the page. */}
           <span ref={lensRef} className="lab-lens lab-segmented-lens" aria-hidden="true" data-hidden="" />
+          {/* Its shine (rim light, glow) over everything: the options under the glass are lit by it. */}
+          <span ref={lensShineRef} className="lab-lens-shine lab-segmented-lens-shine" aria-hidden="true" data-hidden="" />
         </div>
       </div>
       {menu && (
