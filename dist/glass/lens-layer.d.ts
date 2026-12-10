@@ -25,6 +25,11 @@ export declare function lensMode(): LensMode;
 /** Whether lenses bend what is behind them: liquid, with the theme's refraction on, in a browser
  * whose backdrop filters bend (Chromium). */
 export declare function lensBends(): boolean;
+/** Whether the selection lens bends its own content (the options' selected ink): liquid, with the
+ * theme's refraction on, in Chromium or Firefox. An SVG filter on an element, so Firefox runs it too
+ * (unlike the backdrop warp, `lensBends`); WebKit scrambles its displacement maps, so Safari keeps
+ * the ink unbent. */
+export declare function lensWarpsContent(): boolean;
 /** Whether the glass around `el` is light or dark (its backdrop's tone, else the theme). */
 export declare function lensScheme(el: Element): 'light' | 'dark';
 /** One lens element's glass. `update` runs on every frame the lens moves; it touches only what changed. */

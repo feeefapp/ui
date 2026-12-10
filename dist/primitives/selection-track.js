@@ -15,10 +15,12 @@ import { revealScrollChild } from '../scroll/reveal.js';
 import { GLASS_PRESS_SCALE, pressedShape } from '../glass/press.js';
 import { GLASS_FOLLOW_ATTRIBUTE } from '../glass/transitions.js';
 import { useMotionValue, useReducedMotion } from '../physics/react.js';
+import { onAnimationFrame } from '../physics/motion-value.js';
 import { SPRINGS, springTiming } from '../physics/spring.js';
 import { SEGMENTED_FADE, SEGMENTED_SLOP, segmentIndexAt, segmentedAutoScrollSpeed, segmentedDragCenter, segmentedPillWidth, segmentedSnapIndex, selectionKeyTarget, } from './segmented-model.js';
-import { lensPillShape, lensStretch } from './lens-model.js';
-import { GlassLensLayer, LensContentWarp, lensBends, lensMode } from '../glass/lens-layer.js';
+import { lensPillShape } from './lens-model.js';
+import { JELLY_REST, JellyDriver } from './indicator-jelly.js';
+import { GlassLensLayer, LensContentWarp, lensMode } from '../glass/lens-layer.js';
 import { LENS_OPTICS } from '../glass/refraction.js';
 import '../actions/actions.css';
 import './lens.css';
@@ -87,17 +89,31 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
     /** Each option's content warp (its selected ink bent by the lens), by index. */
     const contentWarps = useRef([]);
     const reduced = useReducedMotion();
-    // Pill: centre, width and top; press response: swell, stretch, lens (0 filled … 1 glass).
+    // Pill: centre, width and top; press response: swell, lens (0 filled … 1 glass).
     const center = useMotionValue(0, 0.05);
     const width = useMotionValue(0, 0.05);
     const top = useMotionValue(0, 0.05);
     const press = useMotionValue(1, 0.0005);
-    const stretch = useMotionValue(0, 0.05);
     const lens = useMotionValue(0, 0.002);
+    // The pill's jelly (indicator-jelly.ts): its stretch, squish and bulge as it travels or is dragged.
+    const jelly = useRef(null);
+    if (!jelly.current)
+        jelly.current = new JellyDriver();
+    /** Held (pressed on the pill, or dragged): the lens shows whatever the pill does. */
+    const held = useRef(false);
+    /** Where the lens is heading: shown (1) or put away (0). */
+    const lensUp = useRef(false);
+    /** The frame loop running the jelly and the travel lift, while it runs. */
+    const frames = useRef(null);
     const layoutState = useRef({
         boxes: [],
         spans: [],
         corner: 1,
+        /** One option's mean width (px): the jelly's unit. */
+        cell: 0,
+        /** The end options' centres (px): where the jelly pins the leading edge. */
+        first: 0,
+        last: 0,
         /** The pill's drawn corner radius at rest (CSS), which the selected ink's clip follows. */
         pillRadius: Infinity,
         placed: false,
@@ -183,6 +199,13 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         });
         const state = layoutState.current;
         state.boxes = boxes;
+        if (boxes.length) {
+            const centres = boxes.map((box) => box.x + box.w / 2);
+            state.cell = boxes.reduce((sum, box) => sum + box.w, 0) / boxes.length;
+            state.first = Math.min(...centres);
+            state.last = Math.max(...centres);
+            jelly.current.velocityScale = Math.max(0.5, Math.min(3, state.cell / 72));
+        }
         state.spans = boxes.map((box, i) => ({
             start: box.x,
             width: box.w,
@@ -209,7 +232,17 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const height = boxes[0].h;
         const w = width.get();
         const scale = press.get();
-        const shape = pressedShape({ x: center.get() - w / 2, y: top.get(), width: w, height, radius: 0 }, scale, stretch.get(), 0);
+        // The pill at its rest size, deformed by the jelly (scaled about its centre, the centre shifted).
+        const { cell, first, last } = layoutState.current;
+        const j = live.current.reduced || !cell ? JELLY_REST : jelly.current.shape(center.get() / cell, first / cell, last / cell);
+        const rest = {
+            x: center.get() + j.offsetX * w - (w * j.scaleX) / 2,
+            y: top.get() + (height * (1 - j.scaleY)) / 2,
+            width: w * j.scaleX,
+            height: height * j.scaleY,
+            radius: 0,
+        };
+        const shape = pressedShape(rest, scale, 0, 0);
         pillEl.style.transform = `translate(${shape.x}px, ${shape.y}px)`;
         pillEl.style.width = `${shape.width}px`;
         pillEl.style.height = `${shape.height}px`;
@@ -219,14 +252,14 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         // A tile-shaped pill (e.g. the ladder's shape tiles) is rounder than it is wide: clipping the
         // ink to a full capsule there cut the label off, so the clip follows the pill as drawn.
         const radius = Math.min((Math.min(shape.width, shape.height) / 2) * corner, pillRadius * scale);
-        // Pressed or dragged, the pill turns into glass over the options: their icons, labels and badges
-        // keep their size and read through it, bent at its rim like the rest of the backdrop (its body,
-        // the veil and the shadow, lies under them). One that bends lifts out of the pill (from its rest
-        // size: the lift is iOS's whole growth), past the track, its rim showing what lies just beyond
-        // it, split into colour (iOS 26.2's measured lip, LENS-MEASURED.md §7).
+        // Held, dragged or travelling, the pill turns into glass over the options: their icons, labels
+        // and badges keep their size and read through it, bent at its rim like the rest of the backdrop
+        // (its body, the veil and the shadow, lies under them). Liquid glass lifts out of the pill (from
+        // its rest size: the lift is iOS's whole growth), past the track, its rim showing what lies just
+        // beyond it, split into colour where the browser bends (iOS 26.2's measured lip,
+        // LENS-MEASURED.md §7).
         const mode = lensMode();
-        const lifts = mode === 'liquid' && lensBends();
-        const rest = pressedShape({ x: center.get() - w / 2, y: top.get(), width: w, height, radius: 0 }, 1, stretch.get(), 0);
+        const lifts = mode === 'liquid';
         const glass = lensPillShape(rest, (Math.min(rest.width, rest.height) / 2) * corner, lensAmount, lifts);
         for (const part of [lensRef.current, lensBodyRef.current]) {
             if (!part)
@@ -288,7 +321,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         };
     }, []);
     useLayoutEffect(() => {
-        const values = [center, width, top, press, stretch, lens];
+        const values = [center, width, top, press, lens];
         const off = values.map((motion) => motion.subscribe(paint));
         // While dragged, the width follows the centre: one option's width to the next.
         off.push(center.subscribe((c) => {
@@ -299,8 +332,43 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const selectedIndex = () => live.current.options.findIndex((option) => option.value === live.current.value);
-    /** Springs (or, with reduced motion or before the first placement, jumps) the pill onto `index`. */
-    const moveTo = (index, spring) => {
+    /** The pill is on its way to an option, farther than LGW's 0.05 of the track (`isMoving`). */
+    const travelling = () => {
+        const { cell, boxes } = layoutState.current;
+        return center.isAnimating() && Math.abs(center.get() - center.getTarget()) > 0.025 * Math.max(1, boxes.length - 1) * cell;
+    };
+    /** Shows the lens while the pill is held or travelling (liquid_glass_widgets: `_isDown || isMoving`):
+     * a tap on another option lifts the glass out of the pill, carries it over and sets it down. */
+    const liftLens = () => {
+        const up = held.current || (!live.current.reduced && travelling());
+        if (up === lensUp.current)
+            return;
+        lensUp.current = up;
+        void lens.animateTo(up ? 1 : 0, { spring: SPRINGS.snappy });
+    };
+    /** Runs the jelly and the travel lift every frame until the pill is still and let go. */
+    const wake = () => {
+        if (frames.current)
+            return;
+        frames.current = onAnimationFrame((time) => {
+            const { cell } = layoutState.current;
+            if (cell)
+                jelly.current.advance(center.get() / cell, time / 1000);
+            liftLens();
+            paint();
+            if (!jelly.current.active && !center.isAnimating() && !drag.current) {
+                frames.current?.();
+                frames.current = null;
+            }
+        });
+    };
+    useEffect(() => () => {
+        frames.current?.();
+        frames.current = null;
+    }, []);
+    /** Springs (or, with reduced motion or before the first placement, jumps) the pill onto `index`;
+     * `travel`: a new trip (a tap, a key, the owner), which starts the jelly's travel pulse. */
+    const moveTo = (index, spring, travel = true) => {
         const box = layoutState.current.boxes[index];
         const pillEl = pillRef.current;
         if (!box || !pillEl) {
@@ -310,9 +378,19 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         pillEl.removeAttribute('data-hidden');
         const instant = live.current.reduced || !layoutState.current.placed;
         layoutState.current.placed = true;
-        void center.animateTo(box.x + box.w / 2, { spring, instant });
+        const target = box.x + box.w / 2;
+        const { cell } = layoutState.current;
+        if (cell) {
+            if (instant)
+                jelly.current.snap(target / cell);
+            else if (travel)
+                jelly.current.travel(target / cell, center.get() / cell, performance.now() / 1000);
+        }
+        void center.animateTo(target, { spring, instant });
         void width.animateTo(box.w, { spring, instant });
         void top.animateTo(box.y, { spring, instant });
+        if (!instant)
+            wake();
         paint();
     };
     // Follow the selection and the layout (option text, density, container width).
@@ -346,7 +424,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
             if (overflowChanged)
                 reveal(index, 'instant');
             if (center.isAnimating())
-                moveTo(index, SPRINGS.snappy);
+                moveTo(index, SPRINGS.snappy, false);
             else {
                 // At rest: snap to the new geometry without animating a resize (a folding track's options
                 // spring their own widths; the pill follows them frame by frame).
@@ -379,13 +457,14 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
             return;
         group.current?.setAttribute('data-pressed', '');
         void press.animateTo(GLASS_PRESS_SCALE, { spring: SPRINGS.snappy });
-        void lens.animateTo(1, { spring: SPRINGS.snappy });
+        held.current = true;
+        liftLens();
     };
     const pressOut = () => {
         group.current?.removeAttribute('data-pressed');
         void press.animateTo(1, { spring: SPRINGS.bouncy });
-        void stretch.animateTo(0, { spring: SPRINGS.bouncy });
-        void lens.animateTo(0, { spring: SPRINGS.snappy });
+        held.current = false;
+        liftLens();
     };
     /** Reports a released choice; if the owner keeps the old value, the pill goes back to it. */
     const commit = (index) => {
@@ -426,7 +505,6 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         }
         else
             center.track(target, time);
-        void stretch.animateTo(lensStretch(center.getVelocity(time)), { spring: SPRINGS.interactive });
         paint();
     };
     /** While a pill is dragged, a pointer near an edge of a scrolling track scrolls it. */
@@ -517,6 +595,10 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
             group.current.setAttribute('data-dragging', '');
             if (!d.onPill)
                 pressIn();
+            const { cell } = layoutState.current;
+            if (cell && !live.current.reduced)
+                jelly.current.grab(center.get() / cell, event.timeStamp / 1000);
+            wake();
             autoScroll();
         }
         event.preventDefault();
@@ -544,7 +626,11 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
                 ? d.index
                 : segmentedSnapIndex(center.get(), center.getVelocity(event.timeStamp), spans);
         const target = index >= 0 ? index : selectedIndex();
-        moveTo(target, SPRINGS.release);
+        const { cell, boxes } = layoutState.current;
+        const box = boxes[target];
+        if (cell && box)
+            jelly.current.release(center.get() / cell, (box.x + box.w / 2) / cell, performance.now() / 1000);
+        moveTo(target, SPRINGS.release, false);
         if (!cancelled)
             commit(target);
     };

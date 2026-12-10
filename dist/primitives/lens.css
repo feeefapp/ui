@@ -58,6 +58,22 @@ light on top, so what lies under the glass reads through it, bent at the rim but
   background: var(--lab-lens-paint);
   box-shadow: var(--lab-lens-drop);
 }
+/* Liquid glass this browser can't bend behind (Firefox, Safari: lens-layer.ts sets data-lens-flat).
+Where Chromium bends the backdrop into the rim, the rim reads as a thick, bright band of glass; here
+that depth is painted as light instead: a crisp 0.5 px edge and soft inner bands, brightest along
+the top, scaled by the rim's own strength (so by the lift and the scheme). */
+.lab-lens[data-lens-flat] {
+  --lab-lens-depth:
+    inset 0 0 0 0.5px rgb(255 255 255 / calc(1.4 * var(--lab-lens-rim-edge-side, 0))),
+    inset 0 4px 7px -3px rgb(255 255 255 / calc(1.6 * var(--lab-lens-rim-edge-top, 0))),
+    inset 0 -4px 7px -3px rgb(255 255 255 / calc(1.1 * var(--lab-lens-rim-edge-bottom, 0))),
+    inset 5px 0 8px -4px rgb(255 255 255 / calc(1.1 * var(--lab-lens-rim-edge-side, 0))),
+    inset -5px 0 8px -4px rgb(255 255 255 / calc(1.1 * var(--lab-lens-rim-edge-side, 0)));
+  box-shadow: var(--lab-lens-light), var(--lab-lens-depth), var(--lab-lens-drop);
+}
+.lab-lens[data-lens-split][data-lens-flat] {
+  box-shadow: var(--lab-lens-light), var(--lab-lens-depth);
+}
 .lab-lens[data-hidden],
 .lab-lens-body[data-hidden] {
   visibility: hidden;

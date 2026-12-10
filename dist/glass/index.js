@@ -7,7 +7,7 @@ export { GLASS_MAX_SIDE, GLASS_MAX_SPAN, glassMemberRect } from './member-bounds
 export { GLASS_FOLLOW_ATTRIBUTE, GLASS_INSTANT_ATTRIBUTE, GLASS_SETTLED_EVENT, GLASS_SETTLE_MS, settleGlass, glassChangesAtOnce, planGlassTransition } from './transitions.js';
 export { GLASS_BEZEL, GLASS_BEZEL_POWER, GLASS_LARGE_SIDE, GLASS_REFRACTION, GLASS_SIZE_EXPONENT, displacementMap, glassCapabilities, LENS_BEND, LENS_OPTICS, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensBackdropProfile, lensBend, lensContentProfile, lensDisplacementMap, lensWarpMaps, refractionAt, refractionScale, supportsRefraction, supportsElementRefraction, } from './refraction.js';
 export { GLASS_BLUR, GLASS_CLEAR, GLASS_CLEAR_BLUR, GLASS_EDGE, GLASS_HAIRLINE, GLASS_MENU, GLASS_REGULAR_LIFT, GLASS_RIM, GLASS_RIM_MAX_WIDTH, GLASS_SATURATE, GLASS_SHADOW, GLASS_SMALL_SIDE, GLASS_BAR_TINT, GLASS_FROSTED_BLUR_SCALE, GLASS_FLAT_FLOOR, GLASS_TINT_DEFAULT, GLASS_VEIL, clampGlassTint, edgeMask, glassBlur, glassBlurAt, glassEdgeTerms, glassFrostedBlur, glassHairline, glassKindBlur, glassMenuMaterial, glassMaterial, glassRim, glassSize, LENS_MATERIAL, LENS_SHADOW, lensMaterial, liftFilter, rimLayer, } from './material.js';
-export { GlassLensLayer, LensContentWarp, lensBends, lensMode, lensScheme } from './lens-layer.js';
+export { GlassLensLayer, LensContentWarp, lensBends, lensMode, lensScheme, lensWarpsContent } from './lens-layer.js';
 export { adaptiveGlassTone, backdropTone } from './adaptive.js';
 export { glassStretch, pressedShape } from './press.js';
 //# sourceMappingURL=index.js.map

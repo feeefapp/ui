@@ -1,5 +1,5 @@
 import { lensMaterial } from './material.js';
-import { LENS_DISPERSION, LENS_SMOOTH, LENS_SOFT, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsRefraction, } from './refraction.js';
+import { LENS_DISPERSION, LENS_SMOOTH, LENS_SOFT, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsElementRefraction, supportsRefraction, } from './refraction.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const PLAIN_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)';
 let plainQuery;
@@ -20,6 +20,15 @@ export function lensBends() {
     return (lensMode() === 'liquid' &&
         document.documentElement.getAttribute('data-lab-glass-refraction') !== 'off' &&
         supportsRefraction());
+}
+/** Whether the selection lens bends its own content (the options' selected ink): liquid, with the
+ * theme's refraction on, in Chromium or Firefox. An SVG filter on an element, so Firefox runs it too
+ * (unlike the backdrop warp, `lensBends`); WebKit scrambles its displacement maps, so Safari keeps
+ * the ink unbent. */
+export function lensWarpsContent() {
+    return (lensMode() === 'liquid' &&
+        document.documentElement.getAttribute('data-lab-glass-refraction') !== 'off' &&
+        (supportsRefraction() || supportsElementRefraction()));
 }
 /** Lens maps by quantised geometry, shared by every lens (a drag revisits the same widths). */
 const MAPS_KEPT = 192;
@@ -238,6 +247,8 @@ export class GlassLensLayer {
             for (const [name, value] of values)
                 setProperty(target, name, value.toFixed(4));
         const radius = Math.min(size.radius, size.width / 2, size.height / 2);
+        // Liquid glass this browser can't bend behind (Firefox, Safari): lens.css paints its rim's depth.
+        el.toggleAttribute('data-lens-flat', mode === 'liquid' && !lensBends());
         const value = mode === 'liquid' && lensBends()
             ? this.kind === 'pill' && this.optics
                 ? this.warp(size.width, size.height, radius, t, this.optics)
@@ -405,7 +416,7 @@ export class LensContentWarp {
         this.optics = optics;
     }
     update(el, lens, t) {
-        if (!(t > 0.001) || !(lens.width > 0 && lens.height > 0) || lensMode() !== 'liquid' || !lensBends()) {
+        if (!(t > 0.001) || !(lens.width > 0 && lens.height > 0) || !lensWarpsContent()) {
             this.dispose();
             return '';
         }
