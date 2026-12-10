@@ -107,24 +107,25 @@ export declare const LENS_BEND: {
  * `UISegmentedControl` held lifted on the iOS 27 simulator. Two warps, both along the rim normal bent
  * `ovalization` of the way toward the inscribed ellipse's normal, by `displacement × profile` where a
  * sample `d` px in from the rim has `t = 1 - d / bevel`:
- * - backdrop (the bar and the page behind the lens): `profile = t`, outward, so the rim band mirrors
- *   what lies outside the lens, squeezed in from up to `LENS_BACKDROP_REACH` px past it, evenly,
- *   ending in a clear inner edge: iOS's held tab bar shows the page's stripes as rings at its caps.
+ * - backdrop (the bar and the page behind the lens): `lensBackdropPull`, outward along the capsule's
+ *   own normal (no ovalization), so the rim band shows the thin ring just inside the rim stretched
+ *   across it and ends in a clear inner contour: on iOS's held tab bar, page stripes cross the ends
+ *   as rings and the sides straight.
  * - content (the options' selected-colour copy): `profile = (1.0198 - √(1.04 - t²)) / 0.8198`,
  *   inward, so the rim band shows a mirrored, compressed copy of what lies further in: a label or a
  *   badge crossing the edge folds back on itself. Its outer 0.65 → 2 px stay clear for the rim light.
  * On top, red and blue split across the outer `aberrationBand` px (`aberration` px at the rim, fading
  * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. The segmented
  * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. What
- * the lens holds is magnified about its centre (`lensMagnify`, iOS's 1.18×). The backdrop pulls 18 px
- * over a 10 px band, its field lightly smoothed (`LENS_BACKDROP_SMOOTH`): matched by eye to iOS 26's
- * held tab bar over 6 pt stripes (owner, 2026-12-10).
+ * the lens holds is magnified about its centre (`lensMagnify`, iOS's 1.18×). The backdrop was fitted
+ * to iOS 26's held tab bar over 6 pt stripes (2026-12-10).
  */
 export type LensOptics = {
     contentDisplacement: number;
     contentBevel: number;
     backdropDisplacement: number;
     backdropBevel: number;
+    backdropRimDisplacement: number;
     ovalization: number;
     aberration: number;
     aberrationBand: number;
@@ -133,8 +134,9 @@ export declare const LENS_OPTICS: {
     readonly tab: {
         readonly contentDisplacement: -17.5;
         readonly contentBevel: 11.2;
-        readonly backdropDisplacement: 18;
-        readonly backdropBevel: 10;
+        readonly backdropDisplacement: 4.7;
+        readonly backdropBevel: 7.7;
+        readonly backdropRimDisplacement: 1;
         readonly ovalization: 0.5;
         readonly aberration: 2.7;
         readonly aberrationBand: 14;
@@ -142,8 +144,9 @@ export declare const LENS_OPTICS: {
     readonly segmented: {
         readonly contentDisplacement: -17.5;
         readonly contentBevel: 11.2;
-        readonly backdropDisplacement: 18;
-        readonly backdropBevel: 10;
+        readonly backdropDisplacement: 4.7;
+        readonly backdropBevel: 7.7;
+        readonly backdropRimDisplacement: 1;
         readonly ovalization: 0.5;
         readonly aberration: 1.7;
         readonly aberrationBand: 8.8;
@@ -170,9 +173,14 @@ export declare const LENS_SPECTRUM_STEP: {
     readonly backdrop: 0.65;
     readonly content: 0.85;
 };
-/** The backdrop warp's profile at depth `d` px inside a lens whose bevel is `bevel` px (0 … 1):
- * linear, so the band mirrors what lies outside evenly and ends in a clear inner edge. */
-export declare function lensBackdropProfile(d: number, bevel: number): number;
+/**
+ * How far (px, outward) the backdrop warp pulls a sample `d` px inside the lens's rim: the band
+ * (`backdropBevel` px) shows the thin ring just inside the rim stretched across it, as iOS's (fitted
+ * to the held tab bar over 6 pt stripes: every stripe crosses the band at one angle, the source ring
+ * 1.7 pt inside the rim). `backdropRimDisplacement` at the rim, rising to `backdropDisplacement` at
+ * the band's inner edge, then nothing: a clear inner contour.
+ */
+export declare function lensBackdropPull(d: number, optics: Pick<LensOptics, 'backdropDisplacement' | 'backdropBevel' | 'backdropRimDisplacement'>): number;
 /** The content warp's profile: the backdrop's dome eased by a small regulariser at the rim (UIKit's
  * rasterised SDF height map), so glyphs folding there are never crushed to a line. */
 export declare function lensContentProfile(d: number, bevel: number): number;
@@ -202,14 +210,13 @@ export declare function lensWarpMaps(width: number, height: number, radius: numb
  * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the
  * lens: enough to round the corners' steps, little enough to keep the band's rings crisp.
  */
-export declare const LENS_BACKDROP_SMOOTH = 1.5;
+export declare const LENS_BACKDROP_SMOOTH = 0.75;
 /**
- * How far (px) past its edge a selection lens reads what lies behind it. iOS's rim band shows the
- * page from well outside the lens squeezed into it (the held tab bar's cap shows four or five of
- * the 6 pt stripes around it); a backdrop filter only reads behind its own box, so the glass element
- * grows by this much on every side and its map cuts the capsule back out.
+ * How far (px) past its edge a selection lens reads what lies behind it: its rim pulls from just
+ * outside (`backdropRimDisplacement`), and a backdrop filter only reads behind its own box, so the
+ * glass element grows by this much on every side and its map cuts the capsule back out.
  */
-export declare const LENS_BACKDROP_REACH = 24;
+export declare const LENS_BACKDROP_REACH = 4;
 /**
  * The held lens's rim band, blurred: what it pulls in is blurred by `blur` px (a Gaussian's standard
  * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads a touch soft, and only
@@ -217,7 +224,7 @@ export declare const LENS_BACKDROP_REACH = 24;
  * (owner, 2026-12-10). The backdrop map's blue carries it.
  */
 export declare const LENS_BAND_SOFT: {
-    readonly blur: 0.8;
+    readonly blur: 0.3;
     readonly depth: 5;
 };
 /**

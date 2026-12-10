@@ -225,8 +225,8 @@ export const LENS_BEND = {
     switch: { rim: 6, rimWidth: 0.6, peak: 4.3, at: 5, decay: 10.5, radial: 1.5, scale: 0.67, zoom: { x: 0.04, y: 0 } },
 };
 export const LENS_OPTICS = {
-    tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 18, backdropBevel: 10, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
-    segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 18, backdropBevel: 10, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
+    tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 4.7, backdropBevel: 7.7, backdropRimDisplacement: 1, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
+    segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 4.7, backdropBevel: 7.7, backdropRimDisplacement: 1, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
 };
 /** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
  * there: a triangle 1.2 wide around its own end (green the middle), normalised. */
@@ -244,10 +244,19 @@ export const LENS_SPECTRUM = [-1, -0.5, 0, 0.5, 1].map((at) => {
 export const LENS_SMOOTH = 0.4;
 /** How far apart the spectrum's taps sit, as a share of the split: the backdrop's and the content's. */
 export const LENS_SPECTRUM_STEP = { backdrop: 0.65, content: 0.85 };
-/** The backdrop warp's profile at depth `d` px inside a lens whose bevel is `bevel` px (0 … 1):
- * linear, so the band mirrors what lies outside evenly and ends in a clear inner edge. */
-export function lensBackdropProfile(d, bevel) {
-    return Math.min(1, Math.max(0, 1 - d / Math.max(bevel, 1e-3)));
+/**
+ * How far (px, outward) the backdrop warp pulls a sample `d` px inside the lens's rim: the band
+ * (`backdropBevel` px) shows the thin ring just inside the rim stretched across it, as iOS's (fitted
+ * to the held tab bar over 6 pt stripes: every stripe crosses the band at one angle, the source ring
+ * 1.7 pt inside the rim). `backdropRimDisplacement` at the rim, rising to `backdropDisplacement` at
+ * the band's inner edge, then nothing: a clear inner contour.
+ */
+export function lensBackdropPull(d, optics) {
+    const band = Math.max(optics.backdropBevel, 1e-3);
+    if (!(d >= 0) || d >= band)
+        return 0;
+    const rim = optics.backdropRimDisplacement;
+    return d + rim - (band - optics.backdropDisplacement + rim) * Math.sqrt(d / band);
 }
 /** The content warp's profile: the backdrop's dome eased by a small regulariser at the rim (UIKit's
  * rasterised SDF height map), so glyphs folding there are never crushed to a line. */
@@ -330,6 +339,7 @@ export function lensWarpMaps(width, height, radius, optics, margin = 0) {
     const pixelHeight = boxHeight / h;
     const coverageWidth = Math.max(pixelWidth, pixelHeight);
     const field = lensField(logicalWidth, logicalHeight, radius, optics.ovalization);
+    const backdropField = lensField(logicalWidth, logicalHeight, radius, 0);
     const hx = logicalWidth / 2;
     const hy = logicalHeight / 2;
     const r = Math.min(radius, hx, hy);
@@ -356,13 +366,15 @@ export function lensWarpMaps(width, height, radius, optics, margin = 0) {
         for (let x = 0; x < w; x++) {
             const i = y * w + x;
             const f = field((x + 0.5) * pixelWidth - m, (y + 0.5) * pixelHeight - m);
+            const g = backdropField((x + 0.5) * pixelWidth - m, (y + 0.5) * pixelHeight - m);
             coverage[i] = Math.round(Math.min(1, Math.max(0, 0.5 - f.d / coverageWidth)) * 255);
             if (!coverage[i])
                 continue;
             const d = Math.max(0, -f.d);
             // The backdrop: outward, then back inside the capsule.
-            const push = optics.backdropDisplacement * lensBackdropProfile(d, optics.backdropBevel);
-            const [sx, sy] = inside(f.px + f.nx * push, f.py + f.ny * push);
+            // Along the capsule's own normal: stripes cross the flat sides straight, the ends in rings.
+            const push = lensBackdropPull(d, optics);
+            const [sx, sy] = inside(f.px + g.nx * push, f.py + g.ny * push);
             backdrop[i * 2] = sx - f.px;
             backdrop[i * 2 + 1] = sy - f.py;
             const s = Math.min(1, Math.max(0, d / LENS_BAND_SOFT.depth));
@@ -426,21 +438,20 @@ export function lensWarpMaps(width, height, radius, optics, margin = 0) {
  * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the
  * lens: enough to round the corners' steps, little enough to keep the band's rings crisp.
  */
-export const LENS_BACKDROP_SMOOTH = 1.5;
+export const LENS_BACKDROP_SMOOTH = 0.75;
 /**
- * How far (px) past its edge a selection lens reads what lies behind it. iOS's rim band shows the
- * page from well outside the lens squeezed into it (the held tab bar's cap shows four or five of
- * the 6 pt stripes around it); a backdrop filter only reads behind its own box, so the glass element
- * grows by this much on every side and its map cuts the capsule back out.
+ * How far (px) past its edge a selection lens reads what lies behind it: its rim pulls from just
+ * outside (`backdropRimDisplacement`), and a backdrop filter only reads behind its own box, so the
+ * glass element grows by this much on every side and its map cuts the capsule back out.
  */
-export const LENS_BACKDROP_REACH = 24;
+export const LENS_BACKDROP_REACH = 4;
 /**
  * The held lens's rim band, blurred: what it pulls in is blurred by `blur` px (a Gaussian's standard
  * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads a touch soft, and only
  * there: what lies under the glass (a tab's icon and badge) stays crisp
  * (owner, 2026-12-10). The backdrop map's blue carries it.
  */
-export const LENS_BAND_SOFT = { blur: 0.8, depth: 5 };
+export const LENS_BAND_SOFT = { blur: 0.3, depth: 5 };
 /** Blurs a two-channel field in place by about a Gaussian of `sigma` map pixels (two box passes
  * per axis, running sums: the cost doesn't grow with `sigma`), counting only covered samples;
  * uncovered ones stay as they are. */
