@@ -219,6 +219,10 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
         el.addEventListener('wheel', wheel, { passive: false });
         return () => el.removeEventListener('wheel', wheel);
     }, []);
+    const layerAt = (target) => {
+        const tile = target.closest('[data-layer]');
+        return tile ? { stack: tile.dataset.stack, id: tile.dataset.layer } : undefined;
+    };
     const down = (event) => {
         if (event.button !== 0 && event.button !== 1)
             return;
@@ -239,8 +243,10 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
                 vx: view.x,
                 vy: view.y,
                 moved: false,
-                // Captured pointers report the board as their target on release, so the card is read here.
+                // Captured pointers report the board as their target on release, so the card (or a
+                // stack's layer tile) is read here.
                 card: event.target.closest('[data-card]')?.dataset.card,
+                layer: layerAt(event.target),
             };
         setAnimate(false);
     };
@@ -277,7 +283,9 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
         const d = drag.current;
         if (d?.id === event.pointerId) {
             // A click (no drag) on a card selects it.
-            if (!d.moved && d.card)
+            if (!d.moved && d.layer)
+                stacks.get(d.layer.stack)?.onSelectLayer?.(d.layer.id);
+            else if (!d.moved && d.card)
                 onSelect(d.card);
             drag.current = null;
             setGrabbing(false);
@@ -317,7 +325,7 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
                                     const tile = tiles[i];
                                     return (_jsxs("div", { className: "lab-ff-tile", "data-card": open.onSelectLayer ? undefined : layer.takeId, "data-hidden": layer.hidden || undefined, "aria-current": open.selectedLayerId !== undefined
                                             ? layer.id === open.selectedLayerId
-                                            : !!layer.takeId && layer.takeId === selectedId && layer.takeId !== take.id, onClick: open.onSelectLayer ? () => open.onSelectLayer(layer.id) : undefined, style: { left: tile.x, top: tile.y, width: tile.w, height: tile.h }, children: [_jsx("img", { src: layer.thumbUrl, alt: layer.label, draggable: false }), _jsxs("span", { className: "lab-ff-tile-bar", style: { transform: `scale(${Math.min(3, 1 / view.scale)})` }, children: [_jsx("span", { className: "lab-ff-tile-label", children: layer.label }), open.onToggle && (_jsx("button", { type: "button", className: "lab-ff-tile-eye", "aria-pressed": !layer.hidden, "aria-label": layer.hidden
+                                            : !!layer.takeId && layer.takeId === selectedId && layer.takeId !== take.id, "data-layer": open.onSelectLayer ? layer.id : undefined, "data-stack": open.onSelectLayer ? take.id : undefined, style: { left: tile.x, top: tile.y, width: tile.w, height: tile.h }, children: [_jsx("img", { src: layer.thumbUrl, alt: layer.label, draggable: false }), _jsxs("span", { className: "lab-ff-tile-bar", style: { transform: `scale(${Math.min(3, 1 / view.scale)})` }, children: [_jsx("span", { className: "lab-ff-tile-label", children: layer.label }), open.onToggle && (_jsx("button", { type: "button", className: "lab-ff-tile-eye", "aria-pressed": !layer.hidden, "aria-label": layer.hidden
                                                             ? t('lab.board.showLayer', { name: layer.label })
                                                             : t('lab.board.hideLayer', { name: layer.label }), onPointerDown: (e) => e.stopPropagation(), onClick: (e) => {
                                                             e.stopPropagation();
