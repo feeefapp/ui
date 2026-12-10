@@ -13,8 +13,9 @@ import { type LensKind, type LensOptics } from './refraction.js';
  * owners keep their rest paint.
  *
  * The element must sit above what it should bend (the track). A lens over content of its own (a
- * selection pill over its options) passes a `body` laid under that content: the body takes the
- * veil, the shade and the shadow and the element keeps the bend and the rim light (lens.css
+ * selection pill over its options) passes a `body` laid under that content, which takes the veil,
+ * the shade and the shadow, and a `shine` laid over it, which takes the rim light and the glow, so
+ * the content is lit by the glass like the page; the element keeps the bend (lens.css
  * `[data-lens-split]`). That content's selected-colour copy is bent by `LensContentWarp`; its plain
  * copy is cut out under the lens, so the backdrop warp only ever shows the bar and the page.
  */
@@ -38,6 +39,7 @@ export declare class GlassLensLayer {
     private readonly kind;
     private readonly body;
     private readonly optics;
+    private readonly shine;
     private filter;
     private readonly id;
     private measured;
@@ -52,7 +54,7 @@ export declare class GlassLensLayer {
      * A pill passes its `optics` (`LENS_OPTICS.tab` or `.segmented`); thumbs bend by their measured
      * profile.
      */
-    constructor(el: HTMLElement, kind: LensKind, measure?: boolean, body?: HTMLElement | null, optics?: LensOptics | null);
+    constructor(el: HTMLElement, kind: LensKind, measure?: boolean, body?: HTMLElement | null, optics?: LensOptics | null, shine?: HTMLElement | null);
     private measure;
     /**
      * Shows the lens at `lens` (0 rest … 1 glass). `shape` is the lens's box in its own pixels (only

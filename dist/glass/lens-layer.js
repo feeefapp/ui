@@ -167,6 +167,7 @@ export class GlassLensLayer {
     kind;
     body;
     optics;
+    shine;
     filter = null;
     id = `lab-lens-${++filterCount}`;
     measured = null;
@@ -181,13 +182,16 @@ export class GlassLensLayer {
      * A pill passes its `optics` (`LENS_OPTICS.tab` or `.segmented`); thumbs bend by their measured
      * profile.
      */
-    constructor(el, kind, measure = false, body = null, optics = null) {
+    constructor(el, kind, measure = false, body = null, optics = null, shine = null) {
         this.el = el;
         this.kind = kind;
         this.body = body;
         this.optics = optics;
+        this.shine = shine;
         if (body)
             el.setAttribute('data-lens-split', '');
+        if (shine)
+            el.setAttribute('data-lens-shine', '');
         if (measure && typeof ResizeObserver !== 'undefined') {
             this.observer = new ResizeObserver(() => {
                 this.measure();
@@ -226,6 +230,7 @@ export class GlassLensLayer {
         }
         el.removeAttribute('data-hidden');
         this.body?.removeAttribute('data-hidden');
+        this.shine?.removeAttribute('data-hidden');
         const material = lensMaterial(this.kind, t, lensScheme(el));
         const style = el.style;
         const values = [
@@ -244,12 +249,15 @@ export class GlassLensLayer {
             ['--lab-lens-shadow', material.shadow],
             ['--lab-lens-glow', material.glow],
         ];
-        for (const target of this.body ? [style, this.body.style] : [style])
-            for (const [name, value] of values)
-                setProperty(target, name, value.toFixed(4));
+        for (const target of [style, this.body?.style, this.shine?.style])
+            if (target)
+                for (const [name, value] of values)
+                    setProperty(target, name, value.toFixed(4));
         const radius = Math.min(size.radius, size.width / 2, size.height / 2);
         // Liquid glass this browser can't bend behind (Firefox, Safari): lens.css paints its rim's depth.
-        el.toggleAttribute('data-lens-flat', mode === 'liquid' && !lensBends());
+        const flat = mode === 'liquid' && !lensBends();
+        el.toggleAttribute('data-lens-flat', flat);
+        this.shine?.toggleAttribute('data-lens-flat', flat);
         const value = mode === 'liquid' && lensBends()
             ? this.kind === 'pill' && this.optics
                 ? this.warp(size.width, size.height, radius, t, this.optics)
@@ -364,8 +372,9 @@ export class GlassLensLayer {
     hide() {
         if (!this.el.hasAttribute('data-hidden'))
             this.el.setAttribute('data-hidden', '');
-        if (this.body && !this.body.hasAttribute('data-hidden'))
-            this.body.setAttribute('data-hidden', '');
+        for (const part of [this.body, this.shine])
+            if (part && !part.hasAttribute('data-hidden'))
+                part.setAttribute('data-hidden', '');
         const style = this.el.style;
         if (style.getPropertyValue('backdrop-filter')) {
             style.removeProperty('backdrop-filter');

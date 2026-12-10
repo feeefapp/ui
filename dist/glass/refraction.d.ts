@@ -206,11 +206,12 @@ export declare const LENS_BACKDROP_SMOOTH = 4;
 /**
  * The held lens's rim band, blurred: what it pulls in is blurred by `blur` px (a Gaussian's standard
  * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads soft and milky where ours
- * was cut glass (owner, 2026-12-10). The backdrop map's blue carries it.
+ * was cut glass, and only there: what lies under the glass (a tab's icon and badge) stays crisp
+ * (owner, 2026-12-10). The backdrop map's blue carries it.
  */
 export declare const LENS_BAND_SOFT: {
     readonly blur: 1.6;
-    readonly depth: 12;
+    readonly depth: 5;
 };
 /**
  * Colour split along a switch lens's rim (iOS 26.2, the light tunnel, LENS-MEASURED.md §7):

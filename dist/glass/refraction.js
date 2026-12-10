@@ -427,9 +427,10 @@ export const LENS_BACKDROP_SMOOTH = 4;
 /**
  * The held lens's rim band, blurred: what it pulls in is blurred by `blur` px (a Gaussian's standard
  * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads soft and milky where ours
- * was cut glass (owner, 2026-12-10). The backdrop map's blue carries it.
+ * was cut glass, and only there: what lies under the glass (a tab's icon and badge) stays crisp
+ * (owner, 2026-12-10). The backdrop map's blue carries it.
  */
-export const LENS_BAND_SOFT = { blur: 1.6, depth: 12 };
+export const LENS_BAND_SOFT = { blur: 1.6, depth: 5 };
 /** Blurs a two-channel field in place by about a Gaussian of `sigma` map pixels (two box passes
  * per axis, running sums: the cost doesn't grow with `sigma`), counting only covered samples;
  * uncovered ones stay as they are. */
