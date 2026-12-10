@@ -19,6 +19,7 @@ import {
   LENS_BEND,
   LENS_OPTICS,
   LENS_SPECTRUM,
+  lensBackdropInset,
   lensBackdropPull,
   lensBend,
   lensContentProfile,
@@ -95,13 +96,18 @@ test('a thumb lens is iOS 26.2\'s 57 × 37 over its 37 × 24 thumb', () => {
 
 test('the selection lens keeps UIKit\'s optics (liquid_glass_widgets IndicatorLensOptics)', () => {
   const near = (a: number, b: number, tolerance = 1e-6) => assert.ok(Math.abs(a - b) <= tolerance, `${a} ≈ ${b}`)
-  // Backdrop (fitted to iOS): 1 px at the rim, the full pull at the band's inner edge, nothing past
-  // it; between, every sample reads close to the ring 1.7 px inside the rim.
+  // Backdrop (fitted to iOS): the band reads a ring 1.45 px inside the rim at 4.5 px in, deeper on
+  // either side (2.45 at the rim, 3.5 at the inner edge), and nothing past the band.
   const tab = LENS_OPTICS.tab
-  near(lensBackdropPull(0, tab), tab.backdropRimDisplacement)
-  near(lensBackdropPull(tab.backdropBevel - 1e-9, tab), tab.backdropDisplacement, 1e-6)
+  near(lensBackdropInset(0, tab), 2.45)
+  near(lensBackdropInset(4.5, tab), 1.45)
+  near(lensBackdropInset(tab.backdropBevel - 1e-9, tab), 3.5, 1e-6)
+  near(lensBackdropPull(0, tab), -2.45)
+  near(lensBackdropPull(4.5, tab), 3.05)
   assert.equal(lensBackdropPull(tab.backdropBevel, tab), 0)
-  for (const d of [3.7, 5, 6.3]) assert.ok(Math.abs(d - lensBackdropPull(d, tab) - 2) < 0.7, `depth ${d}`)
+  // Read twice: the same depth inside the rim on both sides of the ring.
+  for (const d of [1, 2, 3]) assert.ok(lensBackdropInset(d, tab) > lensBackdropInset(4.5, tab), `depth ${d}`)
+  for (const d of [5.5, 6.5, 7.5]) assert.ok(lensBackdropInset(d, tab) > lensBackdropInset(4.5, tab), `depth ${d}`)
   // Content: the regularised dome, 0 past the bevel, 1 at the rim.
   near(lensContentProfile(11.2, 11.2), 0)
   near(lensContentProfile(0, 11.2), 1)

@@ -100,16 +100,16 @@ double lensSplit(double d, double minor) {
 /// read it from a native `UITabBar` and `UISegmentedControl` held lifted. Two warps, both along the
 /// rim normal bent [ovalization] of the way toward the inscribed ellipse's normal, by
 /// `displacement × profile` where a sample `d` px in from the rim has `t = 1 - d / bevel`:
-/// - backdrop (the bar and the page behind the lens): [lensBackdropPull], outward along the capsule's
-///   own normal, so the rim band shows the thin ring just inside the rim stretched across it, as
-///   iOS's held tab bar (stripes cross its ends in rings and its sides straight), ending in a clear
-///   inner contour.
+/// - backdrop (the bar and the page behind the lens): [lensBackdropPull], along the capsule's own
+///   normal, so the rim band shows a thin ring just inside the rim read twice across it, as iOS's
+///   held tab bar (a stripe near an end loops through the band, the others cross it as crescents,
+///   the sides' stay straight), ending in a clear inner contour.
 /// - content (the options' selected-colour copy): [lensContentProfile], inward, so the rim band
 ///   shows a mirrored, compressed copy of what lies further in: a label crossing the edge folds back
 ///   on itself. Its outer 0.65 → 2 px stay clear for the rim light.
 /// On top, the content's red and blue split across its outer [aberrationBand] px ([aberration] px
 /// at the rim, fading to nothing), along the position's normalised `(y, x)`, through a five-tap
-/// spectrum ([lensSpectrum]); the backdrop's across its rim band, a red and a blue copy
+/// spectrum ([lensSpectrum]); the backdrop's across its rim band, a pastel spectrum
 /// [backdropAberration] px either way ([lensBackdropSpectrum]). Lengths are px. What the lens holds is magnified about its centre
 /// ([lensContentMagnify]). The twin of the web kit's `LENS_OPTICS`.
 @immutable
@@ -117,10 +117,12 @@ class LensOptics {
   const LensOptics({
     this.contentDisplacement = -17.5,
     this.contentBevel = 11.2,
-    this.backdropDisplacement = 4.7,
     this.backdropBevel = 7.7,
-    this.backdropRimDisplacement = 1,
-    this.backdropAberration = 1.6,
+    this.backdropRingDepth = 4.5,
+    this.backdropRingInset = 1.45,
+    this.backdropRimInset = 2.45,
+    this.backdropEdgeInset = 3.5,
+    this.backdropAberration = 2.1,
     this.ovalization = 0.5,
     this.aberration = 2.7,
     this.aberrationBand = 14,
@@ -137,9 +139,11 @@ class LensOptics {
 
   final double contentDisplacement;
   final double contentBevel;
-  final double backdropDisplacement;
   final double backdropBevel;
-  final double backdropRimDisplacement;
+  final double backdropRingDepth;
+  final double backdropRingInset;
+  final double backdropRimInset;
+  final double backdropEdgeInset;
   final double backdropAberration;
   final double ovalization;
   final double aberration;
@@ -150,9 +154,11 @@ class LensOptics {
       other is LensOptics &&
       other.contentDisplacement == contentDisplacement &&
       other.contentBevel == contentBevel &&
-      other.backdropDisplacement == backdropDisplacement &&
       other.backdropBevel == backdropBevel &&
-      other.backdropRimDisplacement == backdropRimDisplacement &&
+      other.backdropRingDepth == backdropRingDepth &&
+      other.backdropRingInset == backdropRingInset &&
+      other.backdropRimInset == backdropRimInset &&
+      other.backdropEdgeInset == backdropEdgeInset &&
       other.backdropAberration == backdropAberration &&
       other.ovalization == ovalization &&
       other.aberration == aberration &&
@@ -162,9 +168,11 @@ class LensOptics {
   int get hashCode => Object.hash(
     contentDisplacement,
     contentBevel,
-    backdropDisplacement,
     backdropBevel,
-    backdropRimDisplacement,
+    backdropRingDepth,
+    backdropRingInset,
+    backdropRimInset,
+    backdropEdgeInset,
     backdropAberration,
     ovalization,
     aberration,
@@ -196,21 +204,35 @@ const double lensContentSpectrumStep = 0.85;
 /// The web kit's `LENS_BACKDROP_SPECTRUM`; the shader evaluates the same.
 const List<({double at, double red, double green, double blue})>
 lensBackdropSpectrum = [
-  (at: -1, red: 0.4, green: 0, blue: 0),
-  (at: 0, red: 0.6, green: 1, blue: 0.6),
-  (at: 1, red: 0, green: 0, blue: 0.4),
+  (at: -1, red: 0.35, green: 0.05, blue: 0),
+  (at: -0.6, red: 0.15, green: 0.15, blue: 0),
+  (at: 0, red: 0.5, green: 0.6, blue: 0.5),
+  (at: 0.6, red: 0, green: 0.15, blue: 0.15),
+  (at: 1, red: 0, green: 0.05, blue: 0.35),
 ];
 
-/// How far (px, outward) the backdrop warp pulls a sample [d] px inside the rim (the web kit's
-/// `lensBackdropPull`, fitted to iOS's held tab bar): `backdropRimDisplacement` at the rim, rising
-/// to `backdropDisplacement` at the band's inner edge (`backdropBevel`), then nothing.
+/// How far (px, outward) the backdrop warp pulls a sample [d] px inside the rim, so it reads the
+/// backdrop [lensBackdropInset] px inside the rim; nothing past the band (`backdropBevel`): a
+/// clear inner contour. The web kit's `lensBackdropPull`.
 double lensBackdropPull(double d, LensOptics optics) {
-  final band = math.max(optics.backdropBevel, 1e-3);
-  if (!(d >= 0) || d >= band) return 0;
-  final rim = optics.backdropRimDisplacement;
-  return d +
-      rim -
-      (band - optics.backdropDisplacement + rim) * math.sqrt(d / band);
+  if (!(d >= 0) || d >= math.max(optics.backdropBevel, 1e-3)) return 0;
+  return d - lensBackdropInset(d, optics);
+}
+
+/// How far inside the rim (px) the band reads at depth [d], fitted to iOS 26's held tab bar over
+/// 6 pt stripes: closest to the rim, `backdropRingInset`, at `backdropRingDepth` px in, deeper on
+/// either side along a parabola to `backdropRimInset` at the rim and `backdropEdgeInset` at the
+/// band's inner edge. Read twice across the band, that ring makes a stripe near the end loop and
+/// the others cross as crescents. The web kit's `lensBackdropInset`.
+double lensBackdropInset(double d, LensOptics optics) {
+  final ring = optics.backdropRingDepth;
+  final band = math.max(optics.backdropBevel, ring + 1e-3);
+  final inner = d < ring;
+  final t = inner
+      ? (ring - d) / math.max(ring, 1e-3)
+      : (d - ring) / (band - ring);
+  final to = inner ? optics.backdropRimInset : optics.backdropEdgeInset;
+  return optics.backdropRingInset + (to - optics.backdropRingInset) * t * t;
 }
 
 /// The content warp's profile: the backdrop's dome eased by a small regulariser at the rim, so

@@ -101,9 +101,11 @@ void main() {
       final o = optics[key] as Map<String, dynamic>;
       expect(value.contentDisplacement, n(o['contentDisplacement']));
       expect(value.contentBevel, n(o['contentBevel']));
-      expect(value.backdropDisplacement, n(o['backdropDisplacement']));
       expect(value.backdropBevel, n(o['backdropBevel']));
-      expect(value.backdropRimDisplacement, n(o['backdropRimDisplacement']));
+      expect(value.backdropRingDepth, n(o['backdropRingDepth']));
+      expect(value.backdropRingInset, n(o['backdropRingInset']));
+      expect(value.backdropRimInset, n(o['backdropRimInset']));
+      expect(value.backdropEdgeInset, n(o['backdropEdgeInset']));
       expect(value.backdropAberration, n(o['backdropAberration']));
       expect(value.ovalization, n(o['ovalization']));
       expect(value.aberration, n(o['aberration']));

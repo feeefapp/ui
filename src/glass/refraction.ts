@@ -260,10 +260,10 @@ export const LENS_BEND = {
  * `UISegmentedControl` held lifted on the iOS 27 simulator. Two warps, both along the rim normal bent
  * `ovalization` of the way toward the inscribed ellipse's normal, by `displacement × profile` where a
  * sample `d` px in from the rim has `t = 1 - d / bevel`:
- * - backdrop (the bar and the page behind the lens): `lensBackdropPull`, outward along the capsule's
- *   own normal (no ovalization), so the rim band shows the thin ring just inside the rim stretched
- *   across it and ends in a clear inner contour: on iOS's held tab bar, page stripes cross the ends
- *   as rings and the sides straight.
+ * - backdrop (the bar and the page behind the lens): `lensBackdropPull`, along the capsule's own
+ *   normal (no ovalization), so the rim band shows a thin ring just inside the rim, read twice
+ *   across it, and ends in a clear inner contour: on iOS's held tab bar, a page stripe near the end
+ *   loops through the band and the others cross it as crescents; the sides' stripes stay straight.
  * - content (the options' selected-colour copy): `profile = (1.0198 - √(1.04 - t²)) / 0.8198`,
  *   inward, so the rim band shows a mirrored, compressed copy of what lies further in: a label or a
  *   badge crossing the edge folds back on itself. Its outer 0.65 → 2 px stay clear for the rim light.
@@ -276,9 +276,11 @@ export const LENS_BEND = {
 export type LensOptics = {
   contentDisplacement: number
   contentBevel: number
-  backdropDisplacement: number
   backdropBevel: number
-  backdropRimDisplacement: number
+  backdropRingDepth: number
+  backdropRingInset: number
+  backdropRimInset: number
+  backdropEdgeInset: number
   backdropAberration: number
   ovalization: number
   aberration: number
@@ -286,8 +288,8 @@ export type LensOptics = {
 }
 
 export const LENS_OPTICS = {
-  tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 4.7, backdropBevel: 7.7, backdropRimDisplacement: 1, backdropAberration: 1.6, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
-  segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropDisplacement: 4.7, backdropBevel: 7.7, backdropRimDisplacement: 1, backdropAberration: 1.6, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
+  tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropBevel: 7.7, backdropRingDepth: 4.5, backdropRingInset: 1.45, backdropRimInset: 2.45, backdropEdgeInset: 3.5, backdropAberration: 2.1, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
+  segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropBevel: 7.7, backdropRingDepth: 4.5, backdropRingInset: 1.45, backdropRimInset: 2.45, backdropEdgeInset: 3.5, backdropAberration: 2.1, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
 } as const satisfies Record<string, LensOptics>
 
 /** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
@@ -314,28 +316,44 @@ export type SpectrumTap = { at: number; red: number; green: number; blue: number
 
 /**
  * The backdrop's split, read off iOS 26's held tab bar over 6 pt stripes: across the rim band each
- * stripe shows whole, plus a red copy `backdropAberration` px one way along the rim (left along the
- * top, right along the bottom) and a blue copy as far the other way, each about 0.4 of its channel,
- * the same at every depth of the band and nothing past its inner contour. Three taps.
+ * stripe shows whole, fringed by a continuous pastel spectrum along the rim, red `backdropAberration`
+ * px one way (left along the top, right along the bottom) through yellow and cyan to blue as far
+ * the other way, the same at every depth of the band and nothing past its inner contour. Five taps,
+ * each colour's weights summing to 1.
  */
 export const LENS_BACKDROP_SPECTRUM: readonly SpectrumTap[] = [
-  { at: -1, red: 0.4, green: 0, blue: 0 },
-  { at: 0, red: 0.6, green: 1, blue: 0.6 },
-  { at: 1, red: 0, green: 0, blue: 0.4 },
+  { at: -1, red: 0.35, green: 0.05, blue: 0 },
+  { at: -0.6, red: 0.15, green: 0.15, blue: 0 },
+  { at: 0, red: 0.5, green: 0.6, blue: 0.5 },
+  { at: 0.6, red: 0, green: 0.15, blue: 0.15 },
+  { at: 1, red: 0, green: 0.05, blue: 0.35 },
 ]
 
 /**
- * How far (px, outward) the backdrop warp pulls a sample `d` px inside the lens's rim: the band
- * (`backdropBevel` px) shows the thin ring just inside the rim stretched across it, as iOS's (fitted
- * to the held tab bar over 6 pt stripes: every stripe crosses the band at one angle, the source ring
- * 1.7 pt inside the rim). `backdropRimDisplacement` at the rim, rising to `backdropDisplacement` at
- * the band's inner edge, then nothing: a clear inner contour.
+ * How far (px, outward) the backdrop warp pulls a sample `d` px inside the lens's rim, so it reads
+ * the backdrop `lensBackdropInset(d)` px inside the rim; nothing past the band (`backdropBevel`):
+ * a clear inner contour.
  */
-export function lensBackdropPull(d: number, optics: Pick<LensOptics, 'backdropDisplacement' | 'backdropBevel' | 'backdropRimDisplacement'>) {
-  const band = Math.max(optics.backdropBevel, 1e-3)
-  if (!(d >= 0) || d >= band) return 0
-  const rim = optics.backdropRimDisplacement
-  return d + rim - (band - optics.backdropDisplacement + rim) * Math.sqrt(d / band)
+export function lensBackdropPull(d: number, optics: BackdropRing) {
+  if (!(d >= 0) || d >= Math.max(optics.backdropBevel, 1e-3)) return 0
+  return d - lensBackdropInset(d, optics)
+}
+
+type BackdropRing = Pick<LensOptics, 'backdropBevel' | 'backdropRingDepth' | 'backdropRingInset' | 'backdropRimInset' | 'backdropEdgeInset'>
+
+/**
+ * How far inside the rim (px) the band reads at depth `d`, fitted to iOS 26's held tab bar over 6 pt
+ * stripes (the left end, every band pixel against the stripes it can read, 2026-12-10): closest to
+ * the rim, `backdropRingInset`, at `backdropRingDepth` px in, deeper on either side along a parabola
+ * to `backdropRimInset` at the rim and `backdropEdgeInset` at the band's inner edge. Read twice
+ * across the band, that ring makes a stripe near the end loop and the others cross as crescents.
+ */
+export function lensBackdropInset(d: number, optics: BackdropRing) {
+  const ring = optics.backdropRingDepth
+  const band = Math.max(optics.backdropBevel, ring + 1e-3)
+  const t = d < ring ? (ring - d) / Math.max(ring, 1e-3) : (d - ring) / (band - ring)
+  const to = d < ring ? optics.backdropRimInset : optics.backdropEdgeInset
+  return optics.backdropRingInset + (to - optics.backdropRingInset) * t * t
 }
 
 /** The content warp's profile: the backdrop's dome eased by a small regulariser at the rim (UIKit's
@@ -524,11 +542,11 @@ export function lensWarpMaps(width: number, height: number, radius: number, opti
  * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the
  * lens: enough to round the corners' steps, little enough to keep the band's rings crisp.
  */
-export const LENS_BACKDROP_SMOOTH = 0.75
+export const LENS_BACKDROP_SMOOTH = 0.3
 
 /**
  * How far (px) past its edge a selection lens reads what lies behind it: its rim pulls from just
- * outside (`backdropRimDisplacement`), and a backdrop filter only reads behind its own box, so the
+ * outside (the split's copies along the rim), and a backdrop filter only reads behind its own box, so the
  * glass element grows by this much on every side and its map cuts the capsule back out.
  */
 export const LENS_BACKDROP_REACH = 4

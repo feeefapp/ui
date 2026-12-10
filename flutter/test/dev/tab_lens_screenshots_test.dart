@@ -148,7 +148,7 @@ class _SceneState extends State<_Scene> {
 
 void main() {
   setUpAll(() async {
-    final loader = FontLoader('IBM Plex Sans Arabic');
+    final loader = FontLoader(kitFontFamily);
     for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
       loader.addFont(
         File('fonts/IBMPlexSansArabic-$weight.ttf')
