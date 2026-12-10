@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -51,6 +53,15 @@ Widget board({
         SizedBox.expand(key: ValueKey('art-${take.id}')),
   ),
 );
+
+/// Whether the semantics node labelled [label] reads as selected.
+bool isSelected(WidgetTester tester, String label) =>
+    tester
+        .getSemantics(find.bySemanticsLabel(label))
+        .getSemanticsData()
+        .flagsCollection
+        .isSelected ==
+    Tristate.isTrue;
 
 String percent(WidgetTester tester) =>
     tester.widgetList<Text>(find.textContaining('%')).map((t) => t.data!).first;
@@ -114,6 +125,206 @@ void main() {
       await finish(tester);
     },
   );
+
+  testWidgets(
+    'a layered take shows its layers above the card: select, hide, fold',
+    (tester) async {
+      const split = ImageTake(
+        id: 'split',
+        operation: ImageOperation.split,
+        status: TakeStatus.completed,
+        createdAt: _created,
+        model: 'google/nano-banana-3',
+        options: ImageOptions(aspectRatio: '1:1'),
+      );
+      final semantics = tester.ensureSemantics();
+      final picked = <String>[];
+      final toggled = <String>[];
+      var hidden = false;
+      late StateSetter rebuild;
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              return SizedBox(
+                height: 600,
+                child: FreeformBoard(
+                  takes: const [split],
+                  selectedId: 'layer-1',
+                  onSelect: picked.add,
+                  insets: (top: 12, right: 12, bottom: 12, left: 12),
+                  now: _now,
+                  signedIn: true,
+                  starters: const [],
+                  onStarter: (_) {},
+                  onRetry: (_) {},
+                  onRemove: (_) {},
+                  layersOf: (take) => BoardLayerStack(
+                    layers: [
+                      const BoardLayer(
+                        id: 'split',
+                        takeId: 'split',
+                        label: 'Background',
+                        thumbUrl: 'bg',
+                      ),
+                      BoardLayer(
+                        id: 'layer-1',
+                        takeId: 'layer-1',
+                        label: 'Layer 1',
+                        thumbUrl: 'l1',
+                        hidden: hidden,
+                      ),
+                    ],
+                    composite: ['bg', if (!hidden) 'l1'],
+                    onToggle: (id) => rebuild(() {
+                      toggled.add(id);
+                      hidden = !hidden;
+                    }),
+                  ),
+                  layerImageBuilder: (_, url) =>
+                      SizedBox.expand(key: ValueKey('layer-$url')),
+                  modelLabel: (id) => null,
+                ),
+              );
+            },
+          ),
+          width: 1000,
+        ),
+      );
+      await settle(tester);
+      expect(find.text('Nano Banana 3 #1'), findsOneWidget);
+      expect(find.text('Background'), findsOneWidget);
+      // Tiles sit in a row above the card; the card stacks the visible layers.
+      final card = tester.getRect(find.byKey(const ValueKey('layer-bg')).last);
+      final tile = tester.getRect(find.byKey(const ValueKey('layer-l1')).first);
+      expect(tile.bottom, lessThan(card.top));
+      expect(tile.height / card.height, closeTo(0.24, 0.01));
+      await tester.tapAt(tile.center);
+      await tester.pump();
+      expect(picked, ['layer-1']);
+      await tester.tap(find.bySemanticsLabel('Hide Layer 1'));
+      await tester.pump();
+      expect(toggled, ['layer-1']);
+      expect(find.bySemanticsLabel('Show Layer 1'), findsOneWidget);
+      expect(find.byKey(const ValueKey('layer-l1')), findsOneWidget);
+      // The chip under the card folds the tiles away.
+      await tester.tap(find.bySemanticsLabel('Hide layers'));
+      await settle(tester);
+      expect(find.text('Background'), findsNothing);
+      expect(find.bySemanticsLabel('Show layers'), findsOneWidget);
+      await finish(tester);
+      semantics.dispose();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
+  testWidgets(
+    'a host that picks layers itself gets tile clicks and marks the picked one',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      const split = ImageTake(
+        id: 'split',
+        operation: ImageOperation.split,
+        status: TakeStatus.completed,
+        createdAt: _created,
+        options: ImageOptions(aspectRatio: '1:1'),
+      );
+      final selected = <String>[];
+      final layers = <String>[];
+      String? picked;
+      late StateSetter rebuild;
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              return SizedBox(
+                height: 600,
+                child: FreeformBoard(
+                  takes: const [split],
+                  selectedId: 'split',
+                  onSelect: selected.add,
+                  insets: (top: 12, right: 12, bottom: 12, left: 12),
+                  now: _now,
+                  signedIn: true,
+                  starters: const [],
+                  onStarter: (_) {},
+                  onRetry: (_) {},
+                  onRemove: (_) {},
+                  layersOf: (take) => BoardLayerStack(
+                    layers: const [
+                      BoardLayer(
+                        id: 'split',
+                        takeId: 'split',
+                        label: 'Background',
+                        thumbUrl: 'bg',
+                      ),
+                      BoardLayer(
+                        id: 'l1',
+                        takeId: 'l1-edit',
+                        label: 'Layer 1',
+                        thumbUrl: 'l1',
+                      ),
+                    ],
+                    composite: const ['bg', 'l1'],
+                    onSelectLayer: (id) => rebuild(() {
+                      layers.add(id);
+                      picked = id;
+                    }),
+                    selectedLayerId: picked,
+                  ),
+                  layerImageBuilder: (_, url) =>
+                      SizedBox.expand(key: ValueKey('layer-$url')),
+                ),
+              );
+            },
+          ),
+          width: 1000,
+        ),
+      );
+      await settle(tester);
+      // The card is the selection; its own first layer's tile is not current.
+      expect(isSelected(tester, 'Generated image'), true);
+      expect(isSelected(tester, 'Background'), false);
+      final background = tester.getRect(
+        find.byKey(const ValueKey('layer-bg')).first,
+      );
+      await tester.tapAt(background.center);
+      await tester.pump();
+      // The host took the click: no take was selected.
+      expect(layers, ['split']);
+      expect(selected, isEmpty);
+      await settle(tester);
+      expect(isSelected(tester, 'Background'), true);
+      // A picked layer: the card no longer reads as the selection.
+      expect(isSelected(tester, 'Generated image'), false);
+      await finish(tester);
+      semantics.dispose();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
+  testWidgets('slow work says usually 1–2 min', (tester) async {
+    await tester.pumpWidget(
+      app(
+        board(
+          takes: const [
+            ImageTake(
+              id: 'big',
+              status: TakeStatus.processing,
+              createdAt: _created,
+              options: ImageOptions(aspectRatio: '1:1', imageSize: '4K'),
+            ),
+          ],
+        ),
+        width: 800,
+      ),
+    );
+    await settle(tester);
+    expect(find.text('12s · usually 1–2 min'), findsOneWidget);
+    await finish(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets(
     'authenticated custom image renderers keep decoded tall and wide dimensions',

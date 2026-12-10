@@ -82,7 +82,15 @@ enum ImageOperation {
   // ignore: constant_identifier_names
   remove_bg,
   expand,
+
+  /// An editable SVG next to a PNG preview (Nano Banana 3 SVG layering).
   layers,
+
+  /// Full-canvas raster layers: the filled-in background, then each element on alpha.
+  split,
+
+  /// One transparent cut-out per object.
+  objects,
 }
 
 /// An extra file of the same answer: SVG layering's SVG, or another image of a layer split.
@@ -175,6 +183,8 @@ class ImageTake {
     this.fileUrl = '',
     this.thumbUrl = '',
     this.outputs = const [],
+    this.outputIndex,
+    this.layerOf,
   });
 
   final String id;
@@ -210,6 +220,14 @@ class ImageTake {
   /// Extra files of the same answer (SVG layering's SVG, layer-split images).
   final List<ImageTakeOutput> outputs;
 
+  /// Set on the takes made from a multi-image answer's later images (a layer split's layers, an
+  /// object cut-out): 1 for the answer's second image, and so on. The first image's take has none.
+  final int? outputIndex;
+
+  /// Set on an edit of one layer of a split or cut-out: that layer's first take. The board shows
+  /// the newest such edit in the layer's place.
+  final String? layerOf;
+
   /// Cut-outs sit on a checkerboard so their edges read.
   bool get transparent =>
       operation == ImageOperation.remove_bg ||
@@ -243,5 +261,57 @@ class ImageTake {
     fileUrl: fileUrl ?? this.fileUrl,
     thumbUrl: thumbUrl ?? this.thumbUrl,
     outputs: outputs,
+    outputIndex: outputIndex,
+    layerOf: layerOf,
   );
+}
+
+/// One layer of a take, drawn as a tile above its card on the board.
+@immutable
+class BoardLayer {
+  const BoardLayer({
+    required this.id,
+    this.takeId,
+    required this.label,
+    required this.thumbUrl,
+    this.hidden = false,
+  });
+
+  /// Stable key within the stack.
+  final String id;
+
+  /// Set when the layer is a take of its own: its tile selects that take like a card.
+  final String? takeId;
+  final String label;
+  final String thumbUrl;
+
+  /// Left out of the card's picture.
+  final bool hidden;
+}
+
+/// A take shown as layers: tiles above its card, and the card drawn from the visible ones.
+@immutable
+class BoardLayerStack {
+  const BoardLayerStack({
+    required this.layers,
+    required this.composite,
+    this.onToggle,
+    this.onSelectLayer,
+    this.selectedLayerId,
+  });
+
+  /// Back to front.
+  final List<BoardLayer> layers;
+
+  /// Pictures stacked in the card, back to front, in place of the take's own file.
+  final List<String> composite;
+
+  /// Hides or shows one layer in the card. Without it the tiles only select.
+  final ValueChanged<String>? onToggle;
+
+  /// Called with a layer id when its tile is clicked, in place of selecting the tile's take.
+  final ValueChanged<String>? onSelectLayer;
+
+  /// The layer the host has picked (the card then reads as "a layer of it is selected").
+  final String? selectedLayerId;
 }

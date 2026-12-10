@@ -14,6 +14,7 @@ import '../i18n/i18n.dart';
 import '../icons/f7.dart';
 import '../layout/size_reporter.dart';
 import '../primitives/button.dart';
+import '../primitives/touch_target.dart';
 import '../scaffold.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
@@ -55,6 +56,49 @@ const double _gap = 72;
 const double _minScale = 0.08;
 const double _maxScale = 4;
 const double _scenePadding = 16;
+
+/// Layer tiles above a card: their height as a share of the card's, and the space between.
+const double _tileShare = 0.24;
+const double _tileGap = 14;
+const double _tileLift = 36;
+
+/// One layer tile, in world coordinates.
+typedef TileRect = ({double x, double y, double w, double h});
+
+/// Tiles of a card's layer stack in one row above it, centred on the card.
+List<TileRect> layoutTiles(FreeformCard card, int count) {
+  final h = _jsRound(card.h * _tileShare);
+  final w = _jsRound(h * (card.w / card.h));
+  final row = count * w + (count - 1) * _tileGap;
+  final x0 = card.x + (card.w - row) / 2;
+  return [
+    for (var i = 0; i < count; i++)
+      (
+        x: _jsRound(x0 + i * (w + _tileGap)),
+        y: card.y - _tileLift - h,
+        w: w,
+        h: h,
+      ),
+  ];
+}
+
+/// Work that takes Google a minute or more: layers, cut-outs, and 4K/8K output.
+bool _slowTake(ImageTake take) =>
+    take.operation == ImageOperation.layers ||
+    take.operation == ImageOperation.split ||
+    take.operation == ImageOperation.objects ||
+    take.options.imageSize == '4K' ||
+    take.options.imageSize == '8K';
+
+/// A model id as a card label: its last path segment, words capitalised
+/// (`google/nano-banana-3` → `Nano Banana 3`).
+String humanModel(String id) {
+  final tail = id.split('/').last;
+  return (tail.isEmpty ? id : tail)
+      .replaceAll(RegExp('[-_]+'), ' ')
+      .replaceAllMapped(RegExp(r'\b[a-z]'), (m) => m.group(0)!.toUpperCase())
+      .trim();
+}
 
 double _clamp(double v, double min, double max) =>
     math.min(max, math.max(min, v));
@@ -162,6 +206,9 @@ class FreeformBoard extends StatefulWidget {
     this.emptyScene,
     this.imageBuilder,
     this.imageRatios = const {},
+    this.layersOf,
+    this.layerImageBuilder,
+    this.modelLabel,
   });
 
   /// Kept for parity with the web kit, where a board without it covers the whole window
@@ -213,6 +260,17 @@ class FreeformBoard extends StatefulWidget {
   /// Custom builders cannot be probed by NetworkImage; these ratios keep layout truthful.
   final Map<String, double> imageRatios;
 
+  /// A take shown as layers (SVG layering, a layer split, object cut-outs): tiles above its card
+  /// that select a layer or hide it from the card's picture, opened and closed from under the card.
+  final BoardLayerStack? Function(ImageTake take)? layersOf;
+
+  /// Draws a layer tile's or a stacked card's picture from its URL (files the host must load
+  /// itself, SVG). It fills its box, contained. Defaults to [imageProviderFor].
+  final Widget Function(BuildContext context, String url)? layerImageBuilder;
+
+  /// Display name of a take's model for its card label ("{model} #{n}"). Defaults to a tidied id.
+  final String? Function(String modelId)? modelLabel;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -247,6 +305,23 @@ class FreeformBoard extends StatefulWidget {
         ObjectFlagProperty<
           Widget Function(BuildContext context, ImageTake take)
         >.has('imageBuilder', imageBuilder),
+      )
+      ..add(
+        ObjectFlagProperty<BoardLayerStack? Function(ImageTake take)>.has(
+          'layersOf',
+          layersOf,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, String url)
+        >.has('layerImageBuilder', layerImageBuilder),
+      )
+      ..add(
+        ObjectFlagProperty<String? Function(String modelId)>.has(
+          'modelLabel',
+          modelLabel,
+        ),
       );
   }
 
@@ -255,11 +330,14 @@ class FreeformBoard extends StatefulWidget {
 }
 
 class _Drag {
-  _Drag(this.id, this.start, this.view, this.card);
+  _Drag(this.id, this.start, this.view, this.card, this.pick);
   final int id;
   final Offset start;
   final FrameView view;
   final String? card;
+
+  /// A host-picked layer tile under the pointer ([BoardLayerStack.onSelectLayer]).
+  final VoidCallback? pick;
   bool moved = false;
 }
 
@@ -282,6 +360,27 @@ class _FreeformBoardState extends State<FreeformBoard>
   String? _fitKey;
   ({int time, Offset at})? _lastClick;
   List<FreeformCard> _cards = const [];
+
+  /// Layer stacks of completed takes, by take id.
+  Map<String, BoardLayerStack> _stacks = const {};
+
+  /// Stacks whose tiles the user folded away under the card.
+  final Set<String> _folded = {};
+
+  BoardLayerStack? _openStack(String id) =>
+      _folded.contains(id) ? null : _stacks[id];
+
+  /// Whether one of [card]'s layers (a take of its own) is selected rather than the card itself.
+  bool _layerPicked(FreeformCard card) {
+    final stack = _stacks[card.take.id];
+    if (stack == null) return false;
+    return stack.selectedLayerId != null ||
+        (card.take.id != widget.selectedId &&
+            stack.layers.any(
+              (layer) =>
+                  layer.takeId != null && layer.takeId == widget.selectedId,
+            ));
+  }
 
   FrameView get _current => _view ?? const FrameView(x: 0, y: 0, scale: 1);
 
@@ -327,6 +426,9 @@ class _FreeformBoardState extends State<FreeformBoard>
     for (final card in _cards) {
       if (card.take.id == widget.selectedId) return card;
     }
+    for (final card in _cards) {
+      if (_layerPicked(card)) return card;
+    }
     return _cards.isEmpty ? null : _cards.last;
   }
 
@@ -341,8 +443,12 @@ class _FreeformBoardState extends State<FreeformBoard>
       bottom: widget.insets.bottom,
       left: widget.insets.left,
     );
+    // An open layer stack is fitted with its tiles above the card.
+    final lift = _openStack(card.take.id) != null
+        ? _jsRound(card.h * _tileShare) + _tileLift
+        : 0.0;
     final fitted = fitView(
-      (x: card.x, y: card.y, w: card.w, h: card.h),
+      (x: card.x, y: card.y - lift, w: card.w, h: card.h + lift),
       _viewport,
       insets,
       28,
@@ -409,8 +515,8 @@ class _FreeformBoardState extends State<FreeformBoard>
     );
   }
 
-  /// The card under a board point, if any.
-  String? _cardAt(Offset point) {
+  /// The card under a board point, if any, or a layer tile the host picks itself.
+  ({String? card, VoidCallback? pick}) _hitAt(Offset point) {
     final view = _current;
     final world = Offset(
       (point.dx - view.x) / view.scale,
@@ -418,10 +524,24 @@ class _FreeformBoardState extends State<FreeformBoard>
     );
     for (final card in _cards.reversed) {
       if (Rect.fromLTWH(card.x, card.y, card.w, card.h).contains(world)) {
-        return card.take.id;
+        return (card: card.take.id, pick: null);
+      }
+      // A layer tile with a take of its own selects it like a card, unless the host picks its
+      // stack's layers itself.
+      final open = _openStack(card.take.id);
+      if (open == null) continue;
+      final tiles = layoutTiles(card, open.layers.length);
+      for (final (i, tile) in tiles.indexed) {
+        if (Rect.fromLTWH(tile.x, tile.y, tile.w, tile.h).contains(world)) {
+          final layer = open.layers[i];
+          final pick = open.onSelectLayer;
+          return pick != null
+              ? (card: null, pick: () => pick(layer.id))
+              : (card: layer.takeId, pick: null);
+        }
       }
     }
-    return null;
+    return (card: null, pick: null);
   }
 
   // Pointer handling -----------------------------------------------------------------------
@@ -434,11 +554,13 @@ class _FreeformBoardState extends State<FreeformBoard>
     }
     _points[event.pointer] = event.localPosition;
     if (_points.length == 1) {
+      final hit = _hitAt(event.localPosition);
       _drag = _Drag(
         event.pointer,
         event.localPosition,
         _current,
-        _cardAt(event.localPosition),
+        hit.card,
+        hit.pick,
       );
     }
     _glide.stop();
@@ -477,6 +599,7 @@ class _FreeformBoardState extends State<FreeformBoard>
     // A click (no drag) on a card selects it; a second one soon after fits it (double-click).
     final card = drag.card;
     if (card != null) widget.onSelect(card);
+    drag.pick?.call();
     final now = event.timeStamp.inMilliseconds;
     final last = _lastClick;
     if (last != null &&
@@ -545,6 +668,17 @@ class _FreeformBoardState extends State<FreeformBoard>
     child: child,
   );
 
+  /// A layer tile's or a stacked card's picture, filling its box, contained.
+  Widget _layerImage(BuildContext context, String url) =>
+      widget.layerImageBuilder?.call(context, url) ??
+      Image(
+        image: imageProviderFor(url),
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => const SizedBox.expand(),
+      );
+
   void _measured(ImageTake take, double ratio) {
     if (!ratio.isFinite || ((_ratios[take.id] ?? 0) - ratio).abs() <= 0.01) {
       return;
@@ -563,6 +697,13 @@ class _FreeformBoardState extends State<FreeformBoard>
         );
         _size = size;
         _cards = layoutCards(widget.takes, {..._ratios, ...widget.imageRatios});
+        _stacks = {
+          for (final card in _cards)
+            if (card.take.status == TakeStatus.completed)
+              if (widget.layersOf?.call(card.take) case final stack?
+                  when stack.layers.isNotEmpty)
+                card.take.id: stack,
+        };
         final selected = _selected;
         final insets = widget.insets;
         final scene = _cards.isEmpty ? widget.emptyScene : null;
@@ -581,6 +722,7 @@ class _FreeformBoardState extends State<FreeformBoard>
         // the window change.
         final key = [
           selected?.take.id,
+          _stacks.keys.where((id) => !_folded.contains(id)).join(','),
           for (final card in _cards) '${card.take.id}:${card.x}:${card.w}',
           '${size.width}x${size.height}',
           '${insets.left},${insets.top},${insets.right},${insets.bottom}',
@@ -656,7 +798,47 @@ class _FreeformBoardState extends State<FreeformBoard>
       ),
     ];
     for (final card in _cards) {
-      final current = card.take.id == selected?.take.id;
+      final stack = _stacks[card.take.id];
+      final open = _openStack(card.take.id);
+      final layerPicked = _layerPicked(card);
+      final current = card.take.id == selected?.take.id && !layerPicked;
+      if (open != null) {
+        final tiles = layoutTiles(card, open.layers.length);
+        for (final (i, layer) in open.layers.indexed) {
+          final tile = tiles[i];
+          children.add(
+            Positioned(
+              key: ValueKey('tile-${card.take.id}-${layer.id}'),
+              left: view.x + tile.x * view.scale,
+              top: view.y + tile.y * view.scale,
+              width: tile.w * view.scale,
+              height: tile.h * view.scale,
+              child: FittedBox(
+                fit: BoxFit.fill,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: tile.w,
+                  height: tile.h,
+                  child: _TileView(
+                    layer: layer,
+                    current: open.selectedLayerId != null
+                        ? layer.id == open.selectedLayerId
+                        : layer.takeId != null &&
+                              layer.takeId == widget.selectedId &&
+                              layer.takeId != card.take.id,
+                    barScale: math.min(3, 1 / view.scale),
+                    onToggle: open.onToggle == null
+                        ? null
+                        : () => open.onToggle!(layer.id),
+                    image: _layerImage,
+                    stop: _stop,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+      }
       children.add(
         Positioned(
           left: view.x + card.x * view.scale,
@@ -673,6 +855,10 @@ class _FreeformBoardState extends State<FreeformBoard>
                 key: ValueKey(card.take.id),
                 take: card.take,
                 current: current,
+                layerPicked: layerPicked,
+                stack: stack,
+                layerImage: _layerImage,
+                measureLayers: widget.layerImageBuilder == null,
                 now: widget.now,
                 imageBuilder: widget.imageBuilder,
                 onRatio: (ratio) => _measured(card.take, ratio),
@@ -689,12 +875,20 @@ class _FreeformBoardState extends State<FreeformBoard>
         Positioned(
           left: view.x + (card.x + 4) * view.scale,
           top: view.y + (card.y + card.h + 10) * view.scale,
-          child: IgnorePointer(
-            child: _CardLabel(
-              take: card.take,
-              number: card.number,
-              current: current,
-            ),
+          child: _CardLabel(
+            take: card.take,
+            number: card.number,
+            current: current,
+            model: card.take.model.isEmpty
+                ? null
+                : widget.modelLabel?.call(card.take.model) ??
+                      humanModel(card.take.model),
+            layers: stack?.layers.length,
+            layersOpen: open != null,
+            onToggleLayers: () => setState(() {
+              if (!_folded.remove(card.take.id)) _folded.add(card.take.id);
+            }),
+            stop: _stop,
           ),
         ),
       );
@@ -918,16 +1112,31 @@ class _DotsPainter extends CustomPainter {
       old.view != view || old.ground != ground || old.dot != dot;
 }
 
-/// `.lab-ff-label`: operation, version number, a star when starred, a cross when failed.
+/// `.lab-ff-label`: model (or operation), version number, a star when starred, the SVG and +N
+/// tags or the layers chip that folds the tiles, a cross when failed.
 class _CardLabel extends StatelessWidget {
   const _CardLabel({
     required this.take,
     required this.number,
     required this.current,
+    required this.model,
+    required this.layers,
+    required this.layersOpen,
+    required this.onToggleLayers,
+    required this.stop,
   });
   final ImageTake take;
   final int number;
   final bool current;
+
+  /// The model's display name; null shows the operation.
+  final String? model;
+
+  /// Count of the take's layer stack; null when it has none.
+  final int? layers;
+  final bool layersOpen;
+  final VoidCallback onToggleLayers;
+  final Widget Function(Widget) stop;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -935,7 +1144,14 @@ class _CardLabel extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<ImageTake>('take', take))
       ..add(IntProperty('number', number))
-      ..add(FlagProperty('current', value: current, ifTrue: 'current'));
+      ..add(FlagProperty('current', value: current, ifTrue: 'current'))
+      ..add(StringProperty('model', model, defaultValue: null))
+      ..add(IntProperty('layers', layers, defaultValue: null))
+      ..add(FlagProperty('layersOpen', value: layersOpen, ifTrue: 'open'))
+      ..add(
+        ObjectFlagProperty<VoidCallback>.has('onToggleLayers', onToggleLayers),
+      )
+      ..add(ObjectFlagProperty<Widget Function(Widget)>.has('stop', stop));
   }
 
   @override
@@ -943,6 +1159,8 @@ class _CardLabel extends StatelessWidget {
     final c = ThemeProvider.of(context).colors;
     final t = I18n.of(context).t;
     final ink = current ? c.ink : c.muted;
+    final count = layers;
+    final images = take.outputs.where((o) => !o.isSvg).length;
     return IconTheme.merge(
       data: IconThemeData(size: 11, color: ink),
       child: DefaultTextStyle.merge(
@@ -959,13 +1177,25 @@ class _CardLabel extends StatelessWidget {
           spacing: 5,
           children: [
             if (take.starred) F7StarFill(size: 11, color: ink),
-            Text('${t('lab.canvas.op_${take.operation.name}')} #$number'),
-            if (take.outputs.any((o) => o.isSvg)) _LabelTag('SVG', color: ink),
-            if (take.outputs.any((o) => !o.isSvg))
-              _LabelTag(
-                '+${take.outputs.where((o) => !o.isSvg).length}',
-                color: ink,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 260),
+              child: Text(
+                '${model ?? t('lab.canvas.op_${take.operation.name}')} #$number',
+                overflow: TextOverflow.ellipsis,
               ),
+            ),
+            if (take.outputs.any((o) => o.isSvg)) _LabelTag('SVG', color: ink),
+            if (count != null)
+              stop(
+                _LayersChip(
+                  count: count,
+                  open: layersOpen,
+                  color: ink,
+                  onToggle: onToggleLayers,
+                ),
+              )
+            else if (images > 0)
+              _LabelTag('+$images', color: ink),
             if (take.status == TakeStatus.failed) const F7Icon(F7Icons.xmark),
           ],
         ),
@@ -974,12 +1204,314 @@ class _CardLabel extends StatelessWidget {
   }
 }
 
+/// `.lab-ff-layers-toggle`: the layer count under a layered card; folds or unfolds its tiles.
+class _LayersChip extends StatelessWidget {
+  const _LayersChip({
+    required this.count,
+    required this.open,
+    required this.color,
+    required this.onToggle,
+  });
+  final int count;
+  final bool open;
+  final Color color;
+  final VoidCallback onToggle;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('count', count))
+      ..add(FlagProperty('open', value: open, ifTrue: 'open'))
+      ..add(ColorProperty('color', color))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onToggle', onToggle));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ThemeProvider.of(context).colors;
+    final label = I18n.of(context)
+        .t(open ? 'lab.board.hideLayers' : 'lab.board.showLayers');
+    final ink = open ? c.ink : color;
+    return _Pressable(
+      label: label,
+      expanded: open,
+      onPressed: onToggle,
+      child: _LabelTag.box(
+        background: open
+            ? mixSrgb(c.primary, 0.22, transparent)
+            : color.withValues(alpha: 0.08),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 3,
+          children: [
+            F7SquareStack3dUp(size: 12, color: ink),
+            Text('$count', style: _LabelTag.style(ink)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A plain focusable press target for the board's small custom controls (`<button>` with its own
+/// CSS): click, Enter/Space, a pointer cursor and button semantics.
+class _Pressable extends StatelessWidget {
+  const _Pressable({
+    required this.label,
+    required this.onPressed,
+    required this.child,
+    this.expanded,
+    this.toggled,
+  });
+  final String label;
+  final VoidCallback onPressed;
+  final Widget child;
+
+  /// `aria-expanded`.
+  final bool? expanded;
+
+  /// `aria-pressed`.
+  final bool? toggled;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
+      ..add(DiagnosticsProperty<bool>('expanded', expanded, defaultValue: null))
+      ..add(DiagnosticsProperty<bool>('toggled', toggled, defaultValue: null));
+  }
+
+  @override
+  Widget build(BuildContext context) => FocusableActionDetector(
+    mouseCursor: SystemMouseCursors.click,
+    actions: {
+      ActivateIntent: CallbackAction<ActivateIntent>(
+        onInvoke: (_) {
+          onPressed();
+          return null;
+        },
+      ),
+    },
+    child: Semantics(
+      container: true,
+      button: true,
+      label: label,
+      expanded: expanded,
+      toggled: toggled,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: TouchTarget(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPressed,
+          child: child,
+        ),
+      ),
+    ),
+  );
+}
+
+/// `.lab-ff-tile`: one layer above its card: its picture on a checkerboard, its name, and an eye
+/// that hides it from the card when the stack can toggle.
+class _TileView extends StatelessWidget {
+  const _TileView({
+    required this.layer,
+    required this.current,
+    required this.barScale,
+    required this.onToggle,
+    required this.image,
+    required this.stop,
+  });
+  final BoardLayer layer;
+  final bool current;
+
+  /// The name and eye keep their screen size up to 3× (`scale(min(3, 1 / view.scale))`).
+  final double barScale;
+  final VoidCallback? onToggle;
+  final Widget Function(BuildContext, String) image;
+  final Widget Function(Widget) stop;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<BoardLayer>('layer', layer))
+      ..add(FlagProperty('current', value: current, ifTrue: 'current'))
+      ..add(DoubleProperty('barScale', barScale))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onToggle', onToggle))
+      ..add(
+        ObjectFlagProperty<Widget Function(BuildContext, String)>.has(
+          'image',
+          image,
+        ),
+      )
+      ..add(ObjectFlagProperty<Widget Function(Widget)>.has('stop', stop));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ThemeProvider.of(context);
+    final c = theme.colors;
+    final t = I18n.of(context).t;
+    const radius = 14.0;
+    final glass = mixSrgb(c.surface, 0.70, transparent);
+    final toggle = onToggle;
+    return Semantics(
+      container: true,
+      selected: current,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: CustomPaint(
+          painter: _CardPainter(
+            radius: radius,
+            surface: c.surface,
+            shadow: glassShadowColor(theme.brightness),
+            outline: current ? c.primary : null,
+          ),
+          child: ClipPath(
+            clipper: _ShapeClipper(radius),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CustomPaint(
+                  painter: _CheckerPainter(
+                    light: transparent,
+                    dark: mixSrgb(c.ink, 0.07, transparent),
+                    cell: 8,
+                    flip: true,
+                  ),
+                ),
+                Opacity(
+                  opacity: layer.hidden ? 0.35 : 1,
+                  child: IgnorePointer(child: image(context, layer.thumbUrl)),
+                ),
+                // The scaled bar is hit-tested inside the whole tile, not its unscaled box, and
+                // is narrowed so its scaled width still fits: the label ellipsizes before the eye
+                // is clipped.
+                Positioned.fill(
+                  left: 6,
+                  top: 6,
+                  right: 6,
+                  bottom: 6,
+                  child: LayoutBuilder(
+                    builder: (context, box) => Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Transform.scale(
+                        scale: barScale,
+                        alignment: Alignment.bottomLeft,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: box.maxWidth / barScale,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 4,
+                            children: [
+                              Flexible(
+                                child: _Blurred(
+                                  color: glass,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 3,
+                                    ),
+                                    child: Text(
+                                      layer.label,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        height: 1.1,
+                                        fontWeight: FontWeight.w600,
+                                        color: c.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (toggle != null)
+                                stop(
+                                  _Pressable(
+                                    label: layer.hidden
+                                        ? t('lab.board.showLayer', {
+                                            'name': layer.label,
+                                          })
+                                        : t('lab.board.hideLayer', {
+                                            'name': layer.label,
+                                          }),
+                                    toggled: !layer.hidden,
+                                    onPressed: toggle,
+                                    child: _Blurred(
+                                      color: glass,
+                                      child: SizedBox.square(
+                                        dimension: 22,
+                                        child: Center(
+                                          child: F7Icon(
+                                            layer.hidden
+                                                ? F7Icons.eyeSlash
+                                                : F7Icons.eye,
+                                            size: 14,
+                                            color: layer.hidden
+                                                ? c.muted
+                                                : c.ink,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A 7px-round chip on an 8px backdrop blur (`backdrop-filter: blur(8px)`).
+class _Blurred extends StatelessWidget {
+  const _Blurred({required this.color, required this.child});
+  final Color color;
+  final Widget child;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(ColorProperty('color', color));
+  }
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(7),
+    child: BackdropFilter(
+      filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+      child: ColoredBox(color: color, child: child),
+    ),
+  );
+}
+
 /// `.lab-ff-card`: the image, a loader while the take works, or the failure with its actions.
 class _CardView extends StatefulWidget {
   const _CardView({
     super.key,
     required this.take,
     required this.current,
+    required this.layerPicked,
+    required this.stack,
+    required this.layerImage,
+    required this.measureLayers,
     required this.now,
     required this.imageBuilder,
     required this.onRatio,
@@ -989,6 +1521,16 @@ class _CardView extends StatefulWidget {
   });
   final ImageTake take;
   final bool current;
+
+  /// One of its layers (a take of its own) is selected: a dashed outline instead of the solid one.
+  final bool layerPicked;
+
+  /// Its layer stack: the card stacks [BoardLayerStack.composite] instead of the take's file.
+  final BoardLayerStack? stack;
+  final Widget Function(BuildContext, String) layerImage;
+
+  /// Whether the board measures the first composite picture itself (no host layer builder).
+  final bool measureLayers;
   final int now;
   final Widget Function(BuildContext, ImageTake)? imageBuilder;
   final ValueChanged<double> onRatio;
@@ -1001,6 +1543,23 @@ class _CardView extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<ImageTake>('take', take))
       ..add(FlagProperty('current', value: current, ifTrue: 'current'))
+      ..add(
+        FlagProperty('layerPicked', value: layerPicked, ifTrue: 'layer picked'),
+      )
+      ..add(DiagnosticsProperty<BoardLayerStack>('stack', stack))
+      ..add(
+        ObjectFlagProperty<Widget Function(BuildContext, String)>.has(
+          'layerImage',
+          layerImage,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'measureLayers',
+          value: measureLayers,
+          ifTrue: 'measures layers',
+        ),
+      )
       ..add(IntProperty('now', now))
       ..add(
         ObjectFlagProperty<Widget Function(BuildContext, ImageTake)>.has(
@@ -1049,7 +1608,10 @@ class _CardViewState extends State<_CardView> with TickerProviderStateMixin {
     _sync();
     if (old.take.fileUrl != widget.take.fileUrl ||
         old.take.status != widget.take.status ||
-        old.imageBuilder != widget.imageBuilder) {
+        old.imageBuilder != widget.imageBuilder ||
+        old.measureLayers != widget.measureLayers ||
+        old.stack?.composite.firstOrNull !=
+            widget.stack?.composite.firstOrNull) {
       _resolve();
     }
   }
@@ -1067,12 +1629,15 @@ class _CardViewState extends State<_CardView> with TickerProviderStateMixin {
   void _resolve() {
     _unlisten();
     final take = widget.take;
-    if (take.status != TakeStatus.completed ||
-        widget.imageBuilder != null ||
-        take.fileUrl.isEmpty) {
+    final stack = widget.stack;
+    // A stacked card measures its first picture, as the web's first `<img>` does.
+    final url = stack != null
+        ? (widget.measureLayers ? stack.composite.firstOrNull : null)
+        : (widget.imageBuilder == null ? take.fileUrl : null);
+    if (take.status != TakeStatus.completed || url == null || url.isEmpty) {
       return;
     }
-    final stream = imageProviderFor(take.fileUrl)
+    final stream = imageProviderFor(url)
         .resolve(createLocalImageConfiguration(context));
     final listener = ImageStreamListener((info, _) {
       final ratio = info.image.width / math.max(1, info.image.height);
@@ -1119,20 +1684,37 @@ class _CardViewState extends State<_CardView> with TickerProviderStateMixin {
       } else if (reduced) {
         _enter.value = 1;
       }
-      final image =
-          widget.imageBuilder?.call(context, take) ??
-          (take.fileUrl.isEmpty
-              ? const SizedBox.expand()
-              : Image(
-                  image: imageProviderFor(take.fileUrl),
-                  fit: BoxFit.cover,
-                  semanticLabel: take.prompt.isNotEmpty
-                      ? take.prompt
-                      : t('lab.board.generatedImage'),
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => const SizedBox.expand(),
-                ));
-      final labelled = widget.imageBuilder != null
+      final stack = widget.stack;
+      final image = stack != null
+          ? Semantics(
+              image: true,
+              label: take.prompt.isNotEmpty
+                  ? take.prompt
+                  : t('lab.board.generatedImage'),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (final url in stack.composite)
+                    KeyedSubtree(
+                      key: ValueKey(url),
+                      child: widget.layerImage(context, url),
+                    ),
+                ],
+              ),
+            )
+          : widget.imageBuilder?.call(context, take) ??
+                (take.fileUrl.isEmpty
+                    ? const SizedBox.expand()
+                    : Image(
+                        image: imageProviderFor(take.fileUrl),
+                        fit: BoxFit.cover,
+                        semanticLabel: take.prompt.isNotEmpty
+                            ? take.prompt
+                            : t('lab.board.generatedImage'),
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => const SizedBox.expand(),
+                      ));
+      final labelled = widget.imageBuilder != null && stack == null
           ? Semantics(
               image: true,
               label: take.prompt.isNotEmpty
@@ -1180,7 +1762,12 @@ class _CardViewState extends State<_CardView> with TickerProviderStateMixin {
           radius: radius,
           surface: c.surface,
           shadow: glassShadowColor(theme.brightness),
-          outline: widget.current ? c.primary : null,
+          outline: widget.current
+              ? c.primary
+              : widget.layerPicked
+              ? mixSrgb(c.primary, 0.60, transparent)
+              : null,
+          dashed: widget.layerPicked,
         ),
         child: _busy
             ? Stack(
@@ -1224,10 +1811,14 @@ class _CardPainter extends CustomPainter {
     required this.surface,
     required this.shadow,
     required this.outline,
+    this.dashed = false,
   });
   final double radius;
   final Color surface, shadow;
   final Color? outline;
+
+  /// A dashed outline (a card whose layer is selected) instead of the solid one.
+  final bool dashed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1248,13 +1839,24 @@ class _CardPainter extends CustomPainter {
     }
     canvas.drawPath(shape, Paint()..color = surface);
     if (outline != null) {
-      canvas.drawPath(
-        superellipsePath(rect.inflate(5), r(radius + 5), inset: 1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = outline!,
-      );
+      final ring = superellipsePath(rect.inflate(5), r(radius + 5), inset: 1);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = outline!;
+      if (!dashed) {
+        canvas.drawPath(ring, paint);
+      } else {
+        // CSS `dashed` at 2px: 6px dashes, 6px gaps.
+        for (final metric in ring.computeMetrics()) {
+          for (var d = 0.0; d < metric.length; d += 12) {
+            canvas.drawPath(
+              metric.extractPath(d, math.min(d + 6, metric.length)),
+              paint,
+            );
+          }
+        }
+      }
     }
   }
 
@@ -1263,7 +1865,8 @@ class _CardPainter extends CustomPainter {
       old.radius != radius ||
       old.surface != surface ||
       old.shadow != shadow ||
-      old.outline != outline;
+      old.outline != outline ||
+      old.dashed != dashed;
 }
 
 /// The sheen moving over a card while its take works: linear-gradient(100deg, transparent 30%,
@@ -1373,7 +1976,7 @@ class _StateView extends StatelessWidget {
             ),
             Text(t('lab.board.takingShape'), style: titleStyle),
             Text(
-              '${elapsed(take.createdAt, now)} · ${t('lab.board.usually')}',
+              '${elapsed(take.createdAt, now)} · ${t(_slowTake(take) ? 'lab.board.usuallyLong' : 'lab.board.usually')}',
               style: smallStyle,
             ),
           ]
@@ -1536,6 +2139,27 @@ class _LabelTag extends StatelessWidget {
   final String text;
   final Color color;
 
+  /// The tag's text: 600 10px, 0.02em tracking.
+  static TextStyle style(Color color) => TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.2,
+    color: color,
+  );
+
+  /// The tag's surface: 6px round, 2px × 5px padding.
+  static Widget box({required Color background, required Widget child}) =>
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+          child: child,
+        ),
+      );
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1545,44 +2169,42 @@ class _LabelTag extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => box(
+    background: color.withValues(alpha: 0.08),
+    child: Text(text, style: style(color)),
   );
 }
 
-/// The checkerboard behind transparent takes (20 px squares, white and #e6e6e6), as on the web.
+/// The checkerboard behind transparent takes (20 px squares, white and #e6e6e6), as on the web;
+/// layer tiles use a fainter one (ink 7% on the surface, 8 px squares).
 class _CheckerPainter extends CustomPainter {
-  const _CheckerPainter();
+  const _CheckerPainter({
+    this.light = const Color(0xFFFFFFFF),
+    this.dark = const Color(0xFFE6E6E6),
+    this.cell = 10,
+    this.flip = false,
+  });
+  final Color light, dark;
+  final double cell;
+
+  /// Starts the dark squares one cell in (the tiles' conic gradient darkens the top-right one).
+  final bool flip;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFFFFFFFF),
-    );
-    final dark = Paint()..color = const Color(0xFFE6E6E6);
-    const cell = 10.0;
+    canvas.drawRect(Offset.zero & size, Paint()..color = light);
+    final paint = Paint()..color = dark;
     for (var y = 0; y * cell < size.height; y++) {
-      for (var x = y.isEven ? 0 : 1; x * cell < size.width; x += 2) {
-        canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), dark);
+      for (var x = y.isEven == flip ? 1 : 0; x * cell < size.width; x += 2) {
+        canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), paint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_CheckerPainter old) => false;
+  bool shouldRepaint(_CheckerPainter old) =>
+      old.light != light ||
+      old.dark != dark ||
+      old.cell != cell ||
+      old.flip != flip;
 }
