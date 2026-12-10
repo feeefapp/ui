@@ -53,6 +53,9 @@ export type ImageTake = {
     /** Set on the takes made from a multi-image answer's later images (a layer split's layers, an
      * object cut-out): 1 for the answer's second image, and so on. The first image's take has none. */
     outputIndex?: number;
+    /** Set on an edit of one layer of a split or cut-out: that layer's first take. The board shows
+     * the newest such edit in the layer's place. */
+    layerOf?: string;
 };
 /** One layer of a take, drawn as a tile above its card on the board. */
 export type BoardLayer = {
@@ -73,5 +76,9 @@ export type BoardLayerStack = {
     composite: string[];
     /** Hides or shows one layer in the card. Without it the tiles only select. */
     onToggle?(id: string): void;
+    /** Called with a layer id when its tile is clicked, in place of selecting the tile's take. */
+    onSelectLayer?(id: string): void;
+    /** The layer the host has picked (the card then reads as "a layer of it is selected"). */
+    selectedLayerId?: string;
 };
 //# sourceMappingURL=types.d.ts.map

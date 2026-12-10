@@ -310,13 +310,19 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
                         const open = openStack(take.id);
                         const tiles = open ? layoutTiles(card, open.layers.length) : [];
                         // One of its layers (a take of its own) is selected rather than the card itself.
-                        const layerPicked = take.id !== selectedId &&
-                            !!stack?.layers.some((layer) => layer.takeId && layer.takeId === selectedId);
+                        const layerPicked = !!stack?.selectedLayerId ||
+                            (take.id !== selectedId &&
+                                !!stack?.layers.some((layer) => layer.takeId && layer.takeId === selectedId));
                         return (_jsxs(Fragment, { children: [open?.layers.map((layer, i) => {
                                     const tile = tiles[i];
-                                    return (_jsxs("div", { className: "lab-ff-tile", "data-card": layer.takeId, "data-hidden": layer.hidden || undefined, "aria-current": !!layer.takeId && layer.takeId === selectedId, style: { left: tile.x, top: tile.y, width: tile.w, height: tile.h }, children: [_jsx("img", { src: layer.thumbUrl, alt: layer.label, draggable: false }), _jsxs("span", { className: "lab-ff-tile-bar", style: { transform: `scale(${Math.min(3, 1 / view.scale)})` }, children: [_jsx("span", { className: "lab-ff-tile-label", children: layer.label }), open.onToggle && (_jsx("button", { type: "button", className: "lab-ff-tile-eye", "aria-pressed": !layer.hidden, "aria-label": layer.hidden
+                                    return (_jsxs("div", { className: "lab-ff-tile", "data-card": open.onSelectLayer ? undefined : layer.takeId, "data-hidden": layer.hidden || undefined, "aria-current": open.selectedLayerId !== undefined
+                                            ? layer.id === open.selectedLayerId
+                                            : !!layer.takeId && layer.takeId === selectedId && layer.takeId !== take.id, onClick: open.onSelectLayer ? () => open.onSelectLayer(layer.id) : undefined, style: { left: tile.x, top: tile.y, width: tile.w, height: tile.h }, children: [_jsx("img", { src: layer.thumbUrl, alt: layer.label, draggable: false }), _jsxs("span", { className: "lab-ff-tile-bar", style: { transform: `scale(${Math.min(3, 1 / view.scale)})` }, children: [_jsx("span", { className: "lab-ff-tile-label", children: layer.label }), open.onToggle && (_jsx("button", { type: "button", className: "lab-ff-tile-eye", "aria-pressed": !layer.hidden, "aria-label": layer.hidden
                                                             ? t('lab.board.showLayer', { name: layer.label })
-                                                            : t('lab.board.hideLayer', { name: layer.label }), onPointerDown: (e) => e.stopPropagation(), onClick: () => open.onToggle(layer.id), children: layer.hidden ? _jsx(F7EyeSlash, { size: 14 }) : _jsx(F7Eye, { size: 14 }) }))] })] }, layer.id));
+                                                            : t('lab.board.hideLayer', { name: layer.label }), onPointerDown: (e) => e.stopPropagation(), onClick: (e) => {
+                                                            e.stopPropagation();
+                                                            open.onToggle(layer.id);
+                                                        }, children: layer.hidden ? _jsx(F7EyeSlash, { size: 14 }) : _jsx(F7Eye, { size: 14 }) }))] })] }, layer.id));
                                 }), _jsxs("figure", { "data-card": take.id, className: "lab-ff-card", "data-status": take.status, "data-transparent": takeIsTransparent(take) || undefined, "aria-current": take.id === selected?.take.id && !layerPicked, "data-layer-picked": layerPicked || undefined, style: { left: card.x, top: card.y, width: card.w, height: card.h }, children: [take.status === 'completed' && stack ? (_jsx("span", { className: "lab-ff-composite", children: stack.composite.map((url, i) => (_jsx("img", { src: url, alt: i === 0 ? take.prompt || t('lab.board.generatedImage') : '', draggable: false, onLoad: i === 0
                                                     ? (e) => {
                                                         const img = e.currentTarget;
