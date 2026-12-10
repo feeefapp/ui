@@ -32,6 +32,7 @@ import 'button.dart' show ControlOverrides;
 import '../glass/lens_content_warp.dart';
 import '../glass/lens_glass.dart';
 import '../glass/refraction.dart' show LensKind, LensOptics;
+import 'indicator_jelly.dart';
 import 'lens_model.dart';
 import 'segmented.dart' show SegmentOption, SegmentTone;
 import 'segmented_model.dart';
@@ -444,6 +445,26 @@ class _PillMotion extends ChangeNotifier {
 
 class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     with SingleTickerProviderStateMixin {
+  /// The pill's jelly ([JellyDriver]): its stretch, squish and bulge as it travels or is dragged.
+  final _jelly = JellyDriver();
+
+  /// Jelly steps waiting for the next frame's time (a press or a layout runs between frames).
+  final _jellyQueue = <void Function(double now)>[];
+
+  /// The frame loop running the jelly and the travel lift, while it runs.
+  void Function()? _frames;
+
+  /// Held (pressed on the pill, or dragged): the lens shows whatever the pill does.
+  bool _held = false;
+
+  /// Where the lens is heading: shown or put away.
+  bool _lensUp = false;
+
+  /// One option's mean width (the jelly's unit) and the end options' centres, in track pixels.
+  double _cell = 0;
+  double _first = 0;
+  double _last = 0;
+
   /// The pill's corner radius: the options' capsule, swollen with the press.
   double _pillRadius(double radiusScale) {
     final rect = _pill;
@@ -451,9 +472,11 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     return math.min(base, math.min(rect.width, rect.height) / 2);
   }
 
-  /// Whether the lens bends what is behind it (and so lifts out of the pill), and the theme's corner
-  /// scale: read at build, used while painting.
+  /// Whether the lens is liquid (and so lifts out of the pill), whether it bends what is behind it
+  /// and the options' ink (Impeller), and the theme's corner scale: read at build, used while
+  /// painting.
   bool _lifts = false;
+  bool _warps = false;
   double _radiusScale = 1;
 
   /// How the lens bends (a tab bar's or a segmented control's) and the colour it shows behind its
@@ -461,8 +484,8 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
   LensOptics _optics = LensOptics.segmented;
   Color _lensBackdrop = LensContentWarp.backdropOf(dark: false);
 
-  /// The lens's glass now: the rest pill, lifted out by [lensPillShape] when the lens bends (the
-  /// lift is iOS's whole growth), over the track's edges.
+  /// The lens's glass now: the rest pill, lifted out by [lensPillShape] when the lens is liquid
+  /// (the lift is iOS's whole growth, bent or not), over the track's edges.
   ({Rect rect, double radius}) get _glass {
     final rest = _restPill;
     return lensPillShape(
@@ -502,12 +525,11 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
   late final Ticker _autoScroll = createTicker(_autoScrollTick);
   Duration _autoLast = Duration.zero;
 
-  // Pill: centre, width and top; press response: swell, stretch, lens (0 filled … 1 glass).
+  // Pill: centre, width and top; press response: swell, lens (0 filled … 1 glass).
   final center = MotionValue(0, 0.05);
   final width = MotionValue(0, 0.05);
   final top = MotionValue(0, 0.05);
   final press = MotionValue(1, 0.0005);
-  final stretch = MotionValue(0, 0.05);
   final lens = MotionValue(0, 0.002);
   final _unsubscribe = <void Function()>[];
 
@@ -578,7 +600,6 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       ..add(DoubleProperty('width', width.get()))
       ..add(DoubleProperty('top', top.get()))
       ..add(DoubleProperty('press', press.get()))
-      ..add(DoubleProperty('stretch', stretch.get()))
       ..add(DoubleProperty('lens', lens.get()))
       ..add(FlagProperty('overflow', value: _overflow, ifTrue: 'overflowing'))
       ..add(FlagProperty('dragging', value: _dragging, ifTrue: 'dragging'));
@@ -587,7 +608,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
   @override
   void initState() {
     super.initState();
-    for (final value in [center, width, top, press, stretch, lens]) {
+    for (final value in [center, width, top, press, lens]) {
       _unsubscribe.add(value.subscribe((_) => _motion.changed()));
     }
     _attachMinimize(widget.minimize);
@@ -623,12 +644,14 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     for (final off in _unsubscribe) {
       off();
     }
-    for (final value in [center, width, top, press, stretch, lens]) {
+    for (final value in [center, width, top, press, lens]) {
       value.stop();
     }
     for (final node in _nodes.values) {
       node.dispose();
     }
+    _frames?.call();
+    _frames = null;
     _autoScroll.dispose();
     _scroll.dispose();
     _motion.dispose();
@@ -685,7 +708,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
         _moveTo(index, Springs.snappy);
       } else if (changed) {
         if (center.isAnimating) {
-          _moveTo(index, Springs.snappy);
+          _moveTo(index, Springs.snappy, travel: false);
         } else {
           // At rest: snap to the new geometry without animating a resize.
           center.set(box.center.dx);
@@ -711,6 +734,14 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       changed = boxes[i] != _boxes[i];
     }
     _boxes = boxes;
+    if (boxes.isNotEmpty) {
+      final centres = [for (final box in boxes) box.center.dx];
+      _cell =
+          boxes.fold<double>(0, (sum, box) => sum + box.width) / boxes.length;
+      _first = centres.reduce(math.min);
+      _last = centres.reduce(math.max);
+      _jelly.velocityScale = (_cell / 72).clamp(0.5, 3.0);
+    }
     _spans = [
       for (var i = 0; i < boxes.length; i++)
         SegmentSpan(
@@ -765,12 +796,77 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     _dragTo(d, auto: true);
   }
 
-  /// Springs (or, with reduced motion or before the first placement, jumps) the pill onto [index].
-  void _moveTo(int index, Spring spring, {double? velocity}) {
+  /// The pill is on its way to an option, farther than LGW's 0.05 of the track (`isMoving`).
+  bool get _travelling =>
+      center.isAnimating &&
+      (center.get() - center.target).abs() >
+          0.025 * math.max(1, _boxes.length - 1) * _cell;
+
+  /// Shows the lens while the pill is held or travelling (liquid_glass_widgets:
+  /// `_isDown || isMoving`): a tap on another option lifts the glass out of the pill, carries it
+  /// over and sets it down.
+  void _liftLens() {
+    final up = _held || (!_reduced && _travelling);
+    if (up == _lensUp) return;
+    _lensUp = up;
+    lens.animateTo(up ? 1 : 0, spring: Springs.snappy);
+  }
+
+  /// Runs [step] on the jelly at the next frame's time, and the frame loop until all is still.
+  void _jellyAt(void Function(double now) step) {
+    _jellyQueue.add(step);
+    _wake();
+  }
+
+  /// Runs the jelly and the travel lift every frame until the pill is still and let go.
+  void _wake() {
+    if (_frames != null) return;
+    _frames = onAnimationFrame((now) {
+      if (!mounted) return;
+      for (final step in [..._jellyQueue]) {
+        step(now);
+      }
+      _jellyQueue.clear();
+      if (_cell > 0) _jelly.advance(center.get() / _cell, now);
+      _liftLens();
+      _motion.changed();
+      if (!_jelly.active && !center.isAnimating && _drag == null) {
+        _frames?.call();
+        _frames = null;
+      }
+    });
+  }
+
+  /// The pill's deformation now.
+  JellyShape get _jellyShape => _reduced || _cell <= 0
+      ? jellyRest
+      : _jelly.shape(center.get() / _cell, _first / _cell, _last / _cell);
+
+  /// Springs (or, with reduced motion or before the first placement, jumps) the pill onto
+  /// [index]; [travel]: a new trip (a tap, a key, the owner), which starts the jelly's travel
+  /// pulse.
+  void _moveTo(
+    int index,
+    Spring spring, {
+    double? velocity,
+    bool travel = true,
+  }) {
     if (index < 0 || index >= _boxes.length) return;
     final box = _boxes[index];
     final instant = _reduced || !_placed;
     _placed = true;
+    if (_cell > 0) {
+      final cell = _cell;
+      if (instant) {
+        _jelly.snap(box.center.dx / cell);
+      } else if (travel) {
+        _jellyAt(
+          (now) =>
+              _jelly.travel(box.center.dx / cell, center.get() / cell, now),
+        );
+      }
+    }
+    if (!instant) _wake();
     center.animateTo(
       box.center.dx,
       spring: spring,
@@ -781,25 +877,26 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     top.animateTo(box.top, spring: spring, instant: instant);
   }
 
-  /// The pill as drawn: placed, then swollen and stretched by a press.
+  /// The pill as drawn: placed, deformed by its jelly, then swollen by a press.
   Rect get _pill => _pillAt(press.get());
 
-  /// The pill at its rest size (stretched, not swollen): what its lens lifts out of.
+  /// The pill at its rest size (deformed, not swollen): what its lens lifts out of.
   Rect get _restPill => _pillAt(1);
 
   Rect _pillAt(double scale) {
     final height = _boxes.isEmpty ? 0.0 : _boxes.first.height;
     final w = width.get();
+    final j = _jellyShape;
     final shape = pressedShape(
       GlassShape(
-        x: center.get() - w / 2,
-        y: top.get(),
-        width: w,
-        height: height,
+        x: center.get() + j.offsetX * w - w * j.scaleX / 2,
+        y: top.get() + height * (1 - j.scaleY) / 2,
+        width: w * j.scaleX,
+        height: height * j.scaleY,
         radius: 0,
       ),
       scale,
-      stretch.get(),
+      0,
       0,
     );
     return Rect.fromLTWH(shape.x, shape.y, shape.width, shape.height);
@@ -808,13 +905,14 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
   void _pressIn() {
     if (_reduced) return;
     press.animateTo(glassPressScale, spring: Springs.snappy);
-    lens.animateTo(1, spring: Springs.snappy);
+    _held = true;
+    _liftLens();
   }
 
   void _pressOut() {
     press.animateTo(1, spring: Springs.bouncy);
-    stretch.animateTo(0, spring: Springs.bouncy);
-    lens.animateTo(0, spring: Springs.snappy);
+    _held = false;
+    _liftLens();
   }
 
   Offset? _local(Offset global) {
@@ -865,6 +963,10 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       d.active = true;
       setState(() => _dragging = true);
       if (!d.onPill) _pressIn();
+      if (_cell > 0 && !_reduced) {
+        final cell = _cell;
+        _jellyAt((now) => _jelly.grab(center.get() / cell, now));
+      }
       if (_overflow && !_autoScroll.isActive) {
         _autoLast = Duration.zero;
         _autoScroll.start();
@@ -896,10 +998,6 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     } else {
       center.track(target, d.time);
     }
-    stretch.animateTo(
-      lensStretch(center.velocityAt(d.time)),
-      spring: Springs.interactive,
-    );
     _motion.changed();
   }
 
@@ -919,7 +1017,16 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
         ? d.index
         : segmentedSnapIndex(center.get(), velocity, _spans);
     final target = index >= 0 ? index : _selected;
-    _moveTo(target, Springs.release, velocity: _reduced ? null : velocity);
+    if (_cell > 0 && target >= 0 && target < _boxes.length) {
+      final cell = _cell, to = _boxes[target].center.dx;
+      _jellyAt((now) => _jelly.release(center.get() / cell, to / cell, now));
+    }
+    _moveTo(
+      target,
+      Springs.release,
+      velocity: _reduced ? null : velocity,
+      travel: false,
+    );
     if (cancelled || target < 0) return;
     final option = widget.options[target];
     if (option.value == widget.value) return;
@@ -1151,7 +1258,8 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
         ),
       ),
     );
-    _lifts = GlassLens.bendsOf(context);
+    _lifts = GlassLens.liquidOf(context);
+    _warps = GlassLens.bendsOf(context);
     _optics = widget.semantics == SelectionSemantics.tab
         ? LensOptics.tab
         : LensOptics.segmented;
@@ -1789,7 +1897,7 @@ class _InkClip {
   }
 
   /// Whether the lens bends the ink, and how ([LensOptics]) over which colour.
-  bool get warps => state._lifts;
+  bool get warps => state._warps;
   LensOptics get optics => state._optics;
   Color get backdrop => state._lensBackdrop;
 }

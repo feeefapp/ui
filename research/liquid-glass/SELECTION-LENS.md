@@ -36,9 +36,22 @@ mixed `ovalization` (0.5) toward the inscribed ellipse's normal.
 
 **Lift.** Both displacements and both splits scale with the lift (0 rest … 1 held).
 
-**Not ported, on purpose:**
-- UIKit draws tab items at 1.16×. The owner wants items unzoomed.
-- The jelly transform.
+**Not ported, on purpose:** UIKit draws tab items at 1.16×. The owner wants items unzoomed.
+
+## Motion (since v0.21.13)
+
+- **Travel lift.** The lens shows while the pill is held *or travelling* (LGW's
+  `_isDown || isMoving`: more than 0.05 of the track from its target). A tap on another option
+  lifts the glass out of the pill, carries it over and sets it down; a release far from its option
+  stays glass until it lands.
+- **Jelly.** Ported from LGW's `indicator_jelly.dart` (measured from UIKit): the travel stretch
+  (leading edge pulled ahead, the pill thinning), the landing squish (a slower, bouncier trailing
+  edge overshoots, the pill narrows and bulges, the leading edge pinned at the track's ends) and the
+  drag oscillator (stretch while speeding up, squish and bulge while slowing or turning). Web
+  `primitives/indicator-jelly.ts` (`JellyDriver`), Flutter `lib/primitives/indicator_jelly.dart`;
+  tests `tests/indicator-jelly.test.ts`, `test/indicator_jelly_test.dart`. Positions are in cells
+  (the options' mean width), so unequal segments work. It replaces the old velocity stretch.
+- **Lift everywhere.** Liquid glass lifts out of the pill in every browser, bent or not.
 
 ## Paint order (the part that is easy to get wrong)
 
@@ -98,8 +111,11 @@ The tab bar uses `tab` optics and the segmented control uses `segmented`, chosen
 - **Shader assets in package tests** load by their unprefixed path. Set
   `GlassRefraction.debugProgram` *and* `LensContentWarp.debugProgram` (see
   `test/dev/tab_lens_screenshots_test.dart`).
-- **Firefox and Safari don't bend.** `supportsRefraction` is false there, so the lens clips the ink
-  and holes the plain content, unbent.
+- **Firefox and Safari don't bend the backdrop.** `supportsRefraction` is false there. The lens
+  still lifts and travels; `data-lens-flat` (`lens.css`; Flutter `_LensPainter.flat` off Impeller)
+  paints the rim's depth as light instead. Firefox still bends the ink (`lensWarpsContent`: an SVG
+  filter on an element). WebKit scrambles those displacement maps, so Safari's ink stays unbent.
+  Film with Playwright WebKit and puppeteer Firefox, not only Chrome.
 
 ## Changing it
 

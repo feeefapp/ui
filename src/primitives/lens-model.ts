@@ -26,11 +26,10 @@ export function lensPillLift(width: number, height: number) {
   return { x: LENS_PILL_LIFT.x.share * width + LENS_PILL_LIFT.x.px, y: LENS_PILL_LIFT.y.share * height + LENS_PILL_LIFT.y.px }
 }
 /**
- * The glass a pill turns into at `lens` (0 rest … 1 glass): a lens that bends what is behind it
- * (`lifts`: liquid glass where refraction runs) lifts out by `LENS_PILL_LIFT` (corners grow with
- * it), out past the track as iOS's, its rim showing what lies just beyond it; a lens that can't
- * bend keeps the pill's own box, so it never shows the track's edge or what is past it. `radius` is
- * the pill's corner radius.
+ * The glass a pill turns into at `lens` (0 rest … 1 glass): liquid glass (`lifts`, in every
+ * browser, bent or not) lifts out by `LENS_PILL_LIFT` (corners grow with it), out past the track as
+ * iOS's, its rim showing what lies just beyond it; transparent glass keeps the pill's own box.
+ * `radius` is the pill's corner radius.
  */
 export function lensPillShape(pill: { x: number; y: number; width: number; height: number }, radius: number, lens: number, lifts: boolean): GlassShape {
   const t = lifts ? clampLens(lens) : 0

@@ -9,6 +9,7 @@ import {
   lensDisplacementMap,
   lensWarpMaps,
   rgbaBmpDataUrl,
+  supportsElementRefraction,
   supportsRefraction,
   type LensKind,
   type LensOptics,
@@ -57,6 +58,18 @@ export function lensBends() {
     lensMode() === 'liquid' &&
     document.documentElement.getAttribute('data-lab-glass-refraction') !== 'off' &&
     supportsRefraction()
+  )
+}
+
+/** Whether the selection lens bends its own content (the options' selected ink): liquid, with the
+ * theme's refraction on, in Chromium or Firefox. An SVG filter on an element, so Firefox runs it too
+ * (unlike the backdrop warp, `lensBends`); WebKit scrambles its displacement maps, so Safari keeps
+ * the ink unbent. */
+export function lensWarpsContent() {
+  return (
+    lensMode() === 'liquid' &&
+    document.documentElement.getAttribute('data-lab-glass-refraction') !== 'off' &&
+    (supportsRefraction() || supportsElementRefraction())
   )
 }
 
@@ -279,6 +292,8 @@ export class GlassLensLayer {
     for (const target of this.body ? [style, this.body.style] : [style])
       for (const [name, value] of values) setProperty(target, name, value.toFixed(4))
     const radius = Math.min(size.radius, size.width / 2, size.height / 2)
+    // Liquid glass this browser can't bend behind (Firefox, Safari): lens.css paints its rim's depth.
+    el.toggleAttribute('data-lens-flat', mode === 'liquid' && !lensBends())
     const value =
       mode === 'liquid' && lensBends()
         ? this.kind === 'pill' && this.optics
@@ -467,7 +482,7 @@ export class LensContentWarp {
   constructor(private readonly optics: LensOptics) {}
 
   update(el: Element, lens: { x: number; y: number; width: number; height: number; radius: number }, t: number) {
-    if (!(t > 0.001) || !(lens.width > 0 && lens.height > 0) || lensMode() !== 'liquid' || !lensBends()) {
+    if (!(t > 0.001) || !(lens.width > 0 && lens.height > 0) || !lensWarpsContent()) {
       this.dispose()
       return ''
     }

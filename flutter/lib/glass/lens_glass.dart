@@ -158,6 +158,7 @@ class GlassLens extends StatelessWidget {
                     radius: r,
                     material: material,
                     part: part,
+                    flat: liquidOf(context) && !bendsOf(context),
                   ),
                 ),
               ],
@@ -201,9 +202,14 @@ class _LensPainter extends CustomPainter {
     required this.radius,
     required this.material,
     required this.part,
+    this.flat = false,
   });
   final Path outline;
   final LensPart part;
+
+  /// Liquid glass that can't bend what is behind it (no Impeller): the rim's depth is painted as
+  /// light instead (the web kit's `.lab-lens[data-lens-flat]`).
+  final bool flat;
 
   /// The corner radius [outline] was drawn with, for the cached bands along it.
   final double radius;
@@ -300,10 +306,39 @@ class _LensPainter extends CustomPainter {
     rim(const Offset(0, _edge), _white, m.edge.top);
     rim(const Offset(0, -1), _black, m.line.bottom);
     rim(const Offset(0, 1), _black, m.line.inner);
+    if (flat) {
+      // A crisp 0.5 px edge and soft inner bands, brightest along the top (`inset 0 4px 7px -3px`
+      // and its siblings), scaled by the rim's own strength.
+      for (final by in const [
+        Offset(0.5, 0),
+        Offset(-0.5, 0),
+        Offset(0, 0.5),
+        Offset(0, -0.5),
+      ]) {
+        rim(by, _white, (1.4 * m.edge.side).clamp(0.0, 1.0));
+      }
+      void glow(Offset by, double alpha) {
+        if (alpha <= 0.001) return;
+        canvas.drawPath(
+          band(by),
+          Paint()
+            ..color = _white.withValues(alpha: alpha.clamp(0.0, 1.0))
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+        );
+      }
+
+      glow(const Offset(0, 1.5), 1.6 * m.edge.top);
+      glow(const Offset(0, -1.5), 1.1 * m.edge.bottom);
+      glow(const Offset(1.5, 0), 1.1 * m.edge.side);
+      glow(const Offset(-1.5, 0), 1.1 * m.edge.side);
+    }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_LensPainter old) =>
-      old.outline != outline || old.material != material || old.part != part;
+      old.outline != outline ||
+      old.material != material ||
+      old.part != part ||
+      old.flat != flat;
 }

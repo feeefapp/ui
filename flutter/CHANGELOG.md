@@ -1,3 +1,17 @@
+## Kit v0.21.13 (2026-12-10)
+
+* Segmented controls and tab bars move like liquid glass (web and Flutter). A tap on another option
+  lifts the pill into its glass lens, carries it over and sets it down (liquid_glass_widgets'
+  `isMoving`); the lens also stays up while a released pill travels.
+* The pill's jelly, ported from liquid_glass_widgets (measured from UIKit): it stretches toward
+  where it goes and thins, lands with a squish and a bulge (more the farther it went, pinned at the
+  ends of the track), and stretches or squishes with a drag's speeding up and slowing down. It
+  replaces the old velocity stretch. `JellyDriver` / `resolveJelly`.
+* Firefox and Safari: the held lens lifts out of the pill as in Chrome (it stayed pill-sized and
+  looked flat), with a glass rim painted where the backdrop can't bend (`data-lens-flat`). Firefox
+  also bends the lens's ink; Safari keeps it unbent (WebKit garbles that filter). Flutter off
+  Impeller matches.
+
 ## Kit v0.21.12 (2026-12-09)
 
 * Transparent image takes (cut-outs, `background: transparent` in any case) sit on a checkerboard on

@@ -36,6 +36,11 @@ final class _FrameLoop {
   }
 }
 
+/// Runs [callback] with the frame time (s) on every frame of the shared loop until the returned
+/// function is called: the web kit's `onAnimationFrame`.
+void Function() onAnimationFrame(void Function(double seconds) callback) =>
+    _FrameLoop.add(callback);
+
 /// One animatable number with a velocity, driven by springs: the twin of `MotionValue` in
 /// `@feeef.dev/ui/physics/motion-value`. Starting a new animation or setting the value interrupts
 /// the current one exactly where it is, keeping its speed, so motion never jumps.
