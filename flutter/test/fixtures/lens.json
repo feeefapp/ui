@@ -991,6 +991,7 @@
       "backdropDisplacement": 4.7,
       "backdropBevel": 7.7,
       "backdropRimDisplacement": 1,
+      "backdropAberration": 1.6,
       "ovalization": 0.5,
       "aberration": 2.7,
       "aberrationBand": 14
@@ -1001,6 +1002,7 @@
       "backdropDisplacement": 4.7,
       "backdropBevel": 7.7,
       "backdropRimDisplacement": 1,
+      "backdropAberration": 1.6,
       "ovalization": 0.5,
       "aberration": 1.7,
       "aberrationBand": 8.8

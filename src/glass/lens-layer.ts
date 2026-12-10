@@ -7,7 +7,8 @@ import {
   LENS_BAND_SOFT,
   LENS_SOFT,
   LENS_SPECTRUM,
-  LENS_SPECTRUM_STEP,
+  LENS_BACKDROP_SPECTRUM,
+  LENS_CONTENT_SPECTRUM_STEP,
   lensDisplacementMap,
   lensWarpMaps,
   rgbaBmpDataUrl,
@@ -15,6 +16,7 @@ import {
   supportsRefraction,
   type LensKind,
   type LensOptics,
+  type SpectrumTap,
   type ThumbKind,
 } from './refraction'
 
@@ -22,17 +24,17 @@ import {
  * The real glass of a control's lens: the moving part of a slider, a switch, a segmented control or
  * a tab bar, pressed or dragged (lens.css `.lab-lens`), as iOS 26.2 draws it (research/liquid-glass/
  * LENS-MEASURED.md). The twin of Flutter's `GlassLens`. Clear: never blurred, lifted or magnified;
- * the measured veil and shade (`lensMaterial`), the rim light, the shadow and the touch glow, all
+ * the measured veil and shade (`lensMaterial`), the rim light, the rim band's shade and the shadow, all
  * eased in by the lens amount. Liquid glass also bends what is behind it through an SVG backdrop
  * filter where the browser can (`supportsRefraction`, Chromium): a thumb by its measured profile
  * (`lensBend`), the selection pill by UIKit's lens (`LENS_OPTICS`: the backdrop pulled outward into
- * the rim, split through a five-tap spectrum). Transparent glass and other browsers keep the clear
+ * the rim, split into three copies along it: `LENS_BACKDROP_SPECTRUM`). Transparent glass and other browsers keep the clear
  * lens unbent. Solid glass, reduced transparency, more contrast and forced colours show no lens:
  * owners keep their rest paint.
  *
  * The element must sit above what it should bend (the track). A lens over content of its own (a
  * selection pill over its options) passes a `body` laid under that content, which takes the veil,
- * the shade and the shadow, and a `shine` laid over it, which takes the rim light and the glow, so
+ * the shades and the shadow, and a `shine` laid over it, which takes the rim light, so
  * the content is lit by the glass like the page; the element keeps the bend (lens.css
  * `[data-lens-split]`). That content's selected-colour copy is bent by `LensContentWarp`; its plain
  * copy is cut out under the lens, so the backdrop warp only ever shows the bar and the page.
@@ -95,7 +97,7 @@ function lensMap(width: number, height: number, radius: number, kind: ThumbKind,
 }
 
 /** A selection lens's maps (`lensWarpMaps`), encoded, by quantised geometry and optics. */
-type WarpMaps = Record<'backdrop' | 'content' | 'spectrum', { scale: number; href: string }>
+type WarpMaps = Record<'backdrop' | 'content' | 'spectrum' | 'backdropSpectrum', { scale: number; href: string }>
 const warps = new Map<string, WarpMaps>()
 /** The content's optics drawn `by` times their size: its band, fold and split (the backdrop's keep). */
 function scaledOptics(optics: LensOptics, by: number): LensOptics {
@@ -115,7 +117,7 @@ function warpMaps(width: number, height: number, radius: number, optics: LensOpt
   else {
     const pixels = lensWarpMaps(width, height, radius, optics, margin)
     const encode = (m: typeof pixels.backdrop) => ({ scale: m.scale, href: rgbaBmpDataUrl(m.width, m.height, m.data) })
-    map = { backdrop: encode(pixels.backdrop), content: encode(pixels.content), spectrum: encode(pixels.spectrum) }
+    map = { backdrop: encode(pixels.backdrop), content: encode(pixels.content), spectrum: encode(pixels.spectrum), backdropSpectrum: encode(pixels.backdropSpectrum) }
   }
   warps.set(key, map)
   if (warps.size > MAPS_KEPT) warps.delete(warps.keys().next().value!)
@@ -158,11 +160,11 @@ function filterRoot() {
  * (the content's taps over the lens's own colour), so a channel a tap misses reads as the lens, not
  * as black. Returns the nodes; `scales` sets the taps' moves on every frame.
  */
-function spectrumNodes(input: string, warp: string, spectrum: string, result: string, over?: string) {
+function spectrumNodes(input: string, warp: string, spectrum: string, result: string, over?: string, taps: readonly SpectrumTap[] = LENS_SPECTRUM) {
   const nodes: SVGElement[] = []
   const moves: SVGElement[] = []
   const bends: SVGElement[] = []
-  LENS_SPECTRUM.forEach((tap, i) => {
+  taps.forEach((tap, i) => {
     let source = input
     if (tap.at !== 0) {
       const move = node('feDisplacementMap', { in: input, in2: spectrum, xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result: `${result}Move${i}` })
@@ -184,7 +186,7 @@ function spectrumNodes(input: string, warp: string, spectrum: string, result: st
     const values = [`${tap.red} 0 0 0 0`, `0 ${tap.green} 0 0 0`, `0 0 ${tap.blue} 0 0`, '0 0 0 1 0'].join('  ')
     nodes.push(node('feColorMatrix', { in: tapped, type: 'matrix', values, result: `${result}Weighed${i}` }))
   })
-  for (let i = 1; i < LENS_SPECTRUM.length; i++) {
+  for (let i = 1; i < taps.length; i++) {
     nodes.push(
       node('feComposite', {
         in: i === 1 ? `${result}Weighed0` : `${result}Sum${i - 1}`,
@@ -194,7 +196,7 @@ function spectrumNodes(input: string, warp: string, spectrum: string, result: st
         k2: 1,
         k3: 1,
         k4: 0,
-        result: i === LENS_SPECTRUM.length - 1 ? result : `${result}Sum${i}`,
+        result: i === taps.length - 1 ? result : `${result}Sum${i}`,
       })
     )
   }
@@ -305,7 +307,9 @@ export class GlassLensLayer {
       ['--lab-lens-line-outer', material.line.outer],
       ['--lab-lens-line-bottom', material.line.bottom],
       ['--lab-lens-shadow', material.shadow],
-      ['--lab-lens-glow', material.glow],
+      ['--lab-lens-rim-glow', material.rimGlow],
+      ['--lab-lens-rim-glow-width', material.rimGlowWidth],
+      ['--lab-lens-band-shade', material.bandShade],
     ]
     for (const target of [style, this.body?.style, this.shine?.style]) if (target)
       for (const [name, value] of values) setProperty(target, name, value.toFixed(4))
@@ -337,7 +341,7 @@ export class GlassLensLayer {
 
   /**
    * The selection pill's SVG backdrop filter: UIKit's backdrop warp (`LENS_OPTICS`), the bar and the
-   * page pulled outward into the rim, through the five-tap spectrum, cut to the shape. Both the warp
+   * page pulled outward into the rim, split into three copies along it (LENS_BACKDROP_SPECTRUM), cut to the shape. Both the warp
    * and the split scale with the lift `t`.
    */
   private warp(width: number, height: number, radius: number, t: number, optics: LensOptics, el: HTMLElement) {
@@ -352,7 +356,7 @@ export class GlassLensLayer {
     let filter = this.filter
     if (!filter || !filter.isConnected) {
       filter = node('filter', { 'id': this.id, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'x': 0, 'y': 0 }) as SVGFilterElement
-      const spectrum = spectrumNodes('SourceGraphic', 'warp', 'spectrum', 'bent')
+      const spectrum = spectrumNodes('SourceGraphic', 'warp', 'spectrum', 'bent', undefined, LENS_BACKDROP_SPECTRUM)
       this.scales = spectrum.scales
       filter.append(
         node('feImage', { result: 'warp', preserveAspectRatio: 'none', x: 0, y: 0 }),
@@ -379,8 +383,8 @@ export class GlassLensLayer {
       setAttribute(element, 'height', (height + 2 * reach).toFixed(2))
     }
     setAttribute(image, 'href', maps.backdrop.href)
-    setAttribute(spectrumImage, 'href', maps.spectrum.href)
-    this.scales?.(maps.backdrop.scale * t, optics.aberration * LENS_SPECTRUM_STEP.backdrop * t)
+    setAttribute(spectrumImage, 'href', maps.backdropSpectrum.href)
+    this.scales?.(maps.backdrop.scale * t, optics.backdropAberration * t)
     return `url(#${this.id})`
   }
 
@@ -572,7 +576,7 @@ export class LensContentWarp {
     }
     setAttribute(image, 'href', maps.content.href)
     setAttribute(spectrumImage, 'href', maps.spectrum.href)
-    this.scales?.(maps.content.scale * t, optics.aberration * LENS_SPECTRUM_STEP.content * t)
+    this.scales?.(maps.content.scale * t, optics.aberration * LENS_CONTENT_SPECTRUM_STEP * t)
     return `url(#${this.id})`
   }
 

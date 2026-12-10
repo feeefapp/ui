@@ -236,11 +236,15 @@ test('the lens material: clear, a shade from the top, the measured rim and shado
     }
   }
   assert.equal(LENS_MATERIAL.pill.veil, 0, 'the pill never veils: black stays black')
-  // The pill's milky band glows along its rim, more over light than dark; thumbs don't.
-  assert.equal(lensMaterial('pill', 1, 'light').glow, 0.7)
-  assert.equal(lensMaterial('pill', 1, 'dark').glow, 0.12)
-  assert.equal(lensMaterial('pill', 0.5, 'light').glow, 0.35)
-  assert.equal(lensMaterial('thumb', 1, 'light').glow, 0)
+  // The pill's rim band reads a little darker than the page it shows (iOS: 6 % light, 5 % dark);
+  // thumbs have none.
+  assert.equal(lensMaterial('pill', 1, 'light').bandShade, 0.06)
+  assert.equal(lensMaterial('pill', 1, 'dark').bandShade, 0.05)
+  assert.equal(lensMaterial('pill', 0.5, 'light').bandShade, 0.03)
+  // Its rim is lit: 0.8 over 2 px in light, a thin 0.15 over 1.5 px in dark.
+  assert.equal(lensMaterial('pill', 1, 'light').rimGlow, 0.8)
+  assert.equal(lensMaterial('pill', 1, 'dark').rimGlowWidth, 1.5)
+  assert.equal(lensMaterial('thumb', 1, 'light').bandShade, 0)
 })
 
 test('a switch leans its lip away from the centre and zooms its middle out', () => {

@@ -44,7 +44,8 @@ uniform vec3 uEmission;
 uniform float uRegularity;
 uniform vec2 uGlint; // strength, width in logical px
 // A pill lens's backdrop warp (logical px): displacement at the band's inner edge, the band, the
-// displacement at the rim, the lift; and its split: amount (× lift), band.
+// displacement at the rim, the lift; and its split: how far each copy sits (px, × lift), the band
+// it covers.
 uniform vec4 uPillLens;
 uniform vec2 uPillSplit;
 
@@ -204,8 +205,9 @@ const float pillBandDepth = 5.0;
 
 // The selection pill's lens, UIKit's (glass/refraction.dart LensOptics): the backdrop warp
 // (pillShift), smoothed by pillSmooth over the pill (13 taps, as blurredAt) and kept inside the
-// capsule again; red and blue split across the outer band along the position's normalised (y, x)
-// through five taps (lensSpectrum). No colour change: the lens's material is painted over it.
+// capsule again; across the rim band a red copy uPillSplit.x px one way along the position's
+// normalised (y, x) and a blue copy as far the other (lensBackdropSpectrum), none past the band's
+// inner contour. No colour change: the lens's material is painted over it.
 vec4 pillLens(vec2 frag, vec2 p) {
   vec2 hs = max(uRect0.zw * 0.5, vec2(0.5));
   float r = clamp(uRadiusA.x, 0.0, min(hs.x, hs.y));
@@ -232,27 +234,27 @@ vec4 pillLens(vec2 frag, vec2 p) {
     total += g * inPill;
   }
   vec2 point = pillInside(c + shift / max(total, 1e-6), seg, inner);
-  float amount = uPillSplit.x * clamp(1.0 - d / max(uPillSplit.y, 1e-3), 0.0, 1.0);
+  float amount = uPillSplit.x * (1.0 - smoothstep(uPillSplit.y - 0.5, uPillSplit.y + 0.5, d));
   vec2 rel = c / hs;
   vec2 dir = vec2(rel.y, rel.x);
   float dl = length(dir);
   dir = dl > 1e-4 ? dir / dl : vec2(0.0);
-  vec2 step = dir * amount * 0.65;
+  vec2 step = dir * amount;
   float band = 1.0 - smoothstep(0.0, pillBandDepth, d);
   vec3 sum = vec3(0.0);
   float alpha = 0.0;
-  for (int i = 0; i < 5; i++) {
-    float at = float(i) * 0.5 - 1.0;
-    if (amount <= 0.01 && i != 2) continue;
+  // Three taps (lensBackdropSpectrum): red at -1, the whole stripe at 0, blue at 1.
+  for (int i = 0; i < 3; i++) {
+    float at = float(i) - 1.0;
+    if (amount <= 0.01 && i != 1) continue;
     vec2 tap = pillInside(point + step * at, seg, inner);
     vec2 at2 = (centre + tap) * uDpr + uOrigin;
     vec4 colour = band > 0.01 ? mix(sampleAt(at2), blurredAt(at2, pillBandBlur * uDpr), band) : sampleAt(at2);
     if (amount <= 0.01) return colour;
-    vec3 w = max(vec3(0.0), vec3(1.0) - abs(vec3(at) - vec3(1.0, 0.0, -1.0)) / 1.2);
-    sum += colour.rgb * w;
-    if (i == 2) alpha = colour.a;
+    sum += colour.rgb * (i == 0 ? vec3(0.4, 0.0, 0.0) : i == 1 ? vec3(0.6, 1.0, 0.6) : vec3(0.0, 0.0, 0.4));
+    if (i == 1) alpha = colour.a;
   }
-  return vec4(sum * vec3(0.57142857, 0.4, 0.57142857), alpha);
+  return vec4(sum, alpha);
 }
 
 // A thumb lens: the bend along the outline's normal (the switch's leaning away from the centre, its

@@ -253,8 +253,11 @@ typedef LensSides = ({double top, double side, double bottom});
 /// `shade.middle` by half the height (flat below); the rim, white along the inner edge per side,
 /// `band` over 1 px and `edge` over its outermost third; a thumb's dark lines, `line.inner` over
 /// its inner 1 px and `line.outer` over 0.5 px outside its top edge, `line.bottom` over the inner
-/// 1 px of its bottom edge; the pill's `glow`, white blurred along the inside of its rim (its milky
-/// band: the held iOS lens reads rounded, lit from within at its edge); then the `shadow`
+/// 1 px of its bottom edge; the pill's `bandShade`, black over its rim band (its outer 6 px,
+/// fading over 1.5 px more: on the held iOS 26 tab bar the band reads 6 % darker than the page it
+/// shows in light, 5 % in dark), under its content; its `rimGlow`, white over the rim's outer
+/// `rimGlowWidth` px fading over 2 px more (0.8 for 2 pt over light, a thin 0.15 over dark), over
+/// it; then the `shadow`
 /// ([lensShadowDy], [lensShadowBlur]). No hairline and
 /// no glint: iOS draws neither around control lenses (the rim is even on every side).
 typedef LensMaterial = ({
@@ -263,7 +266,9 @@ typedef LensMaterial = ({
   LensSides band,
   LensSides edge,
   ({double inner, double outer, double bottom}) line,
-  double glow,
+  double rimGlow,
+  double rimGlowWidth,
+  double bandShade,
   double shadow,
 });
 
@@ -287,7 +292,8 @@ LensMaterial lensMaterial({
 }) {
   final t = lens.isFinite ? lens.clamp(0.0, 1.0) : 0.0;
   final LensSides band, edge;
-  final double veil, top, middle, inner, outer, bottom, glow;
+  final double veil, top, middle, inner, outer, bottom;
+  final double rimGlow, rimGlowWidth, bandShade;
   switch (kind) {
     case LensKind.pill:
       veil = 0;
@@ -300,7 +306,9 @@ LensMaterial lensMaterial({
       inner = 0;
       outer = 0;
       bottom = 0;
-      glow = dark ? 0.12 : 0.7;
+      rimGlow = dark ? 0.15 : 0.8;
+      rimGlowWidth = dark ? 1.5 : 2;
+      bandShade = dark ? 0.05 : 0.06;
     case LensKind.thumb:
       veil = 0.09;
       top = 0.14;
@@ -310,7 +318,9 @@ LensMaterial lensMaterial({
       inner = dark ? 0.24 : 0.35;
       outer = dark ? 0.31 : 0.23;
       bottom = 0;
-      glow = 0;
+      rimGlow = 0;
+      rimGlowWidth = 0;
+      bandShade = 0;
     case LensKind.switchThumb:
       veil = 0.09;
       top = 0.14;
@@ -320,7 +330,9 @@ LensMaterial lensMaterial({
       inner = dark ? 0.5 : 0.55;
       outer = 0;
       bottom = 0.6;
-      glow = 0;
+      rimGlow = 0;
+      rimGlowWidth = 0;
+      bandShade = 0;
   }
   LensSides eased(LensSides s) => _sides(s.top * t, s.side * t, s.bottom * t);
   return (
@@ -329,7 +341,9 @@ LensMaterial lensMaterial({
     band: eased(band),
     edge: eased(edge),
     line: (inner: inner * t, outer: outer * t, bottom: bottom * t),
-    glow: glow * t,
+    rimGlow: rimGlow * t,
+    rimGlowWidth: rimGlowWidth,
+    bandShade: bandShade * t,
     shadow: lensShadowAlpha * t,
   );
 }

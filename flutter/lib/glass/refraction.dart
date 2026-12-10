@@ -107,9 +107,10 @@ double lensSplit(double d, double minor) {
 /// - content (the options' selected-colour copy): [lensContentProfile], inward, so the rim band
 ///   shows a mirrored, compressed copy of what lies further in: a label crossing the edge folds back
 ///   on itself. Its outer 0.65 → 2 px stay clear for the rim light.
-/// On top, red and blue split across the outer [aberrationBand] px ([aberration] px at the rim,
-/// fading to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum
-/// ([lensSpectrum]). Lengths are px. What the lens holds is magnified about its centre
+/// On top, the content's red and blue split across its outer [aberrationBand] px ([aberration] px
+/// at the rim, fading to nothing), along the position's normalised `(y, x)`, through a five-tap
+/// spectrum ([lensSpectrum]); the backdrop's across its rim band, a red and a blue copy
+/// [backdropAberration] px either way ([lensBackdropSpectrum]). Lengths are px. What the lens holds is magnified about its centre
 /// ([lensContentMagnify]). The twin of the web kit's `LENS_OPTICS`.
 @immutable
 class LensOptics {
@@ -119,6 +120,7 @@ class LensOptics {
     this.backdropDisplacement = 4.7,
     this.backdropBevel = 7.7,
     this.backdropRimDisplacement = 1,
+    this.backdropAberration = 1.6,
     this.ovalization = 0.5,
     this.aberration = 2.7,
     this.aberrationBand = 14,
@@ -138,6 +140,7 @@ class LensOptics {
   final double backdropDisplacement;
   final double backdropBevel;
   final double backdropRimDisplacement;
+  final double backdropAberration;
   final double ovalization;
   final double aberration;
   final double aberrationBand;
@@ -150,6 +153,7 @@ class LensOptics {
       other.backdropDisplacement == backdropDisplacement &&
       other.backdropBevel == backdropBevel &&
       other.backdropRimDisplacement == backdropRimDisplacement &&
+      other.backdropAberration == backdropAberration &&
       other.ovalization == ovalization &&
       other.aberration == aberration &&
       other.aberrationBand == aberrationBand;
@@ -161,6 +165,7 @@ class LensOptics {
     backdropDisplacement,
     backdropBevel,
     backdropRimDisplacement,
+    backdropAberration,
     ovalization,
     aberration,
     aberrationBand,
@@ -181,9 +186,20 @@ final List<({double at, double red, double green, double blue})> lensSpectrum =
         ),
     ];
 
-/// How far apart the spectrum's taps sit, as a share of the split: the backdrop's and the content's.
-const double lensSpectrumStepBackdrop = 0.65;
-const double lensSpectrumStepContent = 0.85;
+/// How far apart the content spectrum's taps sit, as a share of its split.
+const double lensContentSpectrumStep = 0.85;
+
+/// The backdrop's split, read off iOS 26's held tab bar over 6 pt stripes: across the rim band each
+/// stripe shows whole, plus a red copy [LensOptics.backdropAberration] px one way along the rim
+/// (left along the top, right along the bottom) and a blue copy as far the other way, each about
+/// 0.4 of its channel, the same at every depth of the band and nothing past its inner contour.
+/// The web kit's `LENS_BACKDROP_SPECTRUM`; the shader evaluates the same.
+const List<({double at, double red, double green, double blue})>
+lensBackdropSpectrum = [
+  (at: -1, red: 0.4, green: 0, blue: 0),
+  (at: 0, red: 0.6, green: 1, blue: 0.6),
+  (at: 1, red: 0, green: 0, blue: 0.4),
+];
 
 /// How far (px, outward) the backdrop warp pulls a sample [d] px inside the rim (the web kit's
 /// `lensBackdropPull`, fitted to iOS's held tab bar): `backdropRimDisplacement` at the rim, rising

@@ -35,7 +35,8 @@ export {
   LENS_BEND,
   LENS_OPTICS,
   LENS_SPECTRUM,
-  LENS_SPECTRUM_STEP,
+  LENS_BACKDROP_SPECTRUM,
+  LENS_CONTENT_SPECTRUM_STEP,
   lensBackdropPull,
   lensBend,
   lensContentProfile,
@@ -83,7 +84,7 @@ export {
   rimLayer,
 } from './material'
 export type { GlassKind, GlassMaterial, GlassRim, GlassSize } from './material'
-export type { LensKind, LensMap, LensOptics, RefractionProfile, ThumbKind } from './refraction'
+export type { LensKind, LensMap, LensOptics, RefractionProfile, SpectrumTap, ThumbKind } from './refraction'
 export { GlassLensLayer, LensContentWarp, lensBends, lensMode, lensScheme, lensWarpsContent } from './lens-layer'
 export type { LensMode } from './lens-layer'
 export { adaptiveGlassTone, backdropTone } from './adaptive'

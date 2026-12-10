@@ -29,7 +29,8 @@ data-selected (aria-checked for a radio, aria-selected for a tab). Variants: dat
   --lab-segmented-lens-ink: var(--lab-ink);
   --lab-segmented-pill-shadow: 1;
   --lab-lens: 0;
-  --lab-lens-glow: 0;
+  --lab-lens-rim-glow: 0;
+  --lab-lens-band-shade: 0;
   position: relative;
   box-sizing: border-box;
   display: inline-flex;

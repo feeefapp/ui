@@ -104,6 +104,7 @@ void main() {
       expect(value.backdropDisplacement, n(o['backdropDisplacement']));
       expect(value.backdropBevel, n(o['backdropBevel']));
       expect(value.backdropRimDisplacement, n(o['backdropRimDisplacement']));
+      expect(value.backdropAberration, n(o['backdropAberration']));
       expect(value.ovalization, n(o['ovalization']));
       expect(value.aberration, n(o['aberration']));
       expect(value.aberrationBand, n(o['aberrationBand']));
@@ -118,10 +119,7 @@ void main() {
     }
     for (final row in fixture['backdropProfile'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();
-      expect(
-        lensBackdropPull(v[0], LensOptics.tab),
-        closeTo(v[1], 1e-6),
-      );
+      expect(lensBackdropPull(v[0], LensOptics.tab), closeTo(v[1], 1e-6));
     }
     for (final row in fixture['contentProfile'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();
@@ -184,10 +182,19 @@ void main() {
     expect(half.veil, closeTo(0.045, 1e-12));
     expect(half.shadow, closeTo(0.065, 1e-12));
     expect(lensMaterial(kind: LensKind.pill, lens: 0, dark: false).shadow, 0);
-    // The pill's milky band, as the web kit's `glow`.
-    expect(lensMaterial(kind: LensKind.pill, lens: 1, dark: false).glow, 0.7);
-    expect(lensMaterial(kind: LensKind.pill, lens: 1, dark: true).glow, 0.12);
-    expect(lensMaterial(kind: LensKind.thumb, lens: 1, dark: false).glow, 0);
+    // The pill's rim band shade and lit rim, as the web kit's `bandShade` and `rimGlow`.
+    expect(pill.bandShade, 0.06);
+    expect(pillDark.bandShade, 0.05);
+    expect(
+      lensMaterial(kind: LensKind.pill, lens: 0.5, dark: false).bandShade,
+      0.03,
+    );
+    expect(pill.rimGlow, 0.8);
+    expect(pill.rimGlowWidth, 2);
+    expect(pillDark.rimGlow, 0.15);
+    expect(pillDark.rimGlowWidth, 1.5);
+    expect(thumb.bandShade, 0);
+    expect(thumb.rimGlow, 0);
   });
   test('lensStretch', () {
     for (final v in fixture['stretch'] as List) {

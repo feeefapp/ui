@@ -494,8 +494,8 @@ class _RenderRefraction extends RenderBox {
     set(optics?.backdropBevel ?? 1);
     set(optics?.backdropRimDisplacement ?? 0);
     set(optics == null ? 0 : config.strength);
-    set((optics?.aberration ?? 0) * config.strength);
-    set(optics?.aberrationBand ?? 1);
+    set((optics?.backdropAberration ?? 0) * config.strength);
+    set(optics?.backdropBevel ?? 1);
     // Two passes, never one composed filter: blur and colour first (sharing the container's
     // backdrop read), then the bend alone, which reads that result. Under a composed filter
     // Impeller may crop the shader's input to the clip and count FlutterFragCoord from the

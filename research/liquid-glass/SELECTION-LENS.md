@@ -58,14 +58,19 @@ mixed `ovalization` (0.5) toward the inscribed ellipse's normal.
   them), the ends' cross the band as rings. The glass element reaches `LENS_BACKDROP_REACH` (4 px)
   past the lens for the rim's outside sample (Flutter `pillReach`); the field is smoothed σ 0.75 px
   (`LENS_BACKDROP_SMOOTH`, Flutter `pillSmooth`). Dropped: v0.21.19's mirror of the page squeezed
-  in from 24 px out (stripes ran parallel to the rim and slanted along the sides). Not matched yet:
-  iOS's band doubles each stripe (a wider red/blue split) and reads darker in dark.
+  in from 24 px out (stripes ran parallel to the rim and slanted along the sides).
+- **Split** (v0.21.22). Across the band each stripe shows whole plus a red copy 1.6 px one way along
+  the rim and a blue copy as far the other, each 0.4 of its channel, nothing past the inner contour
+  (`LENS_BACKDROP_SPECTRUM`, `backdropAberration`; Flutter `lensBackdropSpectrum`, the shader's
+  three taps), read off the held iOS tab bar over 6 pt stripes.
 - **Depth.** The rim band is blurred (0.3 px at the rim since v0.21.20, sharp by 5 px in: `LENS_BAND_SOFT`,
-  Flutter `pillBandBlur`) and a white glow runs inside the edge (`inset 0 0 9px 1px` at
-  `--lab-lens-glow`, 0.7 light / 0.12 dark; Flutter `_LensPainter`), as the held iOS lens reads
-  milky and rounded, not cut glass.
-- **Layers** (v0.21.16). Body (veil, shade, shadow), glass (backdrop warp), the options (their ink
-  bent by its own warp), then the shine (rim light, glow) on top, so what the glass holds is lit by
+  Flutter `pillBandBlur`). The band is shaded black under the content (`--lab-lens-band-shade`,
+  `inset 0 0 1.5px 6px`, 0.06 light / 0.05 dark) and the rim lit white over it
+  (`--lab-lens-rim-glow`, `inset 0 0 2px <width>`: 0.8 over 2 px light, 0.15 over 1.5 px dark;
+  Flutter `_LensPainter`), fitted row by row to the held iOS tab bar (v0.21.22). Dropped: v0.21.20's
+  white glow 9 px inside the edge, which washed the band and dimmed the badge.
+- **Layers** (v0.21.16). Body (veil, shades, shadow), glass (backdrop warp), the options (their ink
+  bent by its own warp), then the shine (rim light) on top, so what the glass holds is lit by
   it. Tried and dropped: the glass itself over the options. Its backdrop warp then bends them too,
   but the deep bend (then a 36 px bevel) and the spectrum's taps shift and smear a tab's label 9–21 px
   from the rim, where iOS keeps it sharp.
@@ -107,7 +112,7 @@ under the ink. At rest (no lens) the ink is cut to the pill as before.
 
 | | Web (`src/`) | Flutter (`flutter/`) |
 |---|---|---|
-| Constants, profiles | `glass/refraction.ts` `LENS_OPTICS`, `LENS_SPECTRUM`, `LENS_SPECTRUM_STEP`, `lensBackdropProfile`, `lensContentProfile` | `lib/glass/refraction.dart` `LensOptics.tab/.segmented`, `lensSpectrum`, same profile functions |
+| Constants, profiles | `glass/refraction.ts` `LENS_OPTICS`, `LENS_SPECTRUM`, `LENS_BACKDROP_SPECTRUM`, `LENS_CONTENT_SPECTRUM_STEP`, `lensBackdropProfile`, `lensContentProfile` | `lib/glass/refraction.dart` `LensOptics.tab/.segmented`, `lensSpectrum`, `lensBackdropSpectrum`, `lensContentSpectrumStep`, same profile functions |
 | Backdrop warp | `glass/lens-layer.ts` `GlassLensLayer` (pass `optics` for `'pill'`): SVG backdrop filter built from `lensWarpMaps(...).backdrop/.spectrum` | `shaders/glass_refraction.frag` `pillLens` (uniforms `uPillLens`, `uPillSplit`), set by `GlassRefraction(optics:)` via `GlassLens(optics:)` |
 | Content warp | `glass/lens-layer.ts` `LensContentWarp`, one per option, applied as CSS `filter` on `.lab-segmented-ink` | `shaders/lens_content_warp.frag` + `lib/glass/lens_content_warp.dart`, pushed as an `ImageFilterLayer` by `_RenderInkOverlay` |
 | Wiring | `primitives/selection-track.tsx` `paint()`: `--lab-segmented-clip` (ink) / `--lab-segmented-hole` (plain) as `path()`, `--lab-segmented-warp` | `lib/primitives/selection_track.dart` `_InkClip.lens()`, `_RenderInkOverlay.paint` |

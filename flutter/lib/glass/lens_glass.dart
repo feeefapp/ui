@@ -24,8 +24,8 @@ import 'refraction_filter.dart';
 ///
 /// It fills its parent and draws over [rect] (in the parent's pixels) with corner [radius]. Put it
 /// above what it should bend. A selection pill is drawn in three [part]s around its options:
-/// [LensPart.body] (the veil, the shade and the shadow), then [LensPart.glass] (the backdrop warp)
-/// under them, and [LensPart.shine] (the rim light and the glow) over them, so an icon or a badge
+/// [LensPart.body] (the veil, the shades and the shadow), then [LensPart.glass] (the backdrop warp)
+/// under them, and [LensPart.shine] (the rim light) over them, so an icon or a badge
 /// under the glass is lit by it like the page; the options' selected ink is bent by its own warp
 /// ([LensContentWarp]) and never washed. Off for solid glass, more contrast and reduced transparency, where owners keep their rest
 /// paint.
@@ -184,7 +184,7 @@ enum LensPart {
   /// The backdrop warp, over the body.
   glass,
 
-  /// The rim light and the glow, over the content.
+  /// The rim light, over the content.
   shine,
 }
 
@@ -292,6 +292,28 @@ class _LensPainter extends CustomPainter {
           ),
       );
     }
+    // White (rim glow) or black (band shade) over the outline's outer [spread] px, fading over
+    // [blur] px more (`inset 0 0 blur spread`).
+    void inset(double spread, double blur, Color colour, double alpha) {
+      if (alpha <= 0.001) return;
+      canvas.drawPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(bounds.inflate(30))
+          ..addRRect(
+            RRect.fromRectAndRadius(
+              bounds.deflate(spread),
+              Radius.circular(math.max(0, radius - spread)),
+            ),
+          ),
+        Paint()
+          ..color = colour.withValues(alpha: alpha.clamp(0.0, 1.0))
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2),
+      );
+    }
+
+    // The pill's rim band a little darker than the page it shows, under its content.
+    if (body) inset(6, 1.5, _black, m.bandShade);
     // The rim (CSS paints the last inset shadow first): 1 px bands, then the outermost third,
     // then a thumb's dark lines inside its bottom and top edges.
     if (!light) {
@@ -312,30 +334,8 @@ class _LensPainter extends CustomPainter {
     rim(const Offset(0, _edge), _white, m.edge.top);
     rim(const Offset(0, -1), _black, m.line.bottom);
     rim(const Offset(0, 1), _black, m.line.inner);
-    // The pill's milky band (`inset 0 0 9px 1px` and `inset 0 0 3px`): white blurred along the
-    // inside of the rim, so the glass reads rounded, lit from within at its edge.
-    if (m.glow > 0.001) {
-      Path around(double spread) => Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(bounds.inflate(30))
-        ..addRRect(
-          RRect.fromRectAndRadius(
-            bounds.deflate(spread),
-            Radius.circular(math.max(0, radius - spread)),
-          ),
-        );
-      for (final (spread, sigma, alpha) in [
-        (1.0, 4.5, m.glow),
-        (0.0, 1.5, 0.6 * m.glow),
-      ]) {
-        canvas.drawPath(
-          around(spread),
-          Paint()
-            ..color = _white.withValues(alpha: alpha.clamp(0.0, 1.0))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
-        );
-      }
-    }
+    // The pill's lit rim (`inset 0 0 2px <rimGlowWidth>px`).
+    inset(m.rimGlowWidth, 2, _white, m.rimGlow);
     if (flat) {
       // A crisp 0.5 px edge and soft inner bands, brightest along the top (`inset 0 4px 7px -3px`
       // and its siblings), scaled by the rim's own strength.
