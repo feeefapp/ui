@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import type { ImageTake } from './types.js';
+import type { BoardLayerStack, ImageTake } from './types.js';
 import './freeform-board.css';
 export type Insets = {
     top: number;
@@ -20,6 +20,15 @@ type Card = {
     h: number;
     number: number;
 };
+type TileRect = {
+    id: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+};
+/** Tiles of a card's layer stack in one row above it, centred on the card. */
+export declare function layoutTiles(card: Card, count: number): TileRect[];
 /** Lay the versions out left to right, oldest first, centred on the origin row. */
 /** `google/gemini-3-pro-image-preview` → `Gemini 3 Pro Image Preview`. */
 export declare function humanModel(id: string): string;
@@ -39,7 +48,10 @@ export declare function fitView(rect: {
  * the selected one glides into the free area between the floating panels. Drag to pan, scroll to
  * pan, pinch or ⌘/Ctrl+scroll to zoom, double-click a card to fit it.
  */
-export declare function FreeformBoard({ embedded, takes, selectedId, onSelect, insets, now, signedIn, starters, onStarter, onRetry, onRemove, emptyContent, emptyScene, modelLabel, }: {
+export declare function FreeformBoard({ embedded, takes, selectedId, onSelect, insets, now, signedIn, starters, onStarter, onRetry, onRemove, emptyContent, emptyScene, modelLabel, layersOf, }: {
+    /** A take shown as layers (SVG layering, a layer split, object cut-outs): tiles above its card
+     * that select a layer or hide it from the card's picture, opened and closed from under the card. */
+    layersOf?(take: ImageTake): BoardLayerStack | undefined;
     /** Display name of a take's model for its card label ("{model} #{n}"). Defaults to a tidied id. */
     modelLabel?(modelId: string): string | undefined;
     /** Fills its positioned parent instead of the whole window (`position: fixed`). */

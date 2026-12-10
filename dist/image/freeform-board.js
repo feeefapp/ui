@@ -3,8 +3,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Button } from '../ui.js';
 import { useI18n } from '../i18n.js';
 import { GlassGroup } from '../scaffold.js';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, } from 'react';
-import { F7ArrowClockwise, F7ArrowUpLeftArrowDownRight, F7Minus, F7Plus, F7StarFill, F7Trash, F7Xmark } from '../icons/index.js';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, } from 'react';
+import { F7ArrowClockwise, F7ArrowUpLeftArrowDownRight, F7Eye, F7EyeSlash, F7Minus, F7Plus, F7SquareStack3dUp, F7StarFill, F7Trash, F7Xmark, } from '../icons/index.js';
 import { PixelArtwork, PixelLoader } from '../pixel-art.js';
 import { revealCovered } from './freeform-frame.js';
 import { elapsed, stageRatio, takeErrorText, takeIsTransparent } from './board-utils.js';
@@ -17,6 +17,28 @@ const GAP = 72;
 const MIN_SCALE = 0.08;
 const MAX_SCALE = 4;
 const SCENE_PADDING = 16;
+/** Layer tiles above a card: their height as a share of the card's, and the space between. */
+const TILE_SHARE = 0.24;
+const TILE_GAP = 14;
+const TILE_LIFT = 36;
+/** Tiles of a card's layer stack in one row above it, centred on the card. */
+export function layoutTiles(card, count) {
+    const h = Math.round(card.h * TILE_SHARE);
+    const w = Math.round(h * (card.w / card.h));
+    const row = count * w + (count - 1) * TILE_GAP;
+    const x0 = card.x + (card.w - row) / 2;
+    return Array.from({ length: count }, (_, i) => ({
+        id: String(i),
+        x: Math.round(x0 + i * (w + TILE_GAP)),
+        y: card.y - TILE_LIFT - h,
+        w,
+        h,
+    }));
+}
+/** Work that takes Google a minute or more: layers, cut-outs, and 4K/8K output. */
+const slowTake = (take) => ['layers', 'split', 'objects'].includes(take.operation) ||
+    take.options.imageSize === '4K' ||
+    take.options.imageSize === '8K';
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 /** Lay the versions out left to right, oldest first, centred on the origin row. */
 /** `google/gemini-3-pro-image-preview` → `Gemini 3 Pro Image Preview`. */
@@ -51,7 +73,7 @@ export function fitView(rect, viewport, insets, padding = 28, maxScale = 1) {
  * the selected one glides into the free area between the floating panels. Drag to pan, scroll to
  * pan, pinch or ⌘/Ctrl+scroll to zoom, double-click a card to fit it.
  */
-export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, insets, now, signedIn, starters, onStarter, onRetry, onRemove, emptyContent, emptyScene, modelLabel, }) {
+export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, insets, now, signedIn, starters, onStarter, onRetry, onRemove, emptyContent, emptyScene, modelLabel, layersOf, }) {
     const { t } = useI18n();
     const root = useRef(null);
     const sceneRef = useRef(null);
@@ -67,7 +89,18 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
     const suppressSceneClick = useRef(false);
     const [grabbing, setGrabbing] = useState(false);
     const cards = useMemo(() => layoutCards(takes, ratios), [takes, ratios]);
-    const selected = cards.find((card) => card.take.id === selectedId) ?? cards[cards.length - 1];
+    const stacks = new Map();
+    for (const card of cards) {
+        const stack = card.take.status === 'completed' ? layersOf?.(card.take) : undefined;
+        if (stack?.layers.length)
+            stacks.set(card.take.id, stack);
+    }
+    /** Stacks whose tiles the user folded away under the card. */
+    const [folded, setFolded] = useState(new Set());
+    const openStack = (id) => (folded.has(id) ? undefined : stacks.get(id));
+    const selected = cards.find((card) => card.take.id === selectedId) ??
+        cards.find((card) => stacks.get(card.take.id)?.layers.some((layer) => layer.takeId && layer.takeId === selectedId)) ??
+        cards[cards.length - 1];
     const scene = cards.length === 0 ? emptyScene : undefined;
     const hasScene = scene != null;
     const roomW = size.w - insets.left - insets.right;
@@ -99,11 +132,17 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
     const fitCard = useCallback((card, instant = false) => {
         if (!card)
             return;
-        const fitted = fitView(card, size, insets, 28, card.take.status === 'completed' ? 1.4 : 1);
+        // An open layer stack is fitted with its tiles above the card.
+        const open = !folded.has(card.take.id) && stacks.has(card.take.id);
+        const lift = open ? Math.round(card.h * TILE_SHARE) + TILE_LIFT : 0;
+        const rect = { ...card, y: card.y - lift, h: card.h + lift };
+        const fitted = fitView(rect, size, insets, 28, card.take.status === 'completed' ? 1.4 : 1);
         // Centering the selection leaves the poster beside it under the rail
         // whenever the free area is wider than the card. Pull that neighbor clear.
         glide(revealCovered(fitted, cards, card, size, insets, 28), instant);
-    }, [glide, size, insets, cards]);
+    }, 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [glide, size, insets, cards, folded, stacks.size]);
     const fitAll = () => {
         if (!cards.length)
             return;
@@ -112,7 +151,8 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
     };
     // Bring the selection (or a new version) into the free area whenever it, the panels or the window change.
     const layoutKey = cards.map((card) => `${card.take.id}:${card.x}:${card.w}`).join('|');
-    const key = `${selected?.take.id}:${layoutKey}:${size.w}x${size.h}:${insets.left},${insets.top},${insets.right},${insets.bottom}:${scene ? `${sceneWidth},${sceneSize.h},${sceneReady}` : ''}`;
+    const stackKey = [...stacks.keys()].filter((id) => !folded.has(id)).join(',');
+    const key = `${selected?.take.id}:${stackKey}:${layoutKey}:${size.w}x${size.h}:${insets.left},${insets.top},${insets.right},${insets.bottom}:${scene ? `${sceneWidth},${sceneSize.h},${sceneReady}` : ''}`;
     useLayoutEffect(() => {
         if (scene) {
             if (!sceneReady)
@@ -266,13 +306,36 @@ export function FreeformBoard({ embedded = false, takes, selectedId, onSelect, i
                 }, children: [scene && (_jsx("div", { ref: sceneRef, className: "lab-ff-scene", "data-ff-scene": "", style: { width: sceneWidth, visibility: sceneReady ? undefined : 'hidden' }, children: scene.content })), cards.map((card) => {
                         const take = card.take;
                         const busy = take.status === 'pending' || take.status === 'processing';
-                        return (_jsxs("figure", { "data-card": take.id, className: "lab-ff-card", "data-status": take.status, "data-transparent": takeIsTransparent(take) || undefined, "aria-current": take.id === selected?.take.id, style: { left: card.x, top: card.y, width: card.w, height: card.h }, children: [take.status === 'completed' ? (_jsx("img", { src: take.fileUrl, alt: take.prompt || t('lab.board.generatedImage'), draggable: false, onLoad: (e) => {
-                                        const img = e.currentTarget;
-                                        const r = img.naturalWidth / Math.max(1, img.naturalHeight);
-                                        if (Number.isFinite(r) && Math.abs((ratios[take.id] ?? 0) - r) > 0.01)
-                                            setRatios((old) => ({ ...old, [take.id]: r }));
-                                    } })) : busy ? (_jsxs("div", { className: "lab-ff-state", role: "status", children: [_jsx(PixelLoader, { size: 40, label: t('lab.board.creating') }), _jsx("b", { children: t('lab.board.takingShape') }), _jsxs("small", { children: [elapsed(take.createdAt, now), " \u00B7 ", t('lab.board.usually')] })] })) : (_jsxs("div", { className: "lab-ff-state", role: "alert", children: [_jsx("b", { children: t('lab.board.didntWork') }), _jsx("small", { children: takeErrorText(take, t, t('lab.board.tryAnother')) }), _jsxs("span", { className: "lab-ff-state-actions", children: [_jsxs(Button, { type: "button", variant: "elevated", onPointerDown: (e) => e.stopPropagation(), onClick: () => onRetry(take), children: [_jsx(F7ArrowClockwise, { size: 18 }), " ", t('lab.canvas.tryAgain')] }), _jsxs(Button, { type: "button", variant: "destructive", onPointerDown: (e) => e.stopPropagation(), onClick: () => onRemove(take), children: [_jsx(F7Trash, { size: 18 }), " ", t('lab.canvas.remove')] })] })] })), _jsxs("figcaption", { className: "lab-ff-label", style: { transform: `scale(${1 / view.scale})` }, children: [take.starred && _jsx(F7StarFill, { size: 11 }), _jsxs("span", { className: "lab-ff-label-text", children: [(take.model && (modelLabel?.(take.model) || humanModel(take.model))) ||
-                                                    t(`lab.canvas.op_${take.operation}`), ' ', "#", card.number] }), take.outputs?.some((output) => output.role === 'svg') && (_jsx("span", { className: "lab-ff-label-tag", children: "SVG" })), (take.outputs?.filter((output) => output.role === 'image').length ?? 0) > 0 && (_jsxs("span", { className: "lab-ff-label-tag", children: ["+", take.outputs.filter((output) => output.role === 'image').length] })), take.status === 'failed' && _jsx(F7Xmark, { size: 11 })] })] }, take.id));
+                        const stack = stacks.get(take.id);
+                        const open = openStack(take.id);
+                        const tiles = open ? layoutTiles(card, open.layers.length) : [];
+                        // One of its layers (a take of its own) is selected rather than the card itself.
+                        const layerPicked = take.id !== selectedId &&
+                            !!stack?.layers.some((layer) => layer.takeId && layer.takeId === selectedId);
+                        return (_jsxs(Fragment, { children: [open?.layers.map((layer, i) => {
+                                    const tile = tiles[i];
+                                    return (_jsxs("div", { className: "lab-ff-tile", "data-card": layer.takeId, "data-hidden": layer.hidden || undefined, "aria-current": !!layer.takeId && layer.takeId === selectedId, style: { left: tile.x, top: tile.y, width: tile.w, height: tile.h }, children: [_jsx("img", { src: layer.thumbUrl, alt: layer.label, draggable: false }), _jsxs("span", { className: "lab-ff-tile-bar", style: { transform: `scale(${Math.min(3, 1 / view.scale)})` }, children: [_jsx("span", { className: "lab-ff-tile-label", children: layer.label }), open.onToggle && (_jsx("button", { type: "button", className: "lab-ff-tile-eye", "aria-pressed": !layer.hidden, "aria-label": layer.hidden
+                                                            ? t('lab.board.showLayer', { name: layer.label })
+                                                            : t('lab.board.hideLayer', { name: layer.label }), onPointerDown: (e) => e.stopPropagation(), onClick: () => open.onToggle(layer.id), children: layer.hidden ? _jsx(F7EyeSlash, { size: 14 }) : _jsx(F7Eye, { size: 14 }) }))] })] }, layer.id));
+                                }), _jsxs("figure", { "data-card": take.id, className: "lab-ff-card", "data-status": take.status, "data-transparent": takeIsTransparent(take) || undefined, "aria-current": take.id === selected?.take.id && !layerPicked, "data-layer-picked": layerPicked || undefined, style: { left: card.x, top: card.y, width: card.w, height: card.h }, children: [take.status === 'completed' && stack ? (_jsx("span", { className: "lab-ff-composite", children: stack.composite.map((url, i) => (_jsx("img", { src: url, alt: i === 0 ? take.prompt || t('lab.board.generatedImage') : '', draggable: false, onLoad: i === 0
+                                                    ? (e) => {
+                                                        const img = e.currentTarget;
+                                                        const r = img.naturalWidth / Math.max(1, img.naturalHeight);
+                                                        if (Number.isFinite(r) && Math.abs((ratios[take.id] ?? 0) - r) > 0.01)
+                                                            setRatios((old) => ({ ...old, [take.id]: r }));
+                                                    }
+                                                    : undefined }, url))) })) : take.status === 'completed' ? (_jsx("img", { src: take.fileUrl, alt: take.prompt || t('lab.board.generatedImage'), draggable: false, onLoad: (e) => {
+                                                const img = e.currentTarget;
+                                                const r = img.naturalWidth / Math.max(1, img.naturalHeight);
+                                                if (Number.isFinite(r) && Math.abs((ratios[take.id] ?? 0) - r) > 0.01)
+                                                    setRatios((old) => ({ ...old, [take.id]: r }));
+                                            } })) : busy ? (_jsxs("div", { className: "lab-ff-state", role: "status", children: [_jsx(PixelLoader, { size: 40, label: t('lab.board.creating') }), _jsx("b", { children: t('lab.board.takingShape') }), _jsxs("small", { children: [elapsed(take.createdAt, now), " \u00B7", ' ', t(slowTake(take) ? 'lab.board.usuallyLong' : 'lab.board.usually')] })] })) : (_jsxs("div", { className: "lab-ff-state", role: "alert", children: [_jsx("b", { children: t('lab.board.didntWork') }), _jsx("small", { children: takeErrorText(take, t, t('lab.board.tryAnother')) }), _jsxs("span", { className: "lab-ff-state-actions", children: [_jsxs(Button, { type: "button", variant: "elevated", onPointerDown: (e) => e.stopPropagation(), onClick: () => onRetry(take), children: [_jsx(F7ArrowClockwise, { size: 18 }), " ", t('lab.canvas.tryAgain')] }), _jsxs(Button, { type: "button", variant: "destructive", onPointerDown: (e) => e.stopPropagation(), onClick: () => onRemove(take), children: [_jsx(F7Trash, { size: 18 }), " ", t('lab.canvas.remove')] })] })] })), _jsxs("figcaption", { className: "lab-ff-label", style: { transform: `scale(${1 / view.scale})` }, children: [take.starred && _jsx(F7StarFill, { size: 11 }), _jsxs("span", { className: "lab-ff-label-text", children: [(take.model && (modelLabel?.(take.model) || humanModel(take.model))) ||
+                                                            t(`lab.canvas.op_${take.operation}`), ' ', "#", card.number] }), take.outputs?.some((output) => output.role === 'svg') && (_jsx("span", { className: "lab-ff-label-tag", children: "SVG" })), stack ? (_jsxs("button", { type: "button", className: "lab-ff-label-tag lab-ff-layers-toggle", "aria-expanded": !!open, "aria-label": open ? t('lab.board.hideLayers') : t('lab.board.showLayers'), title: open ? t('lab.board.hideLayers') : t('lab.board.showLayers'), onPointerDown: (e) => e.stopPropagation(), onClick: () => setFolded((old) => {
+                                                        const next = new Set(old);
+                                                        if (!next.delete(take.id))
+                                                            next.add(take.id);
+                                                        return next;
+                                                    }), children: [_jsx(F7SquareStack3dUp, { size: 12 }), " ", stack.layers.length] })) : ((take.outputs?.filter((output) => output.role === 'image').length ?? 0) > 0 && (_jsxs("span", { className: "lab-ff-label-tag", children: ["+", take.outputs.filter((output) => output.role === 'image').length] }))), take.status === 'failed' && _jsx(F7Xmark, { size: 11 })] })] }, take.id)] }, take.id));
                     })] }), !cards.length && !scene && (_jsx("div", { className: "lab-ff-empty-frame", style: {
                     top: insets.top,
                     right: insets.right,
