@@ -263,7 +263,7 @@ const STEPS: { min: number; text: string }[] = [
   { min: 1200, text: 'Sidebar expanded with the logo. Page views and tools in the app bar, inspector beside the content.' },
   { min: 1024, text: 'Sidebar becomes a rail; the logo rises into a navigation bubble in the app bar. The inspector still fits.' },
   { min: 720, text: 'The inspector moves into a pane sheet behind the “Order details” tool (a sheet on phones). Everything else stays put.' },
-  { min: 0, text: 'Phone: the sidebar opens as a drawer, page views join the main action in the bottom dock, and “Call customer” moves into the tools bubble.' },
+  { min: 0, text: 'Phone: the sidebar opens as a drawer, page views move under the page title, the dock keeps only the main action, and “Call customer” moves into the tools bubble.' },
 ]
 
 function ResponsiveDemo() {
@@ -333,7 +333,7 @@ function Overview() {
           rows={[
             ['Start', 'Navigation and identity', 'Sidebar toggle, logo or store name, back button', 'Only when the sidebar can’t show them (rail, hidden, drawer) or on a sub-page'],
             ['Start, after it', 'Title', 'The page or record name, short', 'When the large title in the content has scrolled away, or there is none'],
-            ['End', 'Page views', <>One <C>SegmentedControl</C></>, 'Two to five views of the same thing; drops to the dock on phones'],
+            ['End', 'Page views', <>One <C>SegmentedControl</C></>, 'Two to five views of the same thing; on phones, a row under the page title (never the dock)'],
             ['End, last', 'Tools', 'Icon buttons that act on the whole page: search, print, details, more', 'Always; overflow into a menu when full'],
           ]}
         />

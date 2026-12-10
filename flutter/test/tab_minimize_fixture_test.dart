@@ -132,7 +132,11 @@ void main() {
         if (a == null) {
           expect(frame.accessory, isNull);
         } else {
-          close(frame.accessory, rect({...a, 'height': 0}), '$name accessory at $t');
+          close(
+            frame.accessory,
+            rect({...a, 'height': 0}),
+            '$name accessory at $t',
+          );
         }
         expect(frame.scale, closeTo(n(f['scale']), 1e-6));
         final i = f['icon'] as Map<String, dynamic>;

@@ -115,7 +115,7 @@ function Overview() {
           <>Controls inside a group use <C>appearance="toolbar"</C>, so they share its material instead of painting their own.</>,
           <>When space runs out, a group overflows into a menu (<C>ActionsBar</C>); it does not wrap or shrink its targets.</>,
           <>Two levels at most: a surface, then the bubbles on it. Never a bubble inside a bubble. Content inside a surface stays flat (a calendar heading is a plain row), and the bubbles on one surface share their height and line up with its content.</>,
-          <>About three groups at phone width: navigation, the page’s tools, its primary action. Views drop to the dock; the rest folds into “…”. A text button never shares a bubble with icon buttons.</>,
+          <>About three groups at phone width: navigation, the page’s tools, its primary action. Views move to a row under the page title; the rest folds into “…”. The dock holds actions only. A text button never shares a bubble with icon buttons.</>,
         ]}
       >
         <Compare

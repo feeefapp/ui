@@ -61,8 +61,10 @@ Toolbars, Accessibility) and its Liquid Glass sessions.
    - **One glass.** Every bubble paints the same material, edge and light. A bubble on its own is
      its own container; never give one a look of its own.
    - **Three groups on a phone.** A bar holds about three groups at phone width: navigation, the
-     page's tools, its primary action. Views drop to the dock and the rest folds into "…". A text
-     button never shares a bubble with icon buttons; it gets its own.
+     page's tools, its primary action. Views move to their own row under the page title and the
+     rest folds into "…". A text button never shares a bubble with icon buttons; it gets its own.
+   - **The dock is for actions.** A dock holds the task's actions (and a count or selection beside
+     them), never views or filters. Views and filters stay with the content they change.
    - **Selected runs read as one block.** Selected rows next to each other alternate between two
      tints (14 % / 9 % primary) so each row stays distinct, lose the hairline between them, and
      only the run's outer corners are rounded: the first row rounds its top, the last its bottom,
@@ -70,7 +72,7 @@ Toolbars, Accessibility) and its Liquid Glass sessions.
      with their own rounded rows follow the same rule.
 4. **Navigation, work, details: in that order.** Sidebar → content → inspector. As the screen shrinks:
    inspector → pane → sheet, sidebar → rail → hidden → drawer, the logo rises into the app bar, page
-   views drop to a bottom `Dock` on phones, the page title collapses into the bar on scroll.
+   views move to a row under the page title on phones, the page title collapses into the bar on scroll.
    Nothing disappears; it moves. Familiar controls keep their meaning: back goes back, close
    closes, swipe-back and Escape work, and they use the kit's back and close icons, never the
    words. Wide screens are not stretched phones: more on screen with fewer levels, keyboard
@@ -166,7 +168,7 @@ Provider (theme once)
    ├─ side: ScaffoldSide → brand + toggle, ToolbarSearch filter, NavigationItem…, account/appearance at the bottom
    ├─ appBar: ScaffoldAppBar → bubbles: [nav/identity] title … [views] [tools] [page actions]
    ├─ children: page content on opaque surfaces (scrolls in the scaffold's ScrollArea)
-   └─ bottom: Dock → task actions (and page views on phones)
+   └─ bottom: Dock → task actions only (page views go under the title on phones)
 ```
 
 Drill-down areas swap the scaffold's scroll area for a container (`renderViewport`).

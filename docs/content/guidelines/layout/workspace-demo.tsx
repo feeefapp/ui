@@ -237,12 +237,10 @@ export function OrderWorkspace({
         {confirmed ? 'Confirmed' : 'Confirm order'}
       </Button>
     )
+    // The dock holds actions only; on phones the views sit under the page title.
     return state.compact ? (
-      <Dock label="Order views and actions">
-        <div className="gl-dock-row">
-          {views}
-          {confirm}
-        </div>
+      <Dock label="Order actions">
+        <div className="gl-dock-row">{confirm}</div>
       </Dock>
     ) : (
       <Dock
@@ -285,6 +283,7 @@ export function OrderWorkspace({
               </h3>
               <p>Amina Benali · Alger · placed yesterday at 18:03</p>
             </header>
+            {screenWidth < 720 && views}
             {view === 'order' ? (
               <>
                 <section className="gl-card" aria-label="Products">
