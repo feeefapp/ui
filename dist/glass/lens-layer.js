@@ -1,5 +1,5 @@
 import { lensMaterial } from './material.js';
-import { LENS_DISPERSION, LENS_SMOOTH, LENS_SOFT, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsElementRefraction, supportsRefraction, } from './refraction.js';
+import { LENS_DISPERSION, LENS_SMOOTH, LENS_BAND_SOFT, LENS_SOFT, LENS_SPECTRUM, LENS_SPECTRUM_STEP, lensDisplacementMap, lensWarpMaps, rgbaBmpDataUrl, supportsElementRefraction, supportsRefraction, } from './refraction.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const PLAIN_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)';
 let plainQuery;
@@ -242,6 +242,7 @@ export class GlassLensLayer {
             ['--lab-lens-line-outer', material.line.outer],
             ['--lab-lens-line-bottom', material.line.bottom],
             ['--lab-lens-shadow', material.shadow],
+            ['--lab-lens-glow', material.glow],
         ];
         for (const target of this.body ? [style, this.body.style] : [style])
             for (const [name, value] of values)
@@ -282,8 +283,10 @@ export class GlassLensLayer {
             filter.append(node('feImage', { result: 'warp', preserveAspectRatio: 'none', x: 0, y: 0 }), node('feImage', { result: 'spectrum', preserveAspectRatio: 'none', x: 0, y: 0 }), ...spectrum.nodes, 
             // Nearest-pixel samples, smoothed (LENS_SMOOTH).
             node('feGaussianBlur', { in: 'bent', stdDeviation: LENS_SMOOTH, result: 'smooth' }), 
+            // The rim band blurred where the map's blue says so (LENS_BAND_SOFT): soft, milky glass.
+            node('feGaussianBlur', { in: 'bent', stdDeviation: LENS_BAND_SOFT.blur, edgeMode: 'duplicate', result: 'bentBlur' }), node('feColorMatrix', { in: 'warp', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'band' }), node('feComposite', { in: 'bentBlur', in2: 'band', operator: 'in', result: 'bandSoft' }), node('feComposite', { in: 'bandSoft', in2: 'smooth', operator: 'over', result: 'softened' }), 
             // Chromium ignores clip-path on an SVG backdrop filter: the map's alpha cuts the shape.
-            node('feComposite', { in: 'smooth', in2: 'warp', operator: 'in' }));
+            node('feComposite', { in: 'softened', in2: 'warp', operator: 'in' }));
             filterRoot().append(filter);
             this.filter = filter;
         }

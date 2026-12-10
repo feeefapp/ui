@@ -258,6 +258,8 @@ export declare function liftFilter(gain: number, offset: number): {
  *   about 1 px). The pill's is even all round, the thumb's lit at its sides.
  * - `line`: black along a thumb's top edge, `inner` over its inner 1 px and `outer` over 0.5 px
  *   outside it, and `bottom` along its bottom edge: a dark line that shows on light backdrops.
+ * - `glow`: white at this alpha, blurred along the inside of the rim (the pill's milky band: the held
+ *   iOS lens reads rounded, lit from within at its edge, not a flat cut; owner, 2026-12-10).
  * - `shadow`: black at `alpha` under it, `dy` px down, blurred by `blur` (CSS blur radius, px).
  * There is no hairline and no glint: iOS draws neither around control lenses (the rim is even on
  * every side, LENS-MEASURED.md §7).
@@ -307,6 +309,10 @@ export declare const LENS_MATERIAL: {
                 readonly bottom: 0;
             };
         };
+        readonly glow: {
+            readonly light: 0.7;
+            readonly dark: 0.12;
+        };
     };
     readonly thumb: {
         readonly veil: 0.09;
@@ -351,6 +357,10 @@ export declare const LENS_MATERIAL: {
                 readonly outer: 0.31;
                 readonly bottom: 0;
             };
+        };
+        readonly glow: {
+            readonly light: 0;
+            readonly dark: 0;
         };
     };
     readonly switch: {
@@ -397,6 +407,10 @@ export declare const LENS_MATERIAL: {
                 readonly bottom: 0.6;
             };
         };
+        readonly glow: {
+            readonly light: 0;
+            readonly dark: 0;
+        };
     };
 };
 /** The shadow every control lens casts (LENS-MEASURED.md §3): 0.89 on white just under its bottom
@@ -428,6 +442,7 @@ export declare function lensMaterial(kind: 'pill' | 'thumb' | 'switch', lens: nu
         outer: number;
         bottom: number;
     };
+    glow: number;
     shadow: number;
 };
 /**

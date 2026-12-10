@@ -117,6 +117,8 @@ export declare const LENS_BEND: {
  * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. The segmented
  * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. The
  * kit does not magnify the items (UIKit's tab bar draws them 1.16×; owner's call, 2026-12-08).
+ * The backdrop pulls 12 px, not UIKit's 9, and its field is smoothed (`LENS_BACKDROP_SMOOTH`): the
+ * owner wanted the band deeper and running out in a long curve at the corners (2026-12-10).
  */
 export type LensOptics = {
     contentDisplacement: number;
@@ -131,7 +133,7 @@ export declare const LENS_OPTICS: {
     readonly tab: {
         readonly contentDisplacement: -17.5;
         readonly contentBevel: 11.2;
-        readonly backdropDisplacement: 9;
+        readonly backdropDisplacement: 12;
         readonly backdropBevel: 36;
         readonly ovalization: 0.5;
         readonly aberration: 2.7;
@@ -140,7 +142,7 @@ export declare const LENS_OPTICS: {
     readonly segmented: {
         readonly contentDisplacement: -17.5;
         readonly contentBevel: 11.2;
-        readonly backdropDisplacement: 9;
+        readonly backdropDisplacement: 12;
         readonly backdropBevel: 36;
         readonly ovalization: 0.5;
         readonly aberration: 1.7;
@@ -193,6 +195,22 @@ export declare function lensWarpMaps(width: number, height: number, radius: numb
     backdrop: LensMap;
     content: LensMap;
     spectrum: LensMap;
+};
+/**
+ * How much (px, a Gaussian's standard deviation) the backdrop warp's field is smoothed across the
+ * lens. The raw field keeps every sample inside the capsule, so at the corners, where the rim curves
+ * across the bar's edge, the page pulled into the rim band stopped in a hard step; smoothed, the
+ * band runs out in a long curve, as on a real drop of water.
+ */
+export declare const LENS_BACKDROP_SMOOTH = 4;
+/**
+ * The held lens's rim band, blurred: what it pulls in is blurred by `blur` px (a Gaussian's standard
+ * deviation) at the rim, fading to sharp `depth` px in, as iOS's band reads soft and milky where ours
+ * was cut glass (owner, 2026-12-10). The backdrop map's blue carries it.
+ */
+export declare const LENS_BAND_SOFT: {
+    readonly blur: 1.6;
+    readonly depth: 12;
 };
 /**
  * Colour split along a switch lens's rim (iOS 26.2, the light tunnel, LENS-MEASURED.md §7):

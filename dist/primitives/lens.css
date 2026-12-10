@@ -37,7 +37,11 @@ and glass: 'solid'. */
     inset 0 1px rgb(255 255 255 / var(--lab-lens-rim-top, 0)),
     inset 0 -1px rgb(255 255 255 / var(--lab-lens-rim-bottom, 0)),
     inset 1px 0 rgb(255 255 255 / var(--lab-lens-rim-side, 0)),
-    inset -1px 0 rgb(255 255 255 / var(--lab-lens-rim-side, 0));
+    inset -1px 0 rgb(255 255 255 / var(--lab-lens-rim-side, 0)),
+    /* The pill's milky band: white blurred along the inside of the rim (--lab-lens-glow), so the
+    glass reads rounded, lit from within at its edge. */
+    inset 0 0 9px 1px rgb(255 255 255 / var(--lab-lens-glow, 0)),
+    inset 0 0 3px 0 rgb(255 255 255 / calc(0.6 * var(--lab-lens-glow, 0)));
   /* Outside: the thumb's outer top line, then material.ts LENS_SHADOW. */
   --lab-lens-drop:
     0 -0.5px rgb(0 0 0 / var(--lab-lens-line-outer, 0)),

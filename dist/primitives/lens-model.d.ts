@@ -11,24 +11,14 @@ import type { GlassShape } from '../glass/geometry.js';
  * a 57 × 37 lens (research/liquid-glass/LENS-MEASURED.md §1). A segmented pill grows by
  * `LENS_PILL_LIFT` instead. */
 export declare const LENS_THUMB_SCALE = 1.54;
-/** How far (px) a liquid pill lens (segmented control, tab bar) reaches past each side of its
- * pill: `share` of the pill's size plus `px`. iOS 26.2's 96.6 × 27.7 segment pill becomes a
- * 119.7 × 43.3 lens and its 75.5 × 54 tab pill a 96 × 74.3 one, 10 px out of its bar (the light
- * tunnel, LENS-MEASURED.md §7). Flutter's `lensPillLiftX/Y` match. */
+/** How far (px) a liquid pill lens (segmented control, tab bar) reaches past its pill on each side:
+ * `x` left and right, `y` above and below, whatever the pill's size. UIKit's on iOS 27
+ * (liquid_glass_widgets' `indicatorExpansion`): a 54 pt tab pill becomes a 70 pt lens, 4 pt past
+ * its 62 pt bar, as the held iOS tab bar (`reference/lens-tabbar-ios-*-held.png`, 70.5 pt); a
+ * 96 × 28 segment pill becomes 120 × 44 (LENS-MEASURED.md §1). Flutter's `lensPillLiftX/Y`. */
 export declare const LENS_PILL_LIFT: {
-    readonly x: {
-        readonly share: 0.06;
-        readonly px: 5.8;
-    };
-    readonly y: {
-        readonly share: 0.09;
-        readonly px: 5.3;
-    };
-};
-/** The lift (px, each side) of a `width` × `height` pill at full lens. */
-export declare function lensPillLift(width: number, height: number): {
-    x: number;
-    y: number;
+    readonly x: 12;
+    readonly y: 8;
 };
 /**
  * The glass a pill turns into at `lens` (0 rest … 1 glass): liquid glass (`lifts`, in every
