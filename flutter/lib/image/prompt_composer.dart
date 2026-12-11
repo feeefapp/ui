@@ -25,6 +25,7 @@ class ComposerReference {
     required this.url,
     required this.name,
     this.preview,
+    this.video = false,
   });
   final String id;
 
@@ -34,6 +35,10 @@ class ComposerReference {
 
   /// Draws the thumbnail instead of loading [url] (bytes the host holds, SVG art).
   final Widget? preview;
+
+  /// A clip the model reads with the prompt: badged "Video", never "Main". The host draws its
+  /// [preview] (the kit has no video player).
+  final bool video;
 }
 
 /// A prompt idea offered by the + menu.
@@ -606,12 +611,16 @@ class _ImagePromptComposerState extends State<ImagePromptComposer> {
                   onRemove: widget.onClearTemplate,
                   removeLabel: t('lab.imgcomposer.removeTemplate'),
                 ),
-              for (final (index, ref) in widget.references.indexed)
+              for (final ref in widget.references)
                 ComposerAttachment(
                   key: ValueKey(ref.id),
                   id: ref.id,
                   label: ref.name,
-                  badge: index == 0 ? t('lab.imgcomposer.main') : null,
+                  badge: ref.video
+                      ? t('lab.imgcomposer.video')
+                      : identical(ref, widget.references.where((r) => !r.video).firstOrNull)
+                      ? t('lab.imgcomposer.main')
+                      : null,
                   onRemove: () => widget.onRemoveReference(ref.id),
                   preview:
                       ref.preview ??

@@ -326,7 +326,8 @@ html[data-lab-theme] .lab-composer-field:dir(rtl) textarea.lab-composer-input {
 .lab-composer-attachment[data-wide] > .lab-composer-attachment-media {
   background: color-mix(in srgb, var(--lab-primary) 12%, var(--lab-surface));
 }
-.lab-composer-attachment-media > img {
+.lab-composer-attachment-media > img,
+.lab-composer-attachment-media > video {
   display: block;
   width: 100%;
   height: 100%;

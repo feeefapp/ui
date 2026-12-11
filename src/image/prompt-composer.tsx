@@ -19,7 +19,8 @@ import { F7ArrowUpToLine, F7Clock, F7DocOnClipboard, F7Lightbulb, F7Paintbrush, 
 import { PromptSettingsPanel } from './prompt-settings-panel'
 import './prompt-composer.css'
 
-export type ComposerReference = { id: string; url: string; name: string }
+/** `video`: a clip the model reads with the prompt (drawn as a muted video tile). */
+export type ComposerReference = { id: string; url: string; name: string; video?: boolean }
 export type ComposerTemplate = { id: string; name: string; prompt: string; description?: string }
 export type RecentImage = { id: string; thumbUrl: string; prompt: string }
 
@@ -398,13 +399,22 @@ export function ImagePromptComposer({
             removeLabel={t('lab.imgcomposer.removeTemplate')}
           />
         )}
-        {references.map((ref, index) => (
+        {references.map((ref) => (
           <ComposerAttachment
             key={ref.id}
             id={ref.id}
-            src={ref.url}
+            src={ref.video ? undefined : ref.url}
+            preview={
+              ref.video ? <video src={ref.url} muted playsInline preload="metadata" aria-hidden="true" /> : undefined
+            }
             label={ref.name}
-            badge={index === 0 ? t('lab.imgcomposer.main') : undefined}
+            badge={
+              ref.video
+                ? t('lab.imgcomposer.video')
+                : ref === references.find((item) => !item.video)
+                  ? t('lab.imgcomposer.main')
+                  : undefined
+            }
             onRemove={() => onRemoveReference(ref.id)}
           />
         ))}
