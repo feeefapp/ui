@@ -128,14 +128,8 @@ class LensOptics {
     this.aberrationBand = 14,
   });
 
-  /// A tab bar's lens.
-  static const LensOptics tab = LensOptics();
-
-  /// A segmented control's: the tab bar's warps, the split scaled to its shallower capsule.
-  static const LensOptics segmented = LensOptics(
-    aberration: 1.7,
-    aberrationBand: 8.8,
-  );
+  /// Every pill's lens (tab bar, segmented control): one, so they all bend alike.
+  static const LensOptics pill = LensOptics();
 
   final double contentDisplacement;
   final double contentBevel;

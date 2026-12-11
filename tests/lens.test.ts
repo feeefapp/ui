@@ -98,7 +98,7 @@ test('the selection lens keeps UIKit\'s optics (liquid_glass_widgets IndicatorLe
   const near = (a: number, b: number, tolerance = 1e-6) => assert.ok(Math.abs(a - b) <= tolerance, `${a} ≈ ${b}`)
   // Backdrop (fitted to iOS): the band reads a ring 1.45 px inside the rim at 4.5 px in, deeper on
   // either side (2.45 at the rim, 3.5 at the inner edge), and nothing past the band.
-  const tab = LENS_OPTICS.tab
+  const tab = LENS_OPTICS
   near(lensBackdropInset(0, tab), 2.45)
   near(lensBackdropInset(4.5, tab), 1.45)
   near(lensBackdropInset(tab.backdropBevel - 1e-9, tab), 3.5, 1e-6)
@@ -113,14 +113,13 @@ test('the selection lens keeps UIKit\'s optics (liquid_glass_widgets IndicatorLe
   near(lensContentProfile(0, 11.2), 1)
   // The five taps' weights sum to 1 per channel: the spectrum keeps the colour.
   for (const channel of ['red', 'green', 'blue'] as const) near(LENS_SPECTRUM.reduce((sum, tap) => sum + tap[channel], 0), 1)
-  assert.equal(LENS_OPTICS.tab.aberration, 2.7)
-  assert.equal(LENS_OPTICS.segmented.aberration, 1.7)
+  assert.equal(LENS_OPTICS.aberration, 2.7)
 })
 
 test('the selection lens maps: backdrop pulled outward at the rim, content inward, both still inside', () => {
   const width = 96
   const height = 54
-  const maps = lensWarpMaps(width, height, 27, LENS_OPTICS.tab)
+  const maps = lensWarpMaps(width, height, 27, LENS_OPTICS)
   const read = (map: typeof maps.backdrop) => (x: number, y: number) => {
     const density = map.width / width
     const i = (Math.floor(y * density) * map.width + Math.floor(x * density)) * 4
@@ -147,7 +146,7 @@ test('the selection lens maps: backdrop pulled outward at the rim, content inwar
 test('the backdrop warp runs smoothly along the rim band from an end into a side (its inner contour is the one step)', () => {
   const width = 120
   const height = 70
-  const map = lensWarpMaps(width, height, 35, LENS_OPTICS.tab).backdrop
+  const map = lensWarpMaps(width, height, 35, LENS_OPTICS).backdrop
   const dy = (x: number, y: number) => {
     const density = map.width / width
     const i = (Math.floor(y * density) * map.width + Math.floor(x * density)) * 4

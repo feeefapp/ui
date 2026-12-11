@@ -36,7 +36,7 @@ class GlassLens extends StatelessWidget {
     required this.rect,
     required this.radius,
     required this.lens,
-    this.optics = LensOptics.segmented,
+    this.optics = LensOptics.pill,
     this.part = LensPart.whole,
   });
 
@@ -64,7 +64,7 @@ class GlassLens extends StatelessWidget {
   /// How much of the lens shows, 0 … 1.
   final double lens;
 
-  /// How a pill bends: [LensOptics.tab] or [LensOptics.segmented]. Thumbs ignore it.
+  /// How a pill bends ([LensOptics.pill]). Thumbs ignore it.
   final LensOptics optics;
 
   /// Which of the lens this draws: all of it, or the body or the glass under content, or the shine
@@ -83,7 +83,7 @@ class GlassLens extends StatelessWidget {
         DiagnosticsProperty<LensOptics>(
           'optics',
           optics,
-          defaultValue: LensOptics.segmented,
+          defaultValue: LensOptics.pill,
         ),
       )
       ..add(EnumProperty<LensPart>('part', part, defaultValue: LensPart.whole));

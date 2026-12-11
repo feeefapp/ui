@@ -144,6 +144,15 @@ const COLLAPSE = springTiming(SPRINGS.snappy)
 
 /** True when an element around `el` scrolls sideways and has more to show (segmented.css then
  * lets a swipe on the control pan it, and only the pill drags). */
+/** Where `track` lies in `host` (px, unscaled): scrolled and padded as laid out. */
+function trackOrigin(track: HTMLElement, host: HTMLElement | null) {
+  if (!host) return { x: 0, y: 0 }
+  const a = track.getBoundingClientRect()
+  const b = host.getBoundingClientRect()
+  const scale = host.offsetWidth > 0 ? b.width / host.offsetWidth : 1
+  return { x: (a.left - b.left) / scale, y: (a.top - b.top) / scale }
+}
+
 function scrollsInParent(el: HTMLElement) {
   for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
     const x = getComputedStyle(node).overflowX
@@ -206,6 +215,7 @@ export function SelectionTrack<const T extends string>({
   const pillRef = useRef<HTMLSpanElement>(null)
   const lensRef = useRef<HTMLSpanElement>(null)
   const lensBodyRef = useRef<HTMLSpanElement>(null)
+  const lensHostRef = useRef<HTMLDivElement>(null)
   const lensShineRef = useRef<HTMLSpanElement>(null)
   const lensLayer = useRef<GlassLensLayer | null>(null)
   /** Each option's content warp (its selected ink bent by the lens), by index. */
@@ -280,7 +290,12 @@ export function SelectionTrack<const T extends string>({
     return { x: (clientX - rect.left) / scale, y: (clientY - rect.top) / scale }
   }
 
-  /** Edge fades of a scrolling track: each edge fades in as content moves past it. */
+  /** Edge fades of a scrolling track: each edge fades in as content moves past it. The lens, under
+   * the scroller, follows the track. */
+  const onScroll = () => {
+    fade()
+    paint()
+  }
   const fade = () => {
     const scroller = scrollerRef.current
     if (!scroller) return
@@ -387,9 +402,13 @@ export function SelectionTrack<const T extends string>({
     const mode = lensMode()
     const lifts = mode === 'liquid'
     const glass = lensPillShape(rest, (Math.min(rest.width, rest.height) / 2) * corner, lensAmount, lifts, tab ? 'tab' : 'segmented')
+    // The body and the glass lie in the lens host, under the scroller (its edge-fade mask would
+    // keep the glass from the page): placed where the track is, scrolled.
+    const origin = trackRef.current ? trackOrigin(trackRef.current, lensHostRef.current) : { x: 0, y: 0 }
     for (const part of [lensRef.current, lensBodyRef.current, lensShineRef.current]) {
       if (!part) continue
-      part.style.transform = `translate(${glass.x}px, ${glass.y}px)`
+      const o = part === lensShineRef.current ? { x: 0, y: 0 } : origin
+      part.style.transform = `translate(${glass.x + o.x}px, ${glass.y + o.y}px)`
       part.style.width = `${glass.width}px`
       part.style.height = `${glass.height}px`
       part.style.borderRadius = `${glass.radius}px`
@@ -407,7 +426,7 @@ export function SelectionTrack<const T extends string>({
     // The glass magnifies what it holds about its centre (LENS_CONTENT_MAGNIFY): the ink is scaled
     // there, so its cut and its warp are laid out in its own, unscaled pixels.
     const m = lensShows ? lensMagnify(lensAmount) : 1
-    const optics = tab ? LENS_OPTICS.tab : LENS_OPTICS.segmented
+    const optics = LENS_OPTICS
     const warps = contentWarps.current
     buttons().forEach((button, i) => {
       const box = boxes[i]
@@ -440,7 +459,7 @@ export function SelectionTrack<const T extends string>({
     if (!el) return
     // The selection's own lens: a clear capsule with iOS's measured lip and rim colour split, its
     // body under the options.
-    const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current, tab ? LENS_OPTICS.tab : LENS_OPTICS.segmented, lensShineRef.current)
+    const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current, LENS_OPTICS, lensShineRef.current)
     lensLayer.current = layer
     return () => {
       layer.dispose()
@@ -574,8 +593,8 @@ export function SelectionTrack<const T extends string>({
   useEffect(() => {
     const scroller = scrollerRef.current
     if (!scroller) return
-    scroller.addEventListener('scroll', fade, { passive: true })
-    return () => scroller.removeEventListener('scroll', fade)
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    return () => scroller.removeEventListener('scroll', onScroll)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -917,14 +936,18 @@ export function SelectionTrack<const T extends string>({
       }}
       data-lab-corners
     >
+      {/* The lens's body (veil, shade, shadow) and glass, under the track and outside the scroller:
+      glass under its edge-fade mask would bend only the options, never the bar and the page. */}
+      <div ref={lensHostRef} className="lab-segmented-lens-host" aria-hidden="true">
+        <span ref={lensBodyRef} className="lab-lens-body lab-segmented-lens-body" aria-hidden="true" data-hidden="" />
+        <span ref={lensRef} className="lab-lens lab-segmented-lens" aria-hidden="true" data-hidden="" />
+      </div>
       {/* Scrolls when the options don't fit; the track holds the options and the pill. */}
       <div ref={scrollerRef} className="lab-segmented-scroller">
         <div ref={trackRef} className="lab-segmented-track" style={{ '--lab-segmented-count': options.length } as CSSProperties}>
           <span ref={pillRef} className="lab-segmented-pill" aria-hidden="true" data-hidden="">
             <span className="lab-segmented-fill" />
           </span>
-          {/* The lens's body (veil, shade, shadow) under the options. */}
-          <span ref={lensBodyRef} className="lab-lens-body lab-segmented-lens-body" aria-hidden="true" data-hidden="" />
           {options.map((option) => {
             const isSelected = option.value === value
             const content = renderContent(option, menu && isSelected)
@@ -966,8 +989,6 @@ export function SelectionTrack<const T extends string>({
               </Button>
             )
           })}
-          {/* The pill's glass under the options (they lie over it while it shows): it bends the bar and the page. */}
-          <span ref={lensRef} className="lab-lens lab-segmented-lens" aria-hidden="true" data-hidden="" />
           {/* Its shine (rim light, glow) over everything: the options under the glass are lit by it. */}
           <span ref={lensShineRef} className="lab-lens-shine lab-segmented-lens-shine" aria-hidden="true" data-hidden="" />
         </div>

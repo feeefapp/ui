@@ -985,32 +985,17 @@
     ]
   ],
   "optics": {
-    "tab": {
-      "contentDisplacement": -17.5,
-      "contentBevel": 11.2,
-      "backdropBevel": 7.7,
-      "backdropRingDepth": 4.5,
-      "backdropRingInset": 1.45,
-      "backdropRimInset": 2.45,
-      "backdropEdgeInset": 3.5,
-      "backdropAberration": 2.1,
-      "ovalization": 0.5,
-      "aberration": 2.7,
-      "aberrationBand": 14
-    },
-    "segmented": {
-      "contentDisplacement": -17.5,
-      "contentBevel": 11.2,
-      "backdropBevel": 7.7,
-      "backdropRingDepth": 4.5,
-      "backdropRingInset": 1.45,
-      "backdropRimInset": 2.45,
-      "backdropEdgeInset": 3.5,
-      "backdropAberration": 2.1,
-      "ovalization": 0.5,
-      "aberration": 1.7,
-      "aberrationBand": 8.8
-    }
+    "contentDisplacement": -17.5,
+    "contentBevel": 11.2,
+    "backdropBevel": 7.7,
+    "backdropRingDepth": 4.5,
+    "backdropRingInset": 1.45,
+    "backdropRimInset": 2.45,
+    "backdropEdgeInset": 3.5,
+    "backdropAberration": 2.1,
+    "ovalization": 0.5,
+    "aberration": 2.7,
+    "aberrationBand": 14
   },
   "spectrum": [
     [

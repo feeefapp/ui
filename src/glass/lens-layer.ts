@@ -239,7 +239,7 @@ export class GlassLensLayer {
   private scales: ((warpScale: number, split: number) => void) | null = null
 
   /**
-   * A pill passes its `optics` (`LENS_OPTICS.tab` or `.segmented`); thumbs bend by their measured
+   * A pill passes its `optics` (`LENS_OPTICS`); thumbs bend by their measured
    * profile.
    */
   constructor(

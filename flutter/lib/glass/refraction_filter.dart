@@ -47,7 +47,7 @@ class GlassRefraction extends StatefulWidget {
   /// its kind. Null for container glass.
   final LensKind? lens;
 
-  /// A pill [lens]'s optics ([LensOptics.tab] or [LensOptics.segmented]).
+  /// A pill [lens]'s optics ([LensOptics.pill]).
   final LensOptics? optics;
   final LiquidFace? face;
   final double glintWidth, glintStrength;

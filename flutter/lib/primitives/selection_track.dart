@@ -481,9 +481,8 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
   bool _warps = false;
   double _radiusScale = 1;
 
-  /// How the lens bends (a tab bar's or a segmented control's) and the colour it shows behind its
-  /// content ([LensContentWarp.backdropOf]): read at build, used while painting.
-  LensOptics _optics = LensOptics.segmented;
+  /// The colour the lens shows behind its content ([LensContentWarp.backdropOf]): read at build,
+  /// used while painting.
   Color _lensBackdrop = LensContentWarp.backdropOf(dark: false);
 
   /// The lens's glass now: the rest pill, lifted out by [lensPillShape] when the lens is liquid
@@ -516,7 +515,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       rect: glass.rect,
       radius: glass.radius,
       lens: t * fade,
-      optics: _optics,
+      optics: LensOptics.pill,
       part: part,
     );
   }
@@ -1274,9 +1273,6 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     );
     _lifts = GlassLens.liquidOf(context);
     _warps = GlassLens.bendsOf(context);
-    _optics = widget.semantics == SelectionSemantics.tab
-        ? LensOptics.tab
-        : LensOptics.segmented;
     _lensBackdrop = LensContentWarp.backdropOf(
       dark: ThemeProvider.of(context).brightness == Brightness.dark,
     );
@@ -1938,7 +1934,7 @@ class _InkClip {
 
   /// Whether the lens bends the ink, and how ([LensOptics]) over which colour.
   bool get warps => state._warps;
-  LensOptics get optics => state._optics;
+  LensOptics get optics => LensOptics.pill;
   Color get backdrop => state._lensBackdrop;
 }
 

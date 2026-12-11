@@ -268,8 +268,8 @@ export const LENS_BEND = {
  *   inward, so the rim band shows a mirrored, compressed copy of what lies further in: a label or a
  *   badge crossing the edge folds back on itself. Its outer 0.65 → 2 px stay clear for the rim light.
  * On top, red and blue split across the outer `aberrationBand` px (`aberration` px at the rim, fading
- * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. The segmented
- * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. What
+ * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. One lens for
+ * every pill (tab bar, segmented control), so they all bend alike. Lengths are px. What
  * the lens holds is magnified about its centre (`lensMagnify`, iOS's 1.18×). The backdrop was fitted
  * to iOS 26's held tab bar over 6 pt stripes (2026-12-10).
  */
@@ -287,10 +287,7 @@ export type LensOptics = {
   aberrationBand: number
 }
 
-export const LENS_OPTICS = {
-  tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropBevel: 7.7, backdropRingDepth: 4.5, backdropRingInset: 1.45, backdropRimInset: 2.45, backdropEdgeInset: 3.5, backdropAberration: 2.1, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
-  segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropBevel: 7.7, backdropRingDepth: 4.5, backdropRingInset: 1.45, backdropRimInset: 2.45, backdropEdgeInset: 3.5, backdropAberration: 2.1, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
-} as const satisfies Record<string, LensOptics>
+export const LENS_OPTICS: LensOptics = { contentDisplacement: -17.5, contentBevel: 11.2, backdropBevel: 7.7, backdropRingDepth: 4.5, backdropRingInset: 1.45, backdropRimInset: 2.45, backdropEdgeInset: 3.5, backdropAberration: 2.1, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 }
 
 /** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
  * there: a triangle 1.2 wide around its own end (green the middle), normalised. */

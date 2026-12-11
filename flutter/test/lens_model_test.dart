@@ -94,11 +94,7 @@ void main() {
   });
   test('the selection lens optics match the web kit', () {
     final optics = fixture['optics'] as Map<String, dynamic>;
-    for (final (key, value) in [
-      ('tab', LensOptics.tab),
-      ('segmented', LensOptics.segmented),
-    ]) {
-      final o = optics[key] as Map<String, dynamic>;
+    for (final (o, value) in [(optics, LensOptics.pill)]) {
       expect(value.contentDisplacement, n(o['contentDisplacement']));
       expect(value.contentBevel, n(o['contentBevel']));
       expect(value.backdropBevel, n(o['backdropBevel']));
@@ -121,12 +117,12 @@ void main() {
     }
     for (final row in fixture['backdropProfile'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();
-      expect(lensBackdropPull(v[0], LensOptics.tab), closeTo(v[1], 1e-6));
+      expect(lensBackdropPull(v[0], LensOptics.pill), closeTo(v[1], 1e-6));
     }
     for (final row in fixture['contentProfile'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();
       expect(
-        lensContentProfile(v[0], LensOptics.tab.contentBevel),
+        lensContentProfile(v[0], LensOptics.pill.contentBevel),
         closeTo(v[1], 1e-6),
       );
     }
