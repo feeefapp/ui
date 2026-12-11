@@ -1,9 +1,11 @@
 import { type KeyboardEvent, type ReactNode } from 'react';
 import './prompt-composer.css';
+/** `video`: a clip the model reads with the prompt (drawn as a muted video tile). */
 export type ComposerReference = {
     id: string;
     url: string;
     name: string;
+    video?: boolean;
 };
 export type ComposerTemplate = {
     id: string;
