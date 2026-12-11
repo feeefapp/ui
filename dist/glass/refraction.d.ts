@@ -115,8 +115,8 @@ export declare const LENS_BEND: {
  *   inward, so the rim band shows a mirrored, compressed copy of what lies further in: a label or a
  *   badge crossing the edge folds back on itself. Its outer 0.65 → 2 px stay clear for the rim light.
  * On top, red and blue split across the outer `aberrationBand` px (`aberration` px at the rim, fading
- * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. The segmented
- * control keeps the tab bar's warps with a split scaled to its shallower capsule. Lengths are px. What
+ * to nothing), along the position's normalised `(y, x)`, through a five-tap spectrum. One lens for
+ * every pill (tab bar, segmented control), so they all bend alike. Lengths are px. What
  * the lens holds is magnified about its centre (`lensMagnify`, iOS's 1.18×). The backdrop was fitted
  * to iOS 26's held tab bar over 6 pt stripes (2026-12-10).
  */
@@ -133,34 +133,7 @@ export type LensOptics = {
     aberration: number;
     aberrationBand: number;
 };
-export declare const LENS_OPTICS: {
-    readonly tab: {
-        readonly contentDisplacement: -17.5;
-        readonly contentBevel: 11.2;
-        readonly backdropBevel: 7.7;
-        readonly backdropRingDepth: 4.5;
-        readonly backdropRingInset: 1.45;
-        readonly backdropRimInset: 2.45;
-        readonly backdropEdgeInset: 3.5;
-        readonly backdropAberration: 2.1;
-        readonly ovalization: 0.5;
-        readonly aberration: 2.7;
-        readonly aberrationBand: 14;
-    };
-    readonly segmented: {
-        readonly contentDisplacement: -17.5;
-        readonly contentBevel: 11.2;
-        readonly backdropBevel: 7.7;
-        readonly backdropRingDepth: 4.5;
-        readonly backdropRingInset: 1.45;
-        readonly backdropRimInset: 2.45;
-        readonly backdropEdgeInset: 3.5;
-        readonly backdropAberration: 2.1;
-        readonly ovalization: 0.5;
-        readonly aberration: 1.7;
-        readonly aberrationBand: 8.8;
-    };
-};
+export declare const LENS_OPTICS: LensOptics;
 /** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
  * there: a triangle 1.2 wide around its own end (green the middle), normalised. */
 export declare const LENS_SPECTRUM: {

@@ -421,6 +421,19 @@ options over both while it shows (liquid_glass_widgets' order: glass, then the s
 which its own warp bends into the rim, LensContentWarp), and the shine (the rim light and the milky
 glow) over everything, so the icons and badges under the glass are lit by it like the page (the
 owner, 2026-12-10). Their plain content is cut out under it. */
+/* The body and the glass lie in the lens host: under the track, outside the scroller, whose edge-fade
+mask would keep the glass from the page (selection-track.tsx places them where the track is). Its
+own stacking context keeps them under the track; a scrolling control clips it as its scroller. */
+.lab-segmented-lens-host {
+  position: absolute;
+  inset: calc(-1 * var(--lab-segmented-bleed)) 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+.lab-segmented[data-overflow] > .lab-segmented-lens-host {
+  overflow: clip;
+}
+.lab-segmented-lens-host > :is(.lab-segmented-lens, .lab-segmented-lens-body),
 .lab-segmented-track > :is(.lab-segmented-lens, .lab-segmented-lens-body, .lab-segmented-lens-shine) {
   inset: auto;
   left: 0;
@@ -429,8 +442,8 @@ owner, 2026-12-10). Their plain content is cut out under it. */
   corner-shape: var(--lab-corner-shape-capsule, superellipse(1.5));
   will-change: transform;
 }
-.lab-segmented-track > .lab-segmented-lens {
-  z-index: 2;
+.lab-segmented-lens-host > .lab-segmented-lens {
+  z-index: 1;
 }
 .lab-segmented-track > .lab-segmented-lens-shine {
   z-index: 4;

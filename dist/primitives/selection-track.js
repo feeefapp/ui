@@ -70,6 +70,15 @@ function contentCentres(button, scale) {
 const COLLAPSE = springTiming(SPRINGS.snappy);
 /** True when an element around `el` scrolls sideways and has more to show (segmented.css then
  * lets a swipe on the control pan it, and only the pill drags). */
+/** Where `track` lies in `host` (px, unscaled): scrolled and padded as laid out. */
+function trackOrigin(track, host) {
+    if (!host)
+        return { x: 0, y: 0 };
+    const a = track.getBoundingClientRect();
+    const b = host.getBoundingClientRect();
+    const scale = host.offsetWidth > 0 ? b.width / host.offsetWidth : 1;
+    return { x: (a.left - b.left) / scale, y: (a.top - b.top) / scale };
+}
 function scrollsInParent(el) {
     for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
         const x = getComputedStyle(node).overflowX;
@@ -95,6 +104,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
     const pillRef = useRef(null);
     const lensRef = useRef(null);
     const lensBodyRef = useRef(null);
+    const lensHostRef = useRef(null);
     const lensShineRef = useRef(null);
     const lensLayer = useRef(null);
     /** Each option's content warp (its selected ink bent by the lens), by index. */
@@ -165,7 +175,12 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const scale = el.offsetWidth ? rect.width / el.offsetWidth : 1;
         return { x: (clientX - rect.left) / scale, y: (clientY - rect.top) / scale };
     };
-    /** Edge fades of a scrolling track: each edge fades in as content moves past it. */
+    /** Edge fades of a scrolling track: each edge fades in as content moves past it. The lens, under
+     * the scroller, follows the track. */
+    const onScroll = () => {
+        fade();
+        paint();
+    };
     const fade = () => {
         const scroller = scrollerRef.current;
         if (!scroller)
@@ -273,10 +288,14 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const mode = lensMode();
         const lifts = mode === 'liquid';
         const glass = lensPillShape(rest, (Math.min(rest.width, rest.height) / 2) * corner, lensAmount, lifts, tab ? 'tab' : 'segmented');
+        // The body and the glass lie in the lens host, under the scroller (its edge-fade mask would
+        // keep the glass from the page): placed where the track is, scrolled.
+        const origin = trackRef.current ? trackOrigin(trackRef.current, lensHostRef.current) : { x: 0, y: 0 };
         for (const part of [lensRef.current, lensBodyRef.current, lensShineRef.current]) {
             if (!part)
                 continue;
-            part.style.transform = `translate(${glass.x}px, ${glass.y}px)`;
+            const o = part === lensShineRef.current ? { x: 0, y: 0 } : origin;
+            part.style.transform = `translate(${glass.x + o.x}px, ${glass.y + o.y}px)`;
             part.style.width = `${glass.width}px`;
             part.style.height = `${glass.height}px`;
             part.style.borderRadius = `${glass.radius}px`;
@@ -294,7 +313,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         // The glass magnifies what it holds about its centre (LENS_CONTENT_MAGNIFY): the ink is scaled
         // there, so its cut and its warp are laid out in its own, unscaled pixels.
         const m = lensShows ? lensMagnify(lensAmount) : 1;
-        const optics = tab ? LENS_OPTICS.tab : LENS_OPTICS.segmented;
+        const optics = LENS_OPTICS;
         const warps = contentWarps.current;
         buttons().forEach((button, i) => {
             const box = boxes[i];
@@ -329,7 +348,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
             return;
         // The selection's own lens: a clear capsule with iOS's measured lip and rim colour split, its
         // body under the options.
-        const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current, tab ? LENS_OPTICS.tab : LENS_OPTICS.segmented, lensShineRef.current);
+        const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current, LENS_OPTICS, lensShineRef.current);
         lensLayer.current = layer;
         return () => {
             layer.dispose();
@@ -467,8 +486,8 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const scroller = scrollerRef.current;
         if (!scroller)
             return;
-        scroller.addEventListener('scroll', fade, { passive: true });
-        return () => scroller.removeEventListener('scroll', fade);
+        scroller.addEventListener('scroll', onScroll, { passive: true });
+        return () => scroller.removeEventListener('scroll', onScroll);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const pressIn = () => {
@@ -789,7 +808,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
                 return;
             event.preventDefault();
             event.stopPropagation();
-        }, "data-lab-corners": true, children: [_jsx("div", { ref: scrollerRef, className: "lab-segmented-scroller", children: _jsxs("div", { ref: trackRef, className: "lab-segmented-track", style: { '--lab-segmented-count': options.length }, children: [_jsx("span", { ref: pillRef, className: "lab-segmented-pill", "aria-hidden": "true", "data-hidden": "", children: _jsx("span", { className: "lab-segmented-fill" }) }), _jsx("span", { ref: lensBodyRef, className: "lab-lens-body lab-segmented-lens-body", "aria-hidden": "true", "data-hidden": "" }), options.map((option) => {
+        }, "data-lab-corners": true, children: [_jsxs("div", { ref: lensHostRef, className: "lab-segmented-lens-host", "aria-hidden": "true", children: [_jsx("span", { ref: lensBodyRef, className: "lab-lens-body lab-segmented-lens-body", "aria-hidden": "true", "data-hidden": "" }), _jsx("span", { ref: lensRef, className: "lab-lens lab-segmented-lens", "aria-hidden": "true", "data-hidden": "" })] }), _jsx("div", { ref: scrollerRef, className: "lab-segmented-scroller", children: _jsxs("div", { ref: trackRef, className: "lab-segmented-track", style: { '--lab-segmented-count': options.length }, children: [_jsx("span", { ref: pillRef, className: "lab-segmented-pill", "aria-hidden": "true", "data-hidden": "", children: _jsx("span", { className: "lab-segmented-fill" }) }), options.map((option) => {
                             const isSelected = option.value === value;
                             const content = renderContent(option, menu && isSelected);
                             // Folded: the selected option is the capsule that opens the menu; the rest fold away.
@@ -800,7 +819,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
                                 style: menu && measurements?.widths.get(option.value)
                                     ? { '--lab-segmented-natural': `${measurements.widths.get(option.value)}px` }
                                     : undefined, inert: folded && !isSelected ? true : undefined, tabIndex: folded ? (isSelected ? 0 : -1) : option.value === tabValue ? 0 : -1, disabled: disabled || option.disabled, onClick: () => (trigger ? openMenu() : onSelect(option.value, 'press')), children: [_jsx("span", { className: "lab-segmented-content", children: content }), _jsx("span", { className: "lab-segmented-content lab-segmented-ink", "aria-hidden": "true", children: content })] }, option.value));
-                        }), _jsx("span", { ref: lensRef, className: "lab-lens lab-segmented-lens", "aria-hidden": "true", "data-hidden": "" }), _jsx("span", { ref: lensShineRef, className: "lab-lens-shine lab-segmented-lens-shine", "aria-hidden": "true", "data-hidden": "" })] }) }), menu && (_jsxs(_Fragment, { children: [_jsx("div", { className: "lab-segmented-measure", "aria-hidden": "true", inert: true, children: _jsxs("div", { ref: measuringRow, className: "lab-segmented-track", style: { '--lab-segmented-count': options.length }, children: [options.map((option) => (_jsx(Button, { variant: "ghost", appearance: "toolbar", controlSize: "regular", className: "lab-segmented-option", tabIndex: -1, "data-lab-action-id": option.value, children: _jsx("span", { className: "lab-segmented-content", children: renderContent(option, false) }) }, option.value))), _jsx("span", { className: "lab-segmented-chevron", "data-lab-overflow-measure": "", children: _jsx(F7ChevronDown, {}) })] }) }), _jsxs(DropdownMenu.Root, { modal: false, open: folded && menuOpen, onOpenChange: setMenuOpen, dir: menuDir, children: [_jsx(DropdownMenu.Trigger, { asChild: true, children: _jsx("span", { className: "lab-segmented-menu-anchor", "aria-hidden": "true", tabIndex: -1 }) }), _jsx(DropdownMenu.Portal, { container: menuContainer, children: _jsx(MenuSurface, { asChild: true, children: _jsx(DropdownMenu.Content, { className: "lab-actions-menu lab-segmented-menu", "aria-label": label, ...(menuContainer ? { collisionBoundary: menuContainer } : {}), ref: menuContent, onCloseAutoFocus: (event) => {
+                        }), _jsx("span", { ref: lensShineRef, className: "lab-lens-shine lab-segmented-lens-shine", "aria-hidden": "true", "data-hidden": "" })] }) }), menu && (_jsxs(_Fragment, { children: [_jsx("div", { className: "lab-segmented-measure", "aria-hidden": "true", inert: true, children: _jsxs("div", { ref: measuringRow, className: "lab-segmented-track", style: { '--lab-segmented-count': options.length }, children: [options.map((option) => (_jsx(Button, { variant: "ghost", appearance: "toolbar", controlSize: "regular", className: "lab-segmented-option", tabIndex: -1, "data-lab-action-id": option.value, children: _jsx("span", { className: "lab-segmented-content", children: renderContent(option, false) }) }, option.value))), _jsx("span", { className: "lab-segmented-chevron", "data-lab-overflow-measure": "", children: _jsx(F7ChevronDown, {}) })] }) }), _jsxs(DropdownMenu.Root, { modal: false, open: folded && menuOpen, onOpenChange: setMenuOpen, dir: menuDir, children: [_jsx(DropdownMenu.Trigger, { asChild: true, children: _jsx("span", { className: "lab-segmented-menu-anchor", "aria-hidden": "true", tabIndex: -1 }) }), _jsx(DropdownMenu.Portal, { container: menuContainer, children: _jsx(MenuSurface, { asChild: true, children: _jsx(DropdownMenu.Content, { className: "lab-actions-menu lab-segmented-menu", "aria-label": label, ...(menuContainer ? { collisionBoundary: menuContainer } : {}), ref: menuContent, onCloseAutoFocus: (event) => {
                                             event.preventDefault();
                                             buttons()[selectedIndex()]?.focus({ preventScroll: true });
                                         }, children: _jsx(DropdownMenu.RadioGroup, { value: value, onValueChange: (next) => onSelect(next, 'press'), children: options.map((option) => (_jsxs(DropdownMenu.RadioItem, { value: option.value, disabled: disabled || option.disabled, className: "lab-actions-menu__item", "data-lab-corners": true, textValue: option.label, children: [_jsx("span", { className: "lab-actions-menu__leading", "aria-hidden": "true", children: _jsx(DropdownMenu.ItemIndicator, { children: _jsx(F7Checkmark, { size: 18 }) }) }), option.icon && (_jsx("span", { className: "lab-segmented-icon", "data-tone": option.tone, "aria-hidden": "true", children: option.icon })), _jsx("span", { className: "lab-actions-menu__label", children: option.label }), option.badge && _jsx("span", { className: "lab-segmented-badge", children: option.badge })] }, option.value))) }) }) }) })] })] }))] }));

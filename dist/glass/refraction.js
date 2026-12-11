@@ -224,10 +224,7 @@ export const LENS_BEND = {
     thumb: { peak: 7.1, at: 1, reach: 6.5, power: 2.2, soft: 5 },
     switch: { rim: 6, rimWidth: 0.6, peak: 4.3, at: 5, decay: 10.5, radial: 1.5, scale: 0.67, zoom: { x: 0.04, y: 0 } },
 };
-export const LENS_OPTICS = {
-    tab: { contentDisplacement: -17.5, contentBevel: 11.2, backdropBevel: 7.7, backdropRingDepth: 4.5, backdropRingInset: 1.45, backdropRimInset: 2.45, backdropEdgeInset: 3.5, backdropAberration: 2.1, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 },
-    segmented: { contentDisplacement: -17.5, contentBevel: 11.2, backdropBevel: 7.7, backdropRingDepth: 4.5, backdropRingInset: 1.45, backdropRimInset: 2.45, backdropEdgeInset: 3.5, backdropAberration: 2.1, ovalization: 0.5, aberration: 1.7, aberrationBand: 8.8 },
-};
+export const LENS_OPTICS = { contentDisplacement: -17.5, contentBevel: 11.2, backdropBevel: 7.7, backdropRingDepth: 4.5, backdropRingInset: 1.45, backdropRimInset: 2.45, backdropEdgeInset: 3.5, backdropAberration: 2.1, ovalization: 0.5, aberration: 2.7, aberrationBand: 14 };
 /** The spectrum's five taps along the split (-1 blue end … 1 red end) and each colour's weight
  * there: a triangle 1.2 wide around its own end (green the middle), normalised. */
 export const LENS_SPECTRUM = [-1, -0.5, 0, 0.5, 1].map((at) => {

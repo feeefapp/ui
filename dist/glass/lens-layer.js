@@ -189,7 +189,7 @@ export class GlassLensLayer {
      */
     scales = null;
     /**
-     * A pill passes its `optics` (`LENS_OPTICS.tab` or `.segmented`); thumbs bend by their measured
+     * A pill passes its `optics` (`LENS_OPTICS`); thumbs bend by their measured
      * profile.
      */
     constructor(el, kind, measure = false, body = null, optics = null, shine = null) {
