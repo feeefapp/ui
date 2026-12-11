@@ -25,18 +25,29 @@
   /* Focus and find-in-page scroll targets clear the floating chrome (and a host's tab bar). */
   scroll-padding-top: calc(var(--lab-scroll-top-reserve) + env(safe-area-inset-top, 0px));
   scroll-padding-bottom: calc(
-    var(--lab-scroll-bottom-reserve) + var(--lab-scroll-extra-bottom, 0px) + env(safe-area-inset-bottom, 0px)
+    var(--lab-scroll-bottom-reserve) + var(--lab-scroll-extra-bottom, 0px) + env(safe-area-inset-bottom, 0px) -
+      var(--lab-scroll-drop, var(--lab-scroll-drop-default, 0px))
   );
 }
 .lab-scroll-content {
   min-height: 100%;
   padding: calc(var(--lab-scroll-top-reserve) + env(safe-area-inset-top, 0px))
     var(--lab-scroll-padding)
-    calc(var(--lab-scroll-bottom-reserve) + var(--lab-scroll-extra-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+    calc(
+      var(--lab-scroll-bottom-reserve) + var(--lab-scroll-extra-bottom, 0px) + env(safe-area-inset-bottom, 0px) -
+        var(--lab-scroll-drop, var(--lab-scroll-drop-default, 0px))
+    );
+}
+/* A bottom float, on its own, sits over the home indicator's upper part like iOS 26's bars (the
+Flutter twin's floatingBarBottom): the safe inset less 14px, never below the gap. The area
+drops by what that saves. A host that reserves its own chrome (a tab bar) sets --lab-scroll-drop: 0px. */
+.lab-scroll-area[data-bottom] {
+  --lab-scroll-drop-default: min(env(safe-area-inset-bottom, 0px), calc(14px + var(--lab-scroll-gap)));
 }
 /* Extra bottom space a host reserves for its own floating chrome (a tab bar); nested areas reset it. */
 .lab-scroll-content > * {
   --lab-scroll-extra-bottom: 0px;
+  --lab-scroll-drop: initial;
 }
 .lab-scroll-float {
   position: absolute;
@@ -55,7 +66,10 @@
   top: calc(var(--lab-scroll-gap) + env(safe-area-inset-top, 0px));
 }
 .lab-scroll-float--bottom {
-  bottom: calc(var(--lab-scroll-gap) + var(--lab-scroll-extra-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(
+    var(--lab-scroll-gap) + var(--lab-scroll-extra-bottom, 0px) + env(safe-area-inset-bottom, 0px) -
+      var(--lab-scroll-drop, var(--lab-scroll-drop-default, 0px))
+  );
 }
 .lab-scroll-gradient {
   position: absolute;

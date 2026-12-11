@@ -1319,6 +1319,79 @@ void main() {
       );
     });
 
+    for (final (name, size, top) in [
+      ('a tablet upright', const Size(834, 1194), 597.0),
+      ('a tablet on its side', const Size(1194, 834), 417.0),
+    ]) {
+      testWidgets('$name keeps the card at its medium height', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          host(
+            SizedBox(
+              width: size.width,
+              height: size.height,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Sheet(
+                      label: 'Hubs',
+                      container: true,
+                      modal: false,
+                      dismissible: false,
+                      regular: SheetRegular.card,
+                      detents: const [SheetDetent.medium, SheetDetent.large],
+                      child: const Text('Nearby'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final rect = surface(tester);
+        expect(rect.width, 380);
+        expect(rect.top, top);
+      });
+    }
+
+    testWidgets('a phone on its side is a full-height sheet, never a card', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(852, 393);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 852,
+            height: 393,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Sheet(
+                    label: 'Hubs',
+                    container: true,
+                    modal: false,
+                    dismissible: false,
+                    regular: SheetRegular.card,
+                    detents: const [SheetDetent.medium, SheetDetent.large],
+                    child: const Text('Nearby'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final rect = surface(tester);
+      expect(rect.width, greaterThan(500));
+      expect(rect.top, lessThan(40));
+    });
+
     for (final rtl in [false, true]) {
       testWidgets(
         'a card can float at the end instead, ${rtl ? 'right-to-left' : 'left-to-right'}',

@@ -136,6 +136,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
       {...props}
       ref={root}
       className={cn('lab-scroll-area', className)}
+      data-bottom={bottom ? '' : undefined}
       style={
         {
           ...style,

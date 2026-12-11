@@ -58,7 +58,7 @@ export const ScrollArea = forwardRef(function ScrollArea({ children, top, bottom
         measure();
         return () => resize.disconnect();
     }, [Boolean(top), Boolean(bottom)]);
-    return (_jsxs("div", { ...props, ref: root, className: cn('lab-scroll-area', className), style: {
+    return (_jsxs("div", { ...props, ref: root, className: cn('lab-scroll-area', className), "data-bottom": bottom ? '' : undefined, style: {
             ...style,
             '--lab-scroll-gap': `${Math.max(0, edgeGap)}px`,
             ...(sideGap === undefined ? {} : { '--lab-scroll-side-gap': `${Math.max(0, sideGap)}px` }),

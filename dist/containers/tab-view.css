@@ -2,6 +2,11 @@
    scroll area inside (via --lab-scroll-extra-bottom), so content and page docks clear it. */
 .lab-tab-view {
   --lab-tab-chrome: 64px;
+  /* iOS 26's floating bars (Music, Photos) float in 20px from the sides and sit over the home
+  indicator's upper part: 20px from the bottom, not the 34px inset plus the gap. The Flutter
+  twin's floatingBarSide and floatingBarBottom. */
+  --lab-floating-bar-side: max(var(--lab-toolbar-inset), 20px);
+  --lab-floating-bar-bottom: max(var(--lab-toolbar-inset), calc(env(safe-area-inset-bottom, 0px) - 14px));
   position: relative;
   width: 100%;
   height: 100%;
@@ -22,7 +27,13 @@
   min-width: 0;
   min-height: 0;
   border-radius: inherit;
-  --lab-scroll-extra-bottom: calc(var(--lab-tab-chrome) + var(--lab-toolbar-inset));
+  /* The bar's room over the safe area: its height plus how far it rises (--lab-floating-bar-bottom),
+  less the safe inset the scroll area adds itself. The bar is the host's, so a bottom float above
+  it does not drop over the home indicator. */
+  --lab-scroll-extra-bottom: calc(
+    var(--lab-tab-chrome) + var(--lab-floating-bar-bottom) - env(safe-area-inset-bottom, 0px)
+  );
+  --lab-scroll-drop: 0px;
 }
 .lab-tab-panel > * {
   flex: 1 1 0%;
@@ -42,8 +53,8 @@
   Figma's bars) and centres; the accessory is as wide as the row. Minimized, the pieces spread to
   the chrome's edges. */
   --lab-tab-row: calc(var(--lab-tab-count, 4) * 90px + 16px + var(--lab-tab-search));
-  inset-inline: var(--lab-toolbar-inset);
-  bottom: calc(var(--lab-toolbar-inset) + env(safe-area-inset-bottom, 0px));
+  inset-inline: var(--lab-floating-bar-side);
+  bottom: var(--lab-floating-bar-bottom);
   display: flex;
   flex-direction: column;
   align-items: center;
