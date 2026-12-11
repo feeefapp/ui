@@ -446,6 +446,21 @@ export declare const LENS_MATERIAL: {
         };
     };
 };
+/**
+ * Where a selection pill's rim light comes from (lens.css `.lab-lens-shine`, Flutter `lensRimLight`):
+ * at a rim point whose outward normal points `angle` from the light (`toward`, degrees clockwise
+ * from up: 315 = the top left), the rim light shows at `floor + (1 − floor) · |cos angle|^power` of
+ * its strength. Read off iOS 26's held tab bar (2026-12-11): full at the top left and bottom right,
+ * gone at the bottom left and top right, 0.77 along the straight top and bottom.
+ */
+export declare const LENS_RIM_LIGHT: {
+    readonly toward: 315;
+    readonly power: 0.8;
+    readonly floor: 0.03;
+};
+/** How much of the rim light shows where the rim's outward normal points `normal` degrees clockwise
+ * from up (`LENS_RIM_LIGHT`). */
+export declare function lensRimLight(normal: number): number;
 /** The shadow every control lens casts (LENS-MEASURED.md §3): 0.89 on white just under its bottom
  * edge, gone ~12 px below, barely any above. */
 export declare const LENS_SHADOW: {

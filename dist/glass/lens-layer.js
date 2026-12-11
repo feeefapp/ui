@@ -266,6 +266,9 @@ export class GlassLensLayer {
                 for (const [name, value] of values)
                     setProperty(target, name, value.toFixed(4));
         const radius = Math.min(size.radius, size.width / 2, size.height / 2);
+        // Where the shine's directional rim light (lens.css) centres each end.
+        if (this.shine)
+            setProperty(this.shine.style, '--lab-lens-radius', `${radius.toFixed(2)}px`);
         // Liquid glass this browser can't bend behind (Firefox, Safari): lens.css paints its rim's depth.
         const flat = mode === 'liquid' && !lensBends();
         el.toggleAttribute('data-lens-flat', flat);
