@@ -14,7 +14,7 @@ import {
   touchOutset,
 } from '../src/primitives/lens-model.ts'
 import { GLASS_STRETCH_LIMIT } from '../src/glass/press.ts'
-import { LENS_MATERIAL, LENS_SHADOW, lensMaterial } from '../src/glass/material.ts'
+import { LENS_MATERIAL, LENS_SHADOW, lensMaterial, lensRimLight } from '../src/glass/material.ts'
 import {
   LENS_BEND,
   LENS_OPTICS,
@@ -242,6 +242,17 @@ test('the lens material: clear, a shade from the top, the measured rim and shado
     }
   }
   assert.equal(LENS_MATERIAL.pill.veil, 0, 'the pill never veils: black stays black')
+  // The rim light comes from the top left: full there and at the bottom right, gone at the bottom
+  // left and top right, 0.77 along the straight top and bottom (lens.css's mask stops).
+  assert.equal(lensRimLight(315), 1)
+  assert.equal(lensRimLight(135), 1)
+  assert.ok(Math.abs(lensRimLight(45) - 0.03) < 1e-9)
+  assert.ok(Math.abs(lensRimLight(0) - 0.765) < 0.005)
+  const css = readFileSync(new URL('../src/primitives/lens.css', import.meta.url), 'utf8')
+  for (let a = 0; a <= 360; a += 15) {
+    const alpha = lensRimLight(a)
+    assert.ok(css.includes(`rgb(0 0 0 / ${Number(alpha.toFixed(2))}) ${a}deg`), `mask stop ${a}deg = ${alpha.toFixed(2)}`)
+  }
   // The pill's rim band reads a little darker than the page it shows (iOS: 6 % light, 5 % dark);
   // thumbs have none.
   assert.equal(lensMaterial('pill', 1, 'light').bandShade, 0.06)

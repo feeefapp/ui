@@ -278,6 +278,26 @@ const double lensShadowDy = 6;
 const double lensShadowBlur = 11;
 const double lensShadowAlpha = 0.13;
 
+/// Where a selection pill's rim light comes from, in degrees clockwise from up (315: the top
+/// left), the power and the floor of its falloff: the web kit's `LENS_RIM_LIGHT`.
+const double lensRimLightToward = 315;
+const double lensRimLightPower = 0.8;
+const double lensRimLightFloor = 0.03;
+
+/// How much of a selection pill's rim light shows where the rim's outward normal points [normal]
+/// degrees clockwise from up: `floor + (1 − floor) · |cos(normal − toward)|^power`. Read off iOS
+/// 26's held tab bar: full at the top left and bottom right, gone at the bottom left and top
+/// right, 0.77 along the straight top and bottom. The web kit's `lensRimLight`.
+double lensRimLight(double normal) =>
+    lensRimLightFloor +
+    (1 - lensRimLightFloor) *
+        math
+            .pow(
+              math.cos((normal - lensRimLightToward) * math.pi / 180).abs(),
+              lensRimLightPower,
+            )
+            .toDouble();
+
 LensSides _sides(double top, double side, double bottom) =>
     (top: top, side: side, bottom: bottom);
 

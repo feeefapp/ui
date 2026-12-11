@@ -79,8 +79,10 @@ export {
   glassRim,
   glassSize,
   LENS_MATERIAL,
+  LENS_RIM_LIGHT,
   LENS_SHADOW,
   lensMaterial,
+  lensRimLight,
   liftFilter,
   rimLayer,
 } from './material'

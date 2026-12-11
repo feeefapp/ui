@@ -71,6 +71,29 @@ over the content, so an icon or a badge under the glass is lit by it like the pa
 }
 .lab-lens-shine {
   box-shadow: var(--lab-lens-light);
+  /* Lit from the top left (material.ts LENS_RIM_LIGHT): the rim light at |cos(normal − top left)|^0.8
+  of its strength (3 % floor), as iOS 26's held tab bar, full at the top left and bottom right,
+  gone at the bottom left and top right. Each end's normal is its angle about its own centre
+  (--lab-lens-radius in from the side, set by lens-layer.ts); the straight top and bottom take
+  their normal's 0.77. A separate layer from the glass, so no backdrop is masked. */
+  --lab-lens-rim-stops:
+    rgb(0 0 0 / 0.77) 0deg, rgb(0 0 0 / 0.59) 15deg, rgb(0 0 0 / 0.36) 30deg, rgb(0 0 0 / 0.03) 45deg,
+    rgb(0 0 0 / 0.36) 60deg, rgb(0 0 0 / 0.59) 75deg, rgb(0 0 0 / 0.77) 90deg, rgb(0 0 0 / 0.89) 105deg,
+    rgb(0 0 0 / 0.97) 120deg, rgb(0 0 0 / 1) 135deg, rgb(0 0 0 / 0.97) 150deg, rgb(0 0 0 / 0.89) 165deg,
+    rgb(0 0 0 / 0.77) 180deg, rgb(0 0 0 / 0.59) 195deg, rgb(0 0 0 / 0.36) 210deg, rgb(0 0 0 / 0.03) 225deg,
+    rgb(0 0 0 / 0.36) 240deg, rgb(0 0 0 / 0.59) 255deg, rgb(0 0 0 / 0.77) 270deg, rgb(0 0 0 / 0.89) 285deg,
+    rgb(0 0 0 / 0.97) 300deg, rgb(0 0 0 / 1) 315deg, rgb(0 0 0 / 0.97) 330deg, rgb(0 0 0 / 0.89) 345deg,
+    rgb(0 0 0 / 0.77) 360deg;
+  mask-image:
+    conic-gradient(at 100% 50%, var(--lab-lens-rim-stops)),
+    linear-gradient(rgb(0 0 0 / 0.77) 0 0),
+    conic-gradient(at 0 50%, var(--lab-lens-rim-stops));
+  mask-size:
+    var(--lab-lens-radius, 50%) 100%,
+    calc(100% - 2 * var(--lab-lens-radius, 50%)) 100%,
+    var(--lab-lens-radius, 50%) 100%;
+  mask-position: 0 0, var(--lab-lens-radius, 50%) 0, 100% 0;
+  mask-repeat: no-repeat;
 }
 /* Liquid glass this browser can't bend behind (Firefox, Safari: lens-layer.ts sets data-lens-flat).
 Where Chromium bends the backdrop into the rim, the rim reads as a thick, bright band of glass; here

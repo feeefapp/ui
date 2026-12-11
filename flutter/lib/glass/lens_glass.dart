@@ -320,6 +320,10 @@ class _LensPainter extends CustomPainter {
       canvas.restore();
       return;
     }
+    // A selection pill's shine is lit from the top left ([lensRimLight]): drawn in a layer, then
+    // kept by direction.
+    final directional = part == LensPart.shine;
+    if (directional) canvas.saveLayer(bounds, Paint());
     void rim(Offset by, Color colour, double alpha) {
       if (alpha > 0.001) fill(band(by), colour, alpha);
     }
@@ -362,7 +366,39 @@ class _LensPainter extends CustomPainter {
       glow(const Offset(1.5, 0), 1.1 * m.edge.side);
       glow(const Offset(-1.5, 0), 1.1 * m.edge.side);
     }
+    if (directional) {
+      _keepByDirection(canvas, size);
+      canvas.restore();
+    }
     canvas.restore();
+  }
+
+  /// Keeps the layer under it at [lensRimLight] of the rim's normal: each end by its angle about
+  /// its own centre ([radius] in from the side), the straight top and bottom by theirs (lens.css's
+  /// mask on `.lab-lens-shine`).
+  void _keepByDirection(Canvas canvas, Size size) {
+    final r = math.min(radius, math.min(size.width, size.height) / 2);
+    final mid = size.height / 2;
+    const steps = 48;
+    final colours = [
+      for (var i = 0; i <= steps; i++)
+        _black.withValues(alpha: lensRimLight(360.0 * i / steps + 90)),
+    ];
+    final stops = [for (var i = 0; i <= steps; i++) i / steps];
+    Paint sweep(Offset centre) => Paint()
+      ..blendMode = BlendMode.dstIn
+      ..shader = ui.Gradient.sweep(centre, colours, stops);
+    canvas.drawRect(Rect.fromLTRB(0, 0, r, size.height), sweep(Offset(r, mid)));
+    canvas.drawRect(
+      Rect.fromLTRB(size.width - r, 0, size.width, size.height),
+      sweep(Offset(size.width - r, mid)),
+    );
+    canvas.drawRect(
+      Rect.fromLTRB(r, 0, size.width - r, size.height),
+      Paint()
+        ..blendMode = BlendMode.dstIn
+        ..color = _black.withValues(alpha: lensRimLight(0)),
+    );
   }
 
   @override

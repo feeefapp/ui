@@ -197,6 +197,11 @@ void main() {
     expect(pillDark.rimGlowWidth, 1.5);
     expect(thumb.bandShade, 0);
     expect(thumb.rimGlow, 0);
+    // The pill's rim light comes from the top left, as the web kit's `lensRimLight`.
+    expect(lensRimLight(315), closeTo(1, 1e-12));
+    expect(lensRimLight(135), closeTo(1, 1e-12));
+    expect(lensRimLight(45), closeTo(0.03, 1e-12));
+    expect(lensRimLight(0), closeTo(0.765, 0.005));
   });
   test('lensStretch', () {
     for (final v in fixture['stretch'] as List) {

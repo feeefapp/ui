@@ -92,6 +92,20 @@ mixed `ovalization` (0.5) toward the inscribed ellipse's normal.
   (the options' mean width), so unequal segments work. It replaces the old velocity stretch.
 - **Lift everywhere.** Liquid glass lifts out of the pill in every browser, bent or not.
 
+## Directional rim light (v0.21.24)
+
+iOS 26 lights the held pill's rim from the top left. Measured on the held tab bar (2026-12-11):
+the rim's brightness follows `0.03 + 0.97 · |cos(normal − 315°)|^0.8`, with the normal measured
+clockwise from up. That makes it full at the top left and bottom right, gone at the bottom left
+and top right, and 0.77 along the straight top and bottom. It is `LENS_RIM_LIGHT` / `lensRimLight`
+(web `material.ts`, Flutter `material.dart`).
+
+- Web: `.lab-lens-shine` masks its own box shadows with two conic gradients (one per end, centred
+  `--lab-lens-radius` in from the side) and a flat 0.77 strip between them. The shine is a
+  separate layer from the glass, so no backdrop is masked.
+- Flutter: `LensPart.shine` draws its rim into a layer, then keeps it `dstIn` with the same sweep
+  gradients.
+
 ## Paint order (the part that is easy to get wrong)
 
 From bottom to top:
