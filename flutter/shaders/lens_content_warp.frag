@@ -79,47 +79,44 @@ void main() {
   vec2 normal;
   float sd = lensDistance(local, normal);
   float coverage = clamp(0.5 - sd * aaScale, 0.0, 1.0);
-  if (coverage <= 0.0) {
-    fragColor = vec4(0.0);
-    return;
-  }
   float d = max(-sd, 0.0);
   // The rim's outer 0.65 → 2 px stay clear for the rim light, eased in with the lift.
   coverage *= mix(1.0, smoothstep(0.65, 2.0, d), clamp(abs(uWarp.y) / 4.0, 0.0, 1.0));
-  if (coverage <= 0.0) {
-    fragColor = vec4(0.0);
-    return;
-  }
-  float t = clamp(1.0 - d / max(uWarp.z, 1e-3), 0.0, 1.0);
-  float profile = (1.0198039 - sqrt(1.04 - t * t)) / 0.8198039;
-  vec2 source = local + normal * (uWarp.y * profile);
-  vec4 centre = sampleLens(source, uvScale, aaScale);
-  vec4 colour = centre;
-  float amount = uAberration.x * clamp(1.0 - d / max(uAberration.y, 1e-3), 0.0, 1.0);
-  if (amount > 0.001) {
-    vec2 rel = (local - uLens.xy) / max(uLens.zw, vec2(0.5));
-    vec2 dir = vec2(rel.y, rel.x);
-    float dirLength = length(dir);
-    dir = dirLength > 1e-4 ? dir / dirLength : vec2(0.0);
-    vec2 step = dir * (amount * 0.85);
-    vec3 premultiplied = vec3(0.0);
-    vec3 coverage3 = vec3(0.0);
-    for (int i = 0; i < 5; i++) {
-      float st = float(i) * 0.5 - 1.0;
-      vec3 w = max(vec3(0.0), vec3(1.0) - abs(vec3(st) - vec3(1.0, 0.0, -1.0)) / 1.2);
-      vec4 tap = i == 2 ? centre : sampleLens(source + step * st, uvScale, aaScale);
-      premultiplied += tap.rgb * w;
-      coverage3 += vec3(tap.a) * w;
+  fragColor = vec4(0.0);
+  // One exit only: several `return;` beside a texture sampler break Windows shader compilation
+  // (flutter/flutter#190809).
+  if (coverage > 0.0) {
+    float t = clamp(1.0 - d / max(uWarp.z, 1e-3), 0.0, 1.0);
+    float profile = (1.0198039 - sqrt(1.04 - t * t)) / 0.8198039;
+    vec2 source = local + normal * (uWarp.y * profile);
+    vec4 centre = sampleLens(source, uvScale, aaScale);
+    vec4 colour = centre;
+    float amount = uAberration.x * clamp(1.0 - d / max(uAberration.y, 1e-3), 0.0, 1.0);
+    if (amount > 0.001) {
+      vec2 rel = (local - uLens.xy) / max(uLens.zw, vec2(0.5));
+      vec2 dir = vec2(rel.y, rel.x);
+      float dirLength = length(dir);
+      dir = dirLength > 1e-4 ? dir / dirLength : vec2(0.0);
+      vec2 step = dir * (amount * 0.85);
+      vec3 premultiplied = vec3(0.0);
+      vec3 coverage3 = vec3(0.0);
+      for (int i = 0; i < 5; i++) {
+        float st = float(i) * 0.5 - 1.0;
+        vec3 w = max(vec3(0.0), vec3(1.0) - abs(vec3(st) - vec3(1.0, 0.0, -1.0)) / 1.2);
+        vec4 tap = i == 2 ? centre : sampleLens(source + step * st, uvScale, aaScale);
+        premultiplied += tap.rgb * w;
+        coverage3 += vec3(tap.a) * w;
+      }
+      const vec3 inverseWeights = vec3(0.57142857, 0.4, 0.57142857);
+      premultiplied *= inverseWeights;
+      coverage3 *= inverseWeights;
+      // A light lens fills the missing channels with its own colour (a dark glyph fringes cyan and
+      // orange, not grey); a dark one keeps them translucent over the glass.
+      float fill = smoothstep(0.25, 0.65, dot(uBackdrop, vec3(0.2126, 0.7152, 0.0722)));
+      float most = max(coverage3.r, max(coverage3.g, coverage3.b));
+      float mean = (coverage3.r + coverage3.g + coverage3.b) / 3.0;
+      colour = vec4(min(premultiplied + (vec3(most) - coverage3) * uBackdrop * fill, vec3(1.0)), mix(mean, most, fill));
     }
-    const vec3 inverseWeights = vec3(0.57142857, 0.4, 0.57142857);
-    premultiplied *= inverseWeights;
-    coverage3 *= inverseWeights;
-    // A light lens fills the missing channels with its own colour (a dark glyph fringes cyan and
-    // orange, not grey); a dark one keeps them translucent over the glass.
-    float fill = smoothstep(0.25, 0.65, dot(uBackdrop, vec3(0.2126, 0.7152, 0.0722)));
-    float most = max(coverage3.r, max(coverage3.g, coverage3.b));
-    float mean = (coverage3.r + coverage3.g + coverage3.b) / 3.0;
-    colour = vec4(min(premultiplied + (vec3(most) - coverage3) * uBackdrop * fill, vec3(1.0)), mix(mean, most, fill));
+    fragColor = colour * coverage;
   }
-  fragColor = colour * coverage;
 }

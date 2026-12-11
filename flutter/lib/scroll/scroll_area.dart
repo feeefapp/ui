@@ -408,11 +408,16 @@ class _ScrollAreaState extends State<ScrollArea> {
     final safe = MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero;
     // Space a host's own floating chrome (a tab bar) takes over this area's bottom edge.
     final extra = ScrollExtraBottom.of(context);
+    // Under the area: its bottom float's base (lowered over the home indicator like iOS 26's
+    // bars), else just the host's reservation and the safe area, so content clears the indicator.
+    final bottomBase = widget.bottom == null
+        ? extra + safe.bottom
+        : floatingBottomBase(gap, safe.bottom, extra);
     Widget float(Widget child, bool top) => Positioned(
       left: safe.left + side,
       right: safe.right + side,
       top: top ? gap + safe.top : null,
-      bottom: top ? null : gap + extra + safe.bottom,
+      bottom: top ? null : gap + bottomBase,
       child: SizeReporter(
         onSize: (size) => _measured(top, size),
         child: MediaQuery.removePadding(
@@ -459,14 +464,14 @@ class _ScrollAreaState extends State<ScrollArea> {
                         padding + safe.left,
                         topReserve + safe.top,
                         padding + safe.right,
-                        bottomReserve + extra + safe.bottom,
+                        bottomReserve + bottomBase,
                       ),
                       // Nested areas start from zero (.lab-scroll-content > * resets it).
                       child: ScrollRevealPadding(
                         // scroll-padding: what revealScrollChild keeps clear.
                         padding: EdgeInsets.only(
                           top: topReserve + safe.top,
-                          bottom: bottomReserve + extra + safe.bottom,
+                          bottom: bottomReserve + bottomBase,
                         ),
                         child: ScrollExtraBottom(
                           value: 0,

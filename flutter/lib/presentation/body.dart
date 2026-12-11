@@ -124,7 +124,9 @@ class _PresentationBodyState extends State<PresentationBody> {
         scrollContentReserve(top, gap, padding) +
         scrollContentReserve(bottom, gap, padding) +
         safe.top +
-        safe.bottom;
+        (widget.bottom == null
+            ? safe.bottom
+            : floatingBottomBase(gap, safe.bottom, 0));
     return math.max(chrome, content).ceilToDouble();
   }
 

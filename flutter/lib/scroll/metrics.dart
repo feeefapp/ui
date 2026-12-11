@@ -28,6 +28,27 @@ double _nonnegative(double value) => value.isFinite ? math.max(0, value) : 0;
   );
 }
 
+/// How much of the bottom safe area a floating bar or dock overlaps. The inset (34 on an iPhone)
+/// reserves the home indicator's room, but iOS 26's floating bars (Music, Photos) sit over its
+/// upper part: their bottom edge is 20 from the screen's, not 34 + the gap.
+const double floatingIndicatorBand = 14;
+
+/// The side margin of a floating tab bar on a phone: iOS 26's bars (Music, Photos) float in from
+/// both edges by about the distance they keep from the bottom, not edge to edge.
+const double floatingBarSide = 20;
+
+/// How far a floating bar's bottom edge rises from the screen's: the safe inset less the band it
+/// overlaps ([floatingIndicatorBand]), and never below [gap] (no home indicator).
+double floatingBarBottom(double gap, double safeBottom) =>
+    math.max(_nonnegative(gap), safeBottom - floatingIndicatorBand);
+
+/// What a bottom float sits above, beyond its edge [gap]: a host's reservation over the safe area
+/// ([extra], a tab bar), or on its own the lowered inset of [floatingBarBottom].
+double floatingBottomBase(double gap, double safeBottom, double extra) =>
+    extra > 0
+    ? extra + safeBottom
+    : floatingBarBottom(gap, safeBottom) - _nonnegative(gap);
+
 /// Float height plus the edge gap on both sides. A missing float leaves normal content padding.
 double scrollContentReserve(double height, double gap, double padding) =>
     height > 0

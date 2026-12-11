@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../scroll/metrics.dart' show floatingBarBottom, floatingBarSide;
 import '../scroll/scroll_area.dart';
 
 import '../glass/container.dart';
@@ -479,11 +480,12 @@ class _TabViewState extends State<TabView> {
     final scale = theme.sizes.radiusScale;
     final safe = MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero;
     final inset = theme.sizes.toolbarInset;
+    final side = math.max(inset, floatingBarSide);
     return LayoutBuilder(
       builder: (context, constraints) {
         // Wide (container ≥ 600px): icon and label in one row, the bar as wide as its tabs.
         final wide = _wide = constraints.maxWidth >= 600;
-        final chromeWidth = math.max(0.0, constraints.maxWidth - inset * 2);
+        final chromeWidth = math.max(0.0, constraints.maxWidth - side * 2);
         final search = widget.search;
         final panels = [
           for (final tab in widget.tabs)
@@ -677,9 +679,9 @@ class _TabViewState extends State<TabView> {
                 // the accessory --lab-toolbar-gap above it.
                 if (widget.showBar)
                   Positioned(
-                    left: inset + safe.left,
-                    right: inset + safe.right,
-                    bottom: inset + safe.bottom,
+                    left: side + safe.left,
+                    right: side + safe.right,
+                    bottom: floatingBarBottom(inset, safe.bottom),
                     child: SizeReporter(
                       onSize: (size) {
                         // Measured only while full: shrinking the reserve would clamp scroll
@@ -717,8 +719,14 @@ class _TabViewState extends State<TabView> {
     Widget content = NotificationListener<ScrollUpdateNotification>(
       onNotification: (n) => _onScroll(id, n),
       child: ScrollExtraBottom(
+        // The scroll area adds the safe area itself: what the bar takes above it.
         value: widget.showBar
-            ? _chrome + ThemeProvider.of(context).sizes.toolbarInset
+            ? _chrome +
+                  floatingBarBottom(
+                    ThemeProvider.of(context).sizes.toolbarInset,
+                    MediaQuery.maybePaddingOf(context)?.bottom ?? 0,
+                  ) -
+                  (MediaQuery.maybePaddingOf(context)?.bottom ?? 0)
             : 0,
         child: child,
       ),

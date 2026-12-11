@@ -356,7 +356,7 @@ void main() {
     await scrollTo(tester, 300);
     final small = tester.getRect(bar);
     expect(small.size, const Size(48, 48));
-    expect(rect(tester, bar).left, 8);
+    expect(rect(tester, bar).left, 20);
     expect(small.center.dy, closeTo(full.center.dy, 1e-6));
     // The selected tab is centred in it; the others and the labels are gone.
     expect(
@@ -534,11 +534,11 @@ void main() {
       await scrollTo(tester, 300);
       final small = rect(tester, bar);
       final player = rect(tester, accessory);
-      expect(small, Rect.fromLTWH(8, full.center.dy - 24, 48, 48));
+      expect(small, Rect.fromLTWH(20, full.center.dy - 24, 48, 48));
       // Chrome = 390 − 2 × 8 (the toolbar inset, G): the accessory takes the row after the circle
       // and the 8px toolbar gap, centred on the bar's line.
-      expect(player.left, 8 + 48 + 8);
-      expect(player.right, 390 - 8);
+      expect(player.left, 20 + 48 + 8);
+      expect(player.right, 390 - 20);
       expect(player.center.dy, closeTo(full.center.dy, 1e-6));
       expect(tester.takeException(), isNull);
     },
@@ -553,7 +553,7 @@ void main() {
     await tester.pumpAndSettle();
     await scrollTo(tester, 300);
     final small = rect(tester, bar);
-    expect(small.right, 390 - 8);
+    expect(small.right, 390 - 20);
     expect(small.width, 48);
     expect(rect(tester, accessory).right, small.left - 8);
     expect(
@@ -728,8 +728,8 @@ void main() {
         expect(s.size, const Size(62, 62));
         expect(s.left - b.right, 8);
         expect(s.center.dy, b.center.dy);
-        // 3 tabs + search: min(374, 286 + 70) = 356 wide, centred.
-        expect(s.right - b.left, 356);
+        // 3 tabs + search: min(350, 286 + 70) = 350 wide, centred.
+        expect(s.right - b.left, 350);
         expect((b.left + s.right) / 2, 195);
         final a = rect(tester, accessory);
         expect(a.left, b.left);
@@ -778,8 +778,8 @@ void main() {
         final a = rect(tester, accessory);
         expect(b.size, const Size(48, 48));
         expect(s.size, const Size(48, 48));
-        expect(b.left, 8);
-        expect(s.right, 390 - 8);
+        expect(b.left, 20);
+        expect(s.right, 390 - 20);
         expect(s.center.dy, closeTo(b.center.dy, 1e-6));
         expect(a.left - b.right, closeTo(8, 1e-6));
         expect(s.left - a.right, closeTo(8, 1e-6));

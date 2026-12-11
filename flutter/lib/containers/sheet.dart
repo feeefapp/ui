@@ -19,6 +19,7 @@ import '../presentation/body.dart';
 import '../presentation/header.dart';
 import '../presentation/host.dart';
 import '../presentation/motion.dart';
+import '../scaffold.dart' show GlassGroup;
 import '../theme.dart';
 import '../theme/surfaces.dart';
 import '../theme/color_mix.dart';
@@ -279,6 +280,7 @@ class Sheet extends StatelessWidget {
     this.contentPadding,
     this.atmosphere,
     this.flushToGlass = false,
+    this.clear = false,
     this.initialFocus,
     this.returnFocus,
   });
@@ -427,6 +429,11 @@ class Sheet extends StatelessWidget {
   /// margin). Default false keeps a fixed floating inset so content width does not reflow as the
   /// sheet rises. Builder sheets that own sheet scroll (Ask Feeef) should set this.
   final bool flushToGlass;
+
+  /// Clear glass instead of the thick menu glass: a light veil and no blur, so the page shows
+  /// through (a non-modal sheet over a list). Never opaque as it rises; `GlassStyle.solid` and more
+  /// contrast still paint it solid.
+  final bool clear;
 
   /// Focused when the sheet opens. Default: the sheet itself.
   final FocusNode? initialFocus;
@@ -624,6 +631,7 @@ class Sheet extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(FlagProperty('clear', value: clear, ifTrue: 'clear glass'))
       ..add(
         FlagProperty(
           'flushToGlass',
@@ -936,7 +944,9 @@ class _SheetState extends State<_BottomSheet> {
       (widget.sheet.grabber ?? _detents.length > 1);
 
   bool get _wide =>
-      _host != null && _host!.width >= widget.sheet.regularBreakpoint;
+      _host != null &&
+      _host!.width >= widget.sheet.regularBreakpoint &&
+      _host!.height >= sheetShortHost;
 
   SheetPresentation get _presentation => !_wide
       ? SheetPresentation.sheet
@@ -987,7 +997,8 @@ class _SheetState extends State<_BottomSheet> {
     // Peek: the grabber, the floating header at its offset, the same gap again below it.
     final header = _headerHeight > 0 ? _headerHeight : 64.0;
     final edge = _inset;
-    final peek = grab + edge + safe.top + header + edge + gap;
+    // The sheet sits below the status bar already (`topInset`), so its header needs no safe top.
+    final peek = grab + edge + header + edge + gap;
     return SheetMetrics(
       hostHeight: host.height,
       topInset: 10 + safe.top,
@@ -1883,7 +1894,11 @@ class _SheetState extends State<_BottomSheet> {
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
-          SheetSurface(radii: radii, solid: frame.solid),
+          SheetSurface(
+            radii: radii,
+            solid: frame.solid,
+            clear: widget.sheet.clear,
+          ),
           ClipPath(
             clipper: _SuperellipseClipper(radii),
             child: Stack(
@@ -1999,83 +2014,91 @@ class _SheetState extends State<_BottomSheet> {
         );
     final dock = widget.sheet.dock;
     final index = _index;
-    final content = PresentationCloseSlotScope(
-      slot: _closeSlot,
-      child: SheetScope._(
-        detent: _detents[index],
-        expansion: _expansion,
-        height: _height,
-        presentation: presentation,
-        setDetent: (d) {
-          final i = _detents.indexOf(d);
-          if (i >= 0) _setDetentIndex(i);
-        },
-        // The grabber takes an 8 px band and its button reaches over the body's top gap, above the
-        // floats, so the floating header sits 16 px from the edge.
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.sheet.builder != null)
-                    ..._builtContent(context, header, dock)
-                  else
-                    Expanded(
-                      child: PresentationBody(
-                        label: widget.sheet.label,
-                        controller: _scroll,
-                        fill: true,
-                        contentPadding:
-                            widget.sheet.contentPadding ??
-                            (widget.sheet.regular == SheetRegular.pane
-                                ? 16
-                                : null),
-                        // Glass under the floats' washes until the surface turns opaque.
-                        surface: c.surface,
-                        radius: r,
-                        // Keyed so a drag that starts on the chrome is told from one on the content.
-                        top: KeyedSubtree(
-                          key: _topKey,
-                          child: SizeReporter(
-                            onSize: (size) {
-                              if (mounted && size.height != _headerHeight) {
-                                setState(() => _headerHeight = size.height);
-                              }
-                            },
-                            child: header,
+    // The panel starts below the status bar (large) or mid-screen (partial detents): its content
+    // never reserves the top safe area again, or a phone's floating header sits a notch too low.
+    final content = MediaQuery.removePadding(
+      context: context,
+      removeTop: true,
+      child: PresentationCloseSlotScope(
+        slot: _closeSlot,
+        child: SheetScope._(
+          detent: _detents[index],
+          expansion: _expansion,
+          height: _height,
+          presentation: presentation,
+          setDetent: (d) {
+            final i = _detents.indexOf(d);
+            if (i >= 0) _setDetentIndex(i);
+          },
+          // The grabber takes an 8 px band and its button reaches over the body's top gap, above the
+          // floats, so the floating header sits 16 px from the edge.
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.sheet.builder != null)
+                      ..._builtContent(context, header, dock)
+                    else
+                      Expanded(
+                        child: PresentationBody(
+                          label: widget.sheet.label,
+                          controller: _scroll,
+                          fill: true,
+                          contentPadding:
+                              widget.sheet.contentPadding ??
+                              (widget.sheet.regular == SheetRegular.pane
+                                  ? 16
+                                  : null),
+                          // Glass under the floats' washes until the surface turns opaque.
+                          surface: widget.sheet.clear
+                              ? c.surface.withValues(alpha: 0.8)
+                              : c.surface,
+                          radius: r,
+                          // Keyed so a drag that starts on the chrome is told from one on the content.
+                          top: KeyedSubtree(
+                            key: _topKey,
+                            child: SizeReporter(
+                              onSize: (size) {
+                                if (mounted && size.height != _headerHeight) {
+                                  setState(() => _headerHeight = size.height);
+                                }
+                              },
+                              child: header,
+                            ),
                           ),
+                          bottom: dock == null
+                              ? null
+                              : KeyedSubtree(key: _bottomKey, child: dock),
+                          onNaturalHeight: (height) {
+                            if (height != _bodyNatural) {
+                              setState(() => _bodyNatural = height);
+                            }
+                          },
+                          child: widget.sheet.child,
                         ),
-                        bottom: dock == null
-                            ? null
-                            : KeyedSubtree(key: _bottomKey, child: dock),
-                        onNaturalHeight: (height) {
-                          if (height != _bodyNatural) {
-                            setState(() => _bodyNatural = height);
-                          }
-                        },
-                        child: widget.sheet.child,
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (_showGrabber)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: KeyedSubtree(
-                    key: _grabberKey,
-                    child: SheetGrabber(
-                      onNext: () => _cycle(1),
-                      onPrevious: () => _cycle(-1),
+              if (_showGrabber)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: KeyedSubtree(
+                      key: _grabberKey,
+                      child: SheetGrabber(
+                        onNext: () => _cycle(1),
+                        onPrevious: () => _cycle(-1),
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -2313,7 +2336,12 @@ class _SheetGrabberState extends State<SheetGrabber> {
 /// from [sheetFrame] every frame (the gap, the bottom corners and [solid] follow the height); use
 /// it to give your own floating panels the same material.
 class SheetSurface extends StatelessWidget {
-  const SheetSurface({super.key, required this.radii, this.solid = 0});
+  const SheetSurface({
+    super.key,
+    required this.radii,
+    this.solid = 0,
+    this.clear = false,
+  });
 
   /// Corner radii: top-left, top-right, bottom-right, bottom-left.
   final List<double> radii;
@@ -2321,10 +2349,15 @@ class SheetSurface extends StatelessWidget {
   /// Opacity 0–1 of the opaque surface over the glass ([SheetFrame.solid]).
   final double solid;
 
+  /// Clear glass (a light veil, no blur) in place of the thick menu glass, and never the
+  /// opaque layer ([Sheet.clear]).
+  final bool clear;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(FlagProperty('clear', value: clear, ifTrue: 'clear glass'))
       ..add(IterableProperty<double>('radii', radii))
       ..add(DoubleProperty('solid', solid, defaultValue: 0.0));
   }
@@ -2334,8 +2367,17 @@ class SheetSurface extends StatelessWidget {
     final theme = ThemeProvider.of(context);
     final c = theme.colors;
     final dark = theme.brightness == Brightness.dark;
-    final glass = MenuMaterial.of(context);
-    final opaque = glass.solid || glass.contrast ? 1.0 : solid.clamp(0.0, 1.0);
+    final thick = MenuMaterial.of(context);
+    // Clear: the kit's own liquid glass (the toolbar bubbles' material: refraction, rim light,
+    // hairline), lightly tinted and blurred so the page behind never competes with the header and
+    // the cards, never the thick menu glass.
+    final liquid = clear && !thick.solid && !thick.contrast;
+    final glass = thick;
+    final opaque = glass.solid || glass.contrast
+        ? 1.0
+        : liquid
+        ? 0.0
+        : solid.clamp(0.0, 1.0);
     final fill = ColoredBox(color: glass.fill);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -2355,12 +2397,21 @@ class SheetSurface extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
+              if (liquid)
+                ThemeProvider(
+                  config: theme.config.copyWith(glassTint: 0.55, glassBlur: true),
+                  brightness: theme.brightness,
+                  child: GlassGroup(
+                    radius: radii.first,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
               // Fully opaque: the backdrop under it is never seen, so it is not filtered.
-              if (opaque < 1)
+              if (opaque < 1 && !liquid)
                 glass.solid || !glassFiltersBackdropOf(context)
                     ? fill
                     : BackdropFilter(filter: glass.filter, child: fill),
-              if (opaque < 1)
+              if (opaque < 1 && !liquid)
                 CustomPaint(
                   painter: _RimPainter(
                     radii: radii,

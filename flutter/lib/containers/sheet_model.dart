@@ -86,12 +86,17 @@ class SheetMetrics {
 /// JS `Math.round` (halves round up).
 double _round(double v) => (v + 0.5).floorToDouble();
 
+/// A host shorter than this (a phone on its side) is too short to share: its sheets are never a
+/// card or a dialog, and `medium` is `large`, since half of it would leave no room for content.
+const double sheetShortHost = 480;
+
 /// Pixel height of one detent, clamped to [0, large].
 double detentHeight(SheetDetent detent, SheetMetrics m) {
   final large = math.max(0.0, m.hostHeight - m.topInset);
   final value = switch (detent.kind) {
     SheetDetentKind.large => large,
-    SheetDetentKind.medium => m.hostHeight * 0.5,
+    SheetDetentKind.medium =>
+      m.hostHeight < sheetShortHost ? large : m.hostHeight * 0.5,
     SheetDetentKind.fit => m.natural,
     SheetDetentKind.peek => m.peek ?? 72,
     SheetDetentKind.pixels => detent.value,

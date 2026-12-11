@@ -244,7 +244,7 @@
     "topInset": 10.5,
     "natural": 120.5
    },
-   "height": 201
+   "height": 391
   },
   {
    "detent": "large",
@@ -20509,7 +20509,7 @@
    },
    "heights": [
     72,
-    201,
+    391,
     391
    ],
    "drag": [
@@ -20667,8 +20667,8 @@
      "visible": -120,
      "velocity": 3000,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -20724,7 +20724,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20780,7 +20780,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20803,31 +20803,31 @@
      "visible": 180,
      "velocity": -100,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 0,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 100,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 800,
      "dismissible": true,
-     "height": 201,
+     "height": 391,
      "index": 1,
      "dismiss": false
     },
@@ -20836,7 +20836,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20851,15 +20851,15 @@
      "visible": 300,
      "velocity": -800,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 300,
      "velocity": -100,
      "dismissible": true,
-     "height": 201,
+     "height": 391,
      "index": 1,
      "dismiss": false
     },
@@ -20868,7 +20868,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20876,7 +20876,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20884,7 +20884,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20892,7 +20892,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20908,7 +20908,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20916,7 +20916,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20924,7 +20924,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20932,7 +20932,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20940,7 +20940,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20948,23 +20948,23 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
-     "dismiss": false
-    },
-    {
-     "visible": 500,
-     "velocity": -3000,
-     "dismissible": true,
-     "height": 201,
      "index": 1,
      "dismiss": false
     },
     {
      "visible": 500,
+     "velocity": -3000,
+     "dismissible": true,
+     "height": 72,
+     "index": 0,
+     "dismiss": false
+    },
+    {
+     "visible": 500,
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20972,7 +20972,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20980,7 +20980,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20988,7 +20988,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -20996,7 +20996,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21004,7 +21004,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21012,7 +21012,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21020,7 +21020,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21028,7 +21028,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21036,7 +21036,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21044,7 +21044,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21052,7 +21052,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21060,7 +21060,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21068,7 +21068,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21076,7 +21076,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21084,7 +21084,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21092,7 +21092,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21100,7 +21100,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21108,7 +21108,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21116,7 +21116,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21124,7 +21124,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21132,7 +21132,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21140,7 +21140,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21148,7 +21148,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21156,7 +21156,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21164,7 +21164,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21172,7 +21172,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21227,8 +21227,8 @@
      "visible": -120,
      "velocity": 3000,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -21284,7 +21284,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21340,7 +21340,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21363,31 +21363,31 @@
      "visible": 180,
      "velocity": -100,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 0,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 100,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 1,
      "dismiss": false
     },
@@ -21396,7 +21396,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21411,15 +21411,15 @@
      "visible": 300,
      "velocity": -800,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 72,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 300,
      "velocity": -100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 1,
      "dismiss": false
     },
@@ -21428,7 +21428,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21436,7 +21436,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21444,7 +21444,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21452,7 +21452,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21468,7 +21468,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21476,7 +21476,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21484,7 +21484,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21492,7 +21492,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21500,7 +21500,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21508,23 +21508,23 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
-     "dismiss": false
-    },
-    {
-     "visible": 500,
-     "velocity": -3000,
-     "dismissible": false,
-     "height": 201,
      "index": 1,
      "dismiss": false
     },
     {
      "visible": 500,
+     "velocity": -3000,
+     "dismissible": false,
+     "height": 72,
+     "index": 0,
+     "dismiss": false
+    },
+    {
+     "visible": 500,
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21532,7 +21532,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21540,7 +21540,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21548,7 +21548,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21556,7 +21556,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21564,7 +21564,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21572,7 +21572,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21580,7 +21580,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21588,7 +21588,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21596,7 +21596,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21604,7 +21604,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21612,7 +21612,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21620,7 +21620,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21628,7 +21628,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21636,7 +21636,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21644,7 +21644,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21652,7 +21652,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21660,7 +21660,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21668,7 +21668,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21676,7 +21676,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21684,7 +21684,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21692,7 +21692,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21700,7 +21700,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21708,7 +21708,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21716,7 +21716,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21724,7 +21724,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -21732,7 +21732,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     }
    ],
@@ -21797,12 +21797,12 @@
     {
      "visible": 180,
      "undimmed": 72,
-     "dim": 0.8372093023255814
+     "dim": 0.3385579937304075
     },
     {
      "visible": 300,
      "undimmed": 72,
-     "dim": 1
+     "dim": 0.7147335423197492
     },
     {
      "visible": 406,
@@ -21831,53 +21831,53 @@
     },
     {
      "visible": -120,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 0,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 40,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 180,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 300,
-     "undimmed": 201,
-     "dim": 0.5210526315789473
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 406,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 500,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 755,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 800,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 1200,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": -120,
@@ -22176,7 +22176,7 @@
     {
      "index": 0,
      "focusDetent": "default",
-     "raise": 2
+     "raise": 1
     },
     {
      "index": 1,
@@ -22241,7 +22241,7 @@
     {
      "index": 1,
      "focusDetent": "large",
-     "raise": 2
+     "raise": null
     },
     {
      "index": 2,
@@ -23851,7 +23851,7 @@
     "natural": 120.5
    },
    "heights": [
-    201,
+    391,
     391
    ],
    "drag": [
@@ -23908,27 +23908,27 @@
     {
      "raw": -120,
      "dismissible": false,
-     "height": 78.41918448619168
+     "height": 225.76130782200718
     },
     {
      "raw": 0,
      "dismissible": false,
-     "height": 114.34072915648518
+     "height": 251.01939777615453
     },
     {
      "raw": 40,
      "dismissible": false,
-     "height": 128.46695945255843
+     "height": 260.68596919451227
     },
     {
      "raw": 180,
      "dismissible": false,
-     "height": 189.77336080475095
+     "height": 300.9970022241563
     },
     {
      "raw": 300,
      "dismissible": false,
-     "height": 300
+     "height": 346.5037135572553
     },
     {
      "raw": 406,
@@ -24009,9 +24009,9 @@
      "visible": -120,
      "velocity": 3000,
      "dismissible": true,
-     "height": 201,
-     "index": 0,
-     "dismiss": false
+     "height": 0,
+     "index": -1,
+     "dismiss": true
     },
     {
      "visible": 0,
@@ -24066,7 +24066,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24113,16 +24113,16 @@
      "visible": 40,
      "velocity": 800,
      "dismissible": true,
-     "height": 201,
-     "index": 0,
-     "dismiss": false
+     "height": 0,
+     "index": -1,
+     "dismiss": true
     },
     {
      "visible": 40,
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24137,39 +24137,39 @@
      "visible": 180,
      "velocity": -800,
      "dismissible": true,
-     "height": 201,
-     "index": 0,
-     "dismiss": false
+     "height": 0,
+     "index": -1,
+     "dismiss": true
     },
     {
      "visible": 180,
      "velocity": -100,
      "dismissible": true,
-     "height": 201,
-     "index": 0,
-     "dismiss": false
+     "height": 0,
+     "index": -1,
+     "dismiss": true
     },
     {
      "visible": 180,
      "velocity": 0,
      "dismissible": true,
-     "height": 201,
-     "index": 0,
-     "dismiss": false
+     "height": 0,
+     "index": -1,
+     "dismiss": true
     },
     {
      "visible": 180,
      "velocity": 100,
      "dismissible": true,
-     "height": 201,
-     "index": 0,
-     "dismiss": false
+     "height": 0,
+     "index": -1,
+     "dismiss": true
     },
     {
      "visible": 180,
      "velocity": 800,
      "dismissible": true,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24178,7 +24178,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24193,7 +24193,7 @@
      "visible": 300,
      "velocity": -800,
      "dismissible": true,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24201,7 +24201,7 @@
      "visible": 300,
      "velocity": -100,
      "dismissible": true,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24210,7 +24210,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24218,7 +24218,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24226,7 +24226,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24234,23 +24234,23 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
-     "dismiss": false
-    },
-    {
-     "visible": 406,
-     "velocity": -3000,
-     "dismissible": true,
-     "height": 201,
      "index": 0,
      "dismiss": false
     },
     {
      "visible": 406,
+     "velocity": -3000,
+     "dismissible": true,
+     "height": 0,
+     "index": -1,
+     "dismiss": true
+    },
+    {
+     "visible": 406,
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24258,7 +24258,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24266,7 +24266,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24274,7 +24274,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24282,7 +24282,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24290,14 +24290,14 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 500,
      "velocity": -3000,
      "dismissible": true,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24306,7 +24306,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24314,7 +24314,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24322,7 +24322,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24330,7 +24330,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24338,7 +24338,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24346,7 +24346,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24354,7 +24354,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24362,7 +24362,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24370,7 +24370,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24378,7 +24378,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24386,7 +24386,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24394,7 +24394,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24402,7 +24402,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24410,7 +24410,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24418,7 +24418,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24426,7 +24426,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24434,7 +24434,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24442,7 +24442,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24450,7 +24450,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24458,7 +24458,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24466,7 +24466,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24474,7 +24474,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24482,7 +24482,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24490,7 +24490,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24498,7 +24498,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24506,7 +24506,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24514,14 +24514,14 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": -120,
      "velocity": -3000,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24529,7 +24529,7 @@
      "visible": -120,
      "velocity": -800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24537,7 +24537,7 @@
      "visible": -120,
      "velocity": -100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24545,7 +24545,7 @@
      "visible": -120,
      "velocity": 0,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24553,7 +24553,7 @@
      "visible": -120,
      "velocity": 100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24561,7 +24561,7 @@
      "visible": -120,
      "velocity": 800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24569,7 +24569,7 @@
      "visible": -120,
      "velocity": 3000,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24577,7 +24577,7 @@
      "visible": 0,
      "velocity": -3000,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24585,7 +24585,7 @@
      "visible": 0,
      "velocity": -800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24593,7 +24593,7 @@
      "visible": 0,
      "velocity": -100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24601,7 +24601,7 @@
      "visible": 0,
      "velocity": 0,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24609,7 +24609,7 @@
      "visible": 0,
      "velocity": 100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24617,7 +24617,7 @@
      "visible": 0,
      "velocity": 800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24626,14 +24626,14 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 40,
      "velocity": -3000,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24641,7 +24641,7 @@
      "visible": 40,
      "velocity": -800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24649,7 +24649,7 @@
      "visible": 40,
      "velocity": -100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24657,7 +24657,7 @@
      "visible": 40,
      "velocity": 0,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24665,7 +24665,7 @@
      "visible": 40,
      "velocity": 100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24673,7 +24673,7 @@
      "visible": 40,
      "velocity": 800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24682,14 +24682,14 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": -3000,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24697,7 +24697,7 @@
      "visible": 180,
      "velocity": -800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24705,7 +24705,7 @@
      "visible": 180,
      "velocity": -100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24713,7 +24713,7 @@
      "visible": 180,
      "velocity": 0,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24721,7 +24721,7 @@
      "visible": 180,
      "velocity": 100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24729,7 +24729,7 @@
      "visible": 180,
      "velocity": 800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24738,14 +24738,14 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 300,
      "velocity": -3000,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24753,7 +24753,7 @@
      "visible": 300,
      "velocity": -800,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24761,7 +24761,7 @@
      "visible": 300,
      "velocity": -100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24770,7 +24770,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24778,7 +24778,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24786,7 +24786,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24794,14 +24794,14 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 406,
      "velocity": -3000,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24810,7 +24810,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24818,7 +24818,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24826,7 +24826,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24834,7 +24834,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24842,7 +24842,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24850,14 +24850,14 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 500,
      "velocity": -3000,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 0,
      "dismiss": false
     },
@@ -24866,7 +24866,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24874,7 +24874,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24882,7 +24882,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24890,7 +24890,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24898,7 +24898,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24906,7 +24906,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24914,7 +24914,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24922,7 +24922,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24930,7 +24930,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24938,7 +24938,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24946,7 +24946,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24954,7 +24954,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24962,7 +24962,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24970,7 +24970,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24978,7 +24978,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24986,7 +24986,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -24994,7 +24994,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25002,7 +25002,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25010,7 +25010,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25018,7 +25018,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25026,7 +25026,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25034,7 +25034,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25042,7 +25042,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25050,7 +25050,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25058,7 +25058,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25066,7 +25066,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -25074,7 +25074,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 1,
+     "index": 0,
      "dismiss": false
     }
    ],
@@ -25089,15 +25089,15 @@
     },
     {
      "visible": 40,
-     "dim": 0.19900497512437812
+     "dim": 0.10230179028132992
     },
     {
      "visible": 180,
-     "dim": 0.8955223880597015
+     "dim": 0.46035805626598464
     },
     {
      "visible": 300,
-     "dim": 1
+     "dim": 0.7672634271099744
     },
     {
      "visible": 406,
@@ -25123,53 +25123,53 @@
    "undimmed": [
     {
      "visible": -120,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 0,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 40,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 180,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 300,
-     "undimmed": 201,
-     "dim": 0.5210526315789473
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 406,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 500,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 755,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 800,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 1200,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": -120,
@@ -25242,26 +25242,26 @@
     {
      "visible": 40,
      "mode": "float",
-     "expansion": 0,
-     "gap": 8,
+     "expansion": 0.10230179028132992,
+     "gap": 7.765954734932412,
      "bottomRadius": 32,
      "solid": 0
     },
     {
      "visible": 180,
      "mode": "float",
-     "expansion": 0,
-     "gap": 8,
-     "bottomRadius": 32,
+     "expansion": 0.46035805626598464,
+     "gap": 4.474706578111645,
+     "bottomRadius": 29.54594501797907,
      "solid": 0
     },
     {
      "visible": 300,
      "mode": "float",
-     "expansion": 0.5210526315789473,
-     "gap": 3.7475177139524716,
-     "bottomRadius": 26.51815133401371,
-     "solid": 0
+     "expansion": 0.7672634271099744,
+     "gap": 1.098287786175935,
+     "bottomRadius": 9.369733452481665,
+     "solid": 0.4742215870835497
     },
     {
      "visible": 406,
@@ -25498,7 +25498,7 @@
     {
      "index": 0,
      "focusDetent": "large",
-     "raise": 1
+     "raise": null
     },
     {
      "index": 1,
@@ -27110,7 +27110,7 @@
    },
    "heights": [
     140,
-    201,
+    391,
     391
    ],
    "drag": [
@@ -27268,8 +27268,8 @@
      "visible": -120,
      "velocity": 3000,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -27325,7 +27325,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27381,7 +27381,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27412,24 +27412,24 @@
      "visible": 180,
      "velocity": 0,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 100,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 800,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -27437,7 +27437,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27452,15 +27452,15 @@
      "visible": 300,
      "velocity": -800,
      "dismissible": true,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 300,
      "velocity": -100,
      "dismissible": true,
-     "height": 201,
+     "height": 391,
      "index": 1,
      "dismiss": false
     },
@@ -27469,7 +27469,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27477,7 +27477,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27485,7 +27485,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27493,7 +27493,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27509,7 +27509,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27517,7 +27517,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27525,7 +27525,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27533,7 +27533,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27541,7 +27541,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27549,23 +27549,23 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
-     "dismiss": false
-    },
-    {
-     "visible": 500,
-     "velocity": -3000,
-     "dismissible": true,
-     "height": 201,
      "index": 1,
      "dismiss": false
     },
     {
      "visible": 500,
+     "velocity": -3000,
+     "dismissible": true,
+     "height": 140,
+     "index": 0,
+     "dismiss": false
+    },
+    {
+     "visible": 500,
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27573,7 +27573,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27581,7 +27581,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27589,7 +27589,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27597,7 +27597,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27605,7 +27605,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27613,7 +27613,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27621,7 +27621,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27629,7 +27629,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27637,7 +27637,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27645,7 +27645,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27653,7 +27653,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27661,7 +27661,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27669,7 +27669,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27677,7 +27677,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27685,7 +27685,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27693,7 +27693,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27701,7 +27701,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27709,7 +27709,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27717,7 +27717,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27725,7 +27725,7 @@
      "velocity": -3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27733,7 +27733,7 @@
      "velocity": -800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27741,7 +27741,7 @@
      "velocity": -100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27749,7 +27749,7 @@
      "velocity": 0,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27757,7 +27757,7 @@
      "velocity": 100,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27765,7 +27765,7 @@
      "velocity": 800,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27773,7 +27773,7 @@
      "velocity": 3000,
      "dismissible": true,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27828,8 +27828,8 @@
      "visible": -120,
      "velocity": 3000,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -27885,7 +27885,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27941,7 +27941,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -27972,24 +27972,24 @@
      "visible": 180,
      "velocity": 0,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 100,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 180,
      "velocity": 800,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
@@ -27997,7 +27997,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28012,15 +28012,15 @@
      "visible": 300,
      "velocity": -800,
      "dismissible": false,
-     "height": 201,
-     "index": 1,
+     "height": 140,
+     "index": 0,
      "dismiss": false
     },
     {
      "visible": 300,
      "velocity": -100,
      "dismissible": false,
-     "height": 201,
+     "height": 391,
      "index": 1,
      "dismiss": false
     },
@@ -28029,7 +28029,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28037,7 +28037,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28045,7 +28045,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28053,7 +28053,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28069,7 +28069,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28077,7 +28077,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28085,7 +28085,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28093,7 +28093,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28101,7 +28101,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28109,23 +28109,23 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
-     "dismiss": false
-    },
-    {
-     "visible": 500,
-     "velocity": -3000,
-     "dismissible": false,
-     "height": 201,
      "index": 1,
      "dismiss": false
     },
     {
      "visible": 500,
+     "velocity": -3000,
+     "dismissible": false,
+     "height": 140,
+     "index": 0,
+     "dismiss": false
+    },
+    {
+     "visible": 500,
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28133,7 +28133,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28141,7 +28141,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28149,7 +28149,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28157,7 +28157,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28165,7 +28165,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28173,7 +28173,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28181,7 +28181,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28189,7 +28189,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28197,7 +28197,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28205,7 +28205,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28213,7 +28213,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28221,7 +28221,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28229,7 +28229,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28237,7 +28237,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28245,7 +28245,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28253,7 +28253,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28261,7 +28261,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28269,7 +28269,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28277,7 +28277,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28285,7 +28285,7 @@
      "velocity": -3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28293,7 +28293,7 @@
      "velocity": -800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28301,7 +28301,7 @@
      "velocity": -100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28309,7 +28309,7 @@
      "velocity": 0,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28317,7 +28317,7 @@
      "velocity": 100,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28325,7 +28325,7 @@
      "velocity": 800,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     },
     {
@@ -28333,7 +28333,7 @@
      "velocity": 3000,
      "dismissible": false,
      "height": 391,
-     "index": 2,
+     "index": 1,
      "dismiss": false
     }
    ],
@@ -28398,12 +28398,12 @@
     {
      "visible": 180,
      "undimmed": 140,
-     "dim": 0.6557377049180327
+     "dim": 0.1593625498007968
     },
     {
      "visible": 300,
      "undimmed": 140,
-     "dim": 1
+     "dim": 0.6374501992031872
     },
     {
      "visible": 406,
@@ -28432,53 +28432,53 @@
     },
     {
      "visible": -120,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 0,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 40,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 180,
-     "undimmed": 201,
+     "undimmed": 391,
      "dim": 0
     },
     {
      "visible": 300,
-     "undimmed": 201,
-     "dim": 0.5210526315789473
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 406,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 500,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 755,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 800,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": 1200,
-     "undimmed": 201,
-     "dim": 1
+     "undimmed": 391,
+     "dim": 0
     },
     {
      "visible": -120,
@@ -28842,7 +28842,7 @@
     {
      "index": 1,
      "focusDetent": "large",
-     "raise": 2
+     "raise": null
     },
     {
      "index": 2,

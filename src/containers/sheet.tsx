@@ -28,6 +28,7 @@ import {
   sheetScrollStep,
   wheelDismisses,
   wheelHeight,
+  sheetShortHost,
   type SheetDetent,
   type SheetFrame,
   type SheetRect,
@@ -288,7 +289,7 @@ function SheetPresentation({
   // `fit` follows whether the content brings its own scroll.
   React.useLayoutEffect(() => measureRef.current(), [ownScroll])
 
-  const wide = !!metrics && metrics.width >= regularBreakpoint
+  const wide = !!metrics && metrics.width >= regularBreakpoint && metrics.hostHeight >= sheetShortHost
   const presentation: 'sheet' | 'card' | 'dialog' = wide && regular !== 'sheet' && regular !== 'pane' ? regular : 'sheet'
   const heights = metrics ? detentHeights(detents, metrics) : []
   const large = metrics ? detentHeight('large', metrics) : 0

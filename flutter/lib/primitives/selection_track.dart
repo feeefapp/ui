@@ -663,6 +663,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
   }
 
   bool _follow = false;
+  int _measureRetries = 0;
 
   /// Measures after this frame's layout, then follows the selection (or the new geometry).
   void _queueMeasure({bool follow = false}) {
@@ -684,8 +685,17 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       if (overflowChanged) setState(() => _overflow = overflow);
       if (_drag?.active ?? false) return;
       if (!_placed) {
-        // Not laid out yet: the next layout queues another measure.
-        if (_boxes.isEmpty) return;
+        // Not laid out yet. A layout that follows queues another measure, but when nothing
+        // rebuilds the track (the options were not all attached on this frame) it would stay
+        // unplaced, painting the fallback fill until a touch rebuilt it: ask for another frame.
+        if (_boxes.isEmpty) {
+          if (_measureRetries++ < 30) {
+            _queueMeasure();
+            SchedulerBinding.instance.scheduleFrame();
+          }
+          return;
+        }
+        _measureRetries = 0;
         // No option selected: placed with no pill. Only one rebuild either way, so a value
         // that matches no option settles instead of measuring every frame.
         if (_selected >= 0 && _selected < _boxes.length) {
@@ -718,6 +728,10 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
           center.set(box.center.dx);
           width.set(box.width);
           top.set(box.top);
+          // The jelly is measured in cells of the old geometry (a badge or a count arriving
+          // after the first placement resizes the options): re-seat it, or the pill rests
+          // squashed until the next touch.
+          if (_cell > 0) _jelly.snap(box.center.dx / _cell);
         }
       }
     });

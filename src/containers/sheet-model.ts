@@ -23,6 +23,12 @@ export type SheetMetrics = {
   peek?: number
 }
 
+/**
+ * A host shorter than this (a phone on its side) is too short to share: its sheets are never a card
+ * or a dialog, and `medium` is `large`, since half of it would leave no room for content.
+ */
+export const sheetShortHost = 480
+
 /** Pixel height of one detent, clamped to [0, large]. */
 export function detentHeight(detent: SheetDetent, m: SheetMetrics) {
   const large = Math.max(0, m.hostHeight - m.topInset)
@@ -30,7 +36,9 @@ export function detentHeight(detent: SheetDetent, m: SheetMetrics) {
     detent === 'large'
       ? large
       : detent === 'medium'
-        ? m.hostHeight * 0.5
+        ? m.hostHeight < sheetShortHost
+          ? large
+          : m.hostHeight * 0.5
         : detent === 'fit'
           ? m.natural
           : detent === 'peek'

@@ -10,7 +10,7 @@ import { attachPan, canChildPan } from '../physics/gesture.js';
 import { MotionValue, motionOf, prefersReducedMotion } from '../physics/motion-value.js';
 import { motionFade } from '../theme-config.js';
 import { SPRINGS, projectMomentum, rubberBand } from '../physics/spring.js';
-import { detentHeight, detentHeights, dragHeight, flingStep, focusRaise, freeTarget, nearestDetent, releaseTarget, sheetDim, sheetFrame, sheetMorphFrame, sheetRecede, sheetScrollStep, wheelDismisses, wheelHeight, } from './sheet-model.js';
+import { detentHeight, detentHeights, dragHeight, flingStep, focusRaise, freeTarget, nearestDetent, releaseTarget, sheetDim, sheetFrame, sheetMorphFrame, sheetRecede, sheetScrollStep, wheelDismisses, wheelHeight, sheetShortHost, } from './sheet-model.js';
 import { cn } from '../utils.js';
 import { GLASS_INSTANT_ATTRIBUTE, settleGlass } from '../glass/transitions.js';
 import { POP_MOTION } from '../presentation/motion.js';
@@ -93,7 +93,7 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
     }, []);
     // `fit` follows whether the content brings its own scroll.
     React.useLayoutEffect(() => measureRef.current(), [ownScroll]);
-    const wide = !!metrics && metrics.width >= regularBreakpoint;
+    const wide = !!metrics && metrics.width >= regularBreakpoint && metrics.hostHeight >= sheetShortHost;
     const presentation = wide && regular !== 'sheet' && regular !== 'pane' ? regular : 'sheet';
     const heights = metrics ? detentHeights(detents, metrics) : [];
     const large = metrics ? detentHeight('large', metrics) : 0;

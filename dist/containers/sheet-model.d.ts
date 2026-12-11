@@ -14,6 +14,11 @@ export type SheetMetrics = {
     /** The grabber plus the floating header and its gaps, for `peek`. */
     peek?: number;
 };
+/**
+ * A host shorter than this (a phone on its side) is too short to share: its sheets are never a card
+ * or a dialog, and `medium` is `large`, since half of it would leave no room for content.
+ */
+export declare const sheetShortHost = 480;
 /** Pixel height of one detent, clamped to [0, large]. */
 export declare function detentHeight(detent: SheetDetent, m: SheetMetrics): number;
 /** Every detent's height, in the order given. */
