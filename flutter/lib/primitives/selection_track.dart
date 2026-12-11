@@ -936,8 +936,9 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     if (index < 0 || _spans[index].disabled) return;
     final onPill = index == _selected && !center.isAnimating;
     final touch = event.kind == PointerDeviceKind.touch;
-    // A finger off the pill in a scrolling track scrolls it (a tap still selects).
-    if (_overflow && touch && !onPill) return;
+    // Where the row scrolls sideways (its own track, or a row it sits in, like an orders status
+    // strip), only the pill drags: a press anywhere else scrolls (a tap still selects).
+    if (!onPill && (_overflow || _scrollsInParent())) return;
     _drag = _Drag(
       pointer: event.pointer,
       touch: touch,
@@ -948,6 +949,14 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
       time: event.timeStamp.inMicroseconds / 1000,
     );
     if (onPill) _pressIn();
+  }
+
+  /// True when a horizontal scroll view around the control can scroll.
+  bool _scrollsInParent() {
+    final parent = Scrollable.maybeOf(context, axis: Axis.horizontal);
+    if (parent == null) return false;
+    final position = parent.position;
+    return position.hasContentDimensions && position.maxScrollExtent > 0;
   }
 
   /// True once the press has become a drag (the recognizer then claims the pointer).

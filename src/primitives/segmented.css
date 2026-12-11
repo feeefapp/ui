@@ -100,6 +100,13 @@ keeps horizontal drags for the pill. */
     rgb(0 0 0 / calc(1 - var(--lab-segmented-fade-right, 0)))
   );
 }
+/* On a touch screen the scroller takes the finger itself (pointer-events: none on a scroller can
+keep iOS Safari from panning it); its few px of bleed may catch a tap right next to the control. */
+@media (pointer: coarse) {
+  .lab-segmented[data-overflow] > .lab-segmented-scroller {
+    pointer-events: auto;
+  }
+}
 .lab-segmented[data-overflow] > .lab-segmented-scroller::-webkit-scrollbar {
   display: none;
 }
@@ -107,6 +114,14 @@ keeps horizontal drags for the pill. */
   pointer-events: auto;
 }
 .lab-segmented[data-overflow] .lab-segmented-option[data-selected] {
+  touch-action: pan-y;
+}
+/* In a row that scrolls sideways (selection-track.tsx `scrollsInParent`, e.g. an orders status strip), a swipe
+on the control pans that row; only the selected option keeps horizontal drags for the pill. */
+.lab-segmented[data-scroll-parent] {
+  touch-action: auto;
+}
+.lab-segmented[data-scroll-parent] .lab-segmented-option[data-selected] {
   touch-action: pan-y;
 }
 /* Out-specifies toolbar and touch sizing of `.lab-control[data-variant]`: the pill sets the size. */

@@ -727,6 +727,60 @@ void main() {
     });
   });
 
+  testWidgets(
+    'in a row that scrolls, a swipe off the pill scrolls the row; on the pill it drags',
+    (tester) async {
+      final changes = <String>[];
+      final row = ScrollController();
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 360,
+            child: SingleChildScrollView(
+              controller: row,
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _Harness(changes: changes),
+                  const SizedBox(width: 600, height: 10),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Swipe left from "Grid" (not selected): the row scrolls, the pill stays.
+      await tester.dragFrom(
+        tester.getCenter(find.text('Grid')),
+        const Offset(-120, 0),
+        kind: PointerDeviceKind.touch,
+      );
+      await tester.pumpAndSettle();
+      expect(row.offset, greaterThan(0));
+      expect(changes, isEmpty);
+
+      row.jumpTo(0);
+      await tester.pumpAndSettle();
+      // From the pill ("List"): the pill moves and lands on "Board".
+      final from = tester.getCenter(find.text('List'));
+      final to = tester.getCenter(find.text('Board'));
+      final gesture = await tester.startGesture(
+        from,
+        kind: PointerDeviceKind.touch,
+      );
+      for (var i = 1; i <= 10; i++) {
+        await gesture.moveTo(Offset.lerp(from, to, i / 10)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(milliseconds: 120));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(changes, ['board']);
+      expect(row.offset, 0);
+    },
+  );
+
   group('right-to-left drag', () {
     testWidgets('tap selects the option under the pointer', (tester) async {
       final changes = <String>[];
