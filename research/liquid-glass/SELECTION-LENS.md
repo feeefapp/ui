@@ -92,7 +92,7 @@ mixed `ovalization` (0.5) toward the inscribed ellipse's normal.
   (the options' mean width), so unequal segments work. It replaces the old velocity stretch.
 - **Lift everywhere.** Liquid glass lifts out of the pill in every browser, bent or not.
 
-## Directional rim light (v0.21.24)
+## Directional rim light (v0.21.25)
 
 iOS 26 lights the held pill's rim from the top left. Measured on the held tab bar (2026-12-11):
 the rim's brightness follows `0.03 + 0.97 · |cos(normal − 315°)|^0.8`, with the normal measured
