@@ -68,6 +68,16 @@ function contentCentres(button, scale) {
     };
 }
 const COLLAPSE = springTiming(SPRINGS.snappy);
+/** True when an element around `el` scrolls sideways and has more to show (segmented.css then
+ * lets a swipe on the control pan it, and only the pill drags). */
+function scrollsInParent(el) {
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+        const x = getComputedStyle(node).overflowX;
+        if ((x === 'auto' || x === 'scroll') && node.scrollWidth - node.clientWidth > 0.5)
+            return true;
+    }
+    return false;
+}
 /**
  * One row of options and one moving pill: measuring, the pill and its glass lens, drag with rubber band and momentum snap, auto-scroll, one-row overflow with edge fades and
  * reveal, keyboard roving, right-to-left, badges, tones, reduced motion and solid glass.
@@ -221,6 +231,7 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
         const changed = overflow !== state.overflow;
         state.overflow = overflow;
         root.toggleAttribute('data-overflow', overflow);
+        root.toggleAttribute('data-scroll-parent', scrollsInParent(root));
         fade();
         return changed;
     };
@@ -557,8 +568,11 @@ export function SelectionTrack({ value, onSelect, options, label, semantics = 'r
             return;
         const onPill = index === selectedIndex() && !center.isAnimating();
         const touch = event.pointerType === 'touch';
-        // A finger off the pill in a scrolling track scrolls it (a tap still selects).
-        if (overflow && touch && !onPill)
+        // Where the row scrolls sideways (its own track, or a row it sits in, like an orders status
+        // strip), only the pill drags: a press anywhere else scrolls (a tap still selects).
+        const nested = scrollsInParent(group.current);
+        group.current.toggleAttribute('data-scroll-parent', nested);
+        if (!onPill && (overflow || nested))
             return;
         drag.current = {
             pointer: event.pointerId,
