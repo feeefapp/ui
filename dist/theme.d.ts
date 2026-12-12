@@ -30,7 +30,7 @@ export declare function useTheme(): {
     resolvedMode: "light" | "dark";
     setMode: (mode: Mode) => void;
 };
-/** Icon button that cycles system → light → dark → system. Its label comes from `lab.common.theme*`. */
+/** Icon button that cycles system → light → dark → system. Its label comes from `lab.common.theme*`, with the modes named by `lab.common.themeMode.*`. */
 export declare function ThemeSwitch(): import("react").JSX.Element;
 /**
  * The effects tier for `mode` on this device (`performance.ts`). Starts measuring frames under

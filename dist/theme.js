@@ -88,13 +88,14 @@ export function useTheme() {
         throw new Error('useTheme requires Provider or ThemeProvider');
     return context;
 }
-/** Icon button that cycles system → light → dark → system. Its label comes from `lab.common.theme*`. */
+/** Icon button that cycles system → light → dark → system. Its label comes from `lab.common.theme*`, with the modes named by `lab.common.themeMode.*`. */
 export function ThemeSwitch() {
     const { t } = useI18n();
     const context = useTheme();
     const next = context.mode === 'system' ? 'light' : context.mode === 'light' ? 'dark' : 'system';
+    const name = (mode) => t(`lab.common.themeMode.${mode}`);
     const Icon = context.mode === 'system' ? F7Desktopcomputer : context.mode === 'dark' ? F7Moon : F7SunMax;
-    return (_jsx(Button, { className: "lab-theme-switch", variant: "ghost", appearance: "toolbar", controlSize: "icon", "aria-label": t('lab.common.themeSwitchTo', { mode: context.mode, next }), title: t('lab.common.theme', { mode: context.mode }), onClick: () => context.setMode(next), children: _jsx(Swap, { swapKey: context.mode, children: _jsx(Icon, { size: 20 }) }) }));
+    return (_jsx(Button, { className: "lab-theme-switch", variant: "ghost", appearance: "toolbar", controlSize: "icon", "aria-label": t('lab.common.themeSwitchTo', { mode: name(context.mode), next: name(next) }), title: t('lab.common.theme', { mode: name(context.mode) }), onClick: () => context.setMode(next), children: _jsx(Swap, { swapKey: context.mode, children: _jsx(Icon, { size: 20 }) }) }));
 }
 let traits = null;
 /**
