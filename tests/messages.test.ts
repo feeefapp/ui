@@ -44,3 +44,19 @@ test('date presets, summaries and errors follow the translator', () => {
   assert.equal(temporalPresets('date', now)[0]!.label, 'Today')
   assert.equal(validateTemporal({ type: 'date' }, 'nope'), 'Enter a valid date or time.')
 })
+
+test('the theme switch names every mode in each language', () => {
+  for (const code of ['en', 'ar', 'fr']) {
+    const t = (key: string, params?: Record<string, string>) => translateLab(UI_MESSAGES[code]!, code, key, params)
+    for (const mode of ['system', 'light', 'dark']) {
+      const label = t('lab.common.themeSwitchTo', { mode: t(`lab.common.themeMode.${mode}`), next: t('lab.common.themeMode.dark') })
+      assert.ok(!label.includes('lab.common'), `${code} ${mode}: ${label}`)
+      if (code !== 'en') assert.doesNotMatch(label, /\b(system|light|dark)\b/, `${code} ${mode}: ${label}`)
+    }
+  }
+  const ar = (key: string, params?: Record<string, string>) => translateLab(UI_MESSAGES.ar!, 'ar', key, params)
+  assert.equal(
+    ar('lab.common.themeSwitchTo', { mode: ar('lab.common.themeMode.light'), next: ar('lab.common.themeMode.dark') }),
+    'المظهر: فاتح. التبديل إلى الوضع: داكن'
+  )
+})

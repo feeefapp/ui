@@ -289,6 +289,22 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('ThemeSwitch names the modes in Arabic', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      app(
+        ThemeModeProvider(child: const Center(child: ThemeSwitch())),
+        theme: false,
+        locale: 'ar',
+      ),
+    );
+    expect(
+      find.bySemanticsLabel('المظهر: حسب النظام. التبديل إلى الوضع: فاتح'),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
   testWidgets('LanguageSwitcher menu sets the locale', (tester) async {
     final chosen = <String>[];
     await tester.pumpWidget(

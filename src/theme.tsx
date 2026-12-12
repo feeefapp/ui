@@ -113,12 +113,13 @@ export function useTheme() {
   if (!context) throw new Error('useTheme requires Provider or ThemeProvider')
   return context
 }
-/** Icon button that cycles system → light → dark → system. Its label comes from `lab.common.theme*`. */
+/** Icon button that cycles system → light → dark → system. Its label comes from `lab.common.theme*`, with the modes named by `lab.common.themeMode.*`. */
 export function ThemeSwitch() {
   const { t } = useI18n()
   const context = useTheme()
   const next: Mode =
     context.mode === 'system' ? 'light' : context.mode === 'light' ? 'dark' : 'system'
+  const name = (mode: Mode) => t(`lab.common.themeMode.${mode}`)
   const Icon = context.mode === 'system' ? F7Desktopcomputer : context.mode === 'dark' ? F7Moon : F7SunMax
   return (
     <Button
@@ -126,8 +127,8 @@ export function ThemeSwitch() {
       variant="ghost"
       appearance="toolbar"
       controlSize="icon"
-      aria-label={t('lab.common.themeSwitchTo', { mode: context.mode, next })}
-      title={t('lab.common.theme', { mode: context.mode })}
+      aria-label={t('lab.common.themeSwitchTo', { mode: name(context.mode), next: name(next) })}
+      title={t('lab.common.theme', { mode: name(context.mode) })}
       onClick={() => context.setMode(next)}
     >
       <Swap swapKey={context.mode}>

@@ -162,8 +162,8 @@ ThemeMode nextThemeMode(ThemeMode mode) => switch (mode) {
 };
 
 /// Icon button that cycles system → light → dark → system: the twin of `ThemeSwitch` in
-/// `@feeef.dev/ui/theme`. Its label comes from `lab.common.themeSwitchTo`; the icon (monitor,
-/// sun, moon) cross-fades. Needs a [ThemeModeProvider] above it.
+/// `@feeef.dev/ui/theme`. Its label comes from `lab.common.themeSwitchTo`, with the modes named by
+/// `lab.common.themeMode.*`; the icon (monitor, sun, moon) cross-fades. Needs a [ThemeModeProvider] above it.
 class ThemeSwitch extends StatelessWidget {
   const ThemeSwitch({super.key});
 
@@ -182,8 +182,8 @@ class ThemeSwitch extends StatelessWidget {
       appearance: ButtonAppearance.toolbar,
       controlSize: ControlSize.icon,
       ariaLabel: t('lab.common.themeSwitchTo', {
-        'mode': state.mode.name,
-        'next': next.name,
+        'mode': t('lab.common.themeMode.${state.mode.name}'),
+        'next': t('lab.common.themeMode.${next.name}'),
       }),
       onClick: () => state.setMode(next),
       icon: Swap(swapKey: state.mode.name, child: icon),
