@@ -1869,7 +1869,8 @@ class _GlassScene extends ChangeNotifier {
       shape.layout = null;
       // It springs into the new bubble over it: free of its old slot's clip.
       if (death is GlassAbsorb) shape.clip = null;
-      _contents[death.id]?.value = glassContentAtRest;
+      final content = _contents[death.id];
+      if (content != null) _setContent(death.id, content, glassContentAtRest);
       dirty = true;
       final token = ++shape.token;
       Timer? fallback;
@@ -2034,20 +2035,29 @@ class _GlassScene extends ChangeNotifier {
         // Smaller glass than content (resizing, materializing): the glass reveals the content.
         clip: glassContentClip(layout, offset, shape.unpressed()),
       );
-      if (_painting) {
-        // Applied after this frame: a listener rebuilding during paint is not allowed. A newer
-        // value set directly in the meantime wins (it clears the pending one).
-        if (content.value != next || _pendingContent.containsKey(id)) {
-          _pendingContent[id] = next;
-          SchedulerBinding.instance.addPostFrameCallback((_) {
-            final pending = _pendingContent.remove(id);
-            if (pending != null) content.value = pending;
-          });
-        }
-      } else {
-        _pendingContent.remove(id);
-        content.value = next;
+      _setContent(id, content, next);
+    }
+  }
+
+  /// Sets a bubble's content offset. While painting it lands after this frame: a listener
+  /// rebuilding during paint is not allowed. A newer value set directly in the meantime wins (it
+  /// clears the pending one).
+  void _setContent(
+    String id,
+    ValueNotifier<GlassContent> content,
+    GlassContent next,
+  ) {
+    if (_painting) {
+      if (content.value != next || _pendingContent.containsKey(id)) {
+        _pendingContent[id] = next;
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          final pending = _pendingContent.remove(id);
+          if (pending != null) content.value = pending;
+        });
       }
+    } else {
+      _pendingContent.remove(id);
+      content.value = next;
     }
   }
 
