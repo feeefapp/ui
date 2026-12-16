@@ -231,10 +231,14 @@ class _LensPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final m = material;
     final bounds = Offset.zero & size;
-    // `inset dx dy`: what of the outline the outline moved by (dx, dy) leaves uncovered (kept
-    // per size and shift: a pressed pill asks for the same bands on every frame).
-    Path band(Offset by) =>
-        outlineBand(bounds, [radius, radius, radius, radius], by: by);
+    // `inset dx dy`: what of the outline the outline moved by (dx, dy) leaves uncovered. Drawn
+    // under the clip to [outline], so it is everything but the moved outline: a dragged pill
+    // changes size on every frame, and a boolean path operation per band (Path.combine) cost
+    // half of each frame on the web.
+    Path band(Offset by) => Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(bounds.inflate(30))
+      ..addPath(outline, by);
     void fill(Path path, Color colour, double alpha) {
       if (alpha <= 0.001) return;
       canvas.drawPath(path, Paint()..color = colour.withValues(alpha: alpha));
@@ -264,15 +268,15 @@ class _LensPainter extends CustomPainter {
     }
     // The thumb's dark line just outside its top edge (`0 -0.5px`).
     if (body && m.line.outer > 0.001) {
-      fill(
-        Path.combine(
-          PathOperation.difference,
-          outline.shift(const Offset(0, -0.5)),
-          outline,
-        ),
-        _black,
-        m.line.outer,
+      canvas.save();
+      canvas.clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(bounds.inflate(2))
+          ..addPath(outline, Offset.zero),
       );
+      fill(outline.shift(const Offset(0, -0.5)), _black, m.line.outer);
+      canvas.restore();
     }
 
     canvas.save();
