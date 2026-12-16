@@ -1,3 +1,14 @@
+## Unreleased
+
+* Chat pieces, twins of the web kit's: `ChatBubble` (direction inbound/outbound at the start/end
+  edge, runs with the tail on the last bubble, `ChatTicks` status, reply quote, media, reactions
+  and action slots, internal-note and system variants, RTL), `MessageList<T>` (day groups, unread
+  divider, older pages that keep the reader's place, stick-to-bottom only when at the bottom, jump
+  button with a new-message count, empty and loading states, lazy rows), `Avatar` (image or
+  initials with a stable tone, channel badge) and `EmptyState`. Pure rules live in
+  `chat/chat_model.dart` and `primitives/avatar_model.dart`, checked against
+  `test/fixtures/chat.json` (`tool/generate_chat_fixture.ts`). New `lab.chat.*` messages.
+
 ## Kit v0.21.20 (2026-12-10)
 
 * The held lens's rim band is fitted to iOS 26's: it shows the thin ring just inside the rim

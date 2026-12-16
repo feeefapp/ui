@@ -1,0 +1,48 @@
+.lab-chip {
+  --chip-accent: var(--lab-primary);
+  --chip-fill: transparent;
+  --chip-edge: transparent;
+  --chip-ink: var(--lab-ink);
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  max-inline-size: 100%;
+  block-size: var(--lab-control-small);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--chip-edge);
+  border-radius: var(--lab-radius-control-small);
+  corner-shape: var(--lab-corner-shape-capsule, superellipse(1.5));
+  background: var(--chip-fill);
+  color: var(--chip-ink);
+  font: 500 12px/16px var(--lab-font, inherit);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.lab-chip[data-leading] { padding-inline-start: 8px; }
+.lab-chip[data-icon-only] { inline-size: var(--lab-control-small); padding: 0; justify-content: center; }
+.lab-chip[data-variant='filled'] {
+  --chip-fill: var(--chip-accent);
+  --chip-edge: transparent;
+  --chip-ink: var(--lab-on-primary);
+}
+@supports (color: oklch(from red l c h)) {
+  .lab-chip[data-variant='filled'] { --chip-ink: oklch(from var(--chip-accent) clamp(0, (0.64 - l) * 1000, 1) 0 0); }
+}
+.lab-chip[data-variant='tonal'] {
+  --chip-fill: color-mix(in srgb, var(--chip-accent) 12%, var(--lab-surface));
+  --chip-edge: color-mix(in srgb, var(--chip-accent) 55%, var(--lab-surface));
+  --chip-ink: color-mix(in srgb, var(--chip-accent) 75%, var(--lab-ink));
+}
+.lab-chip[data-variant='outlined'] { --chip-edge: var(--chip-accent-edge, var(--lab-control-border)); }
+.lab-chip-leading { display: inline-flex; flex: none; align-items: center; }
+.lab-chip-leading > svg { inline-size: 14px; block-size: 14px; }
+.lab-chip-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+button.lab-chip { cursor: pointer; }
+button.lab-chip:hover,
+button.lab-chip:focus-visible { background: color-mix(in srgb, var(--chip-ink) 6%, var(--chip-fill)); }
+button.lab-chip:active { background: color-mix(in srgb, var(--chip-ink) 12%, var(--chip-fill)); }
+button.lab-chip:focus-visible { outline: 2px solid var(--lab-focus); outline-offset: 2px; }

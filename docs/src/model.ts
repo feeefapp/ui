@@ -18,6 +18,7 @@ export const GROUPS = [
   'Containment',
   'Navigation and layout',
   'Feedback and motion',
+  'Messaging',
   'Studio',
 ] as const
 export type DocGroup = (typeof GROUPS)[number]

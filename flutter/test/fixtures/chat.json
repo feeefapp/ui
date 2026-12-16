@@ -1,0 +1,500 @@
+{
+ "rows": [
+  {
+   "name": "run",
+   "unreadFromId": null,
+   "messages": [
+    {
+     "id": "1",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      0
+     ],
+     "group": "a"
+    },
+    {
+     "id": "2",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      1
+     ],
+     "group": "a"
+    },
+    {
+     "id": "3",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      2
+     ],
+     "group": "a"
+    },
+    {
+     "id": "4",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      3
+     ],
+     "group": "b"
+    }
+   ],
+   "expected": [
+    {
+     "kind": "day",
+     "key": "day:2026-12-10",
+     "dayKey": "2026-12-10"
+    },
+    {
+     "kind": "message",
+     "key": "m:1",
+     "index": 0,
+     "position": "first"
+    },
+    {
+     "kind": "message",
+     "key": "m:2",
+     "index": 1,
+     "position": "middle"
+    },
+    {
+     "kind": "message",
+     "key": "m:3",
+     "index": 2,
+     "position": "last"
+    },
+    {
+     "kind": "message",
+     "key": "m:4",
+     "index": 3,
+     "position": "single"
+    }
+   ]
+  },
+  {
+   "name": "gap",
+   "unreadFromId": null,
+   "messages": [
+    {
+     "id": "1",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      0
+     ],
+     "group": "a"
+    },
+    {
+     "id": "2",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      5
+     ],
+     "group": "a"
+    },
+    {
+     "id": "3",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      11
+     ],
+     "group": "a"
+    }
+   ],
+   "expected": [
+    {
+     "kind": "day",
+     "key": "day:2026-12-10",
+     "dayKey": "2026-12-10"
+    },
+    {
+     "kind": "message",
+     "key": "m:1",
+     "index": 0,
+     "position": "first"
+    },
+    {
+     "kind": "message",
+     "key": "m:2",
+     "index": 1,
+     "position": "last"
+    },
+    {
+     "kind": "message",
+     "key": "m:3",
+     "index": 2,
+     "position": "single"
+    }
+   ]
+  },
+  {
+   "name": "days",
+   "unreadFromId": null,
+   "messages": [
+    {
+     "id": "1",
+     "time": [
+      2026,
+      12,
+      10,
+      23,
+      59
+     ],
+     "group": "a"
+    },
+    {
+     "id": "2",
+     "time": [
+      2026,
+      12,
+      11,
+      0,
+      1
+     ],
+     "group": "a"
+    },
+    {
+     "id": "3",
+     "time": [
+      2026,
+      12,
+      11,
+      0,
+      2
+     ],
+     "group": "a"
+    }
+   ],
+   "expected": [
+    {
+     "kind": "day",
+     "key": "day:2026-12-10",
+     "dayKey": "2026-12-10"
+    },
+    {
+     "kind": "message",
+     "key": "m:1",
+     "index": 0,
+     "position": "single"
+    },
+    {
+     "kind": "day",
+     "key": "day:2026-12-11",
+     "dayKey": "2026-12-11"
+    },
+    {
+     "kind": "message",
+     "key": "m:2",
+     "index": 1,
+     "position": "first"
+    },
+    {
+     "kind": "message",
+     "key": "m:3",
+     "index": 2,
+     "position": "last"
+    }
+   ]
+  },
+  {
+   "name": "unread",
+   "unreadFromId": "2",
+   "messages": [
+    {
+     "id": "1",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      0
+     ],
+     "group": "a"
+    },
+    {
+     "id": "2",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      1
+     ],
+     "group": "a"
+    },
+    {
+     "id": "3",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      2
+     ],
+     "group": "a"
+    }
+   ],
+   "expected": [
+    {
+     "kind": "day",
+     "key": "day:2026-12-10",
+     "dayKey": "2026-12-10"
+    },
+    {
+     "kind": "message",
+     "key": "m:1",
+     "index": 0,
+     "position": "single"
+    },
+    {
+     "kind": "unread",
+     "key": "unread"
+    },
+    {
+     "kind": "message",
+     "key": "m:2",
+     "index": 1,
+     "position": "first"
+    },
+    {
+     "kind": "message",
+     "key": "m:3",
+     "index": 2,
+     "position": "last"
+    }
+   ]
+  },
+  {
+   "name": "null-groups",
+   "unreadFromId": null,
+   "messages": [
+    {
+     "id": "1",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      0
+     ],
+     "group": null
+    },
+    {
+     "id": "2",
+     "time": [
+      2026,
+      12,
+      10,
+      9,
+      1
+     ],
+     "group": null
+    }
+   ],
+   "expected": [
+    {
+     "kind": "day",
+     "key": "day:2026-12-10",
+     "dayKey": "2026-12-10"
+    },
+    {
+     "kind": "message",
+     "key": "m:1",
+     "index": 0,
+     "position": "single"
+    },
+    {
+     "kind": "message",
+     "key": "m:2",
+     "index": 1,
+     "position": "single"
+    }
+   ]
+  }
+ ],
+ "dayKeys": [
+  {
+   "time": [
+    2026,
+    12,
+    1,
+    0,
+    5
+   ],
+   "key": "2026-12-01"
+  },
+  {
+   "time": [
+    2026,
+    12,
+    31,
+    23,
+    59
+   ],
+   "key": "2026-12-31"
+  }
+ ],
+ "daysAgo": [
+  {
+   "at": [
+    2026,
+    12,
+    10,
+    1,
+    0
+   ],
+   "now": [
+    2026,
+    12,
+    11,
+    23,
+    0
+   ],
+   "ago": 1
+  },
+  {
+   "at": [
+    2026,
+    12,
+    11,
+    1,
+    0
+   ],
+   "now": [
+    2026,
+    12,
+    11,
+    23,
+    0
+   ],
+   "ago": 0
+  },
+  {
+   "at": [
+    2026,
+    12,
+    1,
+    12,
+    0
+   ],
+   "now": [
+    2026,
+    12,
+    11,
+    12,
+    0
+   ],
+   "ago": 10
+  }
+ ],
+ "newCount": [
+  {
+   "ids": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "seen": "b",
+   "count": 2
+  },
+  {
+   "ids": [
+    "a",
+    "b"
+   ],
+   "seen": "b",
+   "count": 0
+  },
+  {
+   "ids": [
+    "a",
+    "b"
+   ],
+   "seen": "gone",
+   "count": 0
+  }
+ ],
+ "directions": [
+  {
+   "text": "مرحبا hello",
+   "dir": "rtl"
+  },
+  {
+   "text": "12 مرحبا",
+   "dir": "rtl"
+  },
+  {
+   "text": "Bonjour مرحبا",
+   "dir": "ltr"
+  },
+  {
+   "text": "123 ?",
+   "dir": null
+  },
+  {
+   "text": "",
+   "dir": null
+  }
+ ],
+ "avatars": [
+  {
+   "name": "Sara Ben Ali",
+   "initials": "SB",
+   "tone": "success"
+  },
+  {
+   "name": "  mohamed ",
+   "initials": "M",
+   "tone": "danger"
+  },
+  {
+   "name": "محمد أمين",
+   "initials": "مأ",
+   "tone": "danger"
+  },
+  {
+   "name": "",
+   "initials": "?",
+   "tone": "neutral"
+  },
+  {
+   "name": "Yacine",
+   "initials": "Y",
+   "tone": "danger"
+  },
+  {
+   "name": "Lina",
+   "initials": "L",
+   "tone": "warning"
+  },
+  {
+   "name": "Amine Kaci",
+   "initials": "AK",
+   "tone": "success"
+  },
+  {
+   "name": "Émilie Dupont",
+   "initials": "ÉD",
+   "tone": "warning"
+  }
+ ]
+}

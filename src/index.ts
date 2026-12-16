@@ -97,3 +97,19 @@ export { ToolbarSearch } from './toolbar-search'
 export type { ToolbarSearchProps } from './toolbar-search'
 
 export { Notice, type NoticeProps } from './primitives/notice'
+
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarTone } from './primitives/avatar'
+export { Chip, type ChipProps, type ChipVariant } from './primitives/chip'
+export { EmptyState, type EmptyStateProps } from './primitives/empty-state'
+export { ChatBubble, ChatTicks, MessageList } from './chat'
+export type {
+  ChatBubbleProps,
+  ChatDirection,
+  ChatPosition,
+  ChatQuote,
+  ChatStatus,
+  ChatVariant,
+  MessageContext,
+  MessageListHandle,
+  MessageListProps,
+} from './chat'
