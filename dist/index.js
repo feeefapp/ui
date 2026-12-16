@@ -25,4 +25,8 @@ export { localeUrl } from './i18n.js';
 export { cn } from './utils.js';
 export { ToolbarSearch } from './toolbar-search.js';
 export { Notice } from './primitives/notice.js';
+export { Avatar } from './primitives/avatar.js';
+export { Chip } from './primitives/chip.js';
+export { EmptyState } from './primitives/empty-state.js';
+export { ChatBubble, ChatTicks, MessageList } from './chat/index.js';
 //# sourceMappingURL=index.js.map

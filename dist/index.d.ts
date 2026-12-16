@@ -43,4 +43,9 @@ export { cn } from './utils.js';
 export { ToolbarSearch } from './toolbar-search.js';
 export type { ToolbarSearchProps } from './toolbar-search.js';
 export { Notice, type NoticeProps } from './primitives/notice.js';
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarTone } from './primitives/avatar.js';
+export { Chip, type ChipProps, type ChipVariant } from './primitives/chip.js';
+export { EmptyState, type EmptyStateProps } from './primitives/empty-state.js';
+export { ChatBubble, ChatTicks, MessageList } from './chat/index.js';
+export type { ChatBubbleProps, ChatDirection, ChatPosition, ChatQuote, ChatStatus, ChatVariant, MessageContext, MessageListHandle, MessageListProps, } from './chat/index.js';
 //# sourceMappingURL=index.d.ts.map
