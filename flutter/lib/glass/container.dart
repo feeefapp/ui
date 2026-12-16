@@ -1047,24 +1047,33 @@ class _GlassPainter extends CustomPainter {
     }
   }
 
-  /// The shadows of still glass from an image rendered once, so the engine doesn't blur every
-  /// cluster again on every frame (Impeller has no raster cache; content scrolling behind or
-  /// past the glass repaints it each frame). Moving glass, or glass under a scaled or rotated
-  /// ancestor, draws them live. Returns false when the caller must draw them live.
-  bool _cachedShadows(Canvas canvas, List<GlassPath> paths, Rect region) {
-    final c = material.colors;
-    final key =
-        '${scene._generation}|${material.kind}|${c.glassShadowColor.toARGB32()}|$dpr';
-    final still = key == scene._shadowKey;
-    scene._shadowKey = key;
-    final cached = scene._shadowImage;
+  /// [draw]'s output over [region] from an image rendered once, kept in [slot] under [key], so
+  /// the engine doesn't draw it again on every frame. Neither the web nor Impeller keeps a raster
+  /// cache: content scrolling behind or past the glass replays its picture each frame, and on the
+  /// web that is a CPU tessellation of every outline, hairline band and rim stroke, plus a blur
+  /// per shadow. Moving glass, or glass under a scaled or rotated ancestor, draws live. Returns
+  /// false when the caller must draw live.
+  bool _cached(
+    Canvas canvas,
+    Rect region,
+    String key,
+    _StillSlot slot,
+    void Function(Canvas canvas) draw,
+  ) {
+    final still = key == slot.key;
+    slot.key = key;
+    final cached = slot.image;
     if (cached != null && cached.key == key) {
       cached.draw(canvas);
       return true;
     }
     // Rendered only once the glass has painted the same way twice (never during motion), and by
     // one container per frame, so a page of glass coming to rest doesn't render them all at once.
-    if (!still || !_ShadowImage.claimFrame()) return false;
+    // Glass that comes to rest paints once more shortly after, so it gets its image.
+    if (!still || !_ShadowImage.claimFrame()) {
+      scene._settleLater();
+      return false;
+    }
     final host = scene.host();
     final transform = host != null && host.attached
         ? host.getTransformTo(null)
@@ -1083,7 +1092,7 @@ class _GlassPainter extends CustomPainter {
     final offscreen = Canvas(recorder)
       ..scale(dpr)
       ..translate(-left, -top);
-    _shadows(offscreen, paths);
+    draw(offscreen);
     final picture = recorder.endRecording();
     final image = kitTimeline(
       'glass shadow raster',
@@ -1091,13 +1100,13 @@ class _GlassPainter extends CustomPainter {
       arguments: {'width': width, 'height': height},
     );
     picture.dispose();
-    scene._shadowImage?.image.dispose();
+    slot.image?.image.dispose();
     final next = _ShadowImage(
       key,
       image,
       Rect.fromLTWH(left, top, width / dpr, height / dpr),
     );
-    scene._shadowImage = next;
+    slot.image = next;
     next.draw(canvas);
     return true;
   }
@@ -1159,16 +1168,57 @@ class _GlassPainter extends CustomPainter {
       shape = (all: all, region: region, outside: outside);
       scene._paintGeometry = (paths: paths, menu: menu, shape: shape);
     }
+    // Still glass draws its whole face (shadows, veil, hairlines, rims) as one image; while it
+    // moves or its light turns, the shadows alone come from theirs.
+    final faceKey = _faceKey(paths);
+    if (!_cached(canvas, shape.region, faceKey, scene._face, (canvas) {
+      _shadowed(canvas, shape.outside, () => _shadows(canvas, paths));
+      _face(canvas, paths);
+    })) {
+      final shadowKey =
+          '${scene._generation}|${material.kind}|${c.glassShadowColor.toARGB32()}|$dpr';
+      _shadowed(canvas, shape.outside, () {
+        if (!_cached(
+          canvas,
+          shape.region,
+          shadowKey,
+          scene._shadowImages,
+          (canvas) => _shadows(canvas, paths),
+        )) {
+          _shadows(canvas, paths);
+        }
+      });
+      _face(canvas, paths);
+    }
+    _glow(canvas, paths);
+  }
+
+  /// Everything that changes what [_face] draws, for its image.
+  String _faceKey(List<GlassPath> paths) {
+    final lights = material.rim
+        ? [for (final p in paths) scene.lightFor(p.bounds)].join(',')
+        : '';
+    return '${scene._generation}|${material.kind}|${material.style}|${material.tint}|'
+        '${material.highContrast}|${material.shaderFace}|${material.highlight}|'
+        '${material.highlightWidth}|${identityHashCode(material.colors)}|$hairline|$dpr|$lights';
+  }
+
+  /// Runs [draw] outside the glass only.
+  void _shadowed(Canvas canvas, Path outside, VoidCallback draw) {
+    canvas.save();
+    canvas.clipPath(outside);
+    draw();
+    canvas.restore();
+  }
+
+  /// The veil, the hairline and the rim of every cluster.
+  void _face(Canvas canvas, List<GlassPath> paths) {
     // Glass in a scroll view or clip is cut straight at its edge, shadow included.
     void scissor(GlassPath p) {
       canvas.save();
       if (p.clip != null) canvas.clipRect(p.clip!);
     }
 
-    canvas.save();
-    canvas.clipPath(shape.outside);
-    if (!_cachedShadows(canvas, paths, shape.region)) _shadows(canvas, paths);
-    canvas.restore();
     if (!(hairline && material.shaderFace)) {
       for (final p in paths) {
         scissor(p);
@@ -1266,6 +1316,16 @@ class _GlassPainter extends CustomPainter {
         canvas.restore();
       }
     }
+  }
+
+  /// The press glow, always live.
+  void _glow(Canvas canvas, List<GlassPath> paths) {
+    final c = material.colors;
+    void scissor(GlassPath p) {
+      canvas.save();
+      if (p.clip != null) canvas.clipRect(p.clip!);
+    }
+
     final glow = scene.glow;
     final held = glow?.held == null ? null : scene._shapes[glow!.held];
     if (glow != null &&
@@ -1337,7 +1397,18 @@ class _GlassPainter extends CustomPainter {
       old.dpr != dpr;
 }
 
-/// Still glass's shadows, rendered once at device resolution (see `_cachedShadows`).
+/// An image [_GlassPainter._cached] keeps and the key of the last paint that asked for it.
+class _StillSlot {
+  _ShadowImage? image;
+  String? key;
+
+  void dispose() {
+    image?.image.dispose();
+    image = null;
+  }
+}
+
+/// Still glass, rendered once at device resolution (see `_GlassPainter._cached`).
 class _ShadowImage {
   _ShadowImage(this.key, this.image, this.rect);
 
@@ -1548,9 +1619,19 @@ class _GlassScene extends ChangeNotifier {
   bool _paintMeasured = false;
   bool _notifyQueued = false;
 
-  /// The shadows of still glass ([_GlassPainter]) and the geometry key of the last paint.
-  _ShadowImage? _shadowImage;
-  String? _shadowKey;
+  /// Still glass's whole face and, for moments it can't use that, its shadows ([_GlassPainter]).
+  final _face = _StillSlot();
+  final _shadowImages = _StillSlot();
+
+  /// Repaints once glass that painted live has stayed the same for a moment, to render it.
+  Timer? _settle;
+  void _settleLater() {
+    if (_settle != null || _disposed) return;
+    _settle = Timer(const Duration(milliseconds: 150), () {
+      _settle = null;
+      if (!_disposed) light.notify();
+    });
+  }
 
   /// The painter's merged outline and shadow area for [paths] ([_GlassPainter.paint]).
   ({
@@ -2121,8 +2202,9 @@ class _GlassScene extends ChangeNotifier {
     for (final content in _contents.values) {
       content.dispose();
     }
-    _shadowImage?.image.dispose();
-    _shadowImage = null;
+    _settle?.cancel();
+    _face.dispose();
+    _shadowImages.dispose();
     light.dispose();
     super.dispose();
   }

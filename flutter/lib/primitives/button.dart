@@ -924,17 +924,28 @@ class _SurfacePainter extends CustomPainter {
     if (texture != null) {
       // `.lab-app .lab-control > .lab-pixel-texture`: fills the padding box, clipped to it with
       // the control radius, at 8% for filled buttons.
+      // Rendered once per size: drawn live, every square is its own rectangle on the web.
       final box = rect.deflate(1);
-      canvas.save();
-      canvas.clipRRect(RRect.fromRectAndRadius(box, Radius.circular(radius)));
-      paintPixelTexture(
+      paintStill(
         canvas,
-        box,
-        color: texture!,
-        opacity: 0.08,
-        seed: 'control',
+        key: ('button-texture', box.width, box.height, radius, texture),
+        bounds: box,
+        dpr: dpr,
+        draw: (canvas) {
+          canvas.save();
+          canvas.clipRRect(
+            RRect.fromRectAndRadius(box, Radius.circular(radius)),
+          );
+          paintPixelTexture(
+            canvas,
+            box,
+            color: texture!,
+            opacity: 0.08,
+            seed: 'control',
+          );
+          canvas.restore();
+        },
       );
-      canvas.restore();
     }
     if (edge.a > 0) {
       canvas.drawPath(
