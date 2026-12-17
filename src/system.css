@@ -681,8 +681,8 @@ html[data-lab-theme][data-lab-glass-blur='on'] {
   --lab-glass-blur: 2.9px;
   --lab-glass-blur-large: 5.2px;
 }
-/* Liquid glass is a lens plus a light veil. Where the browser can't bend the backdrop (no SVG
-backdrop filters: Firefox, Safari; applyThemeConfig sets data-lab-glass-bends), clear glass over busy
+/* Liquid glass is a lens plus a light veil. The web never bends the backdrop (SVG backdrop filters
+cost too much per frame; applyThemeConfig sets data-lab-glass-bends='off'), and clear glass over busy
 content all but vanishes, so it frosts instead: twice the measured blur (material.ts
 GLASS_FROSTED_BLUR_SCALE), whatever the tint. Transparent and solid glass are unbent everywhere. */
 html[data-lab-theme][data-lab-glass-bends='off'][data-lab-glass-refraction='on']:not([data-lab-glass='transparent'], [data-lab-glass='solid']) {
