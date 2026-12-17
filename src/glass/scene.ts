@@ -1,5 +1,3 @@
-import { RegularGlassFilter, svgNode as node } from './regular-filter'
-import type { RefractionProfile } from './refraction'
 import { MotionValue, onMeasureFrame, onRenderFrame } from '../physics/motion-value'
 import { SPRINGS, type Spring } from '../physics/spring'
 import type { GlassMemberOptions } from './context'
@@ -26,19 +24,21 @@ import { DEFAULT_GLASS_LIGHT, glassLightToward, rimGradient, surfaceReflection, 
 import { glassMemberRect } from './member-bounds'
 import { GLASS_FOLLOW_ATTRIBUTE, GLASS_INSTANT_ATTRIBUTE, GLASS_SETTLED_EVENT, glassChangesAtOnce, glassWindowResized, planGlassTransition, sameRect, sameSize } from './transitions'
 import { adaptiveGlassTone, backdropTone, parseCssColor, type BackdropSample, type GlassTone } from './adaptive'
-import { liveDisplacementMap, rgbaBmpDataUrl, elementImagePlacement, supportsElementRefraction, supportsRefraction } from './refraction'
-import { DecodedRefractionMap } from './decoded-refraction-map'
-import { RefractionWork } from './refraction-work'
 import { obsoleteRimRegions, rimBufferCapacity } from './rim-buffer'
-import { GLASS_MENU, GLASS_SHADOW, LIQUID_FROST, liquidFrost, liquidHairline, glassEdgeTerms, glassHairline, glassKindBlur, glassMaterial, glassMenuMaterial, glassSize, type GlassKind } from './material'
+import { GLASS_MENU, GLASS_SHADOW, liquidHairline, glassHairline, glassKindBlur, glassSize, type GlassKind } from './material'
 import { bandPath, hairlineBands, type HairlineBands } from './hairline'
 import { GLASS_CONTENT_FOLLOW, GLASS_GLOW_START, HELD_GLOW_RADIUS, GLASS_HELD_GLOW, GLASS_PRESS_SCALE, glassContentClip, glassGlowRadius, glassLayoutRect, glassStretch, heldGlowStops, pressedShape } from './press'
 import { cornerFit, cssCornerRadius, cssCornerShape, trueCornerRadius } from '../brand/corner-fit'
 
+function node<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag)
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, String(value))
+  return element
+}
+
 /** How far (px) a member may reach past the container and still be drawn (overshoot, growing bubbles). */
 export const GLASS_MARGIN = 32
 const SPRING: Spring = SPRINGS.snappy
-const regularFilters = new WeakMap<SVGFilterElement, RegularGlassFilter>()
 /** Least time between backdrop samples while scrolling. */
 const SAMPLE_GAP_MS = 120
 
@@ -217,7 +217,7 @@ export class GlassScene {
   private shadowKey = ''
   private shadowChangedAt = -Infinity
   private shadowHeld = false
-  private drawInput: { frame: HostFrame; sourceFrame: GlassRect | null; paint: ReturnType<typeof readPaintStyle> } | null = null
+  private drawInput: { frame: HostFrame; paint: ReturnType<typeof readPaintStyle> } | null = null
   private dirty = false
   private resize: ResizeObserver | null = null
   private mutations: MutationObserver | null = null
@@ -237,32 +237,18 @@ export class GlassScene {
   interactive = true
   /** Small glass flips light/dark to stay legible over what is behind it. */
   adaptive = true
-  /** ThemeConfig `glassTint`: 0 clear … 1 tinted (the CSS reads `--lab-glass-tint`; the refraction filter needs the numbers). */
+  /** ThemeConfig `glassTint`: 0 clear … 1 tinted (the CSS reads `--lab-glass-tint`; the blur and hairline need the number). */
   cornerShape: 'superellipse' | 'round' = 'superellipse'
   tint = 0
   /** Which material it paints (GlassContainer `material`): regular glass, or menus' thick glass. */
   material: GlassKind = 'regular'
   /** ThemeConfig `glassBlur`: the measured backdrop blur, sized per cluster. */
   blur = false
-  /** ThemeConfig `glassRefraction`: bend the backdrop continuously at the edges, where supported. */
+  /** ThemeConfig `glassRefraction`: liquid glass, which frosts on the web (it never bends the backdrop). */
   refraction = true
-  backdropSource?: string
   highlightWidth = 1
   highlightProfile: 'surface' | 'rim' = 'rim'
   highlightStrength = 1
-  refractionProfile: RefractionProfile = 'regular'
-  refractionStrength = 1
-  /** Grey level (0–1) of the veil's colour, `--lab-surface`, for the edge terms. */
-  private surfaceGrey = 1
-  private sourceFrame: GlassRect | null = null
-  private refractKey = ''
-  private refractionMaps: { key: string; scale: number; href: string }[] = []
-  private refractionWork: RefractionWork[] = []
-  private refractionRequests: string[] = []
-  private decodedMaps: DecodedRefractionMap<{ href: string; scale: number }>[] = []
-  private decodedScales: number[] = []
-  private filters: SVGFilterElement[] = []
-  private filterHost: SVGSVGElement | null = null
   private disposed = false
   /** True while some bubble (or an ancestor up to the container) runs a geometric animation. */
   private tracking = false
@@ -344,9 +330,6 @@ export class GlassScene {
       this.requestMeasure()
     }
     this.requestSampleWhileScrolling()
-    // A Firefox lens samples a sibling layer: keep its image under the glass when either moves.
-    // Elsewhere the backdrop filter reads the live page, so a scroll needs no repaint.
-    if (this.backdropSource && supportsElementRefraction()) this.scheduleDraw()
   }
 
   /** Reading the backdrop (elementsFromPoint + styles) at most every SAMPLE_GAP_MS while scrolling, and once after. */
@@ -546,9 +529,6 @@ export class GlassScene {
     this.unwatchBackdrop?.()
     this.unwatchBackdrop = null
     this.visibility?.disconnect()
-    this.filterHost?.remove()
-    for (const work of this.refractionWork) work?.dispose()
-    for (const map of this.decodedMaps) map?.dispose()
     if (this.sampleLater) clearTimeout(this.sampleLater)
     this.stopSample?.()
     this.stopSample = null
@@ -825,23 +805,14 @@ export class GlassScene {
   }
 
   private readDrawInput() {
-    const frame = this.frame()
-    const source = supportsElementRefraction() ? this.elementSource() : null
-    return {
-      frame,
-      sourceFrame: source ? toLocalRect(frame, source.getBoundingClientRect()) : null,
-      paint: readPaintStyle(this.paint),
-    }
+    return { frame: this.frame(), paint: readPaintStyle(this.paint) }
   }
 
   /** Paints the current frame: element offsets, backdrop clip, edge, light and shadow. */
   draw() {
     if (this.disposed) return
-    // Read source geometry once, before any style writes: Firefox must not flush layout for
-    // every cluster while placing its live element image.
     const input = this.drawInput ?? this.readDrawInput()
     const { frame } = input
-    this.sourceFrame = input.sourceFrame
     const visuals: (GlassShape & { id: string })[] = []
     const clips: (GlassRect | undefined)[] = []
     for (const [id, shape] of this.shapes) {
@@ -885,7 +856,6 @@ export class GlassScene {
     const base = regularRim ? { x: 0, y: -1 } : DEFAULT_GLASS_LIGHT
     const lights = paths.map((p) => this.lightFor(p.bounds, frame, base))
     const glow = this.glow
-    this.surfaceGrey = input.paint.surface
     renderPaint(
       this.paint,
       paths,
@@ -894,8 +864,8 @@ export class GlassScene {
       this.spacing,
       this.highlightWidth,
       this.highlightStrength,
-      // Bent glass lights its own rim (the regular filter's glint); frosted glass paints it.
-      regularRim ? (this.wantsRefraction() ? 'glint' : 'frost') : this.highlightProfile,
+      // Frosted regular glass paints its rim light without the edge stroke.
+      regularRim ? 'frost' : this.highlightProfile,
       input.paint,
       glow ? this.glowPaint(glow) : null
     )
@@ -921,8 +891,6 @@ export class GlassScene {
       setStyleIfChanged(this.shadow.style, 'opacity', '')
     }
     if (!this.host.hasAttribute('data-glass-ready')) this.host.setAttribute('data-glass-ready', '')
-    this.updateRefraction(key)
-    if (regularRim) this.piecePaths.forEach((p, i) => regularFilters.get(this.filters[i])?.light(this.lightFor(p.bounds, frame, base)))
   }
 
   private syncBackdrops(paths: GlassClusterPath[]) {
@@ -945,14 +913,12 @@ export class GlassScene {
       const size = glassSize(side)
       if (piece.dataset.glassSize !== size) piece.dataset.glassSize = size
       // Clear glass always softens a little (1.6 px); the regular blur joins with the tint when on.
-      // Where the theme wants refraction this browser can't draw, the glass frosts instead.
+      // Liquid glass frosts (the web never bends the backdrop).
       setPropertyIfChanged(style, '--lab-glass-blur', `${glassKindBlur(this.material, side, this.tint, this.blur, this.frosted()).toFixed(2)}px`)
       setStyleIfChanged(style, 'left', `${x}px`)
       setStyleIfChanged(style, 'top', `${y}px`)
       setStyleIfChanged(style, 'width', `${width}px`)
       setStyleIfChanged(style, 'height', `${height}px`)
-      const sourceImage = piece.querySelector<HTMLElement>('.lab-glass-source')
-      if (sourceImage) this.positionElementSource(piece, sourceImage)
       if (path.shapes.length === 1) {
         // A lone shape clips with CSS: hand back the radius CSS would use (the circle fallback's),
         // cut straight at the scroller or clip around it.
@@ -1022,237 +988,18 @@ export class GlassScene {
     })
   }
 
-  /**
-   * Whether the glass frosts: the theme asks for refraction (liquid glass) but this browser can't
-   * bend the backdrop (no SVG backdrop filters, and no backdrop source for Firefox's lens).
-   */
+  /** Whether the glass frosts: liquid glass (ThemeConfig `glassRefraction`), which the web never bends. */
   private frosted() {
-    return (
-      this.refraction && this.refractionStrength > 0 &&
-      !(supportsRefraction() || (supportsElementRefraction() && !!this.elementSource()))
-    )
+    return this.refraction
   }
 
   /**
    * Regular liquid glass with the rim light (iOS 26's toolbar glass) draws one edge, the liquid
-   * hairline and the glint, where this browser bends the backdrop and where it frosts it instead
-   * (Firefox over a scroller): the older edge stroke, directional rim and two-band hairline would
-   * read as a second border there.
+   * hairline and its rim light: the older edge stroke, directional rim and two-band hairline would
+   * read as a second border on frosted glass.
    */
   private regularEdge() {
-    return this.highlightProfile === 'rim' && this.refractionProfile === 'regular' && this.material === 'regular' &&
-      (this.wantsRefraction() || (this.frosted() && liquidAllowed()))
-  }
-
-  private wantsRefraction() {
-    return this.refraction && (this.refractionStrength > 0 || (this.refractionProfile === 'regular' && this.material === 'regular')) &&
-      (supportsRefraction() || (supportsElementRefraction() && !!this.elementSource())) && liquidAllowed()
-  }
-
-  /** Keep the same optical layer alive through motion, merges and adaptive tone changes. */
-  private updateRefraction(outline: string) {
-    const key = `${outline}|${this.material}|${this.tint}|${this.blur}|${this.scheme()}|${this.surfaceGrey.toFixed(3)}|${this.refractionStrength}|${this.refractionProfile}|${this.highlightProfile}|${this.highlightWidth}|${this.highlightStrength}|${window.devicePixelRatio}|${this.backdropSource ?? ''}`
-    if (!this.wantsRefraction()) {
-      for (const work of this.refractionWork) work?.dispose()
-      this.refractionWork = []
-      this.refractionRequests = []
-      for (const map of this.decodedMaps) map?.dispose()
-      this.decodedMaps = []
-      this.decodedScales = []
-      this.refractionMaps = []
-      // Disposed decoders revoke their URLs. Re-enabling starts with fresh filter inputs,
-      // never a retained feImage pointing at a resource that no longer exists.
-      for (const filter of this.filters) filter.remove()
-      this.filters = []
-      for (const piece of this.pieces) {
-        piece.style.backdropFilter = ''
-        piece.style.removeProperty('-webkit-backdrop-filter')
-        piece.querySelector('.lab-glass-source')?.remove()
-        piece.removeAttribute('data-glass-source')
-        if (piece.hasAttribute?.('data-glass-face')) piece.removeAttribute('data-glass-face')
-      }
-      this.refractKey = ''
-      return
-    }
-    if (this.refractKey !== key) this.applyRefraction(key)
-  }
-
-  /** Sampling a separate paint layer avoids Firefox's recursive element-image prohibition. */
-  private elementSource() {
-    const source = this.backdropSource ? document.getElementById(this.backdropSource) : null
-    return source && !source.contains(this.host) && !this.host.contains(source) && !isScroller(source) ? source : null
-  }
-
-  private positionElementSource(piece: HTMLElement, image: HTMLElement) {
-    const box = this.sourceFrame
-    if (!box) return
-    const x = Number.parseFloat(piece.style.left) || 0
-    const y = Number.parseFloat(piece.style.top) || 0
-    const placement = elementImagePlacement(
-      box,
-      { x, y, width: Number.parseFloat(piece.style.width) || 0, height: Number.parseFloat(piece.style.height) || 0 }
-    )
-    // Only real changes: any write re-renders the live element image.
-    const size = `${placement.width}px ${placement.height}px`
-    const position = `${placement.x}px ${placement.y}px`
-    if (image.style.backgroundSize !== size) image.style.backgroundSize = size
-    if (image.style.backgroundPosition !== position) image.style.backgroundPosition = position
-  }
-
-  private applyRefraction(key: string) {
-    const nativeBackdrop = supportsRefraction()
-    if (!this.filterHost) {
-      // Its own hidden SVG: the paint and shadow layers are rebuilt every frame.
-      this.filterHost = node('svg', { 'width': 0, 'height': 0, 'aria-hidden': 'true', 'class': 'lab-glass-filters' }) as SVGSVGElement
-      this.backdrop.parentElement?.append(this.filterHost)
-    }
-    this.piecePaths.forEach((path, i) => {
-      const piece = this.pieces[i]
-      if (!piece) return
-      const { x, y, width, height } = path.bounds
-      const shifted = path.shapes.map((shape) => ({ ...shape, x: shape.x - x, y: shape.y - y }))
-      const reference = this.refractionProfile === 'regular' && this.material === 'regular'
-      const regularity = reference ? Math.min(1, 2 * this.tint) : 1
-      const glintWidth = reference && this.highlightProfile === 'rim' && this.highlightStrength > 0 ? 1.2 * this.highlightWidth : 0
-      // Position is deliberately absent: dragging a rigid bubble only moves its existing lens.
-      const geometryKey = `${width.toFixed(1)},${height.toFixed(1)}|${this.spacing}|${this.refractionProfile}|${regularity}|${glintWidth}|${shifted.map(s => `${s.x.toFixed(1)},${s.y.toFixed(1)},${s.width.toFixed(1)},${s.height.toFixed(1)},${s.radius.toFixed(1)},${s.cornerExponent}`).join(';')}`
-      let map = this.refractionMaps[i]
-      if (nativeBackdrop && (!map || map.key !== geometryKey)) {
-        map = nativeMap(geometryKey, () => {
-          const pixels = liveDisplacementMap(width, height, [shifted], this.spacing, this.refractionProfile, glintWidth, regularity)
-          return { key: geometryKey, scale: pixels.scale, href: rgbaBmpDataUrl(pixels.width, pixels.height, pixels.data) }
-        })
-        this.refractionMaps[i] = map
-      }
-      const side = smallestSide(path.shapes)
-      const material = this.material === 'menu' ? glassMenuMaterial(this.scheme()) : glassMaterial(this.tint, this.scheme(), glassSize(side))
-      const edgeTerms = glassEdgeTerms(this.tint, this.scheme(), material, this.surfaceGrey)
-      const blur = reference
-        ? (this.blur ? liquidFrost(side, this.tint, window.devicePixelRatio || 1) : 0)
-        : glassKindBlur(this.material, side, this.tint, this.blur)
-      piece.toggleAttribute('data-glass-face', reference)
-      let filter: SVGFilterElement | undefined = this.filters[i]
-      if (filter && (filter.hasAttribute('data-glass-face') !== reference || (regularFilters.get(filter)?.lit ?? false) !== (glintWidth > 0))) {
-        filter.remove()
-        // A pending Firefox decode writes to the feImage it was created for.
-        this.decodedMaps[i]?.dispose()
-        this.refractionWork[i]?.dispose()
-        delete this.decodedMaps[i]
-        delete this.refractionWork[i]
-        delete this.refractionRequests[i]
-        if (!nativeBackdrop) delete this.refractionMaps[i]
-        delete this.decodedScales[i]
-        filter = undefined
-      }
-      if (!filter) {
-        filter = node('filter', { 'id': `${this.uid}-r${i}`, 'color-interpolation-filters': 'sRGB', 'filterUnits': 'userSpaceOnUse', 'x': 0, 'y': 0 }) as SVGFilterElement
-        // (Blur,) bend, saturate and lift the backdrop, apply the edge (the map's blue channel is
-        // the edge mask E: x + k1·x·E + k3·E, see glassEdgeTerms), then keep only the glass shape
-        // (the map's alpha). The element's own background lays the veil over the result. The face's
-        // frost is iOS's two-part blur (LIQUID_FROST): a sharp core mixed into the wide one.
-        filter.append(
-          node('feImage', { result: 'map', preserveAspectRatio: 'none', x: 0, y: 0 }),
-          node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 0, edgeMode: 'duplicate', result: 'wide' }),
-          node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 0, edgeMode: 'duplicate', result: 'core' }),
-          node('feComposite', { in: 'core', in2: 'wide', operator: 'arithmetic', k1: 0, k2: 0, k3: 1, k4: 0, result: 'soft' }),
-          node('feDisplacementMap', { in: 'soft', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', scale: 0, result: 'bent' }),
-        )
-        if (reference) {
-          regularFilters.set(filter, new RegularGlassFilter(filter, glintWidth > 0))
-        } else {
-          const lift = node('feComponentTransfer', { in: 'tone', result: 'lifted' })
-          for (const channel of ['feFuncR', 'feFuncG', 'feFuncB'] as const) lift.append(node(channel, { type: 'linear', slope: 1, intercept: 0 }))
-          filter.append(
-            node('feColorMatrix', { in: 'bent', type: 'saturate', values: 1, result: 'tone' }),
-            lift,
-            node('feColorMatrix', { in: 'map', type: 'matrix', values: '0 0 1 0 0  0 0 1 0 0  0 0 1 0 0  0 0 0 0 1', result: 'edge' }),
-            node('feComposite', { in: 'lifted', in2: 'edge', operator: 'arithmetic', k1: 0, k2: 1, k3: 0, k4: 0, result: 'edged' }),
-          )
-        }
-        if (nativeBackdrop) filter.append(node('feComposite', { in: 'edged', in2: 'map', operator: 'in' }))
-        filter.toggleAttribute('data-glass-face', reference)
-        this.filterHost!.append(filter)
-        this.filters[i] = filter
-      }
-      setAttributeIfChanged(filter, 'width', String(width))
-      setAttributeIfChanged(filter, 'height', String(height))
-      const regular = regularFilters.get(filter)
-      const image = filter.firstElementChild!
-      const images = regular?.lit ? [image, regular.normals] : [image]
-      for (const source of images) {
-        setAttributeIfChanged(source, 'width', String(width))
-        setAttributeIfChanged(source, 'height', String(regular?.lit ? 2 * height : height))
-      }
-      if (regular?.lit) setAttributeIfChanged(regular.normals, 'y', String(-height))
-      const [, wide, core, soft, bent] = Array.from(filter.children)
-      if (nativeBackdrop) for (const source of images) setAttributeIfChanged(source, 'href', map!.href)
-      else {
-        const decoded = this.decodedMaps[i] ??= new DecodedRefractionMap(frame => {
-          this.decodedScales[i] = frame.scale
-          for (const source of images) setAttributeIfChanged(source, 'href', frame.href)
-          setAttributeIfChanged(bent, 'scale', (frame.scale * this.refractionStrength).toFixed(2))
-        }, undefined, href => URL.revokeObjectURL(href))
-        const work = this.refractionWork[i] ??= new RefractionWork(frame => {
-          // Pixel work runs off-thread; only a ready bitmap enters the bounded decode queue.
-          // The live outline and reflection never wait for it and the previous lens stays put.
-          const href = URL.createObjectURL(new Blob([frame.bytes], { type: 'image/bmp' }))
-          const next = { key: frame.key, href, scale: frame.scale }
-          this.refractionMaps[i] = next
-          decoded.request(next)
-        })
-        if (this.refractionRequests[i] !== geometryKey) {
-          this.refractionRequests[i] = geometryKey
-          work.submit({ key: geometryKey, width, height, shapes: shifted, spacing: this.spacing, profile: this.refractionProfile, glintWidth, regularity })
-        } else if (map?.key === geometryKey) decoded.request(map)
-      }
-      setAttributeIfChanged(wide, 'stdDeviation', blur.toFixed(2))
-      const share = reference ? LIQUID_FROST.share : 0
-      setAttributeIfChanged(core, 'stdDeviation', (blur * LIQUID_FROST.core).toFixed(2))
-      setAttributeIfChanged(soft, 'k2', String(share))
-      setAttributeIfChanged(soft, 'k3', String(1 - share))
-      // Without blur the bend reads the backdrop itself: no blur stage at all.
-      setAttributeIfChanged(bent, 'in', blur > 0 ? 'soft' : 'SourceGraphic')
-      setAttributeIfChanged(bent, 'scale', ((nativeBackdrop ? map!.scale : this.decodedScales[i] ?? 0) * this.refractionStrength).toFixed(2))
-      if (regular) {
-        regular.material(this.tint, this.scheme() === 'dark', this.highlightStrength)
-      } else {
-        const [, , , , , tone, lift, , edged] = Array.from(filter.children)
-        // feColorMatrix saturate takes 0–1 in older engines; above 1 it is the same matrix as CSS.
-        setAttributeIfChanged(tone, 'values', material.saturate.toFixed(4))
-        // The measured lift, clipped at white like iOS: light content under clear glass turns
-        // whiter, which is what keeps clear glass visible on light backgrounds (LIGHT-EDGES.md).
-        for (const channel of Array.from(lift.children)) {
-          setAttributeIfChanged(channel, 'slope', material.gain.toFixed(4))
-          setAttributeIfChanged(channel, 'intercept', material.offset.toFixed(4))
-        }
-        setAttributeIfChanged(edged, 'k1', edgeTerms.k1.toFixed(4))
-        setAttributeIfChanged(edged, 'k3', edgeTerms.k3.toFixed(4))
-      }
-      const value = `url(#${this.uid}-r${i})`
-      if (nativeBackdrop) {
-        piece.style.backdropFilter = value
-        piece.style.setProperty('-webkit-backdrop-filter', value)
-      } else {
-        const source = this.elementSource()
-        if (!source) return
-        const image = piece.querySelector<HTMLElement>('.lab-glass-source') ?? document.createElement('div')
-        if (image.className !== 'lab-glass-source') image.className = 'lab-glass-source'
-        const background = `-moz-element(#${CSS.escape(source.id)})`
-        if (image.style.backgroundImage !== background) image.style.backgroundImage = background
-        if (image.style.filter !== value) image.style.filter = value
-        if (image.parentElement !== piece) this.positionElementSource(piece, image)
-        if (!piece.hasAttribute('data-glass-source')) piece.setAttribute('data-glass-source', '')
-        if (image.parentElement !== piece) piece.replaceChildren(image)
-      }
-    })
-    // A split/merge may reduce the number of clusters. Retain live entries, discard departed ones.
-    while (this.filters.length > this.pieces.length) this.filters.pop()!.remove()
-    while (this.refractionWork.length > this.pieces.length) this.refractionWork.pop()?.dispose()
-    this.refractionRequests.length = this.pieces.length
-    while (this.decodedMaps.length > this.pieces.length) this.decodedMaps.pop()?.dispose()
-    this.decodedScales.length = this.pieces.length
-    this.refractionMaps.length = this.pieces.length
-    this.refractKey = key
+    return this.highlightProfile === 'rim' && this.material === 'regular' && this.frosted() && liquidAllowed()
   }
 
   /** The colour scheme the glass paints in: the adaptive tone when it flipped, else the page's. */
@@ -1287,20 +1034,6 @@ function smallestSide(shapes: readonly GlassShape[]) {
   return Math.min(...shapes.map((shape) => Math.min(shape.width, shape.height)))
 }
 
-/**
- * Lens maps by geometry, shared by every scene: the same bubble (a close button, a dock, a title
- * that opens again) never computes and encodes its map twice. Data URLs need no release.
- */
-const NATIVE_MAPS_KEPT = 48
-const nativeMaps = new Map<string, { key: string; scale: number; href: string }>()
-function nativeMap(key: string, create: () => { key: string; scale: number; href: string }) {
-  let map = nativeMaps.get(key)
-  if (map) nativeMaps.delete(key)
-  else map = create()
-  nativeMaps.set(key, map)
-  if (nativeMaps.size > NATIVE_MAPS_KEPT) nativeMaps.delete(nativeMaps.keys().next().value!)
-  return map
-}
 
 /** Liquid glass may show: not solid glass, reduced transparency or more contrast. */
 function liquidAllowed() {
@@ -1308,22 +1041,6 @@ function liquidAllowed() {
     !window.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches
 }
 
-/**
- * A scroller can't be a Firefox lens source: Firefox scrolls it on the compositor while the element
- * image of it is repainted on the main thread, so the bent copy trails the real content and every
- * scroll frame repaints the whole viewport through a CPU filter. Glass floating over a scroller
- * (ScrollArea app bars and docks) keeps the CSS material there; Chromium bends the real backdrop.
- */
-const scrollers = new WeakMap<Element, boolean>()
-function isScroller(element: Element) {
-  let scroller = scrollers.get(element)
-  if (scroller === undefined) {
-    const style = getComputedStyle(element)
-    scroller = /(auto|scroll)/.test(style.overflowY + style.overflowX)
-    scrollers.set(element, scroller)
-  }
-  return scroller
-}
 
 /**
  * The backdrop pieces for the clusters: a cluster whose shapes are not joined (as many outlines
@@ -1364,25 +1081,12 @@ function setPropertyIfChanged(style: CSSStyleDeclaration, name: string, value: s
 }
 
 /** Resolve inherited paint tokens in the frame's read phase, before any geometry writes. */
-/** Grey level (0–1, sRGB) of a computed colour: rgb(), color(srgb …) or oklab(); 1 if unknown. */
-export function surfaceGrey(value: string) {
-  const colour = parseCssColor(value)
-  if (colour) return 0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b
-  const oklab = /^oklab\(\s*([\d.]+)(%?)/i.exec(value.trim())
-  if (!oklab) return 1
-  const lightness = Number(oklab[1]) / (oklab[2] ? 100 : 1)
-  const linear = Math.min(1, Math.max(0, lightness)) ** 3
-  return linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055
-}
-
 function readPaintStyle(svg: SVGSVGElement) {
   const styles = getComputedStyle(svg)
   const lightColor = parseCssColor(styles.getPropertyValue('--lab-glass-edge-light')) ?? { r: 1, g: 1, b: 1, a: 0.2 }
   return {
     lightColor,
     lightAlpha: Math.min(1, lightColor.a * 2.5 + 0.24),
-    // glass.css resolves --lab-surface into the svg's (otherwise unused) stop-color.
-    surface: surfaceGrey(styles.getPropertyValue('stop-color')),
     shadowAlpha: Math.min(1, (Number.parseFloat(styles.getPropertyValue('--lab-glass-shadow-alpha')) || 0.1) * (Number.parseFloat(styles.getPropertyValue('--lab-glass-tint')) || 0) * 2),
   }
 }
@@ -1417,7 +1121,7 @@ function renderPaint(
   highlightWidth: number,
   highlightStrength: number,
   /** `frost`: regular glass this browser frosts, its rim light painted (`rim`) without the edge stroke. */
-  highlightProfile: 'surface' | 'rim' | 'glint' | 'frost',
+  highlightProfile: 'surface' | 'rim' | 'frost',
   paint: ReturnType<typeof readPaintStyle>,
   glow: GlowPaint | null
 ) {
@@ -1429,7 +1133,7 @@ function renderPaint(
     reflectionLayers.set(svg, layer)
   }
   const { lightColor, lightAlpha, shadowAlpha } = paint
-  const glint = highlightProfile === 'glint' || highlightProfile === 'frost'
+  const frost = highlightProfile === 'frost'
   const sampleWidth = highlightWidth
   let surfaces = rimSurfaces.get(svg)
   if (!surfaces) {
@@ -1475,7 +1179,7 @@ function renderPaint(
       edge.rim.setAttribute('d', path.d)
       edge.d = path.d
     }
-    setAttributeIfChanged(edge.edge, 'display', glint && highlightStrength > 0 && highlightWidth > 0 ? 'none' : '')
+    setAttributeIfChanged(edge.edge, 'display', frost && highlightStrength > 0 && highlightWidth > 0 ? 'none' : '')
     const gradient = rimGradient(path.bounds, lights[i])
     for (const [name, value] of Object.entries(gradient))
       setAttributeIfChanged(edge.gradient, name, String(value))

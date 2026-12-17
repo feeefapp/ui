@@ -81,8 +81,7 @@ export declare const GLASS_REGULAR_LIFT: {
  * between the edge normal and the light axis (lit at both ends of the axis) is
  * `(w0 + w1 · |cos a|^p) · max(0, 1 - (d / width)³)`: flat over the outer ~⅔ px, gone by `width`,
  * nothing outside the outline. Clear (tint 0) and regular (tint 1) are the measured ends; the tint
- * mixes every parameter linearly. In dark appearance clear glass adds light that scales with the
- * backdrop instead (`GLASS_EDGE.add`), so its white layer stays faint.
+ * mixes every parameter linearly.
  */
 export interface GlassRim {
     w0: number;
@@ -103,41 +102,6 @@ export declare function glassRim(tint: number, scheme: 'light' | 'dark'): GlassR
  * edge normal and the light axis (its sign does not matter: both ends are lit). 0 outside.
  */
 export declare function rimLayer(depth: number, cosine: number, rim: GlassRim): number;
-/**
- * The edge of the material (LIGHT-EDGES.md §4), applied to the bent backdrop before the veil:
- * `out = x + (thin + add.gain) · x · E + (add.base - thin · surface) · E`, with the edge mask
- * `E = mask(depth, cos a)`. `thin` gives part of the veil back to the backdrop over the outer
- * pixel (regular glass lets more of what is behind it through at its edge); `add` is clear glass's
- * dark-appearance rim, a light that scales with the backdrop.
- * - `mask`: `max(0, 1 - (d / width)³) · (floor + (1 - floor) · |cos a|)`.
- * - `thin` (share of the veil given back at the edge, × tint): light 0.35, dark 0.3.
- * - `add` (dark appearance, × (1 - tint)): `0.106 + 0.31 · x`.
- */
-export declare const GLASS_EDGE: {
-    readonly mask: {
-        readonly width: 1;
-        readonly floor: 0.2;
-    };
-    readonly thin: {
-        readonly light: 0.35;
-        readonly dark: 0.3;
-    };
-    readonly add: {
-        readonly base: 0.106;
-        readonly gain: 0.31;
-    };
-};
-/** The edge mask at `depth` px inside the outline (0 outside), for `cosine` against the light axis. */
-export declare function edgeMask(depth: number, cosine: number): number;
-/**
- * The edge terms for one material, as the coefficients of `x + k1 · x · E + k3 · E`, where
- * `surface` is the grey level of the veil's colour (0–1). The veil `material.veil` is laid over
- * the result afterwards, so thinning it by K needs `veil · K / (1 - veil)` here.
- */
-export declare function glassEdgeTerms(tint: number, scheme: 'light' | 'dark', material: GlassMaterial, surface: number): {
-    k1: number;
-    k3: number;
-};
 /**
  * Shadow under every glass, clear included (iOS 27's Figma kit: y 8, blur 15 = std dev 7.5):
  * black at `--lab-glass-shadow-alpha` (2 % light, 4 % dark), `dy` px down, blurred by `blur`.
@@ -541,43 +505,6 @@ export declare function glassFrostedBlur(side: number): number;
  * (`glassFrostedBlur`) rather than turning into a bare veil.
  */
 export declare function glassKindBlur(kind: GlassKind, side: number, tint: number, blurOn: boolean, frosted?: boolean): number;
-/**
- * Regular glass in dark appearance as iOS 26.3 draws it (the light tunnel, LENS-MEASURED.md §7:
- * a 48 pt accessory and a 62 pt tab bar over 4-of-16 pt light bars): neutral grey, linear,
- * `out = transmission · Y + emission` with no lift curve, the same for both sizes.
- */
-export declare const GLASS_DARK_REGULAR: {
-    readonly transmission: 0.42;
-    readonly emission: 0.072;
-};
-/** Untinted face of liquid_glass_renderer 1.0.0-dev.2. Feeef's slider passes
- * through clear, regular, and fully tinted regular at 0, 0.5 and 1. In dark appearance regular
- * and tinted are iOS's measured regular glass (`GLASS_DARK_REGULAR`). */
-export declare function liquidFace(tint: number, dark: boolean): {
-    transmission: number;
-    lift: number;
-    chroma: number;
-    red: number;
-    green: number;
-    blue: number;
-};
-/** Base face matrix. The reference adds transmission * lift * Y * (1-Y) in the shader. */
-export declare function liquidFaceMatrix(face: ReturnType<typeof liquidFace>): number[];
-/**
- * iOS 26.3's frost is no single Gaussian: a sharp core under a wide blur (the light tunnel,
- * LENS-MEASURED.md §7: bars keep a flat top and fade in long tails). `wide` is its standard
- * deviation (px) on glass up to 63 px (panels grow it, `liquidFrost`); `core` of it is mixed in
- * at `share` (σ `core · wide`). The same at every tint from regular up, light and dark alike.
- */
-export declare const LIQUID_FROST: {
-    readonly wide: 3.1;
-    readonly core: 0.155;
-    readonly share: 0.2;
-};
-/** Frost (the wide blur's std dev, px) for glass whose shorter side is `side` px: none when clear,
- * `LIQUID_FROST.wide` from regular up, growing on panels; never under the Impeller downsample floor
- * at the device scale. */
-export declare function liquidFrost(side: number, tint: number, dpr: number): number;
 /** Integrated coverage of the reference's 0.75 px exterior border in the
  * kit's half-pixel ring and side bands. A dark regular face has bare poles. */
 export declare function liquidHairline(tint: number, dark: boolean): {

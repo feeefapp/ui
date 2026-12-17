@@ -49,9 +49,9 @@ export interface ThemeConfig {
     /** Blur the backdrop with the measured blur (2.9px on controls → 5.2px on panels). Default false: sharp. */
     glassBlur?: boolean;
     /**
-     * Bend the backdrop at the glass edges with the measured refraction profile. Default true.
-     * Chromium filters the backdrop directly. Firefox bends only glass given a backdropSource
-     * (a separate, non-scrolling background layer); elsewhere it keeps the CSS material.
+     * Liquid glass, frosted: the web never bends the backdrop (an SVG backdrop filter cost too much
+     * per frame), so liquid glass blurs it twice as much instead (system.css). Default true. The
+     * Flutter kit bends with a shader.
      */
     glassRefraction?: boolean;
     /**

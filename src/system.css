@@ -682,24 +682,18 @@ html[data-lab-theme][data-lab-glass-blur='on'] {
   --lab-glass-blur-large: 5.2px;
 }
 /* Liquid glass is a lens plus a light veil. The web never bends the backdrop (SVG backdrop filters
-cost too much per frame; applyThemeConfig sets data-lab-glass-bends='off'), and clear glass over busy
-content all but vanishes, so it frosts instead: twice the measured blur (material.ts
-GLASS_FROSTED_BLUR_SCALE), whatever the tint. Transparent and solid glass are unbent everywhere. */
-html[data-lab-theme][data-lab-glass-bends='off'][data-lab-glass-refraction='on']:not([data-lab-glass='transparent'], [data-lab-glass='solid']) {
+cost too much per frame), and clear glass over busy content all but vanishes, so it frosts instead:
+twice the measured blur (material.ts GLASS_FROSTED_BLUR_SCALE), whatever the tint. */
+html[data-lab-theme][data-lab-glass-refraction='on']:not([data-lab-glass='transparent'], [data-lab-glass='solid']) {
   --lab-glass-blur: 5.8px;
   --lab-glass-blur-large: 10.4px;
 }
-/* Without the bend, the measured veil (2.5 % of the surface in dark at the default tint) leaves
-glass see-through: text on it fights whatever scrolls behind. Where the browser can't bend the
-backdrop, or can't blur it at all, every glass fill keeps at least --lab-glass-floor of the surface
-(material.ts GLASS_FLAT_FLOOR), so bubbles read as mostly opaque frosted surfaces. */
-html[data-lab-theme][data-lab-glass-bends='off']:not([data-lab-glass='solid']) {
+/* Without a bend, the measured veil (2.5 % of the surface in dark at the default tint) leaves
+glass see-through: text on it fights whatever scrolls behind. Every glass fill keeps at least
+--lab-glass-floor of the surface (material.ts GLASS_FLAT_FLOOR), so bubbles read as mostly opaque
+frosted surfaces. */
+html[data-lab-theme]:not([data-lab-glass='solid']) {
   --lab-glass-floor: 0.88;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html[data-lab-theme]:not([data-lab-glass='solid']) {
-    --lab-glass-floor: 0.88;
-  }
 }
 /* ThemeConfig glass: 'solid' makes every glass group an opaque surface without the light rim. */
 html[data-lab-theme][data-lab-glass='solid'] .lab-glass-group {

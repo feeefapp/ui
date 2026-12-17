@@ -95,9 +95,8 @@ over the content, so an icon or a badge under the glass is lit by it like the pa
   mask-position: 0 0, var(--lab-lens-radius, 50%) 0, 100% 0;
   mask-repeat: no-repeat;
 }
-/* Liquid glass this browser can't bend behind (Firefox, Safari: lens-layer.ts sets data-lens-flat).
-Where Chromium bends the backdrop into the rim, the rim reads as a thick, bright band of glass; here
-that depth is painted as light instead: a crisp 0.5 px edge and soft inner bands, brightest along
+/* Liquid glass (lens-layer.ts sets data-lens-flat). The web never bends the backdrop into the rim,
+so the rim's depth is painted as light: a crisp 0.5 px edge and soft inner bands, brightest along
 the top, scaled by the rim's own strength (so by the lift and the scheme). */
 :is(.lab-lens, .lab-lens-shine)[data-lens-flat] {
   --lab-lens-depth:

@@ -12,7 +12,6 @@ export type { DeviceTraits, Performance, PerformanceTier } from './performance.j
 export type { ThemeMode } from './theme.js';
 export { PROFILES, THEME_DEFAULTS, applyThemeConfig, motionFade, themeAttributes } from './theme-config.js';
 export type { Density, MetricScale, MetricSize, Metrics, Motion, Palette, ThemeConfig } from './theme-config.js';
-export { glassCapabilities } from './glass/refraction.js';
 export { motionOf, prefersReducedMotion } from './physics/motion-value.js';
 export { useMotion, useReducedMotion } from './physics/react.js';
 export { Button, SquareSlot, Input, Textarea, Select, Option, Label, Alert, Modal, Sheet, useSheet, Box, Text, Link, Form, List, ListItem, Divider, } from './ui.js';

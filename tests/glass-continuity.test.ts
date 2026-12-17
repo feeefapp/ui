@@ -1,42 +1,20 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test, type TestContext } from 'node:test'
 import { GlassScene } from '../src/glass/scene.ts'
 import { MotionValue, onMeasureFrame } from '../src/physics/motion-value.ts'
 
-test('glass never bends with an SVG backdrop filter, even in Chromium, and drops one it had', () => {
-  const globals = ['navigator', 'document', 'window'] as const
-  const previous = globals.map(key => Object.getOwnPropertyDescriptor(globalThis, key))
-  let applications = 0
-  let removedFilters = 0
-  const piece = {
-    style: { backdropFilter: 'url(#lens)', removeProperty: () => {} },
-    querySelector: () => null,
-    removeAttribute: () => {},
-    hasAttribute: () => false,
+test('web glass never bends: no displacement filter anywhere in the kit, liquid glass frosts', () => {
+  const files = readdirSync(new URL('../src', import.meta.url), { recursive: true, encoding: 'utf8' }).filter((file) => /\.(ts|tsx|css)$/.test(file))
+  for (const file of files) {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8')
+    assert.ok(!source.includes('feDisplacementMap'), `${file} builds a displacement filter`)
+    assert.ok(!/-moz-element/.test(source), `${file} samples a live element image`)
   }
-  try {
-    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgentData: { brands: [{ brand: 'Chromium' }] } } })
-    Object.defineProperty(globalThis, 'document', { configurable: true, value: { documentElement: { getAttribute: () => 'liquid' } } })
-    Object.defineProperty(globalThis, 'window', { configurable: true, value: { matchMedia: () => ({ matches: false }) } })
-    const scene = Object.assign(Object.create(GlassScene.prototype), {
-      refraction: true, refractionStrength: 1, refractionProfile: 'regular', material: 'regular', tint: 0,
-      blur: false, surfaceGrey: 1, refractKey: 'old', pieces: [piece], decodedMaps: [], decodedScales: [], refractionWork: [], refractionRequests: [],
-      filters: [{ remove: () => { removedFilters++ } }],
-      scheme: () => 'light',
-      applyRefraction() { applications++ },
-    })
-    scene.updateRefraction('outline-a')
-    scene.updateRefraction('outline-b')
-    assert.equal(applications, 0, 'no SVG filter is ever built')
-    assert.equal(piece.style.backdropFilter, '')
-    assert.equal(removedFilters, 1)
-    assert.equal(scene.refractKey, '')
-  } finally {
-    globals.forEach((key, i) => {
-      if (previous[i]) Object.defineProperty(globalThis, key, previous[i]!)
-      else Reflect.deleteProperty(globalThis, key)
-    })
-  }
+  const scene = Object.assign(Object.create(GlassScene.prototype), { refraction: true })
+  assert.equal(scene.frosted(), true)
+  scene.refraction = false
+  assert.equal(scene.frosted(), false)
 })
 
 test('a hidden pressed member releases its content transform and clip before it can reappear', () => {

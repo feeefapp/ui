@@ -25,34 +25,9 @@ export { GLASS_MAX_SIDE, GLASS_MAX_SPAN, glassMemberRect } from './member-bounds
 export { GLASS_FOLLOW_ATTRIBUTE, GLASS_INSTANT_ATTRIBUTE, GLASS_SETTLED_EVENT, GLASS_SETTLE_MS, settleGlass, glassChangesAtOnce, planGlassTransition } from './transitions'
 export type { GlassBirth, GlassDeath, GlassPlan } from './transitions'
 export {
-  GLASS_BEZEL,
-  GLASS_BEZEL_POWER,
-  GLASS_LARGE_SIDE,
-  GLASS_REFRACTION,
-  GLASS_SIZE_EXPONENT,
-  displacementMap,
-  glassCapabilities,
-  LENS_BEND,
-  LENS_OPTICS,
-  LENS_SPECTRUM,
-  LENS_BACKDROP_SPECTRUM,
-  LENS_CONTENT_SPECTRUM_STEP,
-  lensBackdropInset,
-  lensBackdropPull,
-  lensBend,
-  lensContentProfile,
-  lensDisplacementMap,
-  lensWarpMaps,
-  refractionAt,
-  refractionScale,
-  supportsRefraction,
-  supportsElementRefraction,
-} from './refraction'
-export {
   GLASS_BLUR,
   GLASS_CLEAR,
   GLASS_CLEAR_BLUR,
-  GLASS_EDGE,
   GLASS_HAIRLINE,
   GLASS_MENU,
   GLASS_REGULAR_LIFT,
@@ -67,10 +42,8 @@ export {
   GLASS_TINT_DEFAULT,
   GLASS_VEIL,
   clampGlassTint,
-  edgeMask,
   glassBlur,
   glassBlurAt,
-  glassEdgeTerms,
   glassFrostedBlur,
   glassHairline,
   glassKindBlur,
@@ -87,9 +60,8 @@ export {
   rimLayer,
 } from './material'
 export type { GlassKind, GlassMaterial, GlassRim, GlassSize } from './material'
-export type { LensKind, LensMap, LensOptics, RefractionProfile, SpectrumTap, ThumbKind } from './refraction'
-export { GlassLensLayer, LensContentWarp, lensBends, lensMode, lensScheme, lensWarpsContent } from './lens-layer'
-export type { LensMode } from './lens-layer'
+export { GlassLensLayer, lensMode, lensScheme } from './lens-layer'
+export type { LensKind, LensMode } from './lens-layer'
 export { adaptiveGlassTone, backdropTone } from './adaptive'
 export type { BackdropSample, GlassTone } from './adaptive'
 export { glassStretch, pressedShape } from './press'

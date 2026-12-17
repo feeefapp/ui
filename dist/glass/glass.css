@@ -14,8 +14,6 @@ backdrop blur from seeing the page. */
   pointer-events: none;
 }
 .lab-glass-material > * {
-  /* Not painted: the scene reads the veil's colour from here for the edge terms. */
-  stop-color: var(--lab-surface);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -230,10 +228,6 @@ The material formulas are system.css's (glass/material.ts glassMaterial). */
   --lab-glass-shadow-alpha: 0.02;
   --lab-control-highlight: rgb(255 255 255 / 76%);
 }
-.lab-glass-material > .lab-glass-filters {
-  width: 0;
-  height: 0;
-}
 /* Adaptive contrast changes the foreground/veil, never the reflection lighting model.
    The rim, edge and glow continue inheriting the theme optics. */
 .lab-glass-backdrop {
@@ -280,34 +274,6 @@ The material formulas are system.css's (glass/material.ts glassMaterial). */
 
 .lab-glass-reflection-layer { pointer-events: none; }
 .lab-glass-reflection-canvas { position: absolute; pointer-events: none; }
-
-/* Firefox samples a separate live paint layer; the shared SVG optics run as a normal filter. */
-.lab-glass-backdrop[data-glass-source] {
-  /* Clip the current outline once, independently from the asynchronously decoded lens map. */
-  overflow: clip;
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.lab-glass-source { position: absolute; inset: 0; background-repeat: no-repeat; pointer-events: none; }
-.lab-glass-backdrop[data-glass-source]::after {
-  content: ''; position: absolute; inset: 0; background: var(--lab-glass-fill); pointer-events: none;
-}
-.lab-glass-backdrop[data-glass-source][data-glass-size='large']::after { background: var(--lab-glass-fill-large); }
-.lab-glass-backdrop[data-glass-source]::after { border-radius: inherit; corner-shape: inherit; }
-
-/* The regular filter includes the wash in its sampled face. */
-.lab-glass-backdrop[data-glass-face] {
-  --lab-glass-fill: transparent;
-  --lab-glass-fill-large: transparent;
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .lab-glass-source { display: none; }
-  .lab-glass-backdrop[data-glass-source]::after { background: var(--lab-surface); }
-}
-html[data-lab-glass='solid'] .lab-glass-source { display: none; }
-html[data-lab-glass='solid'] .lab-glass-backdrop[data-glass-source]::after { background: var(--lab-surface); }
 
 /* Circular glass must share its profile with the native member and the optical renderer. */
 .lab-glass-container[data-glass-corners='round'] [data-glass-member] { corner-shape: round; }

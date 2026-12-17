@@ -1,4 +1,3 @@
-import type { RefractionProfile } from './refraction.js';
 import type { GlassMemberOptions } from './context.js';
 import { type GlassKind } from './material.js';
 /** How far (px) a member may reach past the container and still be drawn (overshoot, growing bubbles). */
@@ -49,32 +48,18 @@ export declare class GlassScene {
     interactive: boolean;
     /** Small glass flips light/dark to stay legible over what is behind it. */
     adaptive: boolean;
-    /** ThemeConfig `glassTint`: 0 clear … 1 tinted (the CSS reads `--lab-glass-tint`; the refraction filter needs the numbers). */
+    /** ThemeConfig `glassTint`: 0 clear … 1 tinted (the CSS reads `--lab-glass-tint`; the blur and hairline need the number). */
     cornerShape: 'superellipse' | 'round';
     tint: number;
     /** Which material it paints (GlassContainer `material`): regular glass, or menus' thick glass. */
     material: GlassKind;
     /** ThemeConfig `glassBlur`: the measured backdrop blur, sized per cluster. */
     blur: boolean;
-    /** ThemeConfig `glassRefraction`: bend the backdrop continuously at the edges, where supported. */
+    /** ThemeConfig `glassRefraction`: liquid glass, which frosts on the web (it never bends the backdrop). */
     refraction: boolean;
-    backdropSource?: string;
     highlightWidth: number;
     highlightProfile: 'surface' | 'rim';
     highlightStrength: number;
-    refractionProfile: RefractionProfile;
-    refractionStrength: number;
-    /** Grey level (0–1) of the veil's colour, `--lab-surface`, for the edge terms. */
-    private surfaceGrey;
-    private sourceFrame;
-    private refractKey;
-    private refractionMaps;
-    private refractionWork;
-    private refractionRequests;
-    private decodedMaps;
-    private decodedScales;
-    private filters;
-    private filterHost;
     private disposed;
     /** True while some bubble (or an ancestor up to the container) runs a geometric animation. */
     private tracking;
@@ -144,25 +129,14 @@ export declare class GlassScene {
     /** The glow as painted this frame: a held one lights only its own bubble. */
     private glowPaint;
     private syncHairlines;
-    /**
-     * Whether the glass frosts: the theme asks for refraction (liquid glass) but this browser can't
-     * bend the backdrop (no SVG backdrop filters, and no backdrop source for Firefox's lens).
-     */
+    /** Whether the glass frosts: liquid glass (ThemeConfig `glassRefraction`), which the web never bends. */
     private frosted;
     /**
      * Regular liquid glass with the rim light (iOS 26's toolbar glass) draws one edge, the liquid
-     * hairline and the glint, where this browser bends the backdrop and where it frosts it instead
-     * (Firefox over a scroller): the older edge stroke, directional rim and two-band hairline would
-     * read as a second border there.
+     * hairline and its rim light: the older edge stroke, directional rim and two-band hairline would
+     * read as a second border on frosted glass.
      */
     private regularEdge;
-    private wantsRefraction;
-    /** Keep the same optical layer alive through motion, merges and adaptive tone changes. */
-    private updateRefraction;
-    /** Sampling a separate paint layer avoids Firefox's recursive element-image prohibition. */
-    private elementSource;
-    private positionElementSource;
-    private applyRefraction;
     /** The colour scheme the glass paints in: the adaptive tone when it flipped, else the page's. */
     private scheme;
     private lightFor;
@@ -171,7 +145,4 @@ export declare class GlassScene {
     /** The container on screen and the scale its ancestors apply to it. */
     private frame;
 }
-/** Resolve inherited paint tokens in the frame's read phase, before any geometry writes. */
-/** Grey level (0–1, sRGB) of a computed colour: rgb(), color(srgb …) or oklab(); 1 if unknown. */
-export declare function surfaceGrey(value: string): number;
 //# sourceMappingURL=scene.d.ts.map

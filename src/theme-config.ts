@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
 import { clampGlassTint, GLASS_TINT_DEFAULT } from './glass/material'
-import { supportsRefraction } from './glass/refraction'
 import type { Performance } from './performance'
 
 /**
@@ -52,9 +51,9 @@ export interface ThemeConfig {
   /** Blur the backdrop with the measured blur (2.9px on controls → 5.2px on panels). Default false: sharp. */
   glassBlur?: boolean
   /**
-   * Bend the backdrop at the glass edges with the measured refraction profile. Default true.
-   * Chromium filters the backdrop directly. Firefox bends only glass given a backdropSource
-   * (a separate, non-scrolling background layer); elsewhere it keeps the CSS material.
+   * Liquid glass, frosted: the web never bends the backdrop (an SVG backdrop filter cost too much
+   * per frame), so liquid glass blurs it twice as much instead (system.css). Default true. The
+   * Flutter kit bends with a shader.
    */
   glassRefraction?: boolean
   /**
@@ -350,9 +349,6 @@ export function applyThemeConfig(element: HTMLElement, config?: ThemeConfig): vo
   element.setAttribute('data-lab-glass', theme.glass)
   element.setAttribute('data-lab-glass-blur', theme.glassBlur ? 'on' : 'off')
   element.setAttribute('data-lab-glass-refraction', theme.glassRefraction ? 'on' : 'off')
-  // Whether glass bends the backdrop: never on the web (supportsRefraction), so liquid glass
-  // frosts instead (system.css); only the client sets it, so SSR leaves it out.
-  element.setAttribute('data-lab-glass-bends', supportsRefraction() ? 'on' : 'off')
   element.setAttribute('data-lab-motion', theme.motion)
   if (theme.primary) element.setAttribute('data-lab-primary', '')
   else element.removeAttribute('data-lab-primary')

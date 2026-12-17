@@ -12,7 +12,6 @@ export type { DeviceTraits, Performance, PerformanceTier } from './performance'
 export type { ThemeMode } from './theme'
 export { PROFILES, THEME_DEFAULTS, applyThemeConfig, motionFade, themeAttributes } from './theme-config'
 export type { Density, MetricScale, MetricSize, Metrics, Motion, Palette, ThemeConfig } from './theme-config'
-export { glassCapabilities } from './glass/refraction'
 export { motionOf, prefersReducedMotion } from './physics/motion-value'
 export { useMotion, useReducedMotion } from './physics/react'
 export {

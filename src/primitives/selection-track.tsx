@@ -40,8 +40,7 @@ import {
 } from './segmented-model'
 import { lensMagnify, lensPillShape } from './lens-model'
 import { JELLY_REST, JellyDriver } from './indicator-jelly'
-import { GlassLensLayer, LensContentWarp, lensMode } from '../glass/lens-layer'
-import { LENS_OPTICS } from '../glass/refraction'
+import { GlassLensLayer, lensMode } from '../glass/lens-layer'
 import type { SegmentOption } from './segmented'
 import '../actions/actions.css'
 import './lens.css'
@@ -218,8 +217,6 @@ export function SelectionTrack<const T extends string>({
   const lensHostRef = useRef<HTMLDivElement>(null)
   const lensShineRef = useRef<HTMLSpanElement>(null)
   const lensLayer = useRef<GlassLensLayer | null>(null)
-  /** Each option's content warp (its selected ink bent by the lens), by index. */
-  const contentWarps = useRef<LensContentWarp[]>([])
   const reduced = useReducedMotion()
   // Pill: centre, width and top; press response: swell, lens (0 filled … 1 glass).
   const center = useMotionValue(0, 0.05)
@@ -394,11 +391,9 @@ export function SelectionTrack<const T extends string>({
     // ink to a full capsule there cut the label off, so the clip follows the pill as drawn.
     const radius = Math.min((Math.min(shape.width, shape.height) / 2) * corner, pillRadius * scale)
     // Held, dragged or travelling, the pill turns into glass over the options: their icons, labels
-    // and badges keep their size and read through it, bent at its rim like the rest of the backdrop
-    // (its body, the veil and the shadow, lies under them). Liquid glass lifts out of the pill (from
-    // its rest size: the lift is iOS's whole growth), past the track, its rim showing what lies just
-    // beyond it, split into colour where the browser bends (iOS 26.2's measured lip,
-    // LENS-MEASURED.md §7).
+    // and badges keep their size and read through it (its body, the veil and the shadow, lies under
+    // them). Liquid glass lifts out of the pill (from its rest size: the lift is iOS's whole growth),
+    // past the track (iOS 26.2's measured lip, LENS-MEASURED.md §7).
     const mode = lensMode()
     const lifts = mode === 'liquid'
     const glass = lensPillShape(rest, (Math.min(rest.width, rest.height) / 2) * corner, lensAmount, lifts, tab ? 'tab' : 'segmented')
@@ -418,16 +413,12 @@ export function SelectionTrack<const T extends string>({
     el.toggleAttribute('data-lens', mode !== 'off' && lensAmount > 0.01)
     // The selected ink shows exactly inside the pill, or the lens while it shows (a label turns over
     // as either crosses it), and the plain content everywhere else (liquid_glass_widgets' tab bar:
-    // the unselected layer clipped out of the lens, the selected one over the glass). The lens
-    // bends that ink inward at its rim (`LensContentWarp`); the plain content's hole leaves the
-    // backdrop warp only the bar and the page.
+    // the unselected layer clipped out of the lens, the selected one over the glass).
     const lensShows = mode !== 'off' && lensAmount > 0.001
     const cutShape = lensShows ? glass : { ...shape, radius }
     // The glass magnifies what it holds about its centre (LENS_CONTENT_MAGNIFY): the ink is scaled
-    // there, so its cut and its warp are laid out in its own, unscaled pixels.
+    // there, so its cut is laid out in its own, unscaled pixels.
     const m = lensShows ? lensMagnify(lensAmount) : 1
-    const optics = LENS_OPTICS
-    const warps = contentWarps.current
     buttons().forEach((button, i) => {
       const box = boxes[i]
       if (!box) return
@@ -446,10 +437,6 @@ export function SelectionTrack<const T extends string>({
         const py = cutShape.y - (box.y + b) - (plain.y - plain.height / 2)
         button.style.setProperty('--lab-segmented-hole', capsulePath(px, py, cutShape.width, cutShape.height, cutShape.radius, true))
       }
-      if (!warps[i]) warps[i] = new LensContentWarp(optics)
-      const inkEl = button.querySelector<HTMLElement>(':scope > .lab-segmented-ink')
-      const filter = inkEl && lensShows ? warps[i].update(inkEl, ink, lensAmount, m) : (warps[i].dispose(), '')
-      button.style.setProperty('--lab-segmented-warp', filter || 'none')
       button.style.setProperty('--lab-segmented-ink-shift', `${t.x}px ${t.y}px`)
     })
   }
@@ -457,15 +444,12 @@ export function SelectionTrack<const T extends string>({
   useLayoutEffect(() => {
     const el = lensRef.current
     if (!el) return
-    // The selection's own lens: a clear capsule with iOS's measured lip and rim colour split, its
-    // body under the options.
-    const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current, LENS_OPTICS, lensShineRef.current)
+    // The selection's own lens: a clear capsule with iOS's measured lip, its body under the options.
+    const layer = new GlassLensLayer(el, 'pill', false, lensBodyRef.current, lensShineRef.current)
     lensLayer.current = layer
     return () => {
       layer.dispose()
       lensLayer.current = null
-      for (const warp of contentWarps.current) warp.dispose()
-      contentWarps.current = []
     }
   }, [])
 

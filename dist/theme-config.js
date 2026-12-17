@@ -1,5 +1,4 @@
 import { clampGlassTint, GLASS_TINT_DEFAULT } from './glass/material.js';
-import { supportsRefraction } from './glass/refraction.js';
 /**
  * How long (seconds) the short crossfade that replaces a movement under reduced motion lasts:
  * `seconds` under `reduced`, 0 under `none`, which animates nothing at all. Every reduced-motion
@@ -169,9 +168,6 @@ export function applyThemeConfig(element, config) {
     element.setAttribute('data-lab-glass', theme.glass);
     element.setAttribute('data-lab-glass-blur', theme.glassBlur ? 'on' : 'off');
     element.setAttribute('data-lab-glass-refraction', theme.glassRefraction ? 'on' : 'off');
-    // Whether glass bends the backdrop: never on the web (supportsRefraction), so liquid glass
-    // frosts instead (system.css); only the client sets it, so SSR leaves it out.
-    element.setAttribute('data-lab-glass-bends', supportsRefraction() ? 'on' : 'off');
     element.setAttribute('data-lab-motion', theme.motion);
     if (theme.primary)
         element.setAttribute('data-lab-primary', '');

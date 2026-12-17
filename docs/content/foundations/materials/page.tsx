@@ -138,8 +138,8 @@ function Overview() {
         <Table
           head={['Condition', 'Result']}
           rows={[
-            [<C>prefers-reduced-transparency: reduce</C>, <>Solid <C>--lab-surface</C>, no backdrop filter, no refraction.</>],
-            [<C>prefers-contrast: more</C>, <>Solid <C>--lab-surface</C> with an <C>--lab-ink</C> outline; no rim light, no refraction.</>],
+            [<C>prefers-reduced-transparency: reduce</C>, <>Solid <C>--lab-surface</C>, no backdrop filter, no frosting.</>],
+            [<C>prefers-contrast: more</C>, <>Solid <C>--lab-surface</C> with an <C>--lab-ink</C> outline; no rim light, no frosting.</>],
             [<C>prefers-reduced-motion: reduce</C>, <>The light stays still and presses don’t swell the glass.</>],
             [<>No <C>backdrop-filter</C> support</>, <>Solid <C>--lab-surface</C>.</>],
             [<C>forced-colors: active</C>, <><C>Canvas</C> fill with a <C>CanvasText</C> border; rim highlight hidden.</>],

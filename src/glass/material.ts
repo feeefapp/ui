@@ -77,8 +77,7 @@ export const GLASS_REGULAR_LIFT = {
  * between the edge normal and the light axis (lit at both ends of the axis) is
  * `(w0 + w1 · |cos a|^p) · max(0, 1 - (d / width)³)`: flat over the outer ~⅔ px, gone by `width`,
  * nothing outside the outline. Clear (tint 0) and regular (tint 1) are the measured ends; the tint
- * mixes every parameter linearly. In dark appearance clear glass adds light that scales with the
- * backdrop instead (`GLASS_EDGE.add`), so its white layer stays faint.
+ * mixes every parameter linearly.
  */
 export interface GlassRim {
   w0: number
@@ -111,42 +110,6 @@ export function rimLayer(depth: number, cosine: number, rim: GlassRim) {
   if (!(depth >= 0) || depth >= rim.width) return 0
   const angular = rim.w0 + rim.w1 * Math.min(1, Math.abs(cosine)) ** rim.p
   return Math.max(0, Math.min(1, angular * (1 - (depth / rim.width) ** 3)))
-}
-
-/**
- * The edge of the material (LIGHT-EDGES.md §4), applied to the bent backdrop before the veil:
- * `out = x + (thin + add.gain) · x · E + (add.base - thin · surface) · E`, with the edge mask
- * `E = mask(depth, cos a)`. `thin` gives part of the veil back to the backdrop over the outer
- * pixel (regular glass lets more of what is behind it through at its edge); `add` is clear glass's
- * dark-appearance rim, a light that scales with the backdrop.
- * - `mask`: `max(0, 1 - (d / width)³) · (floor + (1 - floor) · |cos a|)`.
- * - `thin` (share of the veil given back at the edge, × tint): light 0.35, dark 0.3.
- * - `add` (dark appearance, × (1 - tint)): `0.106 + 0.31 · x`.
- */
-export const GLASS_EDGE = {
-  mask: { width: 1, floor: 0.2 },
-  thin: { light: 0.35, dark: 0.3 },
-  add: { base: 0.106, gain: 0.31 },
-} as const
-
-/** The edge mask at `depth` px inside the outline (0 outside), for `cosine` against the light axis. */
-export function edgeMask(depth: number, cosine: number) {
-  const { width, floor } = GLASS_EDGE.mask
-  if (!(depth >= 0) || depth >= width) return 0
-  return (1 - (depth / width) ** 3) * (floor + (1 - floor) * Math.min(1, Math.abs(cosine)))
-}
-
-/**
- * The edge terms for one material, as the coefficients of `x + k1 · x · E + k3 · E`, where
- * `surface` is the grey level of the veil's colour (0–1). The veil `material.veil` is laid over
- * the result afterwards, so thinning it by K needs `veil · K / (1 - veil)` here.
- */
-export function glassEdgeTerms(tint: number, scheme: 'light' | 'dark', material: GlassMaterial, surface: number) {
-  const t = clampGlassTint(tint)
-  const k = GLASS_EDGE.thin[scheme] * t
-  const thin = material.veil < 1 ? (material.veil * k) / (1 - material.veil) : 0
-  const add = scheme === 'dark' ? 1 - t : 0
-  return { k1: thin + GLASS_EDGE.add.gain * add, k3: GLASS_EDGE.add.base * add - thin * surface }
 }
 
 /**
@@ -407,64 +370,6 @@ export function glassFrostedBlur(side: number) {
 export function glassKindBlur(kind: GlassKind, side: number, tint: number, blurOn: boolean, frosted = false) {
   const blur = kind === 'menu' ? Math.max(glassBlur(side), GLASS_MENU.blur) : glassBlurAt(side, tint, blurOn)
   return frosted ? Math.max(blur, glassFrostedBlur(side)) : blur
-}
-
-/**
- * Regular glass in dark appearance as iOS 26.3 draws it (the light tunnel, LENS-MEASURED.md §7:
- * a 48 pt accessory and a 62 pt tab bar over 4-of-16 pt light bars): neutral grey, linear,
- * `out = transmission · Y + emission` with no lift curve, the same for both sizes.
- */
-export const GLASS_DARK_REGULAR = { transmission: 0.42, emission: 0.072 } as const
-
-/** Untinted face of liquid_glass_renderer 1.0.0-dev.2. Feeef's slider passes
- * through clear, regular, and fully tinted regular at 0, 0.5 and 1. In dark appearance regular
- * and tinted are iOS's measured regular glass (`GLASS_DARK_REGULAR`). */
-export function liquidFace(tint: number, dark: boolean) {
-  const t = clampGlassTint(tint) * 2
-  const mix = (clear: number, regular: number, tinted: number) => t < 1
-    ? clear + (regular - clear) * t
-    : regular + (tinted - regular) * (t - 1)
-  const { transmission, emission: glow } = GLASS_DARK_REGULAR
-  const emission = (channel: number) => dark
-    ? mix(0.126, glow, glow)
-    : mix(0.126, 0.4032 * channel / 255, 0.7262 * channel / 255)
-  return {
-    transmission: dark ? mix(0.954, transmission, transmission) : mix(0.954, 0.5994, 0.2742),
-    lift: dark ? 0 : mix(0, 0.216, 0.270),
-    chroma: dark ? mix(1.057, 1.005, 0.7855) : mix(1.057, 1.169, 0.755),
-    red: emission(253), green: emission(252), blue: emission(253),
-  }
-}
-
-/** Base face matrix. The reference adds transmission * lift * Y * (1-Y) in the shader. */
-export function liquidFaceMatrix(face: ReturnType<typeof liquidFace>) {
-  const luma = [0.2126, 0.7152, 0.0722]
-  return [face.red, face.green, face.blue].flatMap((emission, row) => [
-    ...luma.map((w, col) => w * (face.transmission - face.chroma) + (row === col ? face.chroma : 0)),
-    0, emission,
-  ]).concat(0, 0, 0, 1, 0)
-}
-
-/**
- * iOS 26.3's frost is no single Gaussian: a sharp core under a wide blur (the light tunnel,
- * LENS-MEASURED.md §7: bars keep a flat top and fade in long tails). `wide` is its standard
- * deviation (px) on glass up to 63 px (panels grow it, `liquidFrost`); `core` of it is mixed in
- * at `share` (σ `core · wide`). The same at every tint from regular up, light and dark alike.
- */
-export const LIQUID_FROST = { wide: 3.1, core: 0.155, share: 0.2 } as const
-
-/** Frost (the wide blur's std dev, px) for glass whose shorter side is `side` px: none when clear,
- * `LIQUID_FROST.wide` from regular up, growing on panels; never under the Impeller downsample floor
- * at the device scale. */
-export function liquidFrost(side: number, tint: number, dpr: number) {
-  const amount = Math.min(1, 2 * clampGlassTint(tint))
-  const smooth = (v: number) => {
-    const x = Math.min(1, Math.max(0, v))
-    return x * x * (3 - 2 * x)
-  }
-  const size = LIQUID_FROST.wide + 2.4 * smooth((side - 63) / 31) + 1.1 * smooth((side - 94) / 24)
-    + 2.4 * Math.min(1, Math.max(0, (side - 118) / 32))
-  return amount * Math.max(5.8 / Math.max(2, dpr), size)
 }
 
 /** Integrated coverage of the reference's 0.75 px exterior border in the

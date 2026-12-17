@@ -1,6 +1,5 @@
 'use client'
 
-import type { RefractionProfile } from './refraction'
 import * as React from 'react'
 import { cn } from '../utils'
 import { useReducedMotion } from '../physics/react'
@@ -85,12 +84,6 @@ export type GlassContainerProps = React.HTMLAttributes<HTMLElement> & {
   tint?: number
   /** Surface highlight opacity multiplier, 0–10; default 1. */
   highlightStrength?: number
-  /** Backdrop bend multiplier, 0–10; default 1. Values above 1 allow stronger lens distortion. Still respects the theme’s refraction setting. */
-  refractionStrength?: number
-  /** Default `regular` mirrors the backdrop through a rounded bevel. `gentle` and `measured` select the earlier quartic profiles. */
-  refractionProfile?: RefractionProfile
-  /** ID of a separate background-only element to sample live for Firefox refraction. Must not contain this container. */
-  backdropSource?: string
   /**
    * `regular` (default) is the theme's glass. `menu` is the thick glass menus are made of
    * (`GLASS_MENU`: the full regular material veiled at least 88 %, blurred at least 20 px, with a
@@ -108,7 +101,7 @@ export type GlassContainerProps = React.HTMLAttributes<HTMLElement> & {
 /**
  * Draws ONE glass material for every bubble inside it (GlassGroup, ToolbarGroup, Dock, …), like
  * Apple's GlassEffectContainer. The app's ThemeConfig `glass` sets the style: `liquid` (moving
- * light, press response, the bend), `transparent` (fixed light, no press, unbent) or `solid` (opaque); `glassTint`,
+ * light, press response, frosted), `transparent` (fixed light, no press, not frosted) or `solid` (opaque); `glassTint`,
  * `glassBlur` and `glassRefraction` set the material. Bubbles that come within `spacing` bend toward each other and
  * merge; a bubble that splits into several grows them out of itself where it stood; any other new
  * bubble materializes in its own place and a removed one leaves with its element: glass never
@@ -116,7 +109,7 @@ export type GlassContainerProps = React.HTMLAttributes<HTMLElement> & {
  * JavaScript, or in forced colors, every bubble paints its own glass as before.
  */
 export const GlassContainer = React.forwardRef<HTMLElement, GlassContainerProps>(function GlassContainer(
-  { as = 'div', spacing = 8, cornerShape = 'superellipse', light = 'pointer', interactive = true, adaptive = true, highlightWidth = 1, highlightProfile = 'rim', highlightStrength = 1, refractionStrength = 1, refractionProfile = 'regular', tint, backdropSource, material = 'regular', solo, className, children, ...props },
+  { as = 'div', spacing = 8, cornerShape = 'superellipse', light = 'pointer', interactive = true, adaptive = true, highlightWidth = 1, highlightProfile = 'rim', highlightStrength = 1, tint, material = 'regular', solo, className, children, ...props },
   ref
 ) {
   const host = React.useRef<HTMLElement | null>(null)
@@ -205,21 +198,10 @@ export const GlassContainer = React.forwardRef<HTMLElement, GlassContainerProps>
     current.highlightWidth = Number.isFinite(highlightWidth) ? Math.min(100, Math.max(0, highlightWidth)) : 1
     current.highlightProfile = highlightProfile
     current.highlightStrength = Number.isFinite(highlightStrength) ? Math.min(10, Math.max(0, highlightStrength)) : 1
-    current.refractionProfile = refractionProfile
-    current.refractionStrength = Number.isFinite(refractionStrength) ? Math.min(10, Math.max(0, refractionStrength)) : 1
-    current.backdropSource = backdropSource
-    // The bend is part of the liquid effect: transparent glass stays unbent.
+    // Frosting is part of the liquid effect: transparent glass keeps its own blur.
     current.refraction = options.refraction && liquid
     current.requestMeasure()
   })
-
-  React.useEffect(() => {
-    const source = backdropSource ? document.getElementById(backdropSource) : null
-    if (!source || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => scene.current?.requestMeasure())
-    observer.observe(source)
-    return () => observer.disconnect()
-  }, [backdropSource])
 
   React.useEffect(() => {
     if (light !== 'pointer' || reduced || !liquid) return
@@ -257,12 +239,12 @@ export const GlassContainer = React.forwardRef<HTMLElement, GlassContainerProps>
  * toolbar, dock, search) use it so they share one material without ever nesting containers.
  */
 export const GlassScope = React.forwardRef<HTMLElement, GlassContainerProps>(function GlassScope(
-  { as = 'div', spacing, cornerShape, light, interactive, adaptive, tint, highlightWidth, highlightProfile, highlightStrength, refractionStrength, refractionProfile, backdropSource, material, ...props },
+  { as = 'div', spacing, cornerShape, light, interactive, adaptive, tint, highlightWidth, highlightProfile, highlightStrength, material, ...props },
   ref
 ) {
   const outer = React.useContext(GlassContext)
   if (outer) return React.createElement(as, { ...props, ref })
-  return <GlassContainer {...props} as={as} spacing={spacing} cornerShape={cornerShape} light={light} interactive={interactive} adaptive={adaptive} tint={tint} highlightWidth={highlightWidth} highlightProfile={highlightProfile} highlightStrength={highlightStrength} refractionStrength={refractionStrength} refractionProfile={refractionProfile} backdropSource={backdropSource} material={material} ref={ref} />
+  return <GlassContainer {...props} as={as} spacing={spacing} cornerShape={cornerShape} light={light} interactive={interactive} adaptive={adaptive} tint={tint} highlightWidth={highlightWidth} highlightProfile={highlightProfile} highlightStrength={highlightStrength} material={material} ref={ref} />
 })
 
 /**

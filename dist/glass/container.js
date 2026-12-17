@@ -36,14 +36,14 @@ export function useGlassOptions() {
 /**
  * Draws ONE glass material for every bubble inside it (GlassGroup, ToolbarGroup, Dock, …), like
  * Apple's GlassEffectContainer. The app's ThemeConfig `glass` sets the style: `liquid` (moving
- * light, press response, the bend), `transparent` (fixed light, no press, unbent) or `solid` (opaque); `glassTint`,
+ * light, press response, frosted), `transparent` (fixed light, no press, not frosted) or `solid` (opaque); `glassTint`,
  * `glassBlur` and `glassRefraction` set the material. Bubbles that come within `spacing` bend toward each other and
  * merge; a bubble that splits into several grows them out of itself where it stood; any other new
  * bubble materializes in its own place and a removed one leaves with its element: glass never
  * travels to or from another bubble. Bubbles keep their layout, focus and semantics; only the paint moves here. Without
  * JavaScript, or in forced colors, every bubble paints its own glass as before.
  */
-export const GlassContainer = React.forwardRef(function GlassContainer({ as = 'div', spacing = 8, cornerShape = 'superellipse', light = 'pointer', interactive = true, adaptive = true, highlightWidth = 1, highlightProfile = 'rim', highlightStrength = 1, refractionStrength = 1, refractionProfile = 'regular', tint, backdropSource, material = 'regular', solo, className, children, ...props }, ref) {
+export const GlassContainer = React.forwardRef(function GlassContainer({ as = 'div', spacing = 8, cornerShape = 'superellipse', light = 'pointer', interactive = true, adaptive = true, highlightWidth = 1, highlightProfile = 'rim', highlightStrength = 1, tint, material = 'regular', solo, className, children, ...props }, ref) {
     const host = React.useRef(null);
     const backdrop = React.useRef(null);
     const paint = React.useRef(null);
@@ -128,21 +128,10 @@ export const GlassContainer = React.forwardRef(function GlassContainer({ as = 'd
         current.highlightWidth = Number.isFinite(highlightWidth) ? Math.min(100, Math.max(0, highlightWidth)) : 1;
         current.highlightProfile = highlightProfile;
         current.highlightStrength = Number.isFinite(highlightStrength) ? Math.min(10, Math.max(0, highlightStrength)) : 1;
-        current.refractionProfile = refractionProfile;
-        current.refractionStrength = Number.isFinite(refractionStrength) ? Math.min(10, Math.max(0, refractionStrength)) : 1;
-        current.backdropSource = backdropSource;
-        // The bend is part of the liquid effect: transparent glass stays unbent.
+        // Frosting is part of the liquid effect: transparent glass keeps its own blur.
         current.refraction = options.refraction && liquid;
         current.requestMeasure();
     });
-    React.useEffect(() => {
-        const source = backdropSource ? document.getElementById(backdropSource) : null;
-        if (!source || typeof ResizeObserver === 'undefined')
-            return;
-        const observer = new ResizeObserver(() => scene.current?.requestMeasure());
-        observer.observe(source);
-        return () => observer.disconnect();
-    }, [backdropSource]);
     React.useEffect(() => {
         if (light !== 'pointer' || reduced || !liquid)
             return;
@@ -170,11 +159,11 @@ export const GlassContainer = React.forwardRef(function GlassContainer({ as = 'd
  * A GlassContainer unless one already encloses it, then a plain element. Kit rows (app bar,
  * toolbar, dock, search) use it so they share one material without ever nesting containers.
  */
-export const GlassScope = React.forwardRef(function GlassScope({ as = 'div', spacing, cornerShape, light, interactive, adaptive, tint, highlightWidth, highlightProfile, highlightStrength, refractionStrength, refractionProfile, backdropSource, material, ...props }, ref) {
+export const GlassScope = React.forwardRef(function GlassScope({ as = 'div', spacing, cornerShape, light, interactive, adaptive, tint, highlightWidth, highlightProfile, highlightStrength, material, ...props }, ref) {
     const outer = React.useContext(GlassContext);
     if (outer)
         return React.createElement(as, { ...props, ref });
-    return _jsx(GlassContainer, { ...props, as: as, spacing: spacing, cornerShape: cornerShape, light: light, interactive: interactive, adaptive: adaptive, tint: tint, highlightWidth: highlightWidth, highlightProfile: highlightProfile, highlightStrength: highlightStrength, refractionStrength: refractionStrength, refractionProfile: refractionProfile, backdropSource: backdropSource, material: material, ref: ref });
+    return _jsx(GlassContainer, { ...props, as: as, spacing: spacing, cornerShape: cornerShape, light: light, interactive: interactive, adaptive: adaptive, tint: tint, highlightWidth: highlightWidth, highlightProfile: highlightProfile, highlightStrength: highlightStrength, material: material, ref: ref });
 });
 /**
  * Starts a new glass layer: bubbles below it never join a container above it. Floating surfaces

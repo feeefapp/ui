@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { glassPaths, loopArea, unionBounds, unionDistance, unionLoops, type GlassShape } from '../src/glass/geometry.ts'
-import { displacementMap, liveDisplacementMap } from '../src/glass/refraction.ts'
 
 const capsule: GlassShape = { x: 10, y: 20, width: 100, height: 48, radius: 24, cornerExponent: 2 }
 
@@ -57,28 +56,3 @@ test('single and unblended bounds retain the native corner-radius box', () => {
   assert.deepEqual(unionBounds([], 12), { x: 0, y: 0, width: 0, height: 0 })
 })
 
-test('refraction maps cover the expanded merge and its antialiased silhouette', () => {
-  const shapes = Array.from({ length: 3 }, () => ({ ...capsule, x: 30, y: 36 }))
-  for (const [width, height] of [[160, 120], [480, 360]]) {
-    const map = width === 160
-      ? displacementMap(width, height, [shapes], 40)
-      : liveDisplacementMap(width, height, [shapes], 40)
-    const pixelWidth = width / map.width
-    const pixelHeight = height / map.height
-    const coverageWidth = Math.max(pixelWidth, pixelHeight)
-    let expandedPixels = 0
-    for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
-      const px = (x + 0.5) * pixelWidth
-      const py = (y + 0.5) * pixelHeight
-      const d = unionDistance(px, py, shapes, 40)
-      const alpha = Math.round(Math.min(1, Math.max(0, 0.5 - d / coverageWidth)) * 255)
-      const index = (y * map.width + x) * 4
-      assert.equal(map.data[index + 3], alpha, `silhouette coverage at ${px},${py}`)
-      if (py < shapes[0].y - 2 && alpha > 0) {
-        expandedPixels++
-        assert.ok(map.data[index + 1] > 128, 'the top expanded bevel bends the source inward')
-      }
-    }
-    assert.ok(expandedPixels > 0, 'the map must include glass beyond every member box')
-  }
-})

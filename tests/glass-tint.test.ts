@@ -167,7 +167,7 @@ test('menu glass is regular glass veiled at least 88 % and blurred at least 20px
   assert.ok(css.includes(`--lab-menu-shadow: 0 ${dy}px ${blur * 2}px -${inset}px rgb(0 0 0 / ${alpha * 100}%)`))
 })
 
-test('glass the browser cannot bend frosts: twice the measured blur, whatever the tint, as the CSS', () => {
+test('liquid glass frosts on the web: twice the measured blur, whatever the tint, as the CSS', () => {
   close(glassFrostedBlur(44), glassBlur(44) * 2, 'control')
   close(glassFrostedBlur(44), 5.8, 'control px')
   close(glassFrostedBlur(400), 10.4, 'panel px')
@@ -178,7 +178,7 @@ test('glass the browser cannot bend frosts: twice the measured blur, whatever th
   // Frosting never thins glass that already blurs more (menus).
   assert.equal(glassKindBlur('menu', 44, 0.5, false, true), GLASS_MENU.blur)
   const system = readFileSync(new URL('../src/system.css', import.meta.url), 'utf8')
-  const rule = system.slice(system.indexOf("[data-lab-glass-bends='off']"))
+  const rule = system.slice(system.indexOf("html[data-lab-theme][data-lab-glass-refraction='on']"))
   assert.ok(rule.includes(`--lab-glass-blur: ${glassFrostedBlur(44)}px;`), 'CSS control blur')
   assert.ok(rule.includes(`--lab-glass-blur-large: ${glassFrostedBlur(400)}px;`), 'CSS panel blur')
 })

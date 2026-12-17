@@ -179,7 +179,7 @@ html[data-lab-theme] .lab-segmented[data-lens] .lab-segmented-track > .lab-segme
   z-index: 3;
 }
 /* The selected ink: a copy of the content laid over it, cut to the pill or the lens
-(--lab-segmented-clip) and bent by the lens (--lab-segmented-warp, LensContentWarp). */
+(--lab-segmented-clip). */
 .lab-segmented-option > .lab-segmented-ink {
   position: absolute;
   inset: 0;
@@ -189,13 +189,12 @@ html[data-lab-theme] .lab-segmented[data-lens] .lab-segmented-track > .lab-segme
   (selection-track.tsx). */
   translate: var(--lab-segmented-ink-shift, 0 0);
   /* Magnified by the held glass about its centre (selection-track.tsx, LENS_CONTENT_MAGNIFY); its
-  cut and its warp are in its own pixels, so they land on the lens once scaled. */
+  cut is in its own pixels, so it lands on the lens once scaled. */
   scale: var(--lab-segmented-ink-scale, 1);
   transform-origin: var(--lab-segmented-ink-origin, 50% 50%);
   /* At rest the pill's ink; as a drop, the lens ink (its fill is gone, the glass is clear). */
   color: color-mix(in srgb, var(--lab-segmented-pill-ink) calc((1 - var(--lab-lens)) * 100%), var(--lab-segmented-lens-ink));
   clip-path: var(--lab-segmented-clip);
-  filter: var(--lab-segmented-warp, none);
   pointer-events: none;
 }
 /* The plain content shows everywhere but there (the ink's cut as a hole). */
@@ -416,9 +415,8 @@ options (.lab-segmented-lens, glass/lens-layer.ts; its body casts the shadow) an
   visibility: hidden;
 }
 /* The pill's glass (lens.css), placed by selection-track.tsx and free to lift out past the track:
-its body (veil, shade, shadow) over the pill, the glass (the backdrop warp) over the track, the
-options over both while it shows (liquid_glass_widgets' order: glass, then the selected content,
-which its own warp bends into the rim, LensContentWarp), and the shine (the rim light and the milky
+its body (veil, shade, shadow) over the pill, the glass over the track, the options over both while
+it shows (liquid_glass_widgets' order: glass, then the selected content), and the shine (the rim light and the milky
 glow) over everything, so the icons and badges under the glass are lit by it like the page (the
 owner, 2026-12-10). Their plain content is cut out under it. */
 /* The body and the glass lie in the lens host: under the track, outside the scroller, whose edge-fade

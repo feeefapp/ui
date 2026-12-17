@@ -268,7 +268,7 @@ test('only small glass flips, only on agreement, only against the color mode', (
   assert.equal(adaptiveGlassTone(['light'], 'dark', 46), 'light')
 })
 
-import { GLASS_BEZEL, displacementMap, refractionAt } from '../src/glass/refraction.ts'
+import { GLASS_BEZEL, edgeMask, glassEdgeTerms, refractionAt, refractionScale } from '../flutter/tool/optics.ts'
 
 test('refraction bends only the bevel, strongest at the edge, toward the inside', () => {
   assert.deepEqual(refractionAt(2, 1, 0), { x: 0, y: 0 }, 'outside')
@@ -278,21 +278,6 @@ test('refraction bends only the bevel, strongest at the edge, toward the inside'
   assert.ok(edge.x < 0 && deeper.x < 0, 'pulls inward against an outward normal')
   assert.ok(Math.abs(edge.x) > Math.abs(deeper.x), 'fades across the bezel')
   assert.ok(Math.abs(edge.x) <= 1)
-})
-
-test('the displacement map is neutral outside and in the middle, shifted on the rim', () => {
-  const pillShape = { x: 10, y: 10, width: 120, height: 46, radius: 23 }
-  const map = displacementMap(140, 66, [[pillShape]], 8)
-  const at = (x: number, y: number) => [map.data[(y * map.width + x) * 4], map.data[(y * map.width + x) * 4 + 1]]
-  assert.deepEqual(at(2, 2), [128, 128], 'outside')
-  assert.deepEqual(at(70, 33), [128, 128], 'flat middle')
-  const left = at(11, 33)
-  const right = at(128, 33)
-  assert.ok(left[0] > 128, 'left rim samples further right (inward)')
-  assert.ok(right[0] < 128, 'right rim samples further left (inward)')
-  const alpha = (x: number, y: number) => map.data[(y * map.width + x) * 4 + 3]
-  assert.equal(alpha(2, 2), 0, 'outside the glass is masked out')
-  assert.equal(alpha(70, 33), 255, 'inside is kept')
 })
 
 import { hostFrame, toLocalPoint, toLocalRect, toScreenPoint } from '../src/glass/geometry.ts'
@@ -333,8 +318,7 @@ test('only running animations that move or resize count as geometry', () => {
   assert.equal(movesGeometry(keyframes([{ offset: 0, maxHeight: '0px' }])), true)
 })
 
-import { gentleRefractionShift, refractionScale } from '../src/glass/refraction.ts'
-import { GLASS_BLUR, GLASS_CLEAR_BLUR, GLASS_RIM, edgeMask, glassBlur, glassBlurAt, glassEdgeTerms, glassMaterial, glassRim, glassSize, rimLayer } from '../src/glass/material.ts'
+import { GLASS_BLUR, GLASS_CLEAR_BLUR, GLASS_RIM, glassBlur, glassBlurAt, glassMaterial, glassRim, glassSize, rimLayer } from '../src/glass/material.ts'
 import { mergeWidth } from '../src/glass/geometry.ts'
 
 test('the bend follows the fitted profile: (1 - t)^4 of the bezel, smaller glass scales down', () => {
@@ -343,8 +327,6 @@ test('the bend follows the fitted profile: (1 - t)^4 of the bezel, smaller glass
   assert.equal(refractionScale(200), 1)
   assert.equal(refractionScale(88), 1)
   assert.ok(Math.abs(refractionScale(44) - 0.5 ** 0.78) < 1e-9)
-  const small = displacementMap(60, 60, [[{ x: 8, y: 8, width: 44, height: 44, radius: 22 }]], 8, undefined, 'gentle')
-  assert.ok(Math.abs(small.scale - 2 * gentleRefractionShift(44)) < 1e-9, 'filter scale follows the size')
 })
 
 test('material: denser control glass, blur grows with size, clear glass always softens a little', () => {
@@ -449,21 +431,6 @@ test('highlight samples stay within the blended bevel and remain finite at merge
 })
 
 
-test('gentle bezel transport never reverses straight background lines', () => {
-  for (const side of [28, 44, 88, 180]) {
-    const shape = { x: 0, y: 0, width: 240, height: side, radius: 12 }
-    const map = displacementMap(240, side, [[shape]], 8, undefined, 'gentle')
-    let previous = -Infinity
-    for (let y = 0; y < side / 2; y++) {
-      const green = map.data[(y * map.width + 120) * 4 + 1]
-      const sampled = y + 0.5 + (green / 255 - 0.5) * map.scale
-      assert.ok(sampled > previous, `fold at depth ${y} in ${side}px glass`)
-      previous = sampled
-    }
-  }
-})
-
-
 import { surfaceShade } from '../src/glass/light.ts'
 test('inner bevel shade belongs to the unlit side and fades at both boundaries', () => {
   const light = { x: 0, y: -1 }
@@ -472,24 +439,6 @@ test('inner bevel shade belongs to the unlit side and fades at both boundaries',
   assert.equal(surfaceShade(2.5, 0, -1, light), 0)
   assert.ok(surfaceShade(2.5, 0, 1, light) > 0.5)
   assert.equal(surfaceShade(2, 0, 0, light), 0)
-})
-
-
-import { elementImagePlacement } from '../src/glass/refraction.ts'
-test('Firefox live source landmarks stay aligned through scaled hosts and inset pieces', () => {
-  const frame = { left: 100, top: 200, scaleX: 0.5, scaleY: 0.75 }
-  const screenSource = { left: 80, top: 170, width: 300, height: 225 }
-  const source = toLocalRect(frame, screenSource)
-  const piece = { x: 52, y: 60, width: 100, height: 50 }
-  const image = elementImagePlacement({ ...source, x: source.x + 32, y: source.y + 32 }, piece)
-  for (const [px, py] of [[0, 0], [40, 20], [99, 49]]) {
-    const sampledX = screenSource.left + (px - image.x) * frame.scaleX
-    const sampledY = screenSource.top + (py - image.y) * frame.scaleY
-    assert.equal(sampledX, frame.left + (piece.x - 32 + px) * frame.scaleX)
-    assert.equal(sampledY, frame.top + (piece.y - 32 + py) * frame.scaleY)
-  }
-  assert.equal(image.width * frame.scaleX, screenSource.width)
-  assert.equal(image.height * frame.scaleY, screenSource.height)
 })
 
 
@@ -516,17 +465,6 @@ test('round glass corner radius follows its full visible range and clamps at a c
   assert.equal(shapeDistance(2, 2, { ...shape, radius: 36 }), shapeDistance(2, 2, { ...shape, radius: 100 }))
 })
 
-
-test('the legacy measured and gentle profiles preserve their shift and coverage', () => {
-  const shapes = [[{ x: 0, y: 0, width: 88, height: 88, radius: 44, cornerExponent: 2 }]]
-  const gentle = displacementMap(88, 88, shapes, 0, undefined, 'gentle')
-  const measured = displacementMap(88, 88, shapes, 0, undefined, 'measured')
-  assert.equal(measured.scale, 94)
-  assert.ok(measured.scale > gentle.scale * 8)
-  for (let i = 3; i < measured.data.length; i += 4) assert.equal(measured.data[i], gentle.data[i])
-  const small = displacementMap(44, 44, [[{ x: 0, y: 0, width: 44, height: 44, radius: 22 }]], 0, undefined, 'measured')
-  assert.ok(Math.abs(small.scale - 94 * refractionScale(44)) < 1e-9)
-})
 
 import { hairlineBands, bandPath } from '../src/glass/hairline.ts'
 import { glassHairline } from '../src/glass/material.ts'

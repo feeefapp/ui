@@ -13,7 +13,7 @@ import {
   switchSnap,
   touchOutset,
 } from '../../src/primitives/lens-model'
-import { LENS_OPTICS, LENS_SPECTRUM, lensBackdropPull, lensBend, lensContentProfile, lensSplit } from '../../src/glass/refraction'
+import { LENS_OPTICS, LENS_SPECTRUM, lensBackdropPull, lensBend, lensContentProfile, lensSplit } from './optics'
 
 const round = (value: number) => Math.round(value * 1e6) / 1e6
 

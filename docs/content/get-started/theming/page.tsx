@@ -84,7 +84,7 @@ export function Root({ children }: { children: React.ReactNode }) {
             [
               <C>glassRefraction</C>,
               <><C>true</C> (default) or <C>false</C></>,
-              <>Bends the backdrop at the glass edges, built when the glass settles. Chromium only; Firefox and Safari (and reduced transparency or increased contrast) show the same glass without the bend.</>,
+              <>Makes liquid glass frost: twice the measured blur and an opaque floor of 0.88 surface. The web kit never bends the backdrop; the Flutter kit does, with a shader. Reduced transparency and increased contrast turn the glass opaque.</>,
             ],
             [
               <C>motion</C>,
@@ -94,7 +94,7 @@ export function Root({ children }: { children: React.ReactNode }) {
             [
               <C>performance</C>,
               <><C>auto</C> (default), <C>full</C>, <C>balanced</C> or <C>light</C></>,
-              <>How much the effects may cost. <C>light</C> keeps the glass look (tint, rim, shadow) but filters nothing behind it (no backdrop blur or refraction), and bubbles never merge. <C>auto</C> keeps the full look and steps down to <C>light</C> on weak devices (2 GB of memory or less, 2 cores or fewer, no hardware GPU) and on devices whose frames measure slow after a tap or key (remembered for 14 days; <C>measuredPerformance.forget()</C> clears it). Resolved in the browser; sets <C>data-lab-performance</C>, and code reads it with <C>usePerformanceTier()</C>.</>,
+              <>How much the effects may cost. <C>light</C> keeps the glass look (tint, rim, shadow) but filters nothing behind it (no backdrop blur or frost), and bubbles never merge. <C>auto</C> keeps the full look and steps down to <C>light</C> on weak devices (2 GB of memory or less, 2 cores or fewer, no hardware GPU) and on devices whose frames measure slow after a tap or key (remembered for 14 days; <C>measuredPerformance.forget()</C> clears it). Resolved in the browser; sets <C>data-lab-performance</C>, and code reads it with <C>usePerformanceTier()</C>.</>,
             ],
           ]}
         />
@@ -121,18 +121,13 @@ export function Root({ children }: { children: React.ReactNode }) {
         />
         <Code
           code={`import { PROFILES, type ThemeConfig } from '@feeef.dev/ui/theme-config'
-import { glassCapabilities } from '@feeef.dev/ui/glass'
 
-export const theme: ThemeConfig = { ...PROFILES.balanced, palette: 'mono' }
-
-console.log(glassCapabilities()) // { refraction, elementRefraction, backdropBlur } in this browser`}
+export const theme: ThemeConfig = { ...PROFILES.balanced, palette: 'mono' }`}
         />
         <Code
           lang="dart"
           title="Flutter"
-          code={`final theme = ThemeProfiles.balanced.copyWith(palette: .mono);
-
-print(glassCapabilities()); // (backdropBlur: true, refraction: <Impeller shader filters>)`}
+          code={`final theme = ThemeProfiles.balanced.copyWith(palette: .mono);`}
         />
       </Section>
 

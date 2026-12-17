@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { F7BackwardEndFill, F7ForwardEndFill, F7PauseFill, F7PlayFill } from '@feeef.dev/ui/icons'
 import { GlassContainer } from '@feeef.dev/ui/glass'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
@@ -7,13 +7,12 @@ import { Slider } from '@feeef.dev/ui/primitives/slider'
 import '../glass-container-demo.css'
 
 export default function Distance() {
-  const backdropId = `container-demo-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const [gap, setGap] = useState(28)
   const [playing, setPlaying] = useState(false)
   return (
     <div className="glass-stage" data-lab-backdrop="light">
-      <div id={backdropId} className="glass-stage-source" aria-hidden="true" />
-      <GlassContainer tint={0} backdropSource={backdropId} className="glass-row" spacing={20} style={{ gap }}>
+      <div className="glass-stage-source" aria-hidden="true" />
+      <GlassContainer tint={0} className="glass-row" spacing={20} style={{ gap }}>
         <ToolbarGroup label="Previous">
           <IconButton variant="text" appearance="toolbar" aria-label="Previous take">
             <F7BackwardEndFill />

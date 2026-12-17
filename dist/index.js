@@ -6,7 +6,6 @@ export { ServicesProvider, useServices } from './services.js';
 export { ThemeProvider, ThemeSwitch, usePerformanceTier, useTheme } from './theme.js';
 export { MEASURE, measuredPerformance, readDeviceTraits, resolvePerformance, slowWindow } from './performance.js';
 export { PROFILES, THEME_DEFAULTS, applyThemeConfig, motionFade, themeAttributes } from './theme-config.js';
-export { glassCapabilities } from './glass/refraction.js';
 export { motionOf, prefersReducedMotion } from './physics/motion-value.js';
 export { useMotion, useReducedMotion } from './physics/react.js';
 export { Button, SquareSlot, Input, Textarea, Select, Option, Label, Alert, Modal, Sheet, useSheet, Box, Text, Link, Form, List, ListItem, Divider, } from './ui.js';

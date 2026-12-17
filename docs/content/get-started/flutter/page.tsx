@@ -88,7 +88,7 @@ void main() => runApp(
         </p>
         <Callout tone="note" title="What Flutter does differently">
           <p>
-            Glass can’t refract what is behind it yet, and adaptive tint follows a{' '}
+            Flutter glass bends what is behind it with a shader, where the web kit frosts it. Adaptive tint follows a{' '}
             <C>GlassBackdrop</C> you mark instead of sampling the page. Corners are always the true
             superellipse, even where a browser falls back to circles.
           </p>

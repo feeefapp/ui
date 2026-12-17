@@ -4,7 +4,7 @@ import { F7DotRadiowavesLeftRight, F7HouseFill, F7SquareGrid2x2Fill } from '@fee
 import { Device } from '../../../../src/blocks/device'
 import { Glyph } from '../../../../src/blocks/glyphs'
 
-// Album art drawn from two colours each, so the glass has something to bend.
+// Album art drawn from two colours each, so the glass has something to frost.
 const ALBUMS = [
   { title: 'Night tram', artist: 'Lina Cherif', art: ['#1f8f7a', '#c4e86b'] },
   { title: 'Heartline', artist: 'Omar Belkacem', art: ['#8a2be2', '#ff5f8f'] },

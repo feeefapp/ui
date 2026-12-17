@@ -1,4 +1,3 @@
-import type { RefractionProfile } from './refraction.js';
 import * as React from 'react';
 import { type GlassMemberOptions } from './context.js';
 import { type GlassKind } from './material.js';
@@ -52,12 +51,6 @@ export type GlassContainerProps = React.HTMLAttributes<HTMLElement> & {
     tint?: number;
     /** Surface highlight opacity multiplier, 0–10; default 1. */
     highlightStrength?: number;
-    /** Backdrop bend multiplier, 0–10; default 1. Values above 1 allow stronger lens distortion. Still respects the theme’s refraction setting. */
-    refractionStrength?: number;
-    /** Default `regular` mirrors the backdrop through a rounded bevel. `gentle` and `measured` select the earlier quartic profiles. */
-    refractionProfile?: RefractionProfile;
-    /** ID of a separate background-only element to sample live for Firefox refraction. Must not contain this container. */
-    backdropSource?: string;
     /**
      * `regular` (default) is the theme's glass. `menu` is the thick glass menus are made of
      * (`GLASS_MENU`: the full regular material veiled at least 88 %, blurred at least 20 px, with a
@@ -76,7 +69,7 @@ export type GlassContainerProps = React.HTMLAttributes<HTMLElement> & {
 /**
  * Draws ONE glass material for every bubble inside it (GlassGroup, ToolbarGroup, Dock, …), like
  * Apple's GlassEffectContainer. The app's ThemeConfig `glass` sets the style: `liquid` (moving
- * light, press response, the bend), `transparent` (fixed light, no press, unbent) or `solid` (opaque); `glassTint`,
+ * light, press response, frosted), `transparent` (fixed light, no press, not frosted) or `solid` (opaque); `glassTint`,
  * `glassBlur` and `glassRefraction` set the material. Bubbles that come within `spacing` bend toward each other and
  * merge; a bubble that splits into several grows them out of itself where it stood; any other new
  * bubble materializes in its own place and a removed one leaves with its element: glass never
@@ -119,12 +112,6 @@ export declare const GlassContainer: React.ForwardRefExoticComponent<React.HTMLA
     tint?: number;
     /** Surface highlight opacity multiplier, 0–10; default 1. */
     highlightStrength?: number;
-    /** Backdrop bend multiplier, 0–10; default 1. Values above 1 allow stronger lens distortion. Still respects the theme’s refraction setting. */
-    refractionStrength?: number;
-    /** Default `regular` mirrors the backdrop through a rounded bevel. `gentle` and `measured` select the earlier quartic profiles. */
-    refractionProfile?: RefractionProfile;
-    /** ID of a separate background-only element to sample live for Firefox refraction. Must not contain this container. */
-    backdropSource?: string;
     /**
      * `regular` (default) is the theme's glass. `menu` is the thick glass menus are made of
      * (`GLASS_MENU`: the full regular material veiled at least 88 %, blurred at least 20 px, with a
@@ -180,12 +167,6 @@ export declare const GlassScope: React.ForwardRefExoticComponent<React.HTMLAttri
     tint?: number;
     /** Surface highlight opacity multiplier, 0–10; default 1. */
     highlightStrength?: number;
-    /** Backdrop bend multiplier, 0–10; default 1. Values above 1 allow stronger lens distortion. Still respects the theme’s refraction setting. */
-    refractionStrength?: number;
-    /** Default `regular` mirrors the backdrop through a rounded bevel. `gentle` and `measured` select the earlier quartic profiles. */
-    refractionProfile?: RefractionProfile;
-    /** ID of a separate background-only element to sample live for Firefox refraction. Must not contain this container. */
-    backdropSource?: string;
     /**
      * `regular` (default) is the theme's glass. `menu` is the thick glass menus are made of
      * (`GLASS_MENU`: the full regular material veiled at least 88 %, blurred at least 20 px, with a

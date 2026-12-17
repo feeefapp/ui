@@ -90,10 +90,9 @@ function Overview() {
           stock controls): 1.54× larger, stretched along the drag with its speed, springing back when
           released. The lens is clear glass over the track: never blurred, brightened or magnified, a
           faint white veil, a little darker along its top, a rim light on its sides, a dark line on its
-          top edge and a soft shadow, with no touch glow. With <C>liquid</C> glass it also bends the
-          track inward over its outer 7px and softens that band, where the browser can bend a backdrop
-          (Chromium);{' '}
-          <C>transparent</C> glass keeps it unbent. Reduced motion turns it off; reduced transparency,
+          top edge and a soft shadow, with no touch glow. With <C>liquid</C> glass it also frosts the
+          track under it;{' '}
+          <C>transparent</C> glass keeps it clear. Reduced motion turns it off; reduced transparency,
           more contrast and the <C>solid</C> glass style keep a solid thumb.
         </p>
       </Section>
