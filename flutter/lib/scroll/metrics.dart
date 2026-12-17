@@ -39,8 +39,18 @@ const double floatingBarSide = 20;
 
 /// How far a floating bar's bottom edge rises from the screen's: the safe inset less the band it
 /// overlaps ([floatingIndicatorBand]), and never below [gap] (no home indicator).
-double floatingBarBottom(double gap, double safeBottom) =>
-    math.max(_nonnegative(gap), safeBottom - floatingIndicatorBand);
+///
+/// An inset taller than [floatingIndicatorMaxInset] is a row of system buttons (Android's
+/// 3-button or 2-button bar, 48), not a thin indicator: the bar sits [gap] above it instead.
+double floatingBarBottom(double gap, double safeBottom) {
+  final safe = _nonnegative(safeBottom);
+  if (safe > floatingIndicatorMaxInset) return safe + _nonnegative(gap);
+  return math.max(_nonnegative(gap), safe - floatingIndicatorBand);
+}
+
+/// The tallest bottom inset that is a home indicator or gesture handle (iPhone 34, Android
+/// gesture bars 16 to 34). Android's button bars are 48.
+const double floatingIndicatorMaxInset = 40;
 
 /// What a bottom float sits above, beyond its edge [gap]: a host's reservation over the safe area
 /// ([extra], a tab bar), or on its own the lowered inset of [floatingBarBottom].
