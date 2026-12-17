@@ -283,11 +283,13 @@ export declare function rgbaBmpBytes(width: number, height: number, rgba: Uint8C
 /** Inline transport for engines that synchronously sample the map as a backdrop filter. */
 export declare function rgbaBmpDataUrl(width: number, height: number, rgba: Uint8ClampedArray | Uint8Array): string;
 /**
- * True where SVG filters work as a backdrop filter (Chromium). Elsewhere `backdrop-filter: url()`
- * is ignored or breaks the blur, so the canvas renderer keeps CSS glass.
+ * Whether glass bends its backdrop with an SVG backdrop filter. Never on the web: Chromium runs the
+ * filter on the main thread for every glass piece and lens on every frame anything under it moves,
+ * which made whole apps slow. Liquid glass frosts instead (system.css `data-lab-glass-bends='off'`),
+ * as it always has in Safari; the Flutter kit keeps the bend where Impeller runs it as a shader.
  */
 export declare function supportsRefraction(): boolean;
-/** Firefox can refract an explicitly supplied live element image with a regular SVG filter. */
+/** Whether Firefox's live element image (`-moz-element`) bends glass: never, as [supportsRefraction]. */
 export declare function supportsElementRefraction(): boolean;
 /**
  * What glass can do in this browser, for apps that show or log it (a settings screen, telemetry):
