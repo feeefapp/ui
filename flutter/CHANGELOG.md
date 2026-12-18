@@ -9,6 +9,13 @@
   `chat/chat_model.dart` and `primitives/avatar_model.dart`, checked against
   `test/fixtures/chat.json` (`tool/generate_chat_fixture.ts`). New `lab.chat.*` messages.
 
+## Kit v0.22.1 (2026-12-19)
+
+* The held lens is one surface from rim to middle: the backdrop pull no longer stops dead at the
+  rim band's inner edge (4.2 px → 0, a visible seam) but fades evenly to nothing at the centre
+  line, so the middle is gently zoomed out like the rest of the glass. The band's shade fades over
+  6 px into the middle (web and Flutter). Before/after: `research/liquid-glass/lens-seam-before-after.png`.
+
 ## Kit v0.21.20 (2026-12-10)
 
 * The held lens's rim band is fitted to iOS 26's: it shows the thin ring just inside the rim
