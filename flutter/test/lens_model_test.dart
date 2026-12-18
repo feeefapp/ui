@@ -117,7 +117,10 @@ void main() {
     }
     for (final row in fixture['backdropProfile'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();
-      expect(lensBackdropPull(v[0], LensOptics.pill), closeTo(v[1], 1e-6));
+      expect(
+        lensBackdropPull(v[0], LensOptics.pill, half: 22),
+        closeTo(v[1], 1e-6),
+      );
     }
     for (final row in fixture['contentProfile'] as List<dynamic>) {
       final v = (row as List<dynamic>).map(n).toList();

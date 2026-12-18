@@ -151,7 +151,10 @@ void main() {
     // (Clear of the band's inner edge, where pillSmooth rounds the step.)
     for (final x in [0, 4, 20]) {
       final d = x + 0.5;
-      final expected = math.max(0.5, d - lensBackdropPull(d, LensOptics.pill));
+      final expected = math.max(
+        0.5,
+        d - lensBackdropPull(d, LensOptics.pill, half: height / 2),
+      );
       expect(pill(x, height ~/ 2), closeTo(expected, 1), reason: 'x $x');
     }
     // The middle barely moves.

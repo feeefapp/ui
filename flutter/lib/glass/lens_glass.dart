@@ -317,7 +317,7 @@ class _LensPainter extends CustomPainter {
     }
 
     // The pill's rim band a little darker than the page it shows, under its content.
-    if (body) inset(6, 1.5, _black, m.bandShade);
+    if (body) inset(3, 6, _black, m.bandShade);
     // The rim (CSS paints the last inset shadow first): 1 px bands, then the outermost third,
     // then a thumb's dark lines inside its bottom and top edges.
     if (!light) {

@@ -178,7 +178,8 @@ vec2 pillInside(vec2 c, vec2 seg, float inner) {
 // The backdrop warp's raw shift at `c` (from the pill's centre): along the capsule's normal by the
 // pull (glass/refraction.dart lensBackdropPull: the band reads uPillLens.z px inside the rim at
 // uPillLens.y px in, deeper along a parabola to uPillInsets.x at the rim and uPillInsets.y at the
-// band's inner edge uPillLens.x px in, then nothing), the sample kept inside the capsule grown by
+// band's inner edge uPillLens.x px in, then fading evenly to nothing at the centre line: one
+// surface from rim to middle, its middle evenly zoomed out, no seam), the sample kept inside the capsule grown by
 // pillReach. `w` is 0 outside the pill.
 vec2 pillShift(vec2 c, vec2 hs, float r, vec2 seg, float inner, out float w) {
   vec2 q = abs(c) - hs + r;
@@ -191,7 +192,9 @@ vec2 pillShift(vec2 c, vec2 hs, float r, vec2 seg, float inner, out float w) {
   float band = max(uPillLens.x, ring + 1e-3);
   float t = d < ring ? (ring - d) / max(ring, 1e-3) : (d - ring) / (band - ring);
   float inset = uPillLens.z + ((d < ring ? uPillInsets.x : uPillInsets.y) - uPillLens.z) * t * t;
-  float pull = d < band ? d - inset : 0.0;
+  float mid = max(min(hs.x, hs.y), band + 1.0);
+  float u = clamp((d - band) / (mid - band), 0.0, 1.0);
+  float pull = d < band ? d - inset : (band - uPillInsets.y) * (1.0 - u);
   return pillInside(c + rim * (pull * uPillLens.w), seg, inner) - c;
 }
 

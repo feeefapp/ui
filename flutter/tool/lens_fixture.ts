@@ -48,7 +48,7 @@ export function lensFixture() {
     outset: SIZES.flatMap((size) => TARGETS.map((target) => [size, target, round(touchOutset(size, target))])),
     optics: LENS_OPTICS,
     spectrum: LENS_SPECTRUM.map((tap) => [tap.at, round(tap.red), round(tap.green), round(tap.blue)]),
-    backdropProfile: DEPTHS.map((d) => [d, round(lensBackdropPull(d, LENS_OPTICS))]),
+    backdropProfile: DEPTHS.map((d) => [d, round(lensBackdropPull(d, LENS_OPTICS, 22))]),
     contentProfile: DEPTHS.map((d) => [d, round(lensContentProfile(d, LENS_OPTICS.contentBevel))]),
     split: [28, 43.3, 74.3].flatMap((minor) => DEPTHS.map((d) => [d, minor, round(lensSplit(d, minor))])),
     switchBend: DEPTHS.map((d) => [d, round(lensBend('switch', d))]),

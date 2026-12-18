@@ -42,8 +42,8 @@ and glass: 'solid'. */
     /* The pill's lit rim (--lab-lens-rim-glow over --lab-lens-rim-glow-width px). */
     inset 0 0 2px calc(var(--lab-lens-rim-glow-width, 0) * 1px) rgb(255 255 255 / var(--lab-lens-rim-glow, 0));
   /* The pill's rim band a little darker than the page it shows (--lab-lens-band-shade), over its
-  outer 6 px, under the content. */
-  --lab-lens-band: inset 0 0 1.5px 6px rgb(0 0 0 / var(--lab-lens-band-shade, 0));
+  outer 3 px, fading over 6 px more so it melts into the middle (no seam), under the content. */
+  --lab-lens-band: inset 0 0 6px 3px rgb(0 0 0 / var(--lab-lens-band-shade, 0));
   /* Outside: the thumb's outer top line, then material.ts LENS_SHADOW. */
   --lab-lens-drop:
     0 -0.5px rgb(0 0 0 / var(--lab-lens-line-outer, 0)),

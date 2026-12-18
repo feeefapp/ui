@@ -206,11 +206,23 @@ lensBackdropSpectrum = [
 ];
 
 /// How far (px, outward) the backdrop warp pulls a sample [d] px inside the rim, so it reads the
-/// backdrop [lensBackdropInset] px inside the rim; nothing past the band (`backdropBevel`): a
-/// clear inner contour. The web kit's `lensBackdropPull`.
-double lensBackdropPull(double d, LensOptics optics) {
-  if (!(d >= 0) || d >= math.max(optics.backdropBevel, 1e-3)) return 0;
-  return d - lensBackdropInset(d, optics);
+/// backdrop [lensBackdropInset] px inside the rim. Past the band (`backdropBevel`) the pull eases
+/// out evenly to nothing at the lens's centre line, [half] px in (half its shorter side): one
+/// surface from rim to middle, its middle evenly zoomed out (no uneven squeeze), never a clear
+/// middle behind a seam.
+/// The web kit's `lensBackdropPull`.
+double lensBackdropPull(
+  double d,
+  LensOptics optics, {
+  double half = double.infinity,
+}) {
+  if (!(d >= 0)) return 0;
+  final band = math.max(optics.backdropBevel, 1e-3);
+  if (d < band) return d - lensBackdropInset(d, optics);
+  final end = math.max(half, band + 1);
+  if (d >= end) return 0;
+  final t = (d - band) / (end - band);
+  return (band - optics.backdropEdgeInset) * (1 - t);
 }
 
 /// How far inside the rim (px) the band reads at depth [d], fitted to iOS 26's held tab bar over

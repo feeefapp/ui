@@ -93,7 +93,11 @@ test('the selection lens keeps UIKit\'s optics (liquid_glass_widgets IndicatorLe
   near(lensBackdropInset(tab.backdropBevel - 1e-9, tab), 3.5, 1e-6)
   near(lensBackdropPull(0, tab), -2.45)
   near(lensBackdropPull(4.5, tab), 3.05)
-  assert.equal(lensBackdropPull(tab.backdropBevel, tab), 0)
+  // Past the band the pull eases out to nothing at the centre line: no seam.
+  near(lensBackdropPull(tab.backdropBevel, tab, 22), tab.backdropBevel - 3.5, 1e-6)
+  near(lensBackdropPull(tab.backdropBevel - 1e-9, tab, 22), tab.backdropBevel - 3.5, 1e-6)
+  assert.equal(lensBackdropPull(22, tab, 22), 0)
+  for (let d = 7.8; d < 22; d += 0.7) assert.ok(lensBackdropPull(d, tab, 22) >= lensBackdropPull(d + 0.7, tab, 22), `depth ${d}`)
   // Read twice: the same depth inside the rim on both sides of the ring.
   for (const d of [1, 2, 3]) assert.ok(lensBackdropInset(d, tab) > lensBackdropInset(4.5, tab), `depth ${d}`)
   for (const d of [5.5, 6.5, 7.5]) assert.ok(lensBackdropInset(d, tab) > lensBackdropInset(4.5, tab), `depth ${d}`)

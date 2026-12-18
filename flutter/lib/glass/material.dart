@@ -253,8 +253,8 @@ typedef LensSides = ({double top, double side, double bottom});
 /// `shade.middle` by half the height (flat below); the rim, white along the inner edge per side,
 /// `band` over 1 px and `edge` over its outermost third; a thumb's dark lines, `line.inner` over
 /// its inner 1 px and `line.outer` over 0.5 px outside its top edge, `line.bottom` over the inner
-/// 1 px of its bottom edge; the pill's `bandShade`, black over its rim band (its outer 6 px,
-/// fading over 1.5 px more: on the held iOS 26 tab bar the band reads 6 % darker than the page it
+/// 1 px of its bottom edge; the pill's `bandShade`, black over its rim band (its outer 3 px,
+/// fading over 6 px more, so it melts into the middle: on the held iOS 26 tab bar the band reads 6 % darker than the page it
 /// shows in light, 5 % in dark), under its content; its `rimGlow`, white over the rim's outer
 /// `rimGlowWidth` px fading over 2 px more (0.8 for 2 pt over light, a thin 0.15 over dark), over
 /// it; then the `shadow`

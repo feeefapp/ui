@@ -105,12 +105,19 @@ export const LENS_SPECTRUM = [-1, -0.5, 0, 0.5, 1].map((at) => {
 
 /**
  * How far (px, outward) the backdrop warp pulls a sample `d` px inside the lens's rim, so it reads
- * the backdrop `lensBackdropInset(d)` px inside the rim; nothing past the band (`backdropBevel`):
- * a clear inner contour.
+ * the backdrop `lensBackdropInset(d)` px inside the rim. Past the band (`backdropBevel`) the pull
+ * fades evenly to nothing at the lens's centre line, `half` px in (half its shorter side): one
+ * surface from rim to middle, its middle evenly zoomed out (no uneven squeeze), never a clear
+ * middle behind a seam.
  */
-export function lensBackdropPull(d: number, optics: BackdropRing) {
-  if (!(d >= 0) || d >= Math.max(optics.backdropBevel, 1e-3)) return 0
-  return d - lensBackdropInset(d, optics)
+export function lensBackdropPull(d: number, optics: BackdropRing, half = Infinity) {
+  if (!(d >= 0)) return 0
+  const band = Math.max(optics.backdropBevel, 1e-3)
+  if (d < band) return d - lensBackdropInset(d, optics)
+  const end = Math.max(half, band + 1)
+  if (d >= end) return 0
+  const t = (d - band) / (end - band)
+  return (band - optics.backdropEdgeInset) * (1 - t)
 }
 
 type BackdropRing = Pick<LensOptics, 'backdropBevel' | 'backdropRingDepth' | 'backdropRingInset' | 'backdropRimInset' | 'backdropEdgeInset'>
