@@ -38,6 +38,7 @@ class Modal extends StatefulWidget {
     this.initialFocus,
     this.returnFocus,
     this.container = false,
+    this.wash,
     required this.child,
   });
 
@@ -96,6 +97,11 @@ class Modal extends StatefulWidget {
 
   /// Renders in place, filling its parent, instead of in the nearest [Overlay] (previews).
   final bool container;
+
+  /// A colour that glows down from the top edge and fades out, clipped to the dialog's shape:
+  /// marks a dialog that starts something (a new store). Painted over the content without taking
+  /// input.
+  final Color? wash;
 
   /// The content. It scrolls under the floating header and dock.
   final Widget child;
@@ -169,7 +175,8 @@ class Modal extends StatefulWidget {
           ifTrue: 'in place',
           defaultValue: false,
         ),
-      );
+      )
+      ..add(ColorProperty('wash', wash, defaultValue: null));
   }
 
   @override
@@ -234,6 +241,7 @@ class _ModalState extends State<Modal> with PresentationStateMixin<Modal> {
     final width = shown.width ?? (shown.wide ? 980.0 : 560.0);
     final maxHeight = math.max(0.0, screen.height - keyboard - margin);
     final radius = s.radiusPanel;
+    final wash = shown.wash;
     final closeLabel = I18n.of(context)
         .t('lab.composer.closeLabel', {'label': shown.label});
     // With nothing but the close to show, the content's own top bar takes it (no empty header row).
@@ -321,7 +329,36 @@ class _ModalState extends State<Modal> with PresentationStateMixin<Modal> {
                       removeBottom: true,
                       removeLeft: true,
                       removeRight: true,
-                      child: body,
+                      child: wash == null
+                          ? body
+                          : Stack(
+                              fit: StackFit.passthrough,
+                              children: [
+                                body,
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  height: 200,
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            wash.withValues(alpha: 0.24),
+                                            wash.withValues(alpha: 0.08),
+                                            wash.withValues(alpha: 0),
+                                          ],
+                                          stops: const [0, 0.45, 1],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
                   ),
                 ),
