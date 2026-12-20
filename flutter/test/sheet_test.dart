@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:feeef_ui/chat/message_list.dart';
 import 'package:feeef_ui/containers/sheet.dart';
 import 'package:feeef_ui/platform/pointer_shield.dart';
 import 'package:feeef_ui/presentation/header.dart';
@@ -1958,6 +1959,79 @@ void main() {
           inner.position,
           isNot(same(outer)),
           reason: 'the nested area keeps its own',
+        );
+      },
+    );
+
+    testWidgets(
+      'bleed: a chat fills the sheet, floats clear the ends, and the drag hands off both ways',
+      (tester) async {
+        _phone(tester);
+        var detent = SheetDetent.medium;
+        await tester.pumpWidget(
+          page(
+            sheet: (set) => Sheet(
+              label: 'Chat',
+              container: true,
+              detents: const [SheetDetent.medium, SheetDetent.large],
+              detent: detent,
+              onDetentChange: (d) => set(() => detent = d),
+              showClose: false,
+              title: const Text('Order'),
+              bleed: true,
+              builder: (context, controller) => MessageList<int>(
+                label: 'Messages',
+                top: const SizedBox(height: 40, child: Text('Bar')),
+                bottom: const SizedBox(height: 56, child: Text('Reply')),
+                messages: [for (var i = 0; i < 40; i++) i],
+                getId: (i) => '$i',
+                getTime: (i) => DateTime(2026, 1, 1, 8, i),
+                renderMessage: (i, _) =>
+                    SizedBox(height: 44, child: Text('Msg $i')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(visible(tester), closeTo(400, 0.5));
+        // The newest message rests clear of the reply box floating over the bottom.
+        expect(
+          tester.getBottomLeft(find.text('Msg 39')).dy,
+          lessThanOrEqualTo(tester.getTopLeft(find.text('Reply')).dy),
+        );
+        // A finger moving up (toward the older end is down): the sheet grows first.
+        var gesture = await tester.startGesture(
+          tester.getCenter(find.text('Msg 38')),
+        );
+        for (var i = 0; i < 60; i++) {
+          await gesture.moveBy(const Offset(0, -10));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(detent, SheetDetent.large);
+        // At full height a drag down reads older messages and keeps the sheet there.
+        gesture = await tester.startGesture(
+          tester.getCenter(find.text('Msg 38')),
+        );
+        for (var i = 0; i < 20; i++) {
+          await gesture.moveBy(const Offset(0, 10));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(detent, SheetDetent.large);
+        final list = tester
+            .state<ScrollableState>(
+              find.byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.up,
+              ),
+            )
+            .position;
+        expect(
+          list.pixels - list.minScrollExtent,
+          greaterThan(100),
+          reason: 'the list scrolled to older messages',
         );
       },
     );

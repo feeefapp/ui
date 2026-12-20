@@ -625,6 +625,43 @@ class ScrollTopReserve extends InheritedWidget {
   bool updateShouldNotify(ScrollTopReserve old) => old.value != value;
 }
 
+/// Space an ancestor's floating chrome takes over the top and bottom of the scroll view below it:
+/// a [Sheet] with `bleed` runs its builder's content under its floating header, and says here how
+/// far down that header reaches. A list that fills the view (a `MessageList`) adds it to its own
+/// reservations; a [ScrollArea] below a normal container never sees one.
+class ScrollOverlayInset extends InheritedWidget {
+  const ScrollOverlayInset({
+    super.key,
+    this.top = 0,
+    this.bottom = 0,
+    required super.child,
+  });
+
+  /// Reserved px over the top edge (floating header plus its gaps).
+  final double top;
+
+  /// Reserved px over the bottom edge (floating dock plus its gaps).
+  final double bottom;
+
+  /// The nearest inset, or (0, 0) when there is none.
+  static ({double top, double bottom}) of(BuildContext context) {
+    final i = context.dependOnInheritedWidgetOfExactType<ScrollOverlayInset>();
+    return (top: i?.top ?? 0, bottom: i?.bottom ?? 0);
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('top', top, defaultValue: 0))
+      ..add(DoubleProperty('bottom', bottom, defaultValue: 0));
+  }
+
+  @override
+  bool updateShouldNotify(ScrollOverlayInset old) =>
+      old.top != top || old.bottom != bottom;
+}
+
 class _Tick extends ChangeNotifier {
   void tick() => notifyListeners();
 }

@@ -20,7 +20,11 @@ class ScrollGradientOverlay extends StatelessWidget {
     this.fadeZone = scrollFadeZone,
     required this.color,
     this.radius = 0,
+    this.reversed = false,
   });
+
+  /// The scroll view runs bottom-up (a chat): offset 0 is its bottom edge, so the washes swap.
+  final bool reversed;
 
   final ScrollController controller;
 
@@ -78,6 +82,7 @@ class ScrollGradientOverlay extends StatelessWidget {
           fadeZone: fadeZone,
           color: color,
           radius: radius,
+          reversed: reversed,
         ),
       ),
     ),
@@ -115,6 +120,7 @@ class _WashPainter extends CustomPainter {
     required this.fadeZone,
     required this.color,
     required this.radius,
+    required this.reversed,
   }) : super(
          repaint: metrics == null
              ? controller
@@ -123,6 +129,7 @@ class _WashPainter extends CustomPainter {
   final ScrollController controller;
   final Listenable? metrics;
   final double top, bottom, density, fadeZone, radius;
+  final bool reversed;
   final Color color;
 
   @override
@@ -133,6 +140,7 @@ class _WashPainter extends CustomPainter {
     final p = controller.hasClients ? controller.positions.last : null;
     if (p != null && p.hasContentDimensions) {
       opacity = scrollEdgeOpacities(p.pixels, p.maxScrollExtent, fadeZone);
+      if (reversed) opacity = (top: opacity.bottom, bottom: opacity.top);
     }
     if (radius > 0) {
       canvas.save();
@@ -178,6 +186,7 @@ class _WashPainter extends CustomPainter {
       old.density != density ||
       old.color != color ||
       old.radius != radius ||
+      old.reversed != reversed ||
       old.controller != controller ||
       old.metrics != metrics;
 }

@@ -254,6 +254,7 @@ class Sheet extends StatelessWidget {
     this.dock,
     this.child = const SizedBox.shrink(),
     this.builder,
+    this.bleed = false,
     this.detents,
     this.detent,
     this.defaultDetent,
@@ -324,6 +325,11 @@ class Sheet extends StatelessWidget {
   /// [PrimaryScrollController]); pass it to anything else. A `fit` detent counts as `large`.
   final Widget Function(BuildContext context, ScrollController controller)?
   builder;
+
+  /// With [builder]: the content fills the whole sheet and runs under the floating header (and
+  /// dock) like a [ScrollArea] does, instead of starting below the header. The header's reach is
+  /// published as [ScrollOverlayInset] for the content to reserve (a `MessageList` does).
+  final bool bleed;
 
   /// Heights the sheet rests at, in any order. Default `[SheetDetent.large]` (`[SheetDetent.fit]`
   /// with [SheetRegular.pane]). [SheetDetent.peek] is just the header (a search field, like Maps),
@@ -474,6 +480,14 @@ class Sheet extends StatelessWidget {
         ObjectFlagProperty<
           Widget Function(BuildContext context, ScrollController controller)?
         >.has('builder', builder),
+      )
+      ..add(
+        FlagProperty(
+          'bleed',
+          value: bleed,
+          ifTrue: 'bleed',
+          defaultValue: false,
+        ),
       )
       ..add(
         IterableProperty<SheetDetent>('detents', detents, defaultValue: null),
@@ -752,6 +766,7 @@ class _SheetState extends State<_BottomSheet> {
 
   /// The floating header's height, for [SheetDetent.peek].
   double _headerHeight = 0;
+  double _dockHeight = 0;
   late int _localIndex;
   bool _presented = false;
   bool _dragging = false;
@@ -1384,6 +1399,14 @@ class _SheetState extends State<_BottomSheet> {
 
   // ---- Content gestures on a resizable sheet (from [_SheetScrollPosition]) ----
 
+  /// How far the content is scrolled from its top edge (0 = at the top), whichever way it
+  /// scrolls: a reversed list (a chat that starts at its latest message) counts from its far end.
+  double get _contentScroll {
+    if (!_scroll.hasClients) return 0;
+    final p = _scroll.positions.last;
+    return p is _SheetScrollPosition ? p.fromTop : p.pixels;
+  }
+
   /// A touch on the content: a moving sheet stops under the finger.
   void _contentHold() {
     if (!_contentMovable) return;
@@ -1472,7 +1495,7 @@ class _SheetState extends State<_BottomSheet> {
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     final delta = event.scrollDelta.dy;
-    final scroll = _scroll.hasClients ? _scroll.positions.last.pixels : 0.0;
+    final scroll = _contentScroll;
     if (delta == 0 || !_wheelMoves(delta, scroll)) return;
     GestureBinding.instance.pointerSignalResolver.register(
       event,
@@ -1627,8 +1650,7 @@ class _SheetState extends State<_BottomSheet> {
     // Use positions.last: a keyed editor handoff can briefly leave two views attached
     // (see scroll_gradient_handoff_test); .offset asserts on multi-client controllers.
     if (direction == 1) {
-      final scroll = _scroll.hasClients ? _scroll.positions.last.pixels : 0.0;
-      return !(scroll > 1);
+      return !(_contentScroll > 1);
     }
     return _visible.get() < _heights.reduce(math.max) - 1;
   }
@@ -2182,7 +2204,9 @@ class _SheetState extends State<_BottomSheet> {
           clipBehavior: Clip.hardEdge,
           children: [
             Positioned.fill(
-              top: _headerHeight > 0 ? g + _headerHeight : 0,
+              top: widget.sheet.bleed || _headerHeight <= 0
+                  ? 0
+                  : g + _headerHeight,
               // Laid out at least as tall as it rests at the target height and clipped while the
               // sheet moves, so nothing inside squeezes or relayouts on every frame of a motion.
               child: LayoutBuilder(
@@ -2191,13 +2215,21 @@ class _SheetState extends State<_BottomSheet> {
                       _target -
                       (_showGrabber ? sheetGrabberBand : 0) -
                       _columnInset -
-                      (_headerHeight > 0 ? g + _headerHeight : 0);
+                      (widget.sheet.bleed || _headerHeight <= 0
+                          ? 0
+                          : g + _headerHeight);
                   final height = math.max(constraints.maxHeight, rest);
                   return OverflowBox(
                     alignment: Alignment.topCenter,
                     minHeight: height,
                     maxHeight: height,
-                    child: _builderBody(context),
+                    child: widget.sheet.bleed
+                        ? ScrollOverlayInset(
+                            top: _headerHeight > 0 ? g + _headerHeight : 0,
+                            bottom: dock == null ? 0 : _dockHeight + g,
+                            child: _builderBody(context),
+                          )
+                        : _builderBody(context),
                   );
                 },
               ),
@@ -2223,7 +2255,17 @@ class _SheetState extends State<_BottomSheet> {
                 left: g,
                 right: g,
                 bottom: g,
-                child: KeyedSubtree(key: _bottomKey, child: dock),
+                child: KeyedSubtree(
+                  key: _bottomKey,
+                  child: SizeReporter(
+                    onSize: (size) {
+                      if (mounted && size.height != _dockHeight) {
+                        setState(() => _dockHeight = size.height);
+                      }
+                    },
+                    child: dock,
+                  ),
+                ),
               ),
           ],
         ),
@@ -2399,7 +2441,10 @@ class SheetSurface extends StatelessWidget {
             children: [
               if (liquid)
                 ThemeProvider(
-                  config: theme.config.copyWith(glassTint: 0.55, glassBlur: true),
+                  config: theme.config.copyWith(
+                    glassTint: 0.55,
+                    glassBlur: true,
+                  ),
                   brightness: theme.brightness,
                   child: GlassGroup(
                     radius: radii.first,
@@ -2716,6 +2761,16 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
 
   final _SheetState sheet;
 
+  /// A reversed list rests at offset 0 on its latest end: the sheet reasons in "distance from the
+  /// top" (0 = oldest edge), so every gesture below is mirrored for it.
+  bool get _reversed => axisDirectionIsReversed(context.axisDirection);
+
+  /// The scroll distance from the content's top edge.
+  double get fromTop {
+    final p = pixels.clamp(minScrollExtent, maxScrollExtent);
+    return _reversed ? maxScrollExtent - p : p - minScrollExtent;
+  }
+
   @override
   ScrollHoldController hold(VoidCallback holdCancelCallback) {
     sheet._contentHold();
@@ -2724,66 +2779,84 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
 
   @override
   Drag drag(DragStartDetails details, VoidCallback dragCancelCallback) {
-    if (sheet._contentMovable) sheet._contentStart(pixels);
+    if (sheet._contentMovable) sheet._contentStart(fromTop);
     return super.drag(details, dragCancelCallback);
   }
 
   @override
   void applyUserOffset(double delta) {
     if (!sheet._contentMovable) return super.applyUserOffset(delta);
-    // delta > 0: the finger moves down (the content too).
+    // [delta] is in offset terms: a reversed list already flipped the finger's direction.
+    final finger = _reversed ? -delta : delta; // > 0: the finger moves down
+    final from = fromTop;
     final scroll = sheet._contentDrag(
-      -delta,
-      pixels.clamp(minScrollExtent, maxScrollExtent),
+      -finger,
+      from,
       maxScrollExtent - minScrollExtent,
     );
-    final move = scroll - pixels;
-    if (move.abs() > precisionErrorTolerance) super.applyUserOffset(-move);
+    final move = scroll - from; // distance from the top, as the sheet wants it
+    if (move.abs() > precisionErrorTolerance) {
+      super.applyUserOffset(_reversed ? move : -move);
+    }
   }
 
   @override
   void goBallistic(double velocity) {
     if (!sheet._contentMovable) return super.goBallistic(velocity);
-    // velocity > 0: the content moves up (the scroll offset grows).
-    if (!sheet._contentEnd(velocity)) return super.goBallistic(0);
+    // _contentEnd: velocity > 0 = the content moves up (the distance from the top grows).
+    if (!sheet._contentEnd(_reversed ? -velocity : velocity)) {
+      return super.goBallistic(0);
+    }
     super.goBallistic(velocity);
   }
 
   @override
   double setPixels(double newPixels) {
     final current = activity;
-    if (sheet._contentMovable &&
-        current is BallisticScrollActivity &&
-        current.velocity < 0 &&
-        newPixels < minScrollExtent &&
-        pixels > minScrollExtent - precisionErrorTolerance) {
-      // A fling down reached the top: stop here and give what is left to the sheet.
-      final velocity = current.velocity;
-      final overscroll = newPixels - minScrollExtent;
-      super.setPixels(minScrollExtent);
-      scheduleMicrotask(() => sheet._contentHandOff(velocity));
-      return overscroll;
+    if (sheet._contentMovable && current is BallisticScrollActivity) {
+      // A fling toward the top edge reached it: stop here and give what is left to the sheet.
+      final up = _reversed
+          ? current.velocity > 0 &&
+                newPixels > maxScrollExtent &&
+                pixels < maxScrollExtent + precisionErrorTolerance
+          : current.velocity < 0 &&
+                newPixels < minScrollExtent &&
+                pixels > minScrollExtent - precisionErrorTolerance;
+      if (up) {
+        final velocity = _reversed ? -current.velocity : current.velocity;
+        final edge = _reversed ? maxScrollExtent : minScrollExtent;
+        final overscroll = newPixels - edge;
+        super.setPixels(edge);
+        scheduleMicrotask(() => sheet._contentHandOff(velocity));
+        return overscroll;
+      }
     }
     return super.setPixels(newPixels);
   }
 
   @override
   void pointerScroll(double delta) {
+    // [delta] > 0 scrolls down in offset terms; mirrored to "toward the bottom" first.
+    final down = _reversed ? -delta : delta;
     // A single wheel event can cross the boundary: do not discard its remainder
     // at the highest detent or at the content's top.
-    if (delta > 0 && sheet._wheelMoves(delta, pixels)) {
-      final grow = math.min(delta, sheet._maxHeight - sheet._visible.get());
+    if (down > 0 && sheet._wheelMoves(down, fromTop)) {
+      final grow = math.min(down, sheet._maxHeight - sheet._visible.get());
       sheet._wheel(grow);
-      final remainder = delta - grow;
-      if (remainder > precisionErrorTolerance) super.pointerScroll(remainder);
+      final remainder = down - grow;
+      if (remainder > precisionErrorTolerance) {
+        super.pointerScroll(_reversed ? -remainder : remainder);
+      }
       return;
     }
-    if (delta < 0 && sheet._contentMovable) {
-      final back = math.min(-delta, math.max(0.0, pixels - minScrollExtent));
-      if (back > precisionErrorTolerance) super.pointerScroll(-back);
-      final remainder = delta + back;
+    if (down < 0 && sheet._contentMovable) {
+      final back = math.min(-down, math.max(0.0, fromTop));
+      if (back > precisionErrorTolerance) {
+        super.pointerScroll(_reversed ? back : -back);
+      }
+      final remainder = down + back;
       if (remainder < -precisionErrorTolerance &&
-          sheet._wheelMoves(remainder, pixels)) {
+          sheet._wheelMoves(remainder, fromTop)) {
         sheet._wheel(remainder);
       }
       return;

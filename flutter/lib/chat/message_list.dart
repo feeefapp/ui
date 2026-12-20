@@ -3,6 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
+import '../glass/container.dart' show GlassBar;
+import '../layout/size_reporter.dart';
+import '../scroll/gradient_overlay.dart';
+import '../scroll/metrics.dart';
+import '../scroll/scroll_area.dart'
+    show ScrollAreaPrimary, ScrollExtraBottom, ScrollOverlayInset;
 import '../i18n/i18n.dart';
 import '../icons/f7.dart';
 import '../primitives/button.dart';
@@ -64,6 +70,8 @@ class MessageList<T> extends StatefulWidget {
     this.label,
     this.onAtBottomChange,
     this.controller,
+    this.top,
+    this.bottom,
   });
 
   /// The loaded messages, oldest first. Add newer ones at the end and older ones at the start.
@@ -134,12 +142,26 @@ class MessageList<T> extends StatefulWidget {
 
   final MessageListController? controller;
 
+  /// Chrome floating over the top edge (a header). The list fills the whole view and runs under
+  /// it; its measured height (plus the edge gap on both sides) is reserved at the oldest end.
+  final Widget? top;
+
+  /// Chrome floating over the bottom edge (the reply box). Reserved the same way at the newest
+  /// end, and lowered over the safe area like a [ScrollArea]'s bottom float.
+  final Widget? bottom;
+
   @override
   State<MessageList<T>> createState() => _MessageListState<T>();
 }
 
 class _MessageListState<T> extends State<MessageList<T>> {
-  final _scroll = ScrollController();
+  final _own = ScrollController();
+  ScrollController? _primary;
+
+  /// A sheet's content controller when one is handed down ([ScrollAreaPrimary]), so the sheet and
+  /// the list hand a drag to each other; else the list's own.
+  ScrollController get _scroll => _primary ?? _own;
+  double _top = 0, _bottom = 0;
   final _olderKey = GlobalKey();
   final _rowKeys = <String, GlobalKey>{};
   String? _anchor; // id of the newest message at the last rebase: the last row of the older sliver
@@ -156,6 +178,17 @@ class _MessageListState<T> extends State<MessageList<T>> {
     super.initState();
     widget.controller?._state = this;
     _rebuildRows();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _primary = ScrollAreaPrimary.of(context);
+  }
+
+  void _measured(bool top, Size size) {
+    if ((top ? _top : _bottom) == size.height) return;
+    setState(() => top ? _top = size.height : _bottom = size.height);
   }
 
   @override
@@ -177,7 +210,7 @@ class _MessageListState<T> extends State<MessageList<T>> {
   @override
   void dispose() {
     widget.controller?._state = null;
-    _scroll.dispose();
+    _own.dispose();
     super.dispose();
   }
 
@@ -286,11 +319,17 @@ class _MessageListState<T> extends State<MessageList<T>> {
     return false;
   }
 
+  /// Whether the reader's finger (or a fling) is moving the list: it is theirs then, never
+  /// snapped back to the bottom, or the drag is cancelled in its first pixels (a sheet around the
+  /// list would feel it as a scroll that will not link with its own).
+  bool get _moving =>
+      _scroll.hasClients && _scroll.position.isScrollingNotifier.value;
+
   bool _onMetrics(ScrollMetricsNotification n) {
     // The content grew or measured differently while the reader follows the bottom: stay on it.
-    if (_stick && n.metrics.extentBefore.abs() > 0.5) {
+    if (_stick && n.metrics.extentBefore.abs() > 0.5 && !_moving) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _stick && _scroll.hasClients) {
+        if (mounted && _stick && _scroll.hasClients && !_moving) {
           _scroll.jumpTo(_scroll.position.minScrollExtent);
         }
       });
@@ -429,13 +468,49 @@ class _MessageListState<T> extends State<MessageList<T>> {
     final i18n = I18n.of(context);
     final w = widget;
 
+    // Floats over the view, as a ScrollArea does: the list fills it, the floats are measured and
+    // their height (plus the edge gap on both sides) is reserved at the matching end.
+    final gap = theme.sizes.shellGap < 0 ? 0.0 : theme.sizes.shellGap;
+    final safe = MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero;
+    final extra = ScrollExtraBottom.of(context);
+    // What an ancestor floats over this view (a bleeding sheet's header and dock).
+    final over = ScrollOverlayInset.of(context);
+    final topPad = w.top == null
+        ? 12.0 + over.top
+        : scrollContentReserve(_top, gap, 12) + safe.top + over.top;
+    final bottomBase = w.bottom == null
+        ? 0.0
+        : floatingBottomBase(gap, safe.bottom, extra);
+    final bottomPad = w.bottom == null
+        ? 12.0 + over.bottom
+        : scrollContentReserve(_bottom, gap, 12) + bottomBase + over.bottom;
+    Widget float(Widget child, bool top) => Positioned(
+      left: safe.left + gap,
+      right: safe.right + gap,
+      top: top ? gap + safe.top + over.top : null,
+      bottom: top ? null : gap + bottomBase + over.bottom,
+      child: SizeReporter(
+        onSize: (size) => _measured(top, size),
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          removeLeft: true,
+          removeRight: true,
+          child: GlassBar(child: child),
+        ),
+      ),
+    );
+
     Widget body;
     if (w.messages.isEmpty && !w.loading && w.empty != null) {
-      body = w.empty!;
+      body = Padding(
+        padding: EdgeInsets.only(top: topPad, bottom: bottomPad),
+        child: w.empty!,
+      );
     } else if (w.loading && w.messages.isEmpty) {
       body = ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.fromLTRB(12, topPad, 12, bottomPad),
           child: Column(
             spacing: 8,
             children: [
@@ -485,7 +560,7 @@ class _MessageListState<T> extends State<MessageList<T>> {
             semanticChildCount: _rows.length,
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: EdgeInsets.only(bottom: bottomPad),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, i) => _row(newer[i], theme, i18n),
@@ -499,7 +574,7 @@ class _MessageListState<T> extends State<MessageList<T>> {
               ),
               SliverPadding(
                 key: _olderKey,
-                padding: const EdgeInsets.only(top: 12),
+                padding: EdgeInsets.only(top: topPad),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, i) => i < older.length
@@ -543,11 +618,27 @@ class _MessageListState<T> extends State<MessageList<T>> {
               child: body,
             ),
           ),
+          if (w.top != null ||
+              w.bottom != null ||
+              over.top > 0 ||
+              over.bottom > 0)
+            Positioned.fill(
+              child: ScrollGradientOverlay(
+                controller: _scroll,
+                reversed: true,
+                topHeight: (over.top + (w.top == null ? 0 : _top + gap * 2))
+                    .clamp(100, double.infinity),
+                bottomHeight:
+                    (over.bottom + (w.bottom == null ? 0 : _bottom + gap * 2))
+                        .clamp(140, double.infinity),
+                color: theme.colors.surface,
+              ),
+            ),
           if (showJump)
             PositionedDirectional(
               start: 0,
               end: 0,
-              bottom: 12,
+              bottom: bottomPad,
               child: Center(
                 child: Button(
                   variant: ButtonVariant.elevated,
@@ -563,6 +654,8 @@ class _MessageListState<T> extends State<MessageList<T>> {
                 ),
               ),
             ),
+          if (w.top != null) float(w.top!, true),
+          if (w.bottom != null) float(w.bottom!, false),
         ],
       ),
     );
