@@ -146,3 +146,37 @@ TextDirection? chatTextDirection(String text) {
   }
   return null;
 }
+
+/// A stretch of a message: plain words, or a web address with where it leads.
+typedef ChatTextPart = ({String text, Uri? href});
+
+final _url = RegExp(
+  r'(?:https?:\/\/|www\.)[^\s<>"«»“”،؛؟]+',
+  caseSensitive: false,
+);
+final _scheme = RegExp(r'^(?:https?:\/\/|www\.)', caseSensitive: false);
+
+/// Splits a message at its web addresses (`https://…`, `http://…`, `www.…`). Punctuation that ends
+/// the sentence, in any script, stays outside the address.
+List<ChatTextPart> chatTextParts(String text) {
+  final parts = <ChatTextPart>[];
+  var end = 0;
+  for (final match in _url.allMatches(text)) {
+    var url = match[0]!.replaceFirst(RegExp(r"[.,;:!?'*_]+$"), '');
+    if (RegExp(r'[)\]]$').hasMatch(url) && !RegExp(r'[([]').hasMatch(url)) {
+      url = url.replaceFirst(RegExp(r"[)\].,;:!?'*_]+$"), '');
+    }
+    if (!RegExp(r'\w\.?\w').hasMatch(url.replaceFirst(_scheme, ''))) continue;
+    final href = Uri.tryParse(
+      url.toLowerCase().startsWith('http') ? url : 'https://$url',
+    );
+    if (href == null) continue;
+    if (match.start > end) {
+      parts.add((text: text.substring(end, match.start), href: null));
+    }
+    parts.add((text: url, href: href));
+    end = match.start + url.length;
+  }
+  if (end < text.length) parts.add((text: text.substring(end), href: null));
+  return parts;
+}

@@ -7,6 +7,7 @@ import { Button } from '../primitives/button'
 import { cn } from '../utils'
 import { ChatTicks, type ChatStatus } from './chat-ticks'
 import type { ChatPosition } from './chat-model'
+import { LinkText } from './link-text'
 import './chat.css'
 
 /** Which side the message came from: `inbound` from the customer (at the start edge), `outbound` from your team (at the end edge). Both flip in right-to-left. */
@@ -34,7 +35,7 @@ export type ChatBubbleProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'childr
   position?: ChatPosition
   /** Sender name above the text of the first bubble of a run, or the writer of a note. */
   author?: string
-  /** The message text. Reads in its own direction (an Arabic text in a left-to-right app starts at the right). Ignored when `children` is given. */
+  /** The message text. Reads in its own direction (an Arabic text in a left-to-right app starts at the right); web addresses are links. Ignored when `children` is given. */
   text?: string
   /** Rich body instead of `text`. */
   children?: React.ReactNode
@@ -100,7 +101,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
   ref
 ) {
   const { t } = useI18n()
-  const body = children ?? text
+  const body = children ?? (text != null ? <LinkText text={text} /> : undefined)
   const tail = position === 'last' || position === 'single'
   const showStatus = variant === 'message' && direction === 'outbound' && status != null
   const spoken = statusLabel ?? (status ? t(`lab.chat.status.${status}`) : '')

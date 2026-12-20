@@ -27,6 +27,7 @@ export 'charts/stats.dart';
 export 'chat/chat_bubble.dart';
 export 'chat/chat_model.dart';
 export 'chat/chat_ticks.dart';
+export 'chat/link_text.dart';
 export 'chat/message_list.dart';
 export 'composer/composer.dart';
 export 'dashboard/dashboard_grid.dart';

@@ -86,6 +86,15 @@ void main() {
     expect(avatarInitials(null), '?');
   });
 
+  test('web addresses are cut out of a message', () {
+    for (final v in (fixture['parts'] as List).cast<Map<String, dynamic>>()) {
+      expect([
+        for (final p in chatTextParts(v['text'] as String))
+          [p.text, p.href?.toString()],
+      ], v['parts']);
+    }
+  });
+
   test('a run of 5000 builds its rows quickly', () {
     final base = DateTime(2026, 12, 10, 9);
     final sw = Stopwatch()..start();

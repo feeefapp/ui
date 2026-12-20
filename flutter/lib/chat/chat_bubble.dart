@@ -12,6 +12,7 @@ import '../theme.dart';
 import '../theme/color_mix.dart';
 import 'chat_model.dart';
 import 'chat_ticks.dart';
+import 'link_text.dart';
 
 /// Which side the message came from: [inbound] from the customer (at the start edge),
 /// [outbound] from your team (at the end edge). Both flip in right-to-left.
@@ -113,6 +114,7 @@ class ChatBubble extends StatelessWidget {
     this.position = ChatPosition.single,
     this.author,
     this.text,
+    this.onLink,
     this.child,
     this.time,
     this.status,
@@ -144,6 +146,9 @@ class ChatBubble extends StatelessWidget {
 
   /// The message text. Reads in its own direction. Ignored when [child] is given.
   final String? text;
+
+  /// Opens a web address tapped in [text]. Null leaves addresses as plain text.
+  final ValueChanged<Uri>? onLink;
 
   /// Rich body instead of [text].
   final Widget? child;
@@ -215,7 +220,7 @@ class ChatBubble extends StatelessWidget {
         (position == ChatPosition.middle || position == ChatPosition.last)
         ? 2.0
         : 10.0;
-    final body = child ?? (text != null ? Text(text!) : null);
+    final body = child ?? (text != null ? LinkText(text!, onLink: onLink) : null);
 
     if (variant == ChatVariant.system) {
       return Padding(
@@ -582,6 +587,16 @@ class _WithSpacer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inner = child;
+    if (inner is LinkText) {
+      return LinkText(
+        inner.text,
+        onLink: inner.onLink,
+        trailing: WidgetSpan(
+          alignment: PlaceholderAlignment.bottom,
+          child: SizedBox(width: spacer, height: 22),
+        ),
+      );
+    }
     if (inner is Text && inner.data != null) {
       return Text.rich(
         TextSpan(

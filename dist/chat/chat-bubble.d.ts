@@ -24,7 +24,7 @@ export type ChatBubbleProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'childr
     position?: ChatPosition;
     /** Sender name above the text of the first bubble of a run, or the writer of a note. */
     author?: string;
-    /** The message text. Reads in its own direction (an Arabic text in a left-to-right app starts at the right). Ignored when `children` is given. */
+    /** The message text. Reads in its own direction (an Arabic text in a left-to-right app starts at the right); web addresses are links. Ignored when `children` is given. */
     text?: string;
     /** Rich body instead of `text`. */
     children?: React.ReactNode;
@@ -71,7 +71,7 @@ export declare const ChatBubble: React.ForwardRefExoticComponent<Omit<React.HTML
     position?: ChatPosition;
     /** Sender name above the text of the first bubble of a run, or the writer of a note. */
     author?: string;
-    /** The message text. Reads in its own direction (an Arabic text in a left-to-right app starts at the right). Ignored when `children` is given. */
+    /** The message text. Reads in its own direction (an Arabic text in a left-to-right app starts at the right); web addresses are links. Ignored when `children` is given. */
     text?: string;
     /** Rich body instead of `text`. */
     children?: React.ReactNode;

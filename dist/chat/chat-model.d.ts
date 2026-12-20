@@ -60,4 +60,14 @@ export declare const CHAT_OLDER_REACH = 320;
 export declare function chatNewCount(ids: readonly string[], lastSeenId: string | null): number;
 /** Direction the first strong character of `text` gives (what `dir="auto"` does); null when it has none. */
 export declare function chatTextDirection(text: string): 'rtl' | 'ltr' | null;
+/** A stretch of a message: plain words, or a web address with where it leads. */
+export interface ChatTextPart {
+    text: string;
+    href?: string;
+}
+/**
+ * Splits a message at its web addresses (`https://…`, `http://…`, `www.…`). Punctuation that ends
+ * the sentence, in any script, stays outside the address.
+ */
+export declare function chatTextParts(text: string): ChatTextPart[];
 //# sourceMappingURL=chat-model.d.ts.map

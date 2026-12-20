@@ -455,6 +455,93 @@
    "dir": null
   }
  ],
+ "parts": [
+  {
+   "text": "a https://api.feeef.org/c/abc~.x_-9.",
+   "parts": [
+    [
+     "a ",
+     null
+    ],
+    [
+     "https://api.feeef.org/c/abc~.x_-9",
+     "https://api.feeef.org/c/abc~.x_-9"
+    ],
+    [
+     ".",
+     null
+    ]
+   ]
+  },
+  {
+   "text": "أكّد من هنا: https://a.co/c/x1، شكرا",
+   "parts": [
+    [
+     "أكّد من هنا: ",
+     null
+    ],
+    [
+     "https://a.co/c/x1",
+     "https://a.co/c/x1"
+    ],
+    [
+     "، شكرا",
+     null
+    ]
+   ]
+  },
+  {
+   "text": "(www.feeef.org/a) http://x.io/a_(b)",
+   "parts": [
+    [
+     "(",
+     null
+    ],
+    [
+     "www.feeef.org/a",
+     "https://www.feeef.org/a"
+    ],
+    [
+     ") ",
+     null
+    ],
+    [
+     "http://x.io/a_(b)",
+     "http://x.io/a_(b)"
+    ]
+   ]
+  },
+  {
+   "text": "https://a.co\nhttps://b.co?q=1&r=2",
+   "parts": [
+    [
+     "https://a.co",
+     "https://a.co"
+    ],
+    [
+     "\n",
+     null
+    ],
+    [
+     "https://b.co?q=1&r=2",
+     "https://b.co?q=1&r=2"
+    ]
+   ]
+  },
+  {
+   "text": "no link, http:// www. feeef.org",
+   "parts": [
+    [
+     "no link, http:// www. feeef.org",
+     null
+    ]
+   ]
+  },
+  {
+   "text": "",
+   "parts": []
+  }
+ ],
  "avatars": [
   {
    "name": "Sara Ben Ali",

@@ -9,7 +9,7 @@ import {
   chatNewCount,
   chatOffsets,
   chatRowAt,
-  chatTextDirection,
+  chatTextDirection, chatTextParts,
   chatWindow,
 } from '../src/chat/chat-model'
 import { avatarInitials, avatarTone } from '../src/primitives/avatar-model'
@@ -81,4 +81,14 @@ test('avatar initials and tones are stable', () => {
   assert.equal(avatarInitials(''), '?')
   assert.equal(avatarTone('Sara'), avatarTone(' sara '))
   assert.equal(avatarTone(''), 'neutral')
+})
+
+test('web addresses are cut out of a message, without the punctuation around them', () => {
+  const links = (text: string) => chatTextParts(text).filter((p) => p.href).map((p) => p.href)
+  assert.deepEqual(links('a https://api.feeef.org/c/abc~.x_-9.'), ['https://api.feeef.org/c/abc~.x_-9'])
+  assert.deepEqual(links('أكّد من هنا: https://a.co/c/x1، شكرا'), ['https://a.co/c/x1'])
+  assert.deepEqual(links('(www.feeef.org/a) http://x.io/a_(b)'), ['https://www.feeef.org/a', 'http://x.io/a_(b)'])
+  assert.deepEqual(links('https://a.co\nhttps://b.co?q=1&r=2'), ['https://a.co', 'https://b.co?q=1&r=2'])
+  assert.deepEqual(links('no link, http:// www. feeef.org javascript:alert(1)'), [])
+  for (const text of ['a https://api.feeef.org/c/abc~.x_-9.', 'أكّد من هنا: https://a.co/c/x1، شكرا', '(www.feeef.org/a) http://x.io/a_(b)', 'https://a.co\nhttps://b.co?q=1&r=2', 'no link, http:// www. feeef.org', '']) assert.equal(chatTextParts(text).map((p) => p.text).join(''), text)
 })

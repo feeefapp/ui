@@ -4,7 +4,7 @@
  * Run from ui/: npx tsx flutter/tool/generate_chat_fixture.ts
  */
 import { writeFileSync } from 'node:fs'
-import { buildChatRows, chatDayKey, chatDaysAgo, chatNewCount, chatTextDirection } from '../../src/chat/chat-model'
+import { buildChatRows, chatDayKey, chatDaysAgo, chatNewCount, chatTextDirection, chatTextParts } from '../../src/chat/chat-model'
 import { avatarInitials, avatarTone } from '../../src/primitives/avatar-model'
 
 type Time = [number, number, number, number, number] // y, m, d, h, min (local)
@@ -33,6 +33,7 @@ const out = {
   daysAgo: ([[t(10, 1), t(11, 23)], [t(11, 1), t(11, 23)], [t(1, 12), t(11, 12)]] as [Time, Time][]).map(([a, b]) => ({ at: a, now: b, ago: chatDaysAgo(ms(a), ms(b)) })),
   newCount: [[['a', 'b', 'c', 'd'], 'b'], [['a', 'b'], 'b'], [['a', 'b'], 'gone']].map(([ids, seen]) => ({ ids, seen, count: chatNewCount(ids as string[], seen as string) })),
   directions: ['مرحبا hello', '12 مرحبا', 'Bonjour مرحبا', '123 ?', ''].map((text) => ({ text, dir: chatTextDirection(text) })),
+  parts: ['a https://api.feeef.org/c/abc~.x_-9.', 'أكّد من هنا: https://a.co/c/x1، شكرا', '(www.feeef.org/a) http://x.io/a_(b)', 'https://a.co\nhttps://b.co?q=1&r=2', 'no link, http:// www. feeef.org', ''].map((text) => ({ text, parts: chatTextParts(text).map((p) => [p.text, p.href ?? null]) })),
   avatars: ['Sara Ben Ali', '  mohamed ', 'محمد أمين', '', 'Yacine', 'Lina', 'Amine Kaci', 'Émilie Dupont'].map((name) => ({
     name,
     initials: avatarInitials(name),

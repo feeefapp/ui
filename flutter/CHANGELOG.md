@@ -9,6 +9,11 @@
   `chat/chat_model.dart` and `primitives/avatar_model.dart`, checked against
   `test/fixtures/chat.json` (`tool/generate_chat_fixture.ts`). New `lab.chat.*` messages.
 
+## Kit v0.23.0 (2026-12-20)
+
+* Web addresses in a `ChatBubble`'s text are links: the web opens them in a new tab, Flutter calls
+  the new `onLink`. `LinkText` does the same inside a rich body; the split is `chatTextParts`.
+
 ## Kit v0.22.1 (2026-12-19)
 
 * The held lens is one surface from rim to middle: the backdrop pull no longer stops dead at the

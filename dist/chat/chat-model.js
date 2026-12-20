@@ -119,4 +119,26 @@ export function chatTextDirection(text) {
     }
     return null;
 }
+/**
+ * Splits a message at its web addresses (`https://…`, `http://…`, `www.…`). Punctuation that ends
+ * the sentence, in any script, stays outside the address.
+ */
+export function chatTextParts(text) {
+    const parts = [];
+    let end = 0;
+    for (const match of text.matchAll(/(?:https?:\/\/|www\.)[^\s<>"«»“”،؛؟]+/gi)) {
+        let url = match[0].replace(/[.,;:!?'*_]+$/, '');
+        if (/[)\]]$/.test(url) && !/[([]/.test(url))
+            url = url.replace(/[)\].,;:!?'*_]+$/, '');
+        if (!/\w\.?\w/.test(url.replace(/^(?:https?:\/\/|www\.)/i, '')))
+            continue;
+        if (match.index > end)
+            parts.push({ text: text.slice(end, match.index) });
+        parts.push({ text: url, href: /^http/i.test(url) ? url : `https://${url}` });
+        end = match.index + url.length;
+    }
+    if (end < text.length)
+        parts.push({ text: text.slice(end) });
+    return parts;
+}
 //# sourceMappingURL=chat-model.js.map

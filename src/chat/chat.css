@@ -85,6 +85,8 @@
 .lab-chat-content::after { content: ''; display: block; clear: both; }
 .lab-chat-text { white-space: pre-wrap; }
 .lab-chat-content > .lab-chat-text:only-child { display: inline; }
+.lab-chat-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.lab-chat-link:hover { text-decoration-thickness: 2px; }
 .lab-chat-meta {
   float: inline-end;
   display: inline-flex;

@@ -6,6 +6,7 @@ import { useI18n } from '../i18n.js';
 import { Button } from '../primitives/button.js';
 import { cn } from '../utils.js';
 import { ChatTicks } from './chat-ticks.js';
+import { LinkText } from './link-text.js';
 import './chat.css';
 /**
  * One message of a conversation. Incoming messages sit at the start edge on a soft surface, outgoing
@@ -16,7 +17,7 @@ import './chat.css';
  */
 export const ChatBubble = React.forwardRef(function ChatBubble({ direction = 'inbound', variant = 'message', position = 'single', author, text, children, time, status, statusLabel, failureReason, onRetry, retryLabel, quote, media, reactions, actions, avatar, noteLabel, noteHint, className, ...props }, ref) {
     const { t } = useI18n();
-    const body = children ?? text;
+    const body = children ?? (text != null ? _jsx(LinkText, { text: text }) : undefined);
     const tail = position === 'last' || position === 'single';
     const showStatus = variant === 'message' && direction === 'outbound' && status != null;
     const spoken = statusLabel ?? (status ? t(`lab.chat.status.${status}`) : '');

@@ -341,4 +341,21 @@ void main() {
       expect(find.text('Connect'), findsOneWidget);
     },
   );
+
+  testWidgets('a web address in a bubble opens, the words around it do not', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      _host(
+        ChatBubble(
+          text: 'أكّد من هنا:\nhttps://a.co/c/x1',
+          time: '10:42',
+          onLink: opened.add,
+        ),
+      ),
+    );
+    await tester.tapOnText(find.textRange.ofSubstring('https://a.co/c/x1'));
+    expect(opened, [Uri.parse('https://a.co/c/x1')]);
+  });
 }
