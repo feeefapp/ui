@@ -10,8 +10,8 @@ const OPTIONS: FilterOption[] = [
   { id: 'unpaid', label: 'Unpaid' },
   { id: 'returned', label: 'Returned' },
   {
-    id: 'wilaya',
-    label: 'Wilaya',
+    id: 'state',
+    label: 'State',
     type: 'enum',
     choices: [
       { value: 'alger', label: 'Alger' },
@@ -25,16 +25,16 @@ const OPTIONS: FilterOption[] = [
 
 const controls = {
   pinUnpaid: { type: 'boolean', label: 'Pin Unpaid', default: true },
-  pinWilaya: { type: 'boolean', label: 'Pin Wilaya', default: true },
+  pinState: { type: 'boolean', label: 'Pin State', default: true },
   natural: { type: 'boolean', label: 'Natural language', default: false },
   back: { type: 'boolean', label: 'Back button', default: false },
 } as const
 
-function PlaygroundBar(v: { pinUnpaid: boolean; pinWilaya: boolean; natural: boolean; back: boolean }) {
+function PlaygroundBar(v: { pinUnpaid: boolean; pinState: boolean; natural: boolean; back: boolean }) {
   const [enabled, setEnabled] = useState<string[]>([])
   const [values, setValues] = useState<Record<string, FilterValue>>({})
   const [pinned, setPinned] = useState(
-    () => [v.pinUnpaid && 'unpaid', v.pinWilaya && 'wilaya'].filter(Boolean) as string[]
+    () => [v.pinUnpaid && 'unpaid', v.pinState && 'state'].filter(Boolean) as string[]
   )
   return (
     <div className="demo-column" style={{ width: '100%' }}>
@@ -63,9 +63,9 @@ function Overview() {
     <>
       <Playground
         controls={controls}
-        render={(v) => <PlaygroundBar key={`${v.pinUnpaid}-${v.pinWilaya}`} {...v} />}
+        render={(v) => <PlaygroundBar key={`${v.pinUnpaid}-${v.pinState}`} {...v} />}
         code={(v) =>
-          `<FilterBar\n  label="Order filters"\n  options={options}\n  value={enabled}\n  onChange={setEnabled}\n  values={values}\n  onValuesChange={setValues}\n  pinned={[${[v.pinUnpaid && "'unpaid'", v.pinWilaya && "'wilaya'"].filter(Boolean).join(', ')}]}\n  onPinnedChange={setPinned}${v.natural ? '\n  onNaturalFilter={parseFilter}' : ''}${v.back ? '\n  onBack={leaveFilteredView}' : ''}\n/>`
+          `<FilterBar\n  label="Order filters"\n  options={options}\n  value={enabled}\n  onChange={setEnabled}\n  values={values}\n  onValuesChange={setValues}\n  pinned={[${[v.pinUnpaid && "'unpaid'", v.pinState && "'state'"].filter(Boolean).join(', ')}]}\n  onPinnedChange={setPinned}${v.natural ? '\n  onNaturalFilter={parseFilter}' : ''}${v.back ? '\n  onBack={leaveFilteredView}' : ''}\n/>`
         }
       />
 
@@ -189,8 +189,8 @@ function Overview() {
 
       <Section title="Accessibility">
         <p>
-          The bar is a <C>group</C> named by <C>label</C>; each chip is its own named group (“Wilaya
-          filter”) with an “Edit Wilaya filter” button (its value is the button's description); its editor
+          The bar is a <C>group</C> named by <C>label</C>; each chip is its own named group (“State
+          filter”) with an “Edit State filter” button (its value is the button's description); its editor
           holds Unpin and Clear value. Opening the catalog focuses its search;
           enum editors focus their choice search. Closing an editor returns focus to the chip that opened it,
           and unpinning moves focus to the catalog button.
@@ -229,7 +229,7 @@ export default definePage({
   Preview: () => (
     <span className="filter-demo-preview">
       <span>Unpaid · On</span>
-      <span>Wilaya · Oran</span>
+      <span>State · Oran</span>
     </span>
   ),
 })

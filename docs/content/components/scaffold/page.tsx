@@ -3,10 +3,11 @@ import {
   Scaffold,
   ScaffoldAppBar,
   ScaffoldSide,
+  ScaffoldSideHeader,
   ScaffoldToggleButton,
   type ScaffoldSideMode,
 } from '@feeef.dev/ui/workspace/scaffold'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Dock } from '@feeef.dev/ui/dock'
 import { Button } from '@feeef.dev/ui/primitives/button'
@@ -48,32 +49,15 @@ function PlaygroundScaffold(v: {
         dir={v.dir as 'ltr' | 'rtl'}
         defaultSideMode={v.sideMode as ScaffoldSideMode}
         compact={v.layout === 'auto' ? undefined : v.layout === 'compact'}
-        side={(state) => {
-          const rail = state.sideMode === 'rail' && !state.drawerOpen
-          return (
-            <ScaffoldSide
-              leading={
-                <div className="scaffold-demo-brand">
-                  {!rail && <strong>Atlas Store</strong>}
-                  {!state.drawerOpen && <ScaffoldToggleButton />}
-                </div>
-              }
-            >
-              <nav aria-label="Store pages" className="scaffold-demo-nav">
-                {PAGES.map((item, index) => (
-                  <NavigationItem
-                    key={item.label}
-                    compact={rail}
-                    label={item.label}
-                    icon={item.icon}
-                    active={index === 0}
-                    onSelect={() => state.setDrawerOpen(false)}
-                  />
-                ))}
-              </nav>
-            </ScaffoldSide>
-          )
-        }}
+        side={
+          <ScaffoldSide leading={<ScaffoldSideHeader>Atlas Store</ScaffoldSideHeader>}>
+            <NavigationList label="Store pages">
+              {PAGES.map((item, index) => (
+                <NavigationItem key={item.label} label={item.label} icon={item.icon} active={index === 0} />
+              ))}
+            </NavigationList>
+          </ScaffoldSide>
+        }
         appBar={
           v.appBar
             ? (state) => (
@@ -127,7 +111,7 @@ function playgroundCode(v: { sideMode: string; layout: string; dir: string; glas
     v.sideMode !== 'expanded' && `  defaultSideMode="${v.sideMode}"`,
     v.layout !== 'auto' && `  compact={${v.layout === 'compact'}}`,
     v.dir !== 'ltr' && `  dir="${v.dir}"`,
-    '  side={(state) => <StoreSidebar rail={state.sideMode === \'rail\'} />}',
+    '  side={<StoreSidebar />}',
     v.appBar && '  appBar={<ScaffoldAppBar leading={<ScaffoldToggleButton />}>Orders</ScaffoldAppBar>}',
     v.bottom && '  bottom={<Dock label="Order actions">…</Dock>}',
   ].filter(Boolean)
@@ -201,7 +185,7 @@ function Overview() {
           head={['Mode', 'Width', 'Use it for']}
           rows={[
             [<C>expanded</C>, '304px (248px in compact density)', 'The default. Icons and labels, room for a brand and an account tile.'],
-            [<C>rail</C>, '64px (52px in compact density)', 'More room for content while keeping navigation one click away. Render NavigationItem with compact so labels become tooltips.'],
+            [<C>rail</C>, '64px (52px in compact density)', 'More room for content while keeping navigation one click away. Rows become icons with tooltips, and groups open beside their icon.'],
             [<C>hidden</C>, '0', 'Focused editors. Keep a way back: a toggle in the app bar or a top row.'],
           ]}
         />
@@ -217,23 +201,22 @@ function Overview() {
           The scaffold measures its own width, not the window. Below <C>compactBreakpoint</C> (720px) it
           drops the sidebar column and renders <C>side</C> in a modal drawer attached to the start edge,
           up to 320px wide. <C>ScaffoldToggleButton</C> opens it, and its state is{' '}
-          <C>drawerOpen</C> / <C>setDrawerOpen</C>. Close the drawer yourself when a navigation item is
-          chosen. Pass <C>compact</C> to force either layout, for example in an embedded preview.
+          <C>drawerOpen</C> / <C>setDrawerOpen</C>. Choosing a <C>NavigationItem</C> closes it. Pass <C>compact</C> to force either layout, for example in an embedded preview.
         </p>
       </Section>
 
       <Section title="State and function slots">
         <p>
-          Every slot accepts either a node or a function of the scaffold state, so the sidebar can switch
-          its items to rail mode and the app bar can show a toggle only when the sidebar is out of view.
-          Components rendered inside the scaffold can read the same state with <C>useScaffold()</C>.
+          Every slot accepts either a node or a function of the scaffold state, so the app bar can show a
+          toggle only while the sidebar is out of view. The sidebar itself needs no function: its header
+          and rows follow the scaffold. Components rendered inside the scaffold can read the same state with <C>useScaffold()</C>.
         </p>
         <Code
-          code={`const { compact, sideMode, setSideMode, cycleSide, drawerOpen, setDrawerOpen, sideId } =
+          code={`const { compact, rail, sideMode, setSideMode, cycleSide, drawerOpen, setDrawerOpen, sideId } =
   useScaffold()
 
 <Scaffold
-  side={(state) => <StoreSidebar rail={state.sideMode === 'rail' && !state.drawerOpen} />}
+  side={<StoreSidebar />}
   appBar={(state) => (
     <ScaffoldAppBar
       leading={(state.compact || state.sideMode === 'hidden') && <ScaffoldToggleButton />}
@@ -291,9 +274,8 @@ function Overview() {
         <DoDont
           doItems={[
             'Put the page title and page actions in the app bar, and the one main action in the bottom dock.',
-            'Render navigation items in rail mode when the sidebar is a rail.',
+            'Build the sidebar from ScaffoldSideHeader and NavigationList, so rail and drawer work by themselves.',
             'Keep a way back to the sidebar when it is hidden: an app bar toggle or a top row.',
-            'Close the drawer after a navigation choice.',
           ]}
           dontItems={[
             'Add bottom padding to make room for the dock; the scroll area measures it for you.',
@@ -309,8 +291,8 @@ function Overview() {
           The content scroll area is a focusable region named by <C>contentLabel</C>, so keyboard users can
           scroll it. When the sidebar is about to hide while it holds focus, focus moves to the content
           panel first, so it never lands on an inert element. The hidden sidebar is <C>inert</C> and <C>aria-hidden</C>. The toggle
-          button names what it will do (“Minimize workspace sidebar”, “Expand workspace sidebar”, “Open
-          workspace navigation”), sets <C>aria-expanded</C> and points <C>aria-controls</C> at the sidebar.
+          button names what it will do (“Collapse sidebar”, “Hide sidebar”, “Expand sidebar”, “Open
+          navigation”), in the reader’s language, sets <C>aria-expanded</C> and points <C>aria-controls</C> at the sidebar.
           The compact drawer is a modal dialog named by <C>drawerLabel</C>: it traps focus, closes on Escape
           or a backdrop click, and returns focus to <C>drawerReturnFocusRef</C> or the opener.
         </p>
@@ -335,9 +317,9 @@ export default definePage({
   summary:
     'The workspace frame: a sidebar that expands, collapses to a rail or hides, and an edge-to-edge viewport with a floating app bar and dock.',
   importLine:
-    "import { Scaffold, ScaffoldSide, ScaffoldAppBar, ScaffoldToggleButton } from '@feeef.dev/ui/workspace/scaffold'",
+    "import { Scaffold, ScaffoldSide, ScaffoldSideHeader, ScaffoldAppBar } from '@feeef.dev/ui/workspace/scaffold'",
   source: 'src/workspace/scaffold.tsx',
-  api: ['Scaffold', 'ScaffoldSide', 'ScaffoldAppBar', 'ScaffoldTopBar', 'ScaffoldToggleButton'],
+  api: ['Scaffold', 'ScaffoldSide', 'ScaffoldSideHeader', 'ScaffoldAppBar', 'ScaffoldTopBar', 'ScaffoldToggleButton'],
   keywords: ['layout', 'sidebar', 'rail', 'drawer', 'app bar', 'shell', 'workspace', 'useScaffold'],
   Overview,
   examples: examplesFrom(

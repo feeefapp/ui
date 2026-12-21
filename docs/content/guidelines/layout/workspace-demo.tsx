@@ -4,11 +4,12 @@ import {
   Scaffold,
   ScaffoldAppBar,
   ScaffoldSide,
+  ScaffoldSideHeader,
   ScaffoldToggleButton,
   type ScaffoldSideMode,
   type ScaffoldState,
 } from '@feeef.dev/ui/workspace/scaffold'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Dock } from '@feeef.dev/ui/dock'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
@@ -86,7 +87,7 @@ function Inspector({ markers }: { markers: boolean }) {
         ['Status', 'Waiting for confirmation'],
         ['Customer', 'Amina Benali'],
         ['Phone', '0555 12 34 56'],
-        ['Wilaya', '16 · Alger'],
+        ['State', '16 · Alger'],
         ['Courier', 'Yalidine · home delivery'],
         ['Delivery fee', '600 DA'],
         ['Total', '9 600 DA'],
@@ -140,33 +141,22 @@ export function OrderWorkspace({
     />
   )
 
-  const side = (state: ScaffoldState) => {
-    const rail = state.sideMode === 'rail' && !state.drawerOpen
-    return (
-      <ScaffoldSide
-        leading={
-          <div className="gl-side-brand" data-rail={rail || undefined}>
-            {!rail && <Brand />}
-            {markers && <Marker n={2} />}
-            {!state.drawerOpen && <ScaffoldToggleButton />}
-          </div>
-        }
-      >
-        <nav aria-label="Store pages" className="gl-side-nav">
-          {NAV.map((item, i) => (
-            <NavigationItem
-              key={item.label}
-              compact={rail}
-              label={item.label}
-              icon={item.icon}
-              active={i === 0}
-              onSelect={() => state.setDrawerOpen(false)}
-            />
-          ))}
-        </nav>
-      </ScaffoldSide>
-    )
-  }
+  const side = (
+    <ScaffoldSide
+      leading={
+        <ScaffoldSideHeader>
+          <Brand />
+          {markers && <Marker n={2} />}
+        </ScaffoldSideHeader>
+      }
+    >
+      <NavigationList label="Store pages">
+        {NAV.map((item, i) => (
+          <NavigationItem key={item.label} label={item.label} icon={item.icon} active={i === 0} />
+        ))}
+      </NavigationList>
+    </ScaffoldSide>
+  )
 
   const appBar = (state: ScaffoldState) => {
     const minimal = state.compact || state.sideMode !== 'expanded'

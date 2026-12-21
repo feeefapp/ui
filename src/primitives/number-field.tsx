@@ -116,7 +116,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
   },
   ref
 ) {
-  const { locale, dir } = useI18n()
+  const { locale, dir, t } = useI18n()
   const step = Number.isFinite(stepProp) && stepProp > 0 ? stepProp : 1
   const bounds: NumberFieldBounds = { min, max, step }
   const bounded = isBounded(bounds)
@@ -329,7 +329,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
             appearance="toolbar"
             controlSize="small"
             tabIndex={-1}
-            aria-label={`Decrease ${label}`}
+            aria-label={t('lab.field.decrease', { label })}
             disabled={disabled || (min !== undefined && value <= min)}
             onClick={() => stepBy(-1)}
           >
@@ -376,7 +376,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(fu
             appearance="toolbar"
             controlSize="small"
             tabIndex={-1}
-            aria-label={`Increase ${label}`}
+            aria-label={t('lab.field.increase', { label })}
             disabled={disabled || (max !== undefined && value >= max)}
             onClick={() => stepBy(1)}
           >

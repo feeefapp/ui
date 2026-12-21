@@ -1,11 +1,13 @@
 import { F7ArrowLeft, F7ArrowRight, F7ArrowUpRightSquare } from '@feeef.dev/ui/icons'
 import { Button } from '@feeef.dev/ui/primitives/button'
+import { useScaffold } from '@feeef.dev/ui/workspace/scaffold'
 import { SECTIONS, type DocPage } from '../model'
 import { Link } from '../router'
 import { pageHref, PAGES, type Route } from '../registry'
 import { Code } from '../blocks/code'
 import { Example } from '../blocks/example'
 import { ApiTable } from '../blocks/api-table'
+import { PageTabs } from '../shell/app-bar'
 import { Toc } from '../shell/toc'
 import { dartSourceFor } from '../api'
 import { useDocsSettings } from '../settings'
@@ -16,6 +18,7 @@ export function DocPageView({ route }: { route: Extract<Route, { kind: 'page' }>
   const { page, tab } = route
   const section = SECTIONS.find((s) => s.id === page.section)!
   const { Overview } = page
+  const { compact } = useScaffold()
   const { settings } = useDocsSettings()
   const flutter = settings.code === 'flutter'
   // Flutter apps import the one library; its source mirrors the kit's path in flutter/lib.
@@ -40,6 +43,7 @@ export function DocPageView({ route }: { route: Extract<Route, { kind: 'page' }>
               for completeness and will move to their own package; avoid them in new apps.
             </p>
           )}
+          {compact && <PageTabs route={route} />}
           {(importLine || source) && (
             <div className="docs-page-meta">
               {importLine && <Code code={importLine} lang={flutter ? 'dart' : 'tsx'} title="Import" />}

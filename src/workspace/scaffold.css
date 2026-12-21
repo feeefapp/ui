@@ -37,6 +37,10 @@
   transition: grid-template-columns 220ms var(--lab-ease);
   position: relative;
 }
+/* A dragged edge follows the pointer; only opening, closing and collapsing ease. */
+.lab-workspace-scaffold[data-end-resizing] > .lab-workspace-scaffold-row {
+  transition: none;
+}
 /* Overlay mode: viewport spans the row; side/end sit on top with reserved padding on main. */
 .lab-workspace-scaffold[data-extend-body] .lab-workspace-scaffold-row {
   grid-template-columns: minmax(0, 1fr);
@@ -125,11 +129,45 @@
 .lab-workspace-side-leading,
 .lab-workspace-side-trailing {
   flex: none;
+  width: 100%;
   min-width: 0;
+}
+/* The header, a search field and whatever else is pinned at the top stack on the shell gap. */
+.lab-workspace-side-leading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lab-shell-gap);
+}
+.lab-workspace-side-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lab-shell-gap);
+  min-width: 0;
+  min-height: var(--lab-toolbar-item);
+  /* The brand starts where the rows' icons do. */
+  padding-inline-start: var(--lab-control-padding);
+  font-weight: 600;
+}
+.lab-workspace-side-header[data-rail] {
+  justify-content: center;
+  padding-inline-start: 0;
 }
 .lab-workspace-side-main {
   flex: 1;
   min-height: 0;
+  --lab-scroll-surface: var(--lab-ground);
+}
+/* On glass there is no surface colour to wash rows into, so they fade out themselves on their way
+under the floating header and footer. */
+:is(.lab-workspace-scaffold, .lab-workspace-drawer)[data-glass-sidebar] .lab-workspace-side-main > .lab-scroll-viewport {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--lab-scroll-top-reserve, 0px) - 2 * var(--lab-shell-gap)),
+    black var(--lab-scroll-top-reserve, 0px),
+    black calc(100% - var(--lab-scroll-bottom-reserve, 0px)),
+    transparent calc(100% - var(--lab-scroll-bottom-reserve, 0px) + 2 * var(--lab-shell-gap))
+  );
 }
 .lab-workspace-main {
   display: flex;
@@ -296,9 +334,6 @@ html[data-lab-theme] .lab-workspace-drawer[data-state='closed'] {
     opacity: 0;
   }
 }
-html:is([data-lab-motion='reduced'], [data-lab-motion='none']) :is(.lab-workspace-drawer, .lab-workspace-drawer-scrim)[data-state] {
-  animation: none;
-}
 @keyframes lab-workspace-drawer-in {
   from {
     transform: translateX(var(--lab-drawer-offset));
@@ -316,10 +351,8 @@ html:is([data-lab-motion='reduced'], [data-lab-motion='none']) :is(.lab-workspac
   height: 100%;
   min-height: 0;
 }
-.lab-workspace-drawer .lab-workspace-side {
-  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
-}
-.lab-workspace-drawer .lab-workspace-side-leading {
+/* The drawer's own close button floats at the end of the first row only. */
+.lab-workspace-drawer .lab-workspace-side-leading > :first-child {
   padding-inline-end: 48px;
 }
 .lab-workspace-drawer-paint {
@@ -329,9 +362,22 @@ html:is([data-lab-motion='reduced'], [data-lab-motion='none']) :is(.lab-workspac
   color: var(--lab-primary);
   --pixel-texture-opacity: 0.06;
 }
+html:is([data-lab-motion='reduced'], [data-lab-motion='none']) :is(.lab-workspace-drawer, .lab-workspace-drawer-scrim)[data-state] {
+  animation: none;
+}
+.lab-workspace-scaffold:not([data-settled])
+  :is(.lab-workspace-scaffold-row, .lab-workspace-side-content, .lab-workspace-end-boundary, .lab-workspace-main),
+html:is([data-lab-motion='reduced'], [data-lab-motion='none'])
+  :is(.lab-workspace-scaffold-row, .lab-workspace-side-content, .lab-workspace-end-boundary, .lab-workspace-main) {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
+  html[data-lab-theme] :is(.lab-workspace-drawer, .lab-workspace-drawer-scrim)[data-state] {
+    animation: none;
+  }
   .lab-workspace-scaffold-row,
   .lab-workspace-side-content,
+  .lab-workspace-end-boundary,
   .lab-workspace-main {
     transition: none;
   }
@@ -352,29 +398,10 @@ html:is([data-lab-motion='reduced'], [data-lab-motion='none']) :is(.lab-workspac
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html[data-lab-theme] :is(.lab-workspace-drawer, .lab-workspace-drawer-scrim)[data-state] {
-    animation: none;
-  }
-}
 @media (forced-colors: active), (prefers-reduced-transparency: reduce) {
   .lab-workspace-drawer-paint {
     display: none;
   }
-}
-
-.lab-workspace-side-main {
-  --lab-scroll-surface: var(--lab-ground);
-}
-.lab-workspace-side-leading,
-.lab-workspace-side-trailing {
-  width: 100%;
-}
-.lab-workspace-side-main {
-  --lab-scroll-surface: var(--lab-ground);
-}
-.lab-workspace-drawer .lab-workspace-side {
-  padding: 0;
 }
 
 /* Only the navigation owns a shell surface in this layout. Scope to direct slots

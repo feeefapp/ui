@@ -41,8 +41,8 @@ export default function Inspector() {
         <div style={{ display: 'grid', gap: 16 }}>
           <TextField hint="Name" defaultValue="Amina Benali" />
           <TextField hint="Phone" type="tel" defaultValue="0555 12 34 56" />
-          <TextField hint="Wilaya" defaultValue="Alger" />
-          <TextField hint="Commune" defaultValue="Bab Ezzouar" />
+          <TextField hint="State" defaultValue="Alger" />
+          <TextField hint="City" defaultValue="Bab Ezzouar" />
           <TextField hint="Note for the courier" defaultValue="Call before coming." />
         </div>
       </Sheet>

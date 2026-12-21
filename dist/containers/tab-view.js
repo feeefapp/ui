@@ -1,6 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from 'react';
+import { useI18n } from '../i18n.js';
 import { F7Search } from '../icons/index.js';
 import { GlassGroup } from '../scaffold.js';
 import { MotionValue, prefersReducedMotion } from '../physics/motion-value.js';
@@ -20,7 +21,8 @@ import { compactGeometry, compactScroll, minimizeGeometry, minimizeProgress } fr
  * selected tab and it becomes a glass lens you can drag across the tabs; the tab under it on
  * release is chosen. Tabs can carry a count (`badge`).
  */
-export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll', accessory, search, label = 'Tabs', className, }) {
+export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll', accessory, search, label, className, }) {
+    const { t } = useI18n();
     const id = React.useId();
     const root = React.useRef(null);
     const chrome = React.useRef(null);
@@ -294,7 +296,7 @@ export function TabView({ tabs, value, onChange, onReselect, minimize = 'scroll'
                         panels.current.set(tab.id, el);
                     else
                         panels.current.delete(tab.id);
-                }, id: `${id}-panel-${tab.id}`, role: "tabpanel", "aria-labelledby": `${id}-tab-${tab.id}`, className: "lab-tab-panel", "data-active": tab.id === value || undefined, inert: tab.id !== value || undefined, children: tab.content }, tab.id)) : null), _jsx(GlassBar, { children: _jsxs(GlassScope, { ref: chrome, className: "lab-tab-chrome", "data-minimized": (minimized && minimize === 'scroll') || undefined, "data-compact": (minimized && minimize === 'compact') || undefined, "data-search": search ? '' : undefined, style: { '--lab-tab-count': tabs.length }, children: [_jsx(GlassHandle, { handle: glass }), accessory && (_jsx(GlassGroup, { className: "lab-tab-accessory", "data-lab-tab-piece": "", glassId: "accessory", glassMotion: "follow", children: accessory })), _jsxs("div", { className: "lab-tab-row", children: [_jsx(GlassGroup, { glassId: "tabs", glassMotion: "follow", className: "lab-tab-bar", "data-lab-tab-piece": "", onClick: () => minimized && minimize === 'scroll' && settle(0), children: _jsx(SelectionTrack, { semantics: "tab", layout: "stacked", equalWidth: true, className: "lab-tab-track", label: label, value: value, onSelect: select, draggable: !minimized || minimize === 'compact', options: tabs.map((tab) => ({
+                }, id: `${id}-panel-${tab.id}`, role: "tabpanel", "aria-labelledby": `${id}-tab-${tab.id}`, className: "lab-tab-panel", "data-active": tab.id === value || undefined, inert: tab.id !== value || undefined, children: tab.content }, tab.id)) : null), _jsx(GlassBar, { children: _jsxs(GlassScope, { ref: chrome, className: "lab-tab-chrome", "data-minimized": (minimized && minimize === 'scroll') || undefined, "data-compact": (minimized && minimize === 'compact') || undefined, "data-search": search ? '' : undefined, style: { '--lab-tab-count': tabs.length }, children: [_jsx(GlassHandle, { handle: glass }), accessory && (_jsx(GlassGroup, { className: "lab-tab-accessory", "data-lab-tab-piece": "", glassId: "accessory", glassMotion: "follow", children: accessory })), _jsxs("div", { className: "lab-tab-row", children: [_jsx(GlassGroup, { glassId: "tabs", glassMotion: "follow", className: "lab-tab-bar", "data-lab-tab-piece": "", onClick: () => minimized && minimize === 'scroll' && settle(0), children: _jsx(SelectionTrack, { semantics: "tab", layout: "stacked", equalWidth: true, className: "lab-tab-track", label: label ?? t('lab.nav.tabs'), value: value, onSelect: select, draggable: !minimized || minimize === 'compact', options: tabs.map((tab) => ({
                                             value: tab.id,
                                             label: tab.label,
                                             icon: tab.icon,

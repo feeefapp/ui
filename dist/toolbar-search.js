@@ -17,10 +17,10 @@ import { reducedMotionQuery } from './physics/motion-value.js';
  * a velocity-preserving spring. The row's other bubbles (`children`, `trailing`) are absorbed into
  * the search glass as it opens and grow back out of it when it closes.
  */
-export function ToolbarSearch({ label, value, onValueChange, placeholder, children, trailing, disabled, className, defaultExpanded = false, inputRef, renderInput, onInputKeyDown, onExpandedChange }) {
+export function ToolbarSearch({ label, value, onValueChange, placeholder, children, trailing, disabled, className, defaultExpanded = false, collapsible = true, inputRef, renderInput, onInputKeyDown, onExpandedChange }) {
     const { t } = useI18n();
     const id = useId();
-    const [expanded, setExpanded] = useState(defaultExpanded || !!value);
+    const [expanded, setExpanded] = useState(!collapsible || defaultExpanded || !!value);
     const [moving, setMoving] = useState(false);
     const [closingValue, setClosingValue] = useState('');
     const main = useRef(null);
@@ -111,9 +111,9 @@ export function ToolbarSearch({ label, value, onValueChange, placeholder, childr
             run.current();
         else
             setMoving(false);
-        if (expanded)
+        if (expanded && collapsible)
             field.current?.focus({ preventScroll: true });
-    }, [expanded]);
+    }, [expanded, collapsible]);
     const change = (next) => {
         if (next === expanded)
             return;
@@ -136,10 +136,13 @@ export function ToolbarSearch({ label, value, onValueChange, placeholder, childr
         value: expanded ? value : moving ? closingValue : value, disabled, tabIndex: expanded ? 0 : -1,
         className: 'lab-toolbar-search-input', onValueChange,
         onKeyDown: event => {
-            if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+            if (event.key === 'Escape' && !event.nativeEvent.isComposing && (collapsible || value)) {
                 event.preventDefault();
                 event.stopPropagation();
-                change(false);
+                if (collapsible)
+                    change(false);
+                else
+                    onValueChange('');
             }
             else
                 onInputKeyDown?.(event);
@@ -147,7 +150,7 @@ export function ToolbarSearch({ label, value, onValueChange, placeholder, childr
     };
     // Its own glass container when standalone, so neighbours can be absorbed into it; inside an app
     // bar or toolbar it joins that one.
-    return _jsx(GlassScope, { className: cn('lab-toolbar-search', className), role: "group", "aria-label": label, "data-expanded": expanded, "data-moving": moving, children: _jsxs("div", { ref: main, className: "lab-toolbar-search-main", children: [_jsxs("div", { className: "lab-toolbar-search-controls", inert: expanded || moving, "aria-hidden": expanded || moving, children: [children && _jsx("div", { className: "lab-toolbar-search-leading", children: children }), trailing && _jsx("div", { className: "lab-toolbar-search-trailing", children: trailing })] }), _jsxs(ToolbarGroup, { ref: surface, label: label, className: "lab-toolbar-search-surface", glassMotion: "follow", children: [_jsx(IconButton, { ref: trigger, variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": expanded ? t('lab.search.collapse') : label, "aria-expanded": expanded, "aria-controls": id, disabled: disabled, onClick: () => change(!expanded), children: _jsxs("span", { className: "lab-toolbar-search-glyph", "data-expanded": expanded, children: [_jsx(F7Search, {}), _jsx(F7ArrowLeft, { className: "lab-dir-flip" })] }) }), _jsxs("div", { className: "lab-toolbar-search-editor", inert: !expanded, "aria-hidden": !expanded, children: [renderInput ? renderInput(input) : _jsx(RawInput, { ...input }), _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": t('lab.search.clear'), disabled: !value || disabled, onClick: () => { if (value)
+    return _jsx(GlassScope, { className: cn('lab-toolbar-search', className), role: "group", "aria-label": label, "data-expanded": expanded, "data-moving": moving, children: _jsxs("div", { ref: main, className: "lab-toolbar-search-main", children: [_jsxs("div", { className: "lab-toolbar-search-controls", inert: expanded || moving, "aria-hidden": expanded || moving, children: [children && _jsx("div", { className: "lab-toolbar-search-leading", children: children }), trailing && _jsx("div", { className: "lab-toolbar-search-trailing", children: trailing })] }), _jsxs(ToolbarGroup, { ref: surface, label: label, className: "lab-toolbar-search-surface", glassMotion: "follow", children: [collapsible ? _jsx(IconButton, { ref: trigger, variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": expanded ? t('lab.search.collapse') : label, "aria-expanded": expanded, "aria-controls": id, disabled: disabled, onClick: () => change(!expanded), children: _jsxs("span", { className: "lab-toolbar-search-glyph", "data-expanded": expanded, children: [_jsx(F7Search, {}), _jsx(F7ArrowLeft, { className: "lab-dir-flip" })] }) }) : _jsx("label", { htmlFor: id, className: "lab-toolbar-search-mark", "aria-hidden": "true", children: _jsx(F7Search, {}) }), _jsxs("div", { className: "lab-toolbar-search-editor", inert: !expanded, "aria-hidden": !expanded, children: [renderInput ? renderInput(input) : _jsx(RawInput, { ...input }), _jsx(IconButton, { variant: "text", appearance: "toolbar", controlSize: "regular", "aria-label": t('lab.search.clear'), disabled: !value || disabled, onClick: () => { if (value)
                                         onValueChange(''); field.current?.focus({ preventScroll: true }); }, children: _jsx(F7Xmark, {}) })] })] })] }) });
 }
 //# sourceMappingURL=toolbar-search.js.map

@@ -18,8 +18,9 @@ docs/
     get-started/<id>/page.tsx
     foundations/<id>/page.tsx
     components/<id>/page.tsx
-    components/<id>/examples/NN-name.tsx
+    components/<id>/examples/NN-name.{tsx,dart}
   src/          site shell and building blocks (blocks/*)
+  engineering/  contracts for people changing the kit (Markdown, not on the site)
   plugins/api.ts  generates the API tables from TypeScript (virtual:feeef-api)
 ```
 
@@ -28,15 +29,16 @@ Pages are discovered automatically. Navigation order comes from `section`, `grou
 
 ## The site is built with the kit
 
-The docs shell is a normal Feeef workspace, so it doubles as the kit's largest integration test:
-`Scaffold` (sidebar modes, compact drawer, content `ScrollArea`), a documentation tree filtered by `ToolbarSearch` inside the full-height `ScaffoldSide` scroll area, with compact `NavigationItem` links in rail mode, a floating `ScaffoldAppBar` with
-`ToolbarGroup`s and a `SegmentedControl` for Overview / Examples / API, `Modal` search,
-`PopoverSurface` customize panel, `ThemeSwitch`. The small blocks follow the same rules: code
-boxes are opaque surfaces whose tools float in `ToolbarGroup` glass bubbles over a `ScrollArea`
-(washes, in-box scrolling); example and playground actions sit in glass groups; every surface uses
-the kit's `--lab-radius-*` tokens and superellipse corners (`src/styles/materials.css`). Docs CSS
-only adds prose, tables and example stages. If the shell needs something the kit can't do, fix or extend the kit
-rather than hand-rolling it here.
+The docs shell is a normal Feeef workspace, so it doubles as the kit's largest integration test: a
+`Scaffold` whose sidebar is `ScaffoldSideHeader`, a `ToolbarSearch` filter and a `NavigationList` of groups; a
+floating `ScaffoldAppBar`; `Modal` search; a `PopoverSurface` customize panel. Code boxes are opaque
+surfaces with tools floating in `ToolbarGroup`s over a `ScrollArea` (`src/styles/materials.css`).
+
+Docs CSS only adds prose, tables and example stages. If the shell needs something the kit can't do,
+extend the kit rather than hand-rolling it here.
+
+`engineering/` holds the contracts behind the harder parts (glass, surfaces, controls). It is for people
+changing the kit, so it is plain Markdown and not part of the site.
 
 ## Writing a component page
 

@@ -35,7 +35,7 @@ export type SplitViewProps = {
  * screens, collapsing into one navigation stack (list → detail, swipe back) on narrow ones. The
  * same pages render in both, so a phone and a desktop share one implementation.
  */
-export declare function SplitView({ list, detail, placeholder, onBack, listWidth: controlledWidth, defaultListWidth, onListWidthChange, minListWidth, maxListWidth, resizable, compactBreakpoint, label, className, }: SplitViewProps): React.JSX.Element;
+export declare function SplitView({ list, detail, placeholder, onBack, listWidth: controlledWidth, defaultListWidth, onListWidthChange, minListWidth, maxListWidth, resizable, compactBreakpoint, label: labelProp, className, }: SplitViewProps): React.JSX.Element;
 /** Quiet centered message for an empty detail column. */
 export declare function SplitPlaceholder({ icon, title, children, }: {
     /** A large, muted icon. */

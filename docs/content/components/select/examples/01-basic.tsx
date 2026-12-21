@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Option, Select } from '@feeef.dev/ui/primitives/select'
 
-const WILAYAS = ['Alger', 'Annaba', 'Blida', 'Constantine', 'Oran', 'Sétif', 'Tizi Ouzou', 'Tlemcen']
+const STATES = ['Alger', 'Annaba', 'Blida', 'Constantine', 'Oran', 'Sétif', 'Tizi Ouzou', 'Tlemcen']
 
 export default function Basic() {
-  const [wilaya, setWilaya] = useState<string | null>(null)
+  const [state, setState] = useState<string | null>(null)
   return (
     <div className="demo-column">
-      <Select hint="Wilaya" value={wilaya} onValueChange={setWilaya}>
-        {WILAYAS.map((name) => (
+      <Select hint="State" value={state} onValueChange={setState}>
+        {STATES.map((name) => (
           <Option key={name}>{name}</Option>
         ))}
       </Select>

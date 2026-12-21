@@ -7,7 +7,7 @@ import { PopoverSurface } from '@feeef.dev/ui/primitives/popover-surface'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { ScrollArea } from '@feeef.dev/ui/scroll'
 
-const wilayas = [
+const states = [
   '09 Blida', '13 Tlemcen', '15 Tizi Ouzou', '16 Alger',
   '19 Sétif', '23 Annaba', '25 Constantine', '31 Oran',
 ]
@@ -19,7 +19,7 @@ export default function SearchableDropdown() {
   const trigger = useRef<HTMLButtonElement>(null)
   const boundary = useFloatingBoundary()
   const term = query.trim().toLowerCase()
-  const matches = wilayas.filter((name) => name.toLowerCase().includes(term))
+  const matches = states.filter((name) => name.toLowerCase().includes(term))
 
   return (
     <Popover.Root
@@ -32,13 +32,13 @@ export default function SearchableDropdown() {
     >
       <Popover.Trigger asChild>
         <Button ref={trigger} variant="outlined">
-          {selected ? `Wilaya · ${selected}` : 'Choose a wilaya'} <F7ChevronDown aria-hidden="true" />
+          {selected ? `State · ${selected}` : 'Choose a state'} <F7ChevronDown aria-hidden="true" />
         </Button>
       </Popover.Trigger>
       <Popover.Portal container={boundary}>
         <PopoverSurface asChild>
           <Popover.Content
-            aria-label="Choose a wilaya"
+            aria-label="Choose a state"
             dir={dir}
             sideOffset={8}
             collisionPadding={12}
@@ -49,7 +49,7 @@ export default function SearchableDropdown() {
             }}
           >
             <ScrollArea
-              label="Wilaya results"
+              label="State results"
               viewportProps={{ tabIndex: -1 }}
               top={
                 <TextField
@@ -61,7 +61,7 @@ export default function SearchableDropdown() {
               }
             >
               {matches.length ? (
-                <div role="group" aria-label="Matching wilayas" style={{ display: 'grid' }}>
+                <div role="group" aria-label="Matching states" style={{ display: 'grid' }}>
                   {matches.map((name) => (
                     <Popover.Close asChild key={name}>
                       <Button
@@ -77,7 +77,7 @@ export default function SearchableDropdown() {
                   ))}
                 </div>
               ) : (
-                <p role="status">No matching wilayas</p>
+                <p role="status">No matching states</p>
               )}
             </ScrollArea>
           </Popover.Content>
@@ -89,5 +89,5 @@ export default function SearchableDropdown() {
 
 export const meta = {
   title: 'Searchable dropdown',
-  description: 'Search by wilaya name or code, then choose a match. Reopening shows the full list with the current choice marked.',
+  description: 'Search by state name or code, then choose a match. Reopening shows the full list with the current choice marked.',
 }

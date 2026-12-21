@@ -2,10 +2,11 @@ import { F7ArrowLeft, F7Bag, F7CubeBox, F7Shippingbox } from '@feeef.dev/ui/icon
 import {
   Scaffold,
   ScaffoldSide,
+  ScaffoldSideHeader,
   ScaffoldToggleButton,
   ScaffoldTopBar,
 } from '@feeef.dev/ui/workspace/scaffold'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
 import '../scaffold-demo.css'
@@ -22,21 +23,15 @@ export default function TopBar() {
       <Scaffold
         compactBreakpoint={420}
         defaultSideMode="hidden"
-        side={(state) => (
-          <ScaffoldSide leading={<ScaffoldToggleButton />}>
-            <nav aria-label="Store pages" className="scaffold-demo-nav">
+        side={
+          <ScaffoldSide leading={<ScaffoldSideHeader>Atlas Store</ScaffoldSideHeader>}>
+            <NavigationList label="Store pages">
               {PAGES.map((item, index) => (
-                <NavigationItem
-                  key={item.label}
-                  compact={state.sideMode === 'rail' && !state.drawerOpen}
-                  label={item.label}
-                  icon={item.icon}
-                  active={index === 1}
-                />
+                <NavigationItem key={item.label} label={item.label} icon={item.icon} active={index === 1} />
               ))}
-            </nav>
+            </NavigationList>
           </ScaffoldSide>
-        )}
+        }
         // The top row only appears while the sidebar is hidden, so its controls are never doubled.
         topSide={(state) =>
           state.sideMode === 'hidden' && (

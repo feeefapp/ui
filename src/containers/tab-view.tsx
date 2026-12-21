@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useI18n } from '../i18n'
 import { F7Search } from '../icons'
 import { GlassGroup } from '../scaffold'
 import { MotionValue, prefersReducedMotion } from '../physics/motion-value'
@@ -77,9 +78,10 @@ export function TabView({
   minimize = 'scroll',
   accessory,
   search,
-  label = 'Tabs',
+  label,
   className,
 }: TabViewProps) {
+  const { t } = useI18n()
   const id = React.useId()
   const root = React.useRef<HTMLDivElement>(null)
   const chrome = React.useRef<HTMLDivElement>(null)
@@ -371,7 +373,7 @@ export function TabView({
                 layout="stacked"
                 equalWidth
                 className="lab-tab-track"
-                label={label}
+                label={label ?? t('lab.nav.tabs')}
                 value={value}
                 onSelect={select}
                 draggable={!minimized || minimize === 'compact'}

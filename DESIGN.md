@@ -1,123 +1,201 @@
 # Designing with @feeef.dev/ui
 
-Read this before building or changing a screen with the kit. It is the short form of the docs'
-Guidelines (`docs/` → Guidelines: Principles, Layout, Choosing components, Page patterns, Writing,
-Review checklist). The components only make a good product when they are used for the right job.
+Read this before building or changing a screen. It ships with the package, so point your coding
+agent at `node_modules/@feeef.dev/ui/DESIGN.md`. The docs' Guidelines show the same rules with live
+examples.
 
-Feeef apps are used by merchants, confirmation agents and couriers, all day, often on a phone, often
-in Arabic, often in a hurry. Every rule here protects their speed and their trust.
+## Philosophy
 
-The glass and platform rules follow Apple's Human Interface Guidelines (Materials, Color,
-Toolbars, Accessibility) and its Liquid Glass sessions.
+**The work is the interface.** Merchants, confirmation agents and couriers use Feeef apps all day,
+often on a phone, often in Arabic, often in a hurry. They come to confirm an order, not to use our
+UI. Five beliefs follow:
+
+- **The work comes first.** Orders, products and numbers get the space and the contrast. Everything
+  else floats lightly over them, or isn't there.
+- **One way to do each thing.** The same action is the same control, in the same place, at the same
+  size, in every app. Hands learn it once.
+- **Things move; they don't vanish.** A smaller screen, a new page or a closed panel shows where
+  things went.
+- **Fast is part of the design.** It answers at once on a cheap phone and a slow network. A beautiful
+  effect that costs a frame is a bug.
+- **Everyone, from the start.** Arabic, keyboard, large text and dark mode are the first version, not
+  a later one.
+
+### How to decide
+
+1. Say what the person came to do, in one sentence.
+2. Remove what doesn't help that sentence.
+3. Take the page pattern (Layout recipe), then the component (Choosing components).
+4. Configure it with props and theme. Don't repaint it.
+5. Still missing something? Add it to the kit, for every app.
+
+When two rules pull apart, the earlier one wins: don't lose the person's work → let them read it → let
+them act fast → stay consistent → look good.
 
 ## Principles
 
-1. **Content first; chrome floats.** Content sits on opaque surfaces (the scaffold panel, content
-   cards, dialogs). Tools float over it in glass groups (app bar, docks), one `GlassContainer` per floating
-   row so neighbouring bubbles merge, split and share light. Floating cards are glass too: menus and
-   popovers (`PopoverSurface`: the model ladder, pickers, filter editors) use the thick `menu`
-   material. A number field is an opaque field in content and joins the glass only inside a glass
-   row (a dock, a toolbar). Titles are plain text, never bubbles. `ScrollArea` reserves the floats' space
-   and fades content under them. Never stack fixed header bars. Remove chrome before adding it.
-   - **Glass is for controls and navigation.** Bars, docks, the sidebar, menus, popovers and a sheet
-     below full height are glass. Lists, cards, images, page backgrounds and blocks of text never
-     are. A control inside content keeps its own look and its card stays opaque. Sliders,
-     switches and segmented thumbs turn to glass only while held (the lens).
-   - **No glass on glass.** Glass can't see through other glass. What sits on a glass surface
-     (sidebar rows and footer, a menu's items, a sheet's content) uses flat fills, never another
-     `GlassContainer` or `GlassGroup`. Only a bar's own controls (a sheet's close and done) ride on glass.
-   - **Clear glass is for media.** The theme's glass reads over anything. A local `tint={0}`
-     (clear) goes only over photos and video, with bold content on it and a dark dim (about 35 %)
-     where the media is bright.
-2. **One primary action per view.** One `filled` button per view or dialog, at the end of the reading
-   direction. Supporting actions `tonal`, cancel/secondary `text`. Destructive is `destructive`, never
-   the default, and confirms.
-3. **Related tools travel together.** One `ToolbarGroup` (bubble) per purpose: navigation/identity,
-   title, page views, tools, page actions. Controls inside use `appearance="toolbar"`. When space runs
-   out, overflow into a menu (`ActionsBar`; a `SegmentedControl` folds into its own), don't shrink or wrap.
-   Two levels at most: a surface, then the bubbles on it, never a bubble inside a bubble. Content on a
-   surface stays flat (a calendar heading is a plain row); bubbles on one surface share height and
-   line up with its content. Example: `TemporalDialog` (top bar · calendars · action bar).
-   - **One row, one height.** Every bubble, button, field and checkbox in a row (a toolbar, a dock)
-     is as tall as the others. A checkbox in a dock or bar takes its count or name as `label` so
-     the whole thing is one control of button height, never a bare mark beside loose text.
-     Icon-only select-all is the exception: put a bare `Checkbox` directly in `ToolbarGroup`.
-     The kit gives it exactly the icon button's square footprint; never wrap it in a sized spacer.
-   - **One row, one icon size.** Icon buttons in a row are all the same size: the toolbar's
-     (`appearance="toolbar"`, regular), never a smaller one beside a bigger one.
-   - **Back leads.** A back button is the first control of the leading group; when the app shows a
-     navigation bubble (menu toggle, logo) back joins that bubble at its start.
-   - **Search ends the row.** `ToolbarSearch` is the last bubble of its toolbar: filters start the
-     row (`children`), views and tools sit just before the search (`trailing`), and the open field
-     grows toward the start over them.
-   - **Rows don't wrap.** Actions that don't fit fold into a "…" bubble whose menu holds them
-     (`ActionsBar`); `FilterBar` chips scroll sideways instead. A chip is one control with one short
-     text (its value, or its name while unset); its secondary actions (clear, unpin) live in what it
-     opens.
-   - **Selection lines up.** A list's select-all checkbox sits in its top bar, and every row's
-     checkbox sits in one column right under it. When selection is the row action, its checkbox
-     spans the painted row, including the amount, status and padding. A navigable row gives the
-     same area to its link. Independent actions such as an overflow menu have their own controls.
-   - **One glass.** Every bubble paints the same material, edge and light. A bubble on its own is
-     its own container; never give one a look of its own.
-   - **Three groups on a phone.** A bar holds about three groups at phone width: navigation, the
-     page's tools, its primary action. Views move to their own row under the page title and the
-     rest folds into "…". A text button never shares a bubble with icon buttons; it gets its own.
-   - **The dock is for actions.** A dock holds the task's actions (and a count or selection beside
-     them), never views or filters. Views and filters stay with the content they change.
-   - **Selected runs read as one block.** Selected rows next to each other alternate between two
-     tints (14 % / 9 % primary) so each row stays distinct, lose the hairline between them, and
-     only the run's outer corners are rounded: the first row rounds its top, the last its bottom,
-     the ones between none. `ListSection` does this (its card supplies the outer corners); lists
-     with their own rounded rows follow the same rule.
-4. **Navigation, work, details: in that order.** Sidebar → content → inspector. As the screen shrinks:
-   inspector → pane → sheet, sidebar → rail → hidden → drawer, the logo rises into the app bar, page
-   views move to a row under the page title on phones, the page title collapses into the bar on scroll.
-   Nothing disappears; it moves. Familiar controls keep their meaning: back goes back, close
-   closes, swipe-back and Escape work, and they use the kit's back and close icons, never the
-   words. Wide screens are not stretched phones: more on screen with fewer levels, keyboard
-   shortcuts and context menus for frequent actions.
-5. **Comfortable by default, dense on purpose.** Density is one app-wide `theme.density`
-   (`comfortable` merchant apps, `compact` consoles, `thin` very dense tools). Comfortable is iOS's
-   control sizes (capsule buttons 30 / 36 / 52, 44px toolbar bubbles, 54px list rows); compact steps
-   one size down. Change a single size app-wide with `theme.metrics`, never one screen by hand. Touch
-   keeps the look and reaches 44px: controls gain an invisible 44 × 44 hit area, layout untouched.
-6. **Color means something.** Primary = main action, selection, focus. Red = destructive/error. Green =
-   success. Everything else neutral. Never decorate with color; never rely on color alone. Brand through
-   `theme.primary` / `palette`, not by painting components. Glass stays neutral: tint a control
-   because it matters, not because it's the brand. Only the view's one `filled` action carries the
-   tint, on its background, not its icon. Never tint several controls in one bar. Brand lives in
-   the content: imagery, charts, illustration, type.
-   Chrome stays neutral; color lives in content. Charts, badges and figure icons take the content
-   tints (`--lab-tint-blue` … `--lab-tint-gray`, `Tint` / `tintVar` from `@feeef.dev/ui/charts`), which
-   ignore the palette and never paint chrome.
-7. **Motion explains change.** Springs for direct manipulation, short fades for presence
-   (`Presence`). Never animate data being read or block input. Respect reduced motion and the app's ThemeConfig
-   `motion` (`full`/`reduced`/`none`): read `prefersReducedMotion()` / `reducedMotionOf(context)`;
-   a crossfade that replaces movement under reduced motion takes its length from `motionFade()` (0 under `none`).
-   Under reduced motion slides and zooms become fades, springs lose their bounce, glass stops
-   stretching, and nothing animates into or out of a blur. Every animation can be interrupted.
-8. **Speak like a helpful colleague.** Sentence case. Buttons name the outcome ("Confirm order", not
-   "Submit"). Errors say how to fix it, at the field. Limits are next steps ("Add funds"), not toasts.
-9. **For everyone, in every language.** RTL is not a later mode: logical properties, mirrored
-   directional icons (`lab-dir-flip`), check every screen in Arabic. Native elements, real labels,
-   visible keyboard focus (the hugging `--lab-focus-ring-*` ring; fields tint their own edge), focus
-   that returns. Don't lighten text or borders below the tokens. Text contrast is at least 4.5:1
-   (3:1 from 18px or bold). Text grows with the person's setting up to 200 % (browser zoom, iOS
-   Dynamic Type, Android font size): rows and buttons grow taller instead of clipping, side-by-side
-   pieces stack. With reduced transparency or more contrast on, the kit's glass turns solid with an
-   ink edge; your own colors must hold up there too.
-10. **Configure, don't override.** Change the look only through `ThemeConfig` and tokens. Lay kit
-    components out freely (position, gaps); never repaint them (color, radius, height, shadow). If the
-    kit can't do something, extend the kit instead of hand-rolling a one-off. Inside an inset surface
-    (segmented control, dock, a glass group of buttons) controls sit no farther apart than the inset
-    around them: a 4px inset means a 4px gap.
-    - **Nested corners are concentric.** A shape set close inside another (rows in a group, a thumb
-      in its track, an image in a card) takes the outer radius minus the inset between them: an
-      18px group with an 8px inset holds 10px rows. Capsules are half their height. A shape far
-      from the outer corner keeps its own (a control's capsule), never an unrelated number.
+### 1. Content first; chrome floats
 
-## Choosing components (short)
+Content sits on opaque surfaces: the page, cards, dialogs. Tools float over it on glass: the app bar,
+docks, the sidebar, menus. `ScrollArea` keeps room for them and fades content underneath; never stack
+fixed header bars. Titles are plain text, never bubbles. Remove chrome before adding it.
+
+- **Glass is for controls and navigation.** Lists, cards, images, backgrounds and blocks of text are
+  never glass. Sliders, switches and segmented thumbs turn to glass only while held.
+- **No glass on glass.** Sidebar rows, menu items and sheet content use flat fills. Only a bar's own
+  controls (a sheet's close and done) ride on glass.
+- **Clear glass is for media.** `tint={0}` only over photos and video, with bold content on it and a
+  dark dim (about 35 %) where the media is bright.
+
+### 2. One primary action per view
+
+One `filled` button per view or dialog, at the end of the reading direction. Supporting actions are
+`tonal`; cancel is `text`. `destructive` is never the default, and it confirms.
+
+### 3. Related tools travel together
+
+One `ToolbarGroup` (bubble) per purpose: navigation, page views, tools, page actions. Controls
+inside use `appearance="toolbar"`. Two levels at most: a surface, then the bubbles on it.
+
+- **One row, one height, one icon size.** Every bubble, button, field and checkbox in a row matches.
+  A checkbox in a bar takes its count or name as `label`. A bare select-all `Checkbox` goes straight
+  into the `ToolbarGroup`, without a sized wrapper.
+- **Back leads, search ends.** Back is the first control of the leading group. `ToolbarSearch` is the
+  last bubble; filters start the row (`children`), views and tools sit before the search (`trailing`).
+- **Rows don't wrap.** What doesn't fit folds into a "…" menu (`ActionsBar`, `SegmentedControl`);
+  `FilterBar` chips scroll sideways. A chip is one control with one short text.
+- **Three groups on a phone:** navigation, tools, the primary action. A text button never shares a
+  bubble with icon buttons.
+- **The dock is for the task's actions**, with a count beside them. Views and filters stay with the
+  content they change.
+- **Selection lines up.** Select-all sits above a single column of row checkboxes. Neighbouring
+  selected rows read as one block (`ListSection` does this). A row's whole area is its target;
+  independent actions get their own control.
+
+### 4. Navigation, work, details: in that order
+
+Sidebar → content → inspector. As the screen shrinks: inspector → pane → sheet; sidebar → rail →
+drawer; the logo rises into the app bar; page views move under the page title; the title collapses
+into the bar on scroll. Nothing disappears.
+
+Familiar controls keep their meaning: back goes back, close closes, swipe-back and Escape work, with
+the kit's icons rather than words. A wide screen is not a stretched phone: show more with fewer
+levels, and add shortcuts and context menus for frequent actions.
+
+### 5. Comfortable by default, dense on purpose
+
+Density is one app-wide `theme.density`: `comfortable` for merchant apps, `compact` for consoles,
+`thin` for very dense tools. Change a single size with `theme.metrics`, never one screen by hand. On
+touch the look stays and every control still reaches 44 px.
+
+### 6. Color means something
+
+Primary is the main action, selection and focus. Red is destructive or an error, green is success,
+the rest is neutral. Never rely on color alone. Brand comes from `theme.primary` and from content
+(images, charts, type), not from painting components; tint only the view's one filled action.
+Charts, badges and figure icons use the content tints (`Tint` / `tintVar` in `@feeef.dev/ui/charts`),
+which never paint chrome.
+
+### 7. Motion explains change
+
+Springs for things a person moves; short fades for things that appear. Never animate data being
+read, never block input, and let every animation be interrupted. Under reduced motion slides and
+zooms become fades. Read it with `useReducedMotion()` (Flutter `reducedMotionOf(context)`) and
+take fade lengths from `motionFade()`.
+
+A drag follows the finger 1:1, keeps its speed on release and settles on a spring (`SPRINGS`). Only
+transform and opacity animate; layout changes once, at rest. A gesture never replaces a visible
+control.
+
+### 8. Speak like a helpful colleague
+
+Sentence case. Buttons name the outcome: "Confirm order", not "Submit". Errors say how to fix it, at
+the field. A limit is a next step ("Add funds"), not a toast.
+
+### 9. For everyone, in every language
+
+Logical properties, mirrored directional icons (`lab-dir-flip`), every screen checked in Arabic.
+Native elements, real labels, visible focus that returns where it came from. Contrast at least 4.5:1
+(3:1 from 18 px or bold): don't lighten text or borders below the tokens. Text grows to 200 %
+without clipping. With reduced transparency or more contrast the kit's glass turns solid; your own
+colors must hold up there too.
+
+### 10. Configure, don't override
+
+Change the look through `ThemeConfig` and tokens only. Place kit components freely; never repaint
+them (color, radius, height, shadow). If the kit can't do it, extend the kit.
+
+- **Nested corners are concentric.** A shape close inside another takes the outer radius minus the
+  inset: an 18 px group with an 8 px inset holds 10 px rows. Capsules stay half their height.
+- **Gaps never exceed the inset** inside a surface: a 4 px inset means a 4 px gap.
+
+## Sidebar
+
+The sidebar answers two questions: where am I, and where can I go. Nothing else lives there.
+
+```tsx
+<ScaffoldSide
+  leading={<ScaffoldSideHeader><Brand /></ScaffoldSideHeader>}
+  trailing={<NavigationItem label={user.name} icon={<Avatar />} />}
+>
+  <NavigationList label="Store">
+    <NavigationItem label="Home" icon={<F7House />} active asChild><Link to="/" /></NavigationItem>
+    <NavigationGroup label="Orders" icon={<F7Bag />} active={inOrders}>…</NavigationGroup>
+    <NavigationSection label="Settings">…</NavigationSection>
+  </NavigationList>
+</ScaffoldSide>
+```
+
+- **It adapts by itself.** Rows become icons with tooltips in the rail, groups open beside their icon,
+  and choosing a page closes the drawer. Don't compute `rail` or close the drawer in the app.
+- **Up to seven rows: a flat list.** More: `NavigationSection` headings. A destination with pages of its
+  own: `NavigationGroup`, one level deep, two at the very most.
+- **Order by use**, not by alphabet or team. The page people open most is first. Settings are last.
+- **Top-level rows have an icon, nested rows don't.** One distinct icon each: the rail shows
+  nothing else.
+- **Labels are nouns of one or two words.** Counts go in `trailing`, and only when they ask for work.
+- **Exactly one row is active.** The kit marks it, opens its group and scrolls it into view.
+- **Rows are links** (`asChild` with your router, or `href`), so a page can open in a new tab.
+- **Actions don't live here.** "New order" goes in the dock. Views of the same records are a
+  `SegmentedControl` or `FilterBar` on the page.
+- **Header, list, footer.** Brand and toggle on top, a filter (`ToolbarSearch collapsible={false}`)
+  only when the list is longer than the screen, the account at the bottom.
+
+## Layout recipe
+
+One spacing rhythm: the shell gap **G** (`--lab-shell-gap`, 8 px) between every chrome neighbour: the
+window, top bar, panels, sidebar, toolbar groups, and a `ScrollArea`'s floats and edges. Inside cards
+it's 16. Change G once in the theme.
+
+```
+Provider (theme once)
+└─ Scaffold
+   ├─ side: ScaffoldSide → header, NavigationList, account
+   ├─ appBar: ScaffoldAppBar → [navigation] title … [views] [tools] [page actions]
+   ├─ children: the page (scrolls in the scaffold's ScrollArea)
+   └─ bottom: Dock → the task's actions
+```
+
+The sidebar is glass and the page runs edge to edge. `glassSidebar={false}` gives an inset content
+card instead; there a `PanelHost` sets `contentSurface="none"`.
+
+Areas that drill down swap the scroll area for a container (`renderViewport`):
+
+```
+Scaffold renderViewport
+└─ SplitView                        (wide: list | detail · phones: one stack)
+   ├─ list:   NavigationPage → ListSection → ListRow selected…
+   └─ detail: NavigationPage (bar: back · title · actions, bottom: Dock) → deeper pages push
+Sheet over any of it                (filters, contact, quick edits)
+Sheet regular=pane beside it        (an inspector; a bottom sheet on phones)
+Scaffold endSide                    (an assistant at the end edge, resizable)
+```
+
+`Alert`, `Modal` and `Sheet` share three parts (`@feeef.dev/ui/presentation`): `PresentationHeader`,
+`PresentationBody` and `PresentationDock`. Flutter opens them with `showAlert`, `showModal` and
+`showSheet`.
+
+## Choosing components
 
 | Need | Use | Not |
 |---|---|---|
@@ -136,14 +214,17 @@ Toolbars, Accessibility) and its Liquid Glass sessions.
 | A decision that blocks the task ("Delete order?") | `Alert` (title, message, 2–3 actions; cancel + destructive) | a popover, or a Modal with hand-made buttons |
 | A short form that blocks the task (edit an address) | `Modal` (floating title + close, actions in a `PresentationDock`) | a full-width painted header and footer |
 | Details of the thing the page is about, with the page still in view | `Sheet` with `regular: 'pane'` (beside the page; a bottom sheet below 720 automatically) | a modal that hides the page |
-| An assistant or inspector the person keeps open next to the whole workspace (Flutter) | `Scaffold.endSide` (the sidebar's glass at the end; the page runs under it; drag its edge to resize; a `Sheet` on phones) | a hand-made `Row` beside the scaffold, or a `Sheet` pane that stops at the page |
+| An assistant or inspector the person keeps open next to the whole workspace | `Scaffold endSide` (the sidebar's glass at the end; the page runs under it; drag its edge to resize; a `Sheet` on phones) | a hand-made `Row` beside the scaffold, or a `Sheet` pane that stops at the page |
 | A short task about the page on a phone (filters, contact, quick edit) | `Sheet` (detents, `fit` for short forms; dialog when wide; `source` to grow out of its button) | a new page that loses the person's place |
 | Results or tools that live over the page (a map's search and places) | `Sheet` with `peek`/`medium`/`large`, `dismissible={false}`, `backgroundInteraction`, `regular="card"` | a pane or a page that hides the map |
 | Going deeper and coming back | `NavigationStack` + `NavigationPage` | swapping content with no back or swipe |
 | Many items from one list, deeper pages inside its detail | `SplitView` (navigation stack on phones) | a modal per item |
 | A chain of related records sharing space | `PanelHost` + independent `Panel` surfaces (stacked sheets on phones) | nested split views or independently managed floating panes |
 | Rows that open, choose or show values | `ListSection` + `ListRow` | hand-made `<div>` rows |
-| Sidebar destinations | `NavigationItem` (a regular-height button; icon and count in square slots) | list rows or hand-made links |
+| Sidebar pages | `NavigationItem` in a `NavigationList` | list rows, hand-made links, a copy per router (use `asChild`) |
+| A sidebar destination with pages of its own | `NavigationGroup` | an accordion, or icons on every nested row |
+| A run of related sidebar rows | `NavigationSection` | a hand-styled heading |
+| The field that filters a sidebar | `ToolbarSearch collapsible={false}` | a bare input, or a search button that has to be opened |
 | An icon, count or chevron at the start or end of your own row or button | `SquareSlot` | a hand-sized icon box |
 | Things that move because of the person | `LayoutGroup` (`data-lab-layout-id`) | teleporting cards |
 | 2–5 top-level places on a phone | `TabView` (each tab its own stack) | a segmented control as app navigation |
@@ -156,52 +237,6 @@ Toolbars, Accessibility) and its Liquid Glass sessions.
 | Task actions for the whole view | `Dock` (+ `ActionsBar`) | buttons scattered through content |
 | Fresh data in a list people keep open | `ScrollArea onRefresh` (pull) + a Refresh button on the same `RefreshController` | pull as the only way to reload |
 | Problem the user must act on | inline error or in-page notice with the next step | a toast that disappears |
-
-## Layout recipe
-
-One spacing rhythm: the shell gap **G** (`--lab-shell-gap`, 8px, `metrics.shellGap`) between every
-chrome neighbour: window ↔ top bar ↔ panel ↔ sidebar items, toolbar groups (`--lab-toolbar-gap`), a
-floating bar and its panel's sides (`--lab-toolbar-inset`), a `ScrollArea`'s floats and content and
-its edges. Inside cards (list sections, dialog bodies) it's 16. Change G once in the theme; set
-`toolbarGap`/`toolbarInset` only to break one away from it.
-
-```
-Provider (theme once)
-└─ Scaffold
-   ├─ side: ScaffoldSide → brand + toggle, ToolbarSearch filter, NavigationItem…, account/appearance at the bottom
-   ├─ appBar: ScaffoldAppBar → bubbles: [nav/identity] title … [views] [tools] [page actions]
-   ├─ children: page content on opaque surfaces (scrolls in the scaffold's ScrollArea)
-   └─ bottom: Dock → task actions only (page views go under the title on phones)
-```
-
-Drill-down areas swap the scaffold's scroll area for a container (`renderViewport`).
-Navigation sits in a glass sidebar by default on web and Flutter. The main viewport runs edge to edge, and secondary panels keep their own surfaces. Set `glassSidebar` to false for the inset content card. In that layout a React `PanelHost` can still use `contentSurface="none"`.
-Toolbar controls always use `appearance="toolbar"` and regular sizing, including Refresh and Back;
-never resize individual toolbar controls in app CSS or keep a legacy small icon beside Close.
-
-
-```
-Scaffold renderViewport
-└─ SplitView                        (wide: list | detail · phones: one stack)
-   ├─ list:   NavigationPage → ListSection → ListRow selected…
-   └─ detail: NavigationPage (bar: back · title · actions, bottom: Dock) → deeper pages push
-Sheet over any of it                (filters, contact, quick edits; recedes the scaffold)
-Sheet regular=pane beside it        (an inspector; a bottom sheet on phones)
-Scaffold endSide                    (Flutter: an assistant at the end edge, resizable, under the same glass)
-```
-
-Presentation surfaces share three parts (`@feeef.dev/ui/presentation`): `PresentationHeader`
-(a plain-text title, then trailing and close bubbles in glass), `PresentationBody` (a ScrollArea that
-hugs its content up to the room it has, or fills it) and `PresentationDock` (the actions). Alert,
-Modal and Sheet (its pane too) are built from them; Flutter shows them from events with
-`showAlert`, `showModal` and `showSheet`, which complete with the value passed to `Navigator.pop`.
-
-## Physics
-
-Direct manipulation follows the finger 1:1, releases with its velocity (`getVelocity(event time)`),
-decides by momentum projection (`projectMomentum`), rubber-bands at limits and settles on springs
-(`SPRINGS`: smooth for layout, snappy for small changes, release after drags). Only transform and
-opacity animate; layout switches once at rest. Gestures never replace a visible control.
 
 ## Page speed (web)
 
@@ -228,33 +263,13 @@ any page built with the kit.
 
 ## Before shipping a screen
 
-- One filled action; destructive actions confirm; nothing important only on hover.
-- No hand-made bars, spacers, paddings for floats, or repainted kit components.
-- Chrome gaps come from G (`--lab-shell-gap`), never a literal 12/16/24.
-- Every field has a `hint`; every error says how to fix it; every icon button has a name.
-- Checked in light, dark, Arabic (RTL), a 360px phone and the app's density.
-- Glass only on controls and navigation, nothing glass on glass, one tinted action, nested corners
-  concentric.
-- Checked with reduced transparency, more contrast, reduced motion and the largest text size.
-- An app that lives in a frame (a preview, an embed) is wrapped in `FloatingBoundary`, so menus and
-  popovers never leave it.
-- Empty, loading and error states each offer a next step.
-- Keyboard: Tab order follows the reading order, focus is visible and returns after dialogs.
-
-Menus are glass container shapes (`GlassContainer material="menu"` / `GlassKind.menu`): thicker
-than toolbar glass so their text reads over anything, with the container's hairline, moving light
-and lens. A menu grows out of its button as a droplet and collapses back into it as a teardrop, the
-button giving way and catching it. Never paint your own menu glass or morph: use `MenuSurface`.
-
-Web and Flutter glass retain one theme-aware 1px inside border on the shared silhouette,
-beneath the original directional rim in liquid and transparent modes (solid keeps the border).
-The rim fades from its lit end through low light to clear, then a faint opposite edge; use the
-same five gradient stops on web and Flutter, never a uniform or symmetric normal-based ring.
-The border remains when highlights are disabled; high-contrast surfaces use ink. Never add per-member borders or a
-second inset contour on toolbar bubbles. Exterior hairlines and reflections remain material effects.
-The native refraction shader and painted clip must share the clamped continuous-corner
-distance, including its fade to circular capsules, so the material has one silhouette.
-
-Flutter ToolbarGroup opts into a single reflective rim at every width and orientation.
-A wide label in a vertical rail must not add the exterior panel hairline; the shared
-GlassGroup singleRim flag follows that member through merges and motion.
+- You can say its task in one sentence, and one filled action does it.
+- Every state is designed: empty, loading, error. Each offers a next step.
+- Destructive actions confirm; nothing important appears only on hover.
+- No hand-made bars, spacers for floats or repainted kit components. Chrome gaps come from G.
+- Glass only on controls and navigation, nothing glass on glass, nested corners concentric.
+- Every field has a `hint`, every error says how to fix it, every icon button has a name.
+- Checked in light, dark, Arabic, on a 360 px phone, and in the app's density.
+- Checked with the largest text, reduced motion, reduced transparency and more contrast.
+- Keyboard: Tab follows the reading order, focus is visible and returns after dialogs.
+- An app inside a frame (a preview, an embed) is wrapped in `FloatingBoundary`.

@@ -1,7 +1,5 @@
 /* Sidebar stand-ins for the Navigation item page. */
 .nav-demo-side {
-  display: grid;
-  gap: 2px;
   width: min(100%, 260px);
   padding: 10px;
   box-sizing: border-box;
@@ -11,13 +9,6 @@
 }
 .nav-demo-side[data-compact='true'] {
   width: calc(var(--lab-control-height) + 22px);
-}
-.nav-demo-side-heading {
-  margin: 8px 8px 4px;
-  color: var(--lab-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
 }
 .nav-demo-layout {
   display: flex;

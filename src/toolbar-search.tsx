@@ -43,6 +43,8 @@ export type ToolbarSearchProps = {
   className?: string
   /** Starts open. A non-empty `value` also starts it open. */
   defaultExpanded?: boolean
+  /** `false` keeps the field open for good, e.g. the filter at the top of a sidebar. It does not take focus by itself, and Escape only clears it. */
+  collapsible?: boolean
   /** Ref to the input element. */
   inputRef?: Ref<InputElement>
   /** Replaces the default input, e.g. with a combobox; spread the given props onto it. */
@@ -59,10 +61,10 @@ export type ToolbarSearchProps = {
  * a velocity-preserving spring. The row's other bubbles (`children`, `trailing`) are absorbed into
  * the search glass as it opens and grow back out of it when it closes.
  */
-export function ToolbarSearch({ label, value, onValueChange, placeholder, children, trailing, disabled, className, defaultExpanded = false, inputRef, renderInput, onInputKeyDown, onExpandedChange }: ToolbarSearchProps) {
+export function ToolbarSearch({ label, value, onValueChange, placeholder, children, trailing, disabled, className, defaultExpanded = false, collapsible = true, inputRef, renderInput, onInputKeyDown, onExpandedChange }: ToolbarSearchProps) {
   const { t } = useI18n()
   const id = useId()
-  const [expanded, setExpanded] = useState(defaultExpanded || !!value)
+  const [expanded, setExpanded] = useState(!collapsible || defaultExpanded || !!value)
   const [moving, setMoving] = useState(false)
   const [closingValue, setClosingValue] = useState('')
   const main = useRef<HTMLDivElement>(null)
@@ -139,8 +141,8 @@ export function ToolbarSearch({ label, value, onValueChange, placeholder, childr
     target.current = expanded ? wide.current : compact.current
     if (spring.current.position !== target.current) run.current()
     else setMoving(false)
-    if (expanded) field.current?.focus({ preventScroll: true })
-  }, [expanded])
+    if (expanded && collapsible) field.current?.focus({ preventScroll: true })
+  }, [expanded, collapsible])
   const change = (next: boolean) => {
     if (next === expanded) return
     if (!next) {
@@ -156,7 +158,10 @@ export function ToolbarSearch({ label, value, onValueChange, placeholder, childr
     value: expanded ? value : moving ? closingValue : value, disabled, tabIndex: expanded ? 0 : -1,
     className: 'lab-toolbar-search-input', onValueChange,
     onKeyDown: event => {
-      if (event.key === 'Escape' && !event.nativeEvent.isComposing) { event.preventDefault(); event.stopPropagation(); change(false) }
+      if (event.key === 'Escape' && !event.nativeEvent.isComposing && (collapsible || value)) {
+        event.preventDefault(); event.stopPropagation()
+        if (collapsible) change(false); else onValueChange('')
+      }
       else onInputKeyDown?.(event)
     },
   }
@@ -170,9 +175,9 @@ export function ToolbarSearch({ label, value, onValueChange, placeholder, childr
         {trailing && <div className="lab-toolbar-search-trailing">{trailing}</div>}
       </div>
       <ToolbarGroup ref={surface} label={label} className="lab-toolbar-search-surface" glassMotion="follow">
-        <IconButton ref={trigger} variant="text" appearance="toolbar" controlSize="regular" aria-label={expanded ? t('lab.search.collapse') : label} aria-expanded={expanded} aria-controls={id} disabled={disabled} onClick={() => change(!expanded)}>
+        {collapsible ? <IconButton ref={trigger} variant="text" appearance="toolbar" controlSize="regular" aria-label={expanded ? t('lab.search.collapse') : label} aria-expanded={expanded} aria-controls={id} disabled={disabled} onClick={() => change(!expanded)}>
           <span className="lab-toolbar-search-glyph" data-expanded={expanded}><F7Search/><F7ArrowLeft className="lab-dir-flip"/></span>
-        </IconButton>
+        </IconButton> : <label htmlFor={id} className="lab-toolbar-search-mark" aria-hidden="true"><F7Search/></label>}
         <div className="lab-toolbar-search-editor" inert={!expanded} aria-hidden={!expanded}>
           {renderInput ? renderInput(input) : <RawInput {...input}/>}
           <IconButton variant="text" appearance="toolbar" controlSize="regular" aria-label={t('lab.search.clear')} disabled={!value || disabled} onClick={() => { if (value) onValueChange(''); field.current?.focus({preventScroll:true}) }}><F7Xmark/></IconButton>

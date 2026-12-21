@@ -132,7 +132,7 @@ ${actionsFor(v.actions, v.destructive)
     </PresentationDock>
   }
 >
-  <TextField hint="Wilaya" />
+  <TextField hint="State" />
   …
 </Modal>`}
         />

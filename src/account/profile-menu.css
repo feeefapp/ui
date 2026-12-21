@@ -189,7 +189,3 @@ html[data-lab-theme]
 .lab-account-profile-trigger:hover {
   background: var(--lab-control-selected);
 }
-.lab-account-sidebar[data-collapsed='true'] nav {
-  inline-size: 44px;
-  margin-inline: auto;
-}

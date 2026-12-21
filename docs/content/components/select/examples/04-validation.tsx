@@ -5,14 +5,14 @@ import { Option, Select } from '@feeef.dev/ui/primitives/select'
 
 export default function Validation() {
   const [method, setMethod] = useState<string | null>(null)
-  const [wilaya, setWilaya] = useState<string | null>('Tamanrasset')
+  const [state, setState] = useState<string | null>('Tamanrasset')
   const [status, setStatus] = useState('')
   return (
     <form
       className="demo-column"
       onSubmit={(event) => {
         event.preventDefault()
-        setStatus(`Shipping ${method} to ${wilaya}.`)
+        setStatus(`Shipping ${method} to ${state}.`)
       }}
     >
       <Select
@@ -28,10 +28,10 @@ export default function Validation() {
         <Option value="desk">Stop desk</Option>
       </Select>
       <Select
-        hint="Wilaya"
-        name="wilaya"
-        value={wilaya}
-        onValueChange={setWilaya}
+        hint="State"
+        name="state"
+        value={state}
+        onValueChange={setState}
         validator={(value) =>
           method === 'home' && value === 'Tamanrasset' ? 'Home delivery is not available here yet.' : null
         }

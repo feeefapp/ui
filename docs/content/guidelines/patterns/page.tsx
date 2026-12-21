@@ -78,7 +78,7 @@ function Overview() {
         <Anatomy
           items={[
             ['Floating bar', 'the filter bar with pinned filters and search, floating over the list.'],
-            ['Rows', 'one opaque row per item with the two or three facts people decide on: number and customer, wilaya and courier, total and state.'],
+            ['Rows', 'one opaque row per item with the two or three facts people decide on: number and customer, state and courier, total and status.'],
             ['Selection', 'the whole order is one checkbox. Tap its mark, customer, total, status or padding to select it. The dock shows the selection count.'],
             ['Dock', 'the page’s primary action when nothing is selected (New order); actions on the selection when something is (Confirm 3).'],
             ['No results', 'says why and offers to clear the search and filters.'],
@@ -152,7 +152,7 @@ function Overview() {
           head={['Choice', 'Control', 'Saves']}
           rows={[
             ['Text, phone, address', <Link to="/components/text-field">TextField</Link>, 'With the form'],
-            ['One of many (wilaya, courier)', <Link to="/components/select">Select</Link>, 'With the form'],
+            ['One of many (state, courier)', <Link to="/components/select">Select</Link>, 'With the form'],
             ['Money, counts, percentages', <Link to="/components/number-field">NumberField</Link>, 'With the form'],
             ['On/off inside the form', <Link to="/components/checkbox">Checkbox</Link>, 'With the form'],
             ['On/off that applies right away', <Link to="/components/switch">SlideSwitch</Link>, 'Immediately, with loading; never in a form with Save'],

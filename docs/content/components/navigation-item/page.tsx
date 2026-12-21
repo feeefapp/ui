@@ -1,5 +1,5 @@
 import { F7Bag, F7CubeBox, F7Shippingbox } from '@feeef.dev/ui/icons'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
 import { definePage, examplesFrom } from '../../../src/model'
 import { Playground, jsx } from '../../../src/blocks/playground'
 import { Callout, DoDont, Keys, Section, Table } from '../../../src/blocks/prose'
@@ -20,23 +20,20 @@ function Overview() {
       <Playground
         controls={controls}
         render={(v) => (
-          <nav
-            aria-label="Store"
-            className="nav-demo-side"
-            data-compact={v.compact}
-            onClick={(event) => event.preventDefault()}
-          >
-            <NavigationItem compact={v.compact} label="Orders" icon={<F7Bag />} />
-            <NavigationItem
-              compact={v.compact}
-              label={v.label}
-              icon={<F7Shippingbox />}
-              active={v.active}
-              href={v.link ? '/deliveries' : undefined}
-              trailing={v.count ? '12' : undefined}
-            />
-            <NavigationItem compact={v.compact} label="Products" icon={<F7CubeBox />} />
-          </nav>
+          <div className="nav-demo-side" data-compact={v.compact} onClick={(event) => event.preventDefault()}>
+            <NavigationList label="Store">
+              <NavigationItem compact={v.compact} label="Orders" icon={<F7Bag />} />
+              <NavigationItem
+                compact={v.compact}
+                label={v.label}
+                icon={<F7Shippingbox />}
+                active={v.active}
+                href={v.link ? '/deliveries' : undefined}
+                trailing={v.count ? '12' : undefined}
+              />
+              <NavigationItem compact={v.compact} label="Products" icon={<F7CubeBox />} />
+            </NavigationList>
+          </div>
         )}
         code={(v) =>
           jsx(
@@ -44,79 +41,71 @@ function Overview() {
             {
               label: v.label,
               icon: '__ICON__',
-              compact: v.compact ? true : '__FALSE__',
+              compact: v.compact || undefined,
               active: v.active,
               href: v.link ? '/deliveries' : undefined,
               trailing: v.count ? '12' : undefined,
               onSelect: v.link ? undefined : '__SELECT__',
             }
           )
-            .replace('icon="__ICON__"', 'icon={<Truck />}')
-            .replace('compact="__FALSE__"', 'compact={false}')
+            .replace('icon="__ICON__"', 'icon={<F7Shippingbox />}')
             .replace('onSelect="__SELECT__"', "onSelect={() => setPage('deliveries')}")
         }
       />
 
-      <Section title="When to use it">
+      <Section title="The parts">
         <p>
-          Use <C>NavigationItem</C> for the rows of a sidebar or drawer: top-level destinations in a
-          workspace, usually inside <C>ScaffoldSide</C>. Each item is a quiet ghost toolbar{' '}
-          <C>Button</C>, exactly as tall as a regular button (<C>--lab-control-height</C>: 36px, 30px in
-          compact density), filling the sidebar's width. The 20px icon sits centred in a square{' '}
-          <C>SquareSlot</C> as tall as the item, then the label, then an optional trailing square for a
-          count, badge or chevron. In the rail the item is just the icon's square. The current destination
-          gets the Button's selected fill, flat (no edge). On touch screens it keeps its size and reaches a
-          44px target, like every button.
+          A sidebar is four parts inside a <C>ScaffoldSide</C>. They follow the scaffold on their own: icons
+          with tooltips in the rail, full rows in the drawer, and choosing a page closes the drawer.
         </p>
         <Table
-          head={['Prop', 'Effect']}
+          head={['Part', 'What it does']}
           rows={[
-            [<C>href</C>, 'Renders an <a>, so the browser can open it in a new tab. Without href it is a <button>.'],
-            [<C>onSelect</C>, 'Click handler for both forms: route client-side, close a drawer.'],
-            [<C>active</C>, 'Paints the selected state and sets aria-current="page".'],
-            [<C>trailing</C>, 'A count, badge or chevron in a square at the end. Hidden in the rail, where it stays in the accessible name.'],
-            [<C>compact</C>, 'Required. Icon-only rail mode: the item is the icon square; the label is visually hidden and shown in a tooltip.'],
+            [<C>ScaffoldSideHeader</C>, 'Your brand and the sidebar toggle, at the top.'],
+            [<C>NavigationList</C>, 'The <nav> landmark. Give it a label; it spaces everything inside.'],
+            [<C>NavigationSection</C>, 'A small heading over related rows. A thin line in the rail.'],
+            [<C>NavigationGroup</C>, 'A row that opens to show its own pages. In the rail they open in a panel beside the icon.'],
+            [<C>NavigationItem</C>, 'One page: icon, label and an optional count. The current one is selected and kept in view.'],
           ]}
         />
-      </Section>
-
-      <Section title="In a scaffold">
-        <p>
-          Derive <C>compact</C> from the scaffold so items follow the sidebar: compact when the sidebar is a
-          rail, full when it is expanded or shown in the compact drawer.
-        </p>
         <Code
-          code={`<Scaffold
-  side={(state) => {
-    const rail = state.sideMode === 'rail' && !state.drawerOpen
-    return (
-      <ScaffoldSide>
-        <nav aria-label="Store">
-          {pages.map((page) => (
-            <NavigationItem
-              key={page.href}
-              compact={rail}
-              label={page.label}
-              icon={page.icon}
-              href={page.href}
-              active={page.href === pathname}
-              onSelect={() => state.setDrawerOpen(false)}
-            />
-          ))}
-        </nav>
-      </ScaffoldSide>
-    )
-  }}
+          code={`<ScaffoldSide
+  leading={<ScaffoldSideHeader><Brand /></ScaffoldSideHeader>}
+  trailing={<NavigationItem label={user.name} icon={<Avatar />} />}
 >
-  …
-</Scaffold>`}
+  <NavigationList label="Store">
+    <NavigationItem label="Home" icon={<F7House />} active={path === '/'} asChild>
+      <Link to="/" />
+    </NavigationItem>
+    <NavigationGroup label="Orders" icon={<F7Bag />} active={path.startsWith('/orders')}>
+      {rooms.map((room) => (
+        <NavigationItem key={room.to} label={room.name} trailing={room.count} active={path === room.to} asChild>
+          <Link to={room.to} />
+        </NavigationItem>
+      ))}
+    </NavigationGroup>
+    <NavigationSection label="Store settings">…</NavigationSection>
+  </NavigationList>
+</ScaffoldSide>`}
         />
-        <Callout title="Tooltip provider">
+        <Callout title="Outside a scaffold">
           <p>
-            Rail tooltips use Radix Tooltip, so mount a <C>Tooltip.Provider</C> from{' '}
-            <C>@radix-ui/react-tooltip</C> once near your app root.
+            Rows also work alone. Set <C>compact</C> to force the rail look, and put a <C>TooltipProvider</C>{' '}
+            around them for its tooltips.
           </p>
         </Callout>
+      </Section>
+
+      <Section title="Section or group">
+        <Table
+          head={['The rows are…', 'Use']}
+          rows={[
+            ['The whole app, seven pages or fewer', 'Items only'],
+            ['More, but people use most of them every day', <C>NavigationSection</C>],
+            ['Pages that belong to one destination, like order rooms', <C>NavigationGroup</C>],
+            ['Views of the same records (All, Late, Paid)', 'Not the sidebar: a SegmentedControl or FilterBar on the page'],
+          ]}
+        />
       </Section>
 
       <Section title="Guidelines">
@@ -124,14 +113,14 @@ function Overview() {
           doItems={[
             'Use short nouns for destinations: Orders, Products, Deliveries.',
             'Mark exactly one item active, the page being shown.',
-            'Use href for real routes so links can be opened in new tabs.',
-            'Group long lists under small headings rather than nesting items.',
+            'Use real links (asChild or href), so pages can open in new tabs.',
+            'Give every top-level row its own icon; leave icons out inside groups.',
           ]}
           dontItems={[
             'Use navigation items for actions like “New order”; use a button in the dock.',
-            'Show a rail without tooltips (keep compact on the items).',
-            'Put badges or counts inside the label (use trailing) or add second lines; the label truncates to one line.',
-            'Mix icons from different sets in one sidebar.',
+            'Nest groups more than one level inside another.',
+            'Put counts inside the label or add a second line; use trailing.',
+            'Restyle rows per app. If the sidebar looks wrong, fix it in the kit.',
           ]}
         />
       </Section>
@@ -154,16 +143,17 @@ function Overview() {
 
       <Section title="Accessibility">
         <p>
-          Put the items in a <C>{'<nav aria-label="…">'}</C>. The label (and any trailing text) is always
-          the accessible name, also in rail mode where it is only visually hidden; the icon is{' '}
-          <C>aria-hidden</C>. The active item has{' '}
-          <C>aria-current="page"</C>. The rail tooltip appears on hover and keyboard focus.
+          <C>NavigationList</C> is a named <C>nav</C> landmark. The label (and any trailing text) is always
+          the accessible name, also in the rail where it is only visually hidden; the icon is{' '}
+          <C>aria-hidden</C>. The active item has <C>aria-current="page"</C>, and a group reports whether it
+          is open with <C>aria-expanded</C>. Tooltips appear on hover and keyboard focus.
         </p>
         <Keys
           rows={[
             ['Tab', 'Moves to the next item.'],
-            ['Enter', 'Follows the link or activates the button.'],
-            ['Space', 'Activates a button item.'],
+            ['Enter', 'Follows the link, or opens and closes a group.'],
+            ['Space', 'Opens and closes a group.'],
+            ['Escape', 'Closes a group’s panel in the rail and returns to its icon.'],
           ]}
         />
       </Section>
@@ -174,14 +164,14 @@ function Overview() {
 export default definePage({
   section: 'components',
   id: 'navigation-item',
-  title: 'Navigation item',
+  title: 'Sidebar navigation',
   group: 'Navigation and layout',
   order: 6,
-  summary: 'A sidebar destination with an icon and a label that collapses to an icon with a tooltip in a rail.',
-  importLine: "import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'",
+  summary: 'Rows, sections and groups for a sidebar. They turn into icons in a rail and close the drawer by themselves.',
+  importLine: "import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'",
   source: 'src/navigation/navigation-item.tsx',
-  api: ['NavigationItem', 'SquareSlot'],
-  keywords: ['sidebar', 'nav', 'menu item', 'rail', 'link', 'aria-current', 'badge', 'count', 'square slot'],
+  api: ['NavigationItem', 'NavigationGroup', 'NavigationSection', 'NavigationList', 'SquareSlot'],
+  keywords: ['navigation item', 'navigation group', 'navigation section', 'navigation list', 'sidebar', 'nav', 'menu item', 'rail', 'link', 'aria-current', 'badge', 'count', 'square slot'],
   Overview,
   examples: examplesFrom(
     import.meta.glob('./examples/*.tsx', { eager: true }),
@@ -190,8 +180,8 @@ export default definePage({
   ),
   Preview: () => (
     <span className="nav-demo-side" style={{ width: 180 }}>
-      <NavigationItem compact={false} label="Orders" icon={<F7Bag />} active />
-      <NavigationItem compact={false} label="Products" icon={<F7CubeBox />} />
+      <NavigationItem label="Orders" icon={<F7Bag />} active />
+      <NavigationItem label="Products" icon={<F7CubeBox />} />
     </span>
   ),
 })

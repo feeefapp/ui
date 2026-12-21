@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import * as Tooltip from '@radix-ui/react-tooltip'
 import { F7Search } from '@feeef.dev/ui/icons'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
+import { Tooltip } from '@feeef.dev/ui/primitives/tooltip'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
-import { Dock } from '@feeef.dev/ui/dock'
 import { FoAnimatedLogo } from '@feeef.dev/ui/brand/logo'
 import { Presence } from '@feeef.dev/ui/motion'
 import { ScaffoldAppBar, ScaffoldToggleButton, useScaffold } from '@feeef.dev/ui/workspace/scaffold'
@@ -32,7 +31,8 @@ export function tabsFor(route: Route) {
 }
 
 /** Switches a component page between Overview, Examples and API: a view picker, so a segmented control. */
-function PageTabs({ route }: { route: Route }) {
+export function PageTabs({ route }: { route: Route }) {
+  const { compact } = useScaffold()
   if (route.kind !== 'page') return null
   const tabs = tabsFor(route)
   if (tabs.length < 2) return null
@@ -40,6 +40,7 @@ function PageTabs({ route }: { route: Route }) {
   return (
     <SegmentedControl<ComponentTab>
       label={`${route.page.title} documentation`}
+      className={compact ? 'demo-segmented-box' : undefined}
       value={route.tab}
       options={tabs}
       onChange={(tab) => navigate(tab === 'overview' ? href : `${href}/${tab}`)}
@@ -49,18 +50,11 @@ function PageTabs({ route }: { route: Route }) {
 
 function SearchButton({ onSearch }: { onSearch: () => void }) {
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>
-        <IconButton variant="text" appearance="toolbar" aria-label="Search the docs" onClick={onSearch}>
-          <F7Search size={20} />
-        </IconButton>
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content className="lab-navigation-tooltip" sideOffset={8}>
-          Search · {mac ? '⌘' : 'Ctrl'} K
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+    <Tooltip text="Search" shortcut={`${mac ? '⌘' : 'Ctrl'} K`}>
+      <IconButton variant="text" appearance="toolbar" aria-label="Search the docs" onClick={onSearch}>
+        <F7Search />
+      </IconButton>
+    </Tooltip>
   )
 }
 
@@ -92,8 +86,7 @@ function useTitleScrolledAway(path: string) {
  * Floating app bar over the content, in Liquid Glass spirit: chrome stays out of the way until the
  * layout gets smaller. With the full sidebar, the bar holds only the page views and search. When the
  * scaffold is minimal (rail, hidden, phone drawer) the logo moves up into a leading bubble with the
- * menu toggle (and search on phones), and on phones the page views drop to a floating bottom dock
- * (DocsViewsDock). The small page title appears once the large one scrolls away.
+ * menu toggle (and search on phones), and on phones the page views sit under the page's summary. The small page title appears once the large one scrolls away.
  */
 export function DocsAppBar({
   route,
@@ -164,16 +157,5 @@ export function DocsAppBar({
         />
       )}
     </ScaffoldAppBar>
-  )
-}
-
-/** Compact layouts: the page views float at the bottom, like an iOS tab bar. */
-export function DocsViewsDock({ route }: { route: Route }) {
-  const { compact } = useScaffold()
-  if (!compact || tabsFor(route).length < 2) return null
-  return (
-    <Dock label="Page views" className="docs-views-dock">
-      <PageTabs route={route} />
-    </Dock>
   )
 }

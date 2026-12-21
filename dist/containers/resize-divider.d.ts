@@ -9,6 +9,8 @@ type ResizeDividerProps = {
     className: string;
     style?: React.CSSProperties;
     enabled?: boolean;
+    /** The column sits after the divider: dragging toward the start grows it. */
+    reverse?: boolean;
     onChange: (value: number) => void;
     onDragStart?: () => number;
     onDragMove?: (value: number, point: PanPoint) => void;

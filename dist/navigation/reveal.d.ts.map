@@ -1,0 +1,1 @@
+{"version":3,"file":"reveal.d.ts","sourceRoot":"","sources":["../../src/navigation/reveal.ts"],"names":[],"mappings":"AAAA,KAAK,IAAI,GAAG;IAAE,GAAG,EAAE,MAAM,CAAC;IAAC,MAAM,EAAE,MAAM,CAAA;CAAE,CAAA;AAE3C,gHAAgH;AAChH,wBAAgB,WAAW,CAAC,IAAI,EAAE,IAAI,EAAE,IAAI,EAAE,IAAI,GAAG,MAAM,CAI1D;AAED;;;GAGG;AACH,wBAAgB,eAAe,CAAC,GAAG,EAAE,WAAW,QAS/C"}

@@ -6,7 +6,7 @@ import { DocsSettingsProvider, useDocsSettings } from './settings'
 import { navigate, usePath } from './router'
 import { resolveRoute, type Route } from './registry'
 import { DocsSide } from './shell/side'
-import { DocsAppBar, DocsViewsDock } from './shell/app-bar'
+import { DocsAppBar } from './shell/app-bar'
 import { Search } from './shell/search'
 import { ViewportContext } from './shell/viewport'
 import { HomePage } from './pages/home'
@@ -94,7 +94,6 @@ function Shell() {
           drawerLabel="Documentation navigation"
           side={<DocsSide path={path} />}
           appBar={<DocsAppBar route={route} title={title} path={path} onSearch={() => setSearchOpen(true)} />}
-          bottom={<DocsViewsDock route={route} />}
         >
           <div className="docs-content">
             {route.kind === 'home' && <HomePage />}

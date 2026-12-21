@@ -8,14 +8,14 @@ import { C } from '../../../src/blocks/code'
 import { Link } from '../../../src/router'
 
 const VARIANTS = ['elevated', 'outlined', 'filled', 'tonal', 'text'] as const
-const WILAYAS = ['Alger', 'Oran', 'Constantine', 'Blida', 'Sétif', 'Annaba']
+const STATES = ['Alger', 'Oran', 'Constantine', 'Blida', 'Sétif', 'Annaba']
 
 const controls = {
-  hint: { type: 'text', default: 'Wilaya' },
+  hint: { type: 'text', default: 'State' },
   labelStyle: { type: 'select', options: ['outlined', 'inside'], default: 'outlined' },
   variant: { type: 'select', options: VARIANTS, default: 'elevated' },
   controlSize: { type: 'select', options: ['small', 'regular'], default: 'regular' },
-  supportingText: { type: 'text', default: 'Delivery prices depend on the wilaya.' },
+  supportingText: { type: 'text', default: 'Delivery prices depend on the state.' },
   leadingIcon: { type: 'boolean', label: 'Leading icon', default: false },
   error: { type: 'boolean', label: 'Error', default: false },
   disabled: { type: 'boolean', default: false },
@@ -35,8 +35,8 @@ function Overview() {
           <div className="demo-column">
             <PlaygroundSelect
               hint={v.hint || undefined}
-              aria-label={v.hint ? undefined : 'Wilaya'}
-              placeholder="Choose a wilaya"
+              aria-label={v.hint ? undefined : 'State'}
+              placeholder="Choose a state"
               labelStyle={v.labelStyle as 'outlined' | 'inside'}
               variant={v.variant as (typeof VARIANTS)[number]}
               controlSize={v.controlSize as 'small' | 'regular'}
@@ -45,7 +45,7 @@ function Overview() {
               error={v.error ? 'Choose where the order ships.' : undefined}
               disabled={v.disabled}
             >
-              {WILAYAS.map((w) => (
+              {STATES.map((w) => (
                 <Option key={w}>{w}</Option>
               ))}
             </PlaygroundSelect>
@@ -66,21 +66,21 @@ function Overview() {
               value: '__VALUE__',
               onValueChange: '__SET__',
             },
-            WILAYAS.slice(0, 3)
+            STATES.slice(0, 3)
               .map((w) => `<Option>${w}</Option>`)
               .join('\n'),
             { labelStyle: 'outlined', variant: 'elevated', controlSize: 'regular' }
           )
             .replace('leadingIcon="__ICON__"', 'leadingIcon={<MapPin size={18} />}')
-            .replace('value="__VALUE__"', 'value={wilaya}')
-            .replace('onValueChange="__SET__"', 'onValueChange={setWilaya}')
+            .replace('value="__VALUE__"', 'value={state}')
+            .replace('onValueChange="__SET__"', 'onValueChange={setState}')
         }
       />
 
       <Section title="When to use">
         <p>
           Use a select to pick one value from a list that is too long for radio buttons, about
-          six options or more: a wilaya, a courier, a currency, a sort order. With two to five
+          six options or more: a state, a courier, a currency, a sort order. With two to five
           options that people should compare, show them all with a radio group or a segmented
           control. For on/off use a switch.
         </p>
@@ -138,7 +138,7 @@ function Overview() {
       <Section title="Guidelines">
         <DoDont
           doItems={[
-            'Order options in a way people expect: alphabetical, by wilaya code, or by frequency.',
+            'Order options in a way people expect: alphabetical, by state code, or by frequency.',
             'Keep option text short; it becomes the trigger text once chosen.',
             'Use a hint that names the value, like “Courier”, not an instruction.',
             'Pre-select a sensible default when one exists, such as the store’s usual courier.',
@@ -202,7 +202,7 @@ export default definePage({
   ),
   Preview: () => (
     <div style={{ width: 220 }}>
-      <Select hint="Wilaya" value="Oran" onValueChange={() => {}}>
+      <Select hint="State" value="Oran" onValueChange={() => {}}>
         <Option>Oran</Option>
       </Select>
     </div>

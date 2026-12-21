@@ -60,7 +60,7 @@ export default function PhonePane() {
           >
             <ListSection>
               <ListRow static title="Customer" trailing={order.name} />
-              <ListRow static title="Wilaya" trailing={order.city} />
+              <ListRow static title="State" trailing={order.city} />
               <ListRow static title="Total" trailing={order.total} />
             </ListSection>
           </Sheet>

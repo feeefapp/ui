@@ -5,8 +5,8 @@ import '../filter-demo.css'
 
 const OPTIONS: FilterOption[] = [
   {
-    id: 'wilaya',
-    label: 'Wilaya',
+    id: 'state',
+    label: 'State',
     type: 'enum',
     choices: [
       { value: 'alger', label: 'Alger' },
@@ -38,20 +38,20 @@ const OPTIONS: FilterOption[] = [
 ]
 
 const ORDERS = [
-  { id: '#1048', wilaya: 'alger', courier: 'yalidine', created: '2026-10-18' },
-  { id: '#1047', wilaya: 'oran', courier: 'zr', created: '2026-10-17' },
-  { id: '#1046', wilaya: 'constantine', courier: 'yalidine', created: '2026-10-12' },
-  { id: '#1045', wilaya: 'alger', courier: 'maystro', created: '2026-10-09' },
-  { id: '#1044', wilaya: 'blida', courier: 'zr', created: '2026-10-02' },
+  { id: '#1048', state: 'alger', courier: 'yalidine', created: '2026-10-18' },
+  { id: '#1047', state: 'oran', courier: 'zr', created: '2026-10-17' },
+  { id: '#1046', state: 'constantine', courier: 'yalidine', created: '2026-10-12' },
+  { id: '#1045', state: 'alger', courier: 'maystro', created: '2026-10-09' },
+  { id: '#1044', state: 'blida', courier: 'zr', created: '2026-10-02' },
 ]
 
 export default function Values() {
-  const [values, setValues] = useState<Record<string, FilterValue>>({ wilaya: 'alger' })
-  const [pinned, setPinned] = useState<string[]>(['wilaya', 'created'])
+  const [values, setValues] = useState<Record<string, FilterValue>>({ state: 'alger' })
+  const [pinned, setPinned] = useState<string[]>(['state', 'created'])
   const created = values.created && typeof values.created === 'object' ? values.created : null
   const rows = ORDERS.filter(
     (order) =>
-      (!values.wilaya || order.wilaya === values.wilaya) &&
+      (!values.state || order.state === values.state) &&
       (!values.courier || order.courier === values.courier) &&
       (!created?.from || order.created >= created.from) &&
       (!created?.to || order.created <= created.to)
@@ -79,7 +79,7 @@ export default function Values() {
               <span>
                 <strong>Order {order.id}</strong>
                 <small>
-                  {order.wilaya} · {order.courier} · {order.created}
+                  {order.state} · {order.courier} · {order.created}
                 </small>
               </span>
             </div>

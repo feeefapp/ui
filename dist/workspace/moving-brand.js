@@ -20,7 +20,7 @@ export function MovingBrand({ host, }) {
         const layer = visual.current;
         if (!root)
             return;
-        // animation_level: 1. Keep viewport positioning out of transformed panel chrome.
+        // Keep viewport positioning out of transformed panel chrome.
         // Initial render keeps the real anchor visible until the body portal is ready.
         if (!portal) {
             setPortal(document.body);

@@ -201,7 +201,7 @@ function Overview() {
             <div className="demo-column">
               <TextField
                 hint="Delivery address"
-                supportingText="Street, building and commune. The courier reads this on the phone."
+                supportingText="Street, building and city. The courier reads this on the phone."
               />
             </div>
           }
@@ -225,8 +225,8 @@ function Overview() {
             head={['Before', 'After']}
             rows={[
               ['Invalid input.', 'Enter all 10 digits, starting with 05, 06 or 07.'],
-              ['Wilaya is required', 'Choose the wilaya the order ships to.'],
-              ['Failed to send order to delivery service', 'Yalidine didn’t accept this order. Check the commune, then send it again.'],
+              ['State is required', 'Choose the state the order ships to.'],
+              ['Failed to send order to delivery service', 'Yalidine didn’t accept this order. Check the city, then send it again.'],
               ['Order products default to different courier accounts; pick carrierAccountId', 'These products ship from different courier accounts. Choose one courier for this order.'],
               ['Error 429', 'You have used today’s 5 free generations. Add funds to keep going.'],
               ['Something went wrong', 'Orders could not load. Check your connection and try again.'],
@@ -257,7 +257,7 @@ function Overview() {
           head={['Case', 'Title', 'Text', 'Action']}
           rows={[
             ['First use', 'No orders yet', 'Orders from your store appear here as soon as a customer checks out.', 'Copy store link'],
-            ['Filtered', 'No orders match these filters', 'Try a wider period or another wilaya.', 'Clear filters'],
+            ['Filtered', 'No orders match these filters', 'Try a wider period or another state.', 'Clear filters'],
             ['Done', 'All calls done', 'New orders will join the queue as they arrive.', 'View confirmed orders'],
             ['Failed', 'Orders could not load', 'Check your connection. Nothing was lost.', 'Try again'],
           ]}
@@ -334,7 +334,7 @@ function Overview() {
             ['Date', '21 Oct 2026', '21 oct. 2026', '21 أكتوبر 2026', 'Day, month as a word, year. Never 10/21/2026.'],
             ['Time', '14:30', '14:30', '14:30', '24-hour clock (hourCycle: h23).'],
             ['Phone', '0555 12 34 56', '0555 12 34 56', '0555 12 34 56', 'Show the national form in pairs; store +213555123456. Accept both when typed.'],
-            ['Wilaya', '16 · Algiers', '16 · Alger', '16 · الجزائر', 'Code first: agents know wilayas by number.'],
+            ['State', '16 · Algiers', '16 · Alger', '16 · الجزائر', 'Code first: agents know states by number.'],
             ['Order', 'Order #10482', 'Commande #10482', 'الطلب #10482', 'Isolate the number in right-to-left text.'],
           ]}
         />
@@ -389,8 +389,8 @@ const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit
             ['Delivery company', 'شركة التوصيل', 'Société de livraison'],
             ['Home delivery', 'توصيل إلى المنزل', 'Livraison à domicile'],
             ['Stop desk (pickup office)', 'مكتب الاستلام', 'Bureau de retrait'],
-            ['Wilaya', 'ولاية', 'Wilaya'],
-            ['Commune', 'بلدية', 'Commune'],
+            ['State', 'ولاية', 'Wilaya'],
+            ['City', 'بلدية', 'Commune'],
             ['Confirmation call', 'مكالمة التأكيد', 'Appel de confirmation'],
             ['Cash on delivery', 'الدفع عند الاستلام', 'Paiement à la livraison'],
             ['Wallet', 'المحفظة', 'Portefeuille'],

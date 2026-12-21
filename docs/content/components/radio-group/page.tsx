@@ -33,7 +33,7 @@ function Overview() {
               options={v.descriptions ? OPTIONS : OPTIONS.map(({ description: _, ...option }) => option)}
               defaultValue="home"
               controlSize={v.controlSize as 'small' | 'regular'}
-              error={v.error ? 'Stop desk is not available in this wilaya.' : undefined}
+              error={v.error ? 'Stop desk is not available in this state.' : undefined}
               required={v.required}
               disabled={v.disabled}
             />
@@ -49,7 +49,7 @@ function Overview() {
               value: '__VALUE__',
               onValueChange: '__SET__',
               controlSize: v.controlSize,
-              error: v.error ? 'Stop desk is not available in this wilaya.' : undefined,
+              error: v.error ? 'Stop desk is not available in this state.' : undefined,
               required: v.required,
               disabled: v.disabled,
             },

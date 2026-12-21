@@ -1,195 +1,126 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { F7Book, F7ChevronDown, F7Compass, F7Folder, F7Layers, F7SquareGrid2x2 } from '@feeef.dev/ui/icons'
+import { useState } from 'react'
+import {
+  F7Book,
+  F7Calendar,
+  F7CheckmarkSquare,
+  F7Compass,
+  F7HandPointRight,
+  type F7Icon,
+  F7Layers,
+  F7Macwindow,
+  F7SidebarLeft,
+  F7SquareGrid2x2,
+  F7SquareStack3dUp,
+  F7TextBubble,
+  F7Textformat,
+  F7WandStars,
+  F7Waveform,
+} from '@feeef.dev/ui/icons'
 import { FoAnimatedLogo } from '@feeef.dev/ui/brand/logo'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationGroup, NavigationItem, NavigationList, NavigationSection } from '@feeef.dev/ui/navigation'
 import { ToolbarSearch } from '@feeef.dev/ui/toolbar-search'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { ThemeSwitch } from '@feeef.dev/ui/theme'
-import { ScaffoldSide, ScaffoldToggleButton, useScaffold } from '@feeef.dev/ui/workspace/scaffold'
-import { GROUPS, SECTIONS, type DocPage } from '../model'
+import { ScaffoldSide, ScaffoldSideHeader, useScaffold } from '@feeef.dev/ui/workspace/scaffold'
+import { GROUPS, SECTIONS, type DocGroup, type DocPage, type DocSection } from '../model'
 import { pageHref, pagesIn } from '../registry'
 import { Link } from '../router'
 import { Customize } from './customize'
-import { iconFor } from './icons'
 import pkg from '../../../package.json'
 
-const sectionIcons = {
+const ICONS: Record<DocSection | DocGroup, F7Icon> = {
   'get-started': F7Book,
   guidelines: F7Compass,
   foundations: F7Layers,
   components: F7SquareGrid2x2,
+  Actions: F7HandPointRight,
+  Inputs: F7Textformat,
+  Selection: F7CheckmarkSquare,
+  'Date and time': F7Calendar,
+  Containment: F7Macwindow,
+  'Navigation and layout': F7SidebarLeft,
+  'Feedback and motion': F7Waveform,
+  Messaging: F7TextBubble,
+  Studio: F7WandStars,
 }
 
-function Branch({
-  title,
-  icon,
-  current,
-  initialOpen,
-  filtering,
-  children,
-}: {
+/** One sidebar branch: a section of guides, or a group of components. */
+function Branch({ id, title, pages, path, query }: {
+  id: DocSection | DocGroup
   title: string
-  icon: ReactNode
-  current: string | undefined
-  initialOpen?: boolean
-  filtering: boolean
-  children: ReactNode
+  pages: DocPage[]
+  path: string
+  query: string
 }) {
-  const id = useId()
-  const [open, setOpen] = useState(Boolean(initialOpen || current))
-  useEffect(() => {
-    if (current) setOpen(true)
-  }, [current])
-  const expanded = filtering || open
+  const Icon = ICONS[id] ?? F7SquareStack3dUp
+  const shown = pages.filter((p) => `${title} ${p.title} ${p.summary}`.toLowerCase().includes(query))
+  const current = (page: DocPage) => path === pageHref(page) || path.startsWith(pageHref(page) + '/')
+  if (!shown.length) return null
   return (
-    <li className="docs-branch">
-      <button
-        type="button"
-        className="docs-branch-toggle"
-        aria-controls={id}
-        aria-expanded={expanded}
-        aria-disabled={filtering || undefined}
-        onClick={() => {
-          if (!filtering) setOpen(!open)
-        }}
-      >
-        {icon}
-        <span>{title}</span>
-        <F7ChevronDown className="docs-branch-chevron" size={14} />
-      </button>
-      <ul id={id} hidden={!expanded} className="docs-branch-items">
-        {children}
-      </ul>
-    </li>
+    <NavigationGroup
+      label={title}
+      icon={<Icon />}
+      active={pages.some(current)}
+      open={query ? true : undefined}
+      defaultOpen={id === 'get-started' && path === '/'}
+    >
+      {shown.map((page) => (
+        <NavigationItem key={page.id} label={page.title} active={current(page)} asChild>
+          <Link to={pageHref(page)} />
+        </NavigationItem>
+      ))}
+    </NavigationGroup>
   )
 }
 
 export function DocsSide({ path }: { path: string }) {
-  const { sideMode, drawerOpen, setDrawerOpen } = useScaffold()
-  const rail = sideMode === 'rail' && !drawerOpen
-  const [query, setQuery] = useState('')
-  const q = rail ? '' : query.trim().toLowerCase()
-  const nav = useRef<HTMLElement>(null)
-  const sections = SECTIONS.map((section) => ({
-    ...section,
-    pages: pagesIn(section.id).filter((p) =>
-      `${section.title} ${p.group ?? ''} ${p.title} ${p.summary}`.toLowerCase().includes(q)
-    ),
-  })).filter((section) => section.pages.length)
-  const active = (page: DocPage) => path === pageHref(page) || path.startsWith(pageHref(page) + '/')
-  useEffect(() => {
-    const frame = requestAnimationFrame(() =>
-      nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
-    )
-    return () => cancelAnimationFrame(frame)
-  }, [path, rail, drawerOpen])
-  const pageItem = (page: DocPage) => {
-    const Icon = iconFor(page)
-    return (
-      <li key={page.id}>
-        {rail ? (
-          <NavigationItem
-            label={page.title}
-            icon={<Icon size={18} />}
-            href={pageHref(page)}
-            active={active(page)}
-            compact
-            onSelect={() => setDrawerOpen(false)}
-          />
-        ) : (
-          <Link
-            to={pageHref(page)}
-            className="docs-page-link"
-            aria-current={active(page) ? 'page' : undefined}
-            onClick={() => setDrawerOpen(false)}
-          >
-            {page.title}
-          </Link>
-        )}
-      </li>
-    )
-  }
+  const { rail, setDrawerOpen } = useScaffold()
+  const [filter, setFilter] = useState('')
+  const query = rail ? '' : filter.trim().toLowerCase()
+  const components = pagesIn('components')
   return (
     <ScaffoldSide
-      className={rail ? 'docs-side docs-side-rail' : 'docs-side'}
       leading={
-        <header className="docs-side-head">
-          <div className="docs-side-brand" data-rail={rail || undefined}>
-            {!rail && (
-              <Link
-                to="/"
-                className="docs-brand"
-                aria-label="Feeef UI home"
-                onClick={() => setDrawerOpen(false)}
-              >
-                <FoAnimatedLogo width={84} height={22} />
-                <span>UI</span>
-                <span className="docs-version">v{pkg.version}</span>
-              </Link>
-            )}
-            {!drawerOpen && <ScaffoldToggleButton />}
-          </div>
-          {!rail && (
-            <ToolbarSearch label="Filter pages" placeholder="Filter pages…" value={query} onValueChange={setQuery} defaultExpanded />
-          )}
-        </header>
+        <>
+          <ScaffoldSideHeader>
+            <Link to="/" className="docs-brand" aria-label="Feeef UI home" onClick={() => setDrawerOpen(false)}>
+              <FoAnimatedLogo width={84} height={22} />
+              <span>UI</span>
+              <span className="docs-version">v{pkg.version}</span>
+            </Link>
+          </ScaffoldSideHeader>
+          {!rail && <ToolbarSearch label="Filter pages" value={filter} onValueChange={setFilter} collapsible={false} />}
+        </>
       }
       trailing={
-        <footer className="docs-side-foot">
-          <ToolbarGroup
-            label="Appearance"
-            className="docs-side-trailing"
-            orientation={rail ? 'vertical' : 'horizontal'}
-          >
-            <Customize />
-            <ThemeSwitch />
-          </ToolbarGroup>
-        </footer>
+        <ToolbarGroup label="Appearance" orientation={rail ? 'vertical' : 'horizontal'}>
+          <Customize />
+          <ThemeSwitch />
+        </ToolbarGroup>
       }
     >
-      <nav ref={nav} aria-label="Documentation" className="docs-side-nav">
-        <ul className="docs-nav-tree">
-          {sections.map((section) => {
-            if (rail)
-              return (
-                <li key={section.id}>
-                  <ul aria-label={section.title}>{section.pages.map(pageItem)}</ul>
-                </li>
-              )
-            const Icon = sectionIcons[section.id]
-            return (
-              <Branch
-                key={section.id}
-                title={section.title}
-                icon={<Icon size={17} />}
-                filtering={!!q}
-                initialOpen={section.id === 'components' || (section.id === 'get-started' && path === '/')}
-                current={section.pages.some(active) ? path : undefined}
-              >
-                {section.id !== 'components'
-                  ? section.pages.map(pageItem)
-                  : GROUPS.map((group) => {
-                      const pages = section.pages.filter((p) => p.group === group)
-                      return (
-                        pages.length > 0 && (
-                          <Branch
-                            key={group}
-                            title={group}
-                            icon={<F7Folder size={15} />}
-                            filtering={!!q}
-                            current={pages.some(active) ? path : undefined}
-                          >
-                            {pages.map(pageItem)}
-                          </Branch>
-                        )
-                      )
-                    })}
-              </Branch>
-            )
-          })}
-        </ul>
-        {!sections.length && <p className="docs-side-empty">No pages match “{query}”.</p>}
-      </nav>
+      <NavigationList label="Documentation">
+        {SECTIONS.filter((s) => s.id !== 'components').map((s) => (
+          <Branch key={s.id} id={s.id} title={s.title} pages={pagesIn(s.id)} path={path} query={query} />
+        ))}
+        <NavigationSection label="Components">
+          {!query && (
+            <NavigationItem label="All components" icon={<F7SquareGrid2x2 />} active={path === '/components'} asChild>
+              <Link to="/components" />
+            </NavigationItem>
+          )}
+          {GROUPS.map((group) => (
+            <Branch
+              key={group}
+              id={group}
+              title={group}
+              pages={components.filter((p) => p.group === group)}
+              path={path}
+              query={query}
+            />
+          ))}
+        </NavigationSection>
+      </NavigationList>
     </ScaffoldSide>
   )
 }

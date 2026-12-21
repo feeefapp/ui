@@ -7,16 +7,16 @@ import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { definePage } from '../../../src/model'
 import { Link } from '../../../src/router'
 import { C } from '../../../src/blocks/code'
-import { Callout, Lead } from '../../../src/blocks/prose'
+import { Callout, Lead, Section, Table } from '../../../src/blocks/prose'
 import { Compare, Principle } from '../_lib/compare'
 
 function Overview() {
   return (
     <>
       <Lead>
-        Components only make a good product when they are used for the right job, in the right place.
-        These ten principles are the reasons behind the kit. When a guideline doesn’t cover your case,
-        decide with these.
+        The work is the interface. People open a Feeef app to confirm an order, not to use our UI. Five
+        beliefs follow from that, then ten principles that put them to work. When a guideline doesn’t cover
+        your case, decide with these.
       </Lead>
       <Callout title="Who uses what we build">
         <p>
@@ -25,6 +25,36 @@ function Overview() {
           in a hurry. Every principle below protects their speed and their trust.
         </p>
       </Callout>
+
+      <Section title="What we believe">
+        <Table
+          head={['Belief', 'What it means on a screen']}
+          rows={[
+            ['The work comes first', 'Orders, products and numbers get the space and the contrast. Everything else floats lightly over them, or isn’t there.'],
+            ['One way to do each thing', 'The same action is the same control, in the same place, at the same size, in every app. Hands learn it once.'],
+            ['Things move; they don’t vanish', 'A smaller screen, a new page or a closed panel shows where things went.'],
+            ['Fast is part of the design', 'It answers at once on a cheap phone and a slow network. A beautiful effect that costs a frame is a bug.'],
+            ['Everyone, from the start', 'Arabic, keyboard, large text and dark mode are the first version, not a later one.'],
+          ]}
+        />
+      </Section>
+
+      <Section title="How to decide">
+        <ol>
+          <li>Say what the person came to do, in one sentence.</li>
+          <li>Remove what doesn’t help that sentence.</li>
+          <li>
+            Take the <Link to="/guidelines/patterns">page pattern</Link>, then the{' '}
+            <Link to="/guidelines/choosing">component</Link>.
+          </li>
+          <li>Configure it with props and theme. Don’t repaint it.</li>
+          <li>Still missing something? Add it to the kit, for every app.</li>
+        </ol>
+        <p>
+          When two rules pull apart, the earlier one wins: don’t lose the person’s work, let them read it, let
+          them act fast, stay consistent, look good.
+        </p>
+      </Section>
 
       <Principle
         n={1}
@@ -157,7 +187,7 @@ function Overview() {
         why="A stable spatial model means people stop looking for things. Navigation is always at the start, the work is in the middle, details sit at the end."
         how={[
           <>Desktop: sidebar → content → inspector. Phones: the same order, collapsed (drawer, content, sheet).</>,
-          <>As the screen shrinks, collapse in a fixed order: the inspector moves into a pane (a sheet on phones), the sidebar becomes a rail and then a drawer, view switches drop to a bottom dock.</>,
+          <>As the screen shrinks, collapse in a fixed order: the inspector moves into a pane (a sheet on phones), the sidebar becomes a rail and then a drawer, page views move under the page title.</>,
           <>The logo and page identity rise into the app bar when the sidebar collapses; nothing disappears, it moves. See <Link to="/guidelines/layout">Layout</Link>.</>,
           <>Familiar controls keep their meaning: back goes back, close closes, swipe-back and Escape work. Use the kit’s back and close icons, never the words.</>,
           <>A wide screen is not a stretched phone: show more with fewer levels, and give frequent actions keyboard shortcuts and context menus.</>,

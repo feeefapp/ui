@@ -3,10 +3,10 @@ import { F7Bag, F7CubeBox, F7Shippingbox } from '@feeef.dev/ui/icons'
 import {
   Scaffold,
   ScaffoldSide,
-  ScaffoldToggleButton,
+  ScaffoldSideHeader,
   type ScaffoldSideMode,
 } from '@feeef.dev/ui/workspace/scaffold'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
 import { SegmentedControl } from '@feeef.dev/ui/primitives/segmented'
 import '../scaffold-demo.css'
 
@@ -43,21 +43,15 @@ export default function ControlledSide() {
             setMode(next)
             setChanges((count) => count + 1)
           }}
-          side={(state) => (
-            <ScaffoldSide leading={<ScaffoldToggleButton />}>
-              <nav aria-label="Store pages" className="scaffold-demo-nav">
+          side={
+            <ScaffoldSide leading={<ScaffoldSideHeader>Atlas Store</ScaffoldSideHeader>}>
+              <NavigationList label="Store pages">
                 {PAGES.map((item, index) => (
-                  <NavigationItem
-                    key={item.label}
-                    compact={state.sideMode === 'rail' && !state.drawerOpen}
-                    label={item.label}
-                    icon={item.icon}
-                    active={index === 0}
-                  />
+                  <NavigationItem key={item.label} label={item.label} icon={item.icon} active={index === 0} />
                 ))}
-              </nav>
+              </NavigationList>
             </ScaffoldSide>
-          )}
+          }
         >
           <div className="scaffold-demo-list">
             <h3>Orders</h3>

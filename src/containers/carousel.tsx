@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useI18n } from '../i18n'
 import { F7ChevronLeft, F7ChevronRight } from '../icons'
 import { IconButton } from '../primitives/button'
 import { ToolbarGroup } from '../toolbar'
@@ -58,6 +59,7 @@ export function Carousel({
   controls = 'auto',
   className,
 }: CarouselProps) {
+  const { t } = useI18n()
   const slides = React.Children.toArray(children).filter(React.isValidElement)
   const track = React.useRef<HTMLDivElement>(null)
   const [current, setCurrent] = React.useState(controlled ?? 0)
@@ -209,7 +211,7 @@ export function Carousel({
           className="lab-carousel-track"
           data-align={align}
           tabIndex={0}
-          aria-label={`${label}, slide ${current + 1} of ${slides.length}`}
+          aria-label={t('lab.carousel.position', { label, index: current + 1, count: slides.length })}
           onKeyDown={onKeyDown}
         >
           {slides.map((slide, i) => (
@@ -218,7 +220,7 @@ export function Carousel({
               className="lab-carousel-slide"
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${slides.length}`}
+              aria-label={t('lab.carousel.slide', { index: i + 1, count: slides.length })}
             >
               <div className="lab-carousel-slide-body">{slide}</div>
             </div>
@@ -227,17 +229,17 @@ export function Carousel({
         {controls !== 'never' && slides.length > 1 && (
           <GlassScope className="lab-carousel-controls">
             <ToolbarGroup
-              label="Previous slide"
+              label={t('lab.carousel.previous')}
               className="lab-carousel-control"
               data-side="start"
               data-glass-hidden={concealed || current === 0 ? '' : undefined}
             >
-              <IconButton variant="text" appearance="toolbar" aria-label="Previous slide" disabled={current === 0} onClick={() => go(current - 1)}>
+              <IconButton variant="text" appearance="toolbar" aria-label={t('lab.carousel.previous')} disabled={current === 0} onClick={() => go(current - 1)}>
                 <F7ChevronLeft className="lab-dir-flip" />
               </IconButton>
             </ToolbarGroup>
             <ToolbarGroup
-              label="Next slide"
+              label={t('lab.carousel.next')}
               className="lab-carousel-control"
               data-side="end"
               data-glass-hidden={concealed || current === slides.length - 1 ? '' : undefined}
@@ -245,7 +247,7 @@ export function Carousel({
               <IconButton
                 variant="text"
                 appearance="toolbar"
-                aria-label="Next slide"
+                aria-label={t('lab.carousel.next')}
                 disabled={current === slides.length - 1}
                 onClick={() => go(current + 1)}
               >
@@ -256,13 +258,13 @@ export function Carousel({
         )}
       </div>
       {dots && slides.length > 1 && (
-        <div className="lab-carousel-dots" role="group" aria-label={`${label} slides`}>
+        <div className="lab-carousel-dots" role="group" aria-label={t('lab.carousel.slides', { label })}>
           {slides.map((_, i) => (
             <button
               key={i}
               type="button"
               className="lab-carousel-dot"
-              aria-label={`Go to slide ${i + 1}`}
+              aria-label={t('lab.carousel.goTo', { index: i + 1 })}
               aria-current={i === current || undefined}
               onClick={() => go(i)}
             />

@@ -1,26 +1,9 @@
 import * as React from 'react';
+import { type ScaffoldSideMode, type ScaffoldState } from './scaffold-state.js';
 import './scaffold.css';
-/** Sidebar width: `expanded` (304px), `rail` (64px icons) or `hidden` (0). */
-export type ScaffoldSideMode = 'expanded' | 'rail' | 'hidden';
-/** What `useScaffold()` and function slots receive. */
-export type ScaffoldState = {
-    /** True below the compact breakpoint: the sidebar is replaced by a modal drawer. */
-    compact: boolean;
-    /** Current sidebar mode (ignored while compact). */
-    sideMode: ScaffoldSideMode;
-    /** Sets the sidebar mode and calls `onSideModeChange`. */
-    setSideMode: (mode: ScaffoldSideMode) => void;
-    /** Steps expanded → rail → hidden → expanded. */
-    cycleSide: () => void;
-    /** Whether the compact drawer is open. */
-    drawerOpen: boolean;
-    /** Opens or closes the compact drawer. */
-    setDrawerOpen: (open: boolean) => void;
-    /** Id of the sidebar region, for `aria-controls`. */
-    sideId: string;
-};
-/** Reads the nearest Scaffold's state. Throws outside a scaffold. */
-export declare function useScaffold(): ScaffoldState;
+export { APP_BAR_TITLE_MIN_WIDTH, ScaffoldAppBar, ScaffoldTopBar } from './scaffold-bars.js';
+export { ScaffoldSide, ScaffoldSideHeader, ScaffoldToggleButton } from './scaffold-side.js';
+export { useScaffold, type ScaffoldSideMode, type ScaffoldState } from './scaffold-state.js';
 type ScaffoldSlot = React.ReactNode | ((state: ScaffoldState) => React.ReactNode);
 export type ScaffoldProps = {
     /**
@@ -101,32 +84,4 @@ export type ScaffoldProps = {
  * breakpoint the sidebar moves into a modal drawer. Provider owns theme, services and portals.
  */
 export declare function Scaffold({ children, renderViewport, contentSurface, glassSidebar, side, topSide, appBar, bottom, contentLabel, contentViewportRef, sideMode: controlledMode, defaultSideMode, onSideModeChange, compact: compactOverride, compactBreakpoint, drawerLabel, drawerReturnFocusRef, className, style, dir, endSide, endSideOpen, endSideWidth: controlledEndWidth, defaultEndSideWidth, onEndSideWidthChange, minEndSideWidth, maxEndSideWidth, endSideResizable, endSideLabel, endSideResizeLabel, extendBodyBehindSidebar, }: ScaffoldProps): React.JSX.Element;
-type ThreeSlots = {
-    /** Start content: a brand, back button or toggle. Pinned at the top in a sidebar. */
-    leading?: React.ReactNode;
-    /** Main content: navigation in a sidebar, the title in a bar. */
-    children?: React.ReactNode;
-    /** End content: actions, or the account tile pinned at the bottom of a sidebar. */
-    trailing?: React.ReactNode;
-    className?: string;
-};
-/** Sidebar body: a scroll area with `leading` floating at the top and `trailing` at the bottom. */
-export declare function ScaffoldSide({ leading, children, trailing, className }: ThreeSlots): React.JSX.Element;
-/** Narrower than this (px), a title squeezed by the bar's other groups leaves instead of showing a
- * sliver: its glass flows into the neighbouring bubble. Flutter: `appBarTitleMinWidth`. */
-export declare const APP_BAR_TITLE_MIN_WIDTH = 64;
-/** Transparent bar for the content panel's `appBar` slot; put controls in ToolbarGroups. At the top of a
- * Sheet or Modal with no title it also takes that presentation's close bubble (`PresentationCloseBubble`). A title
- * squeezed below `APP_BAR_TITLE_MIN_WIDTH` hides until there is room again. */
-export declare function ScaffoldAppBar({ leading, children, trailing, className }: ThreeSlots): React.JSX.Element;
-/** Three-column bar for the `topSide` slot: start, centered brand, end. */
-export declare function ScaffoldTopBar({ leading, children, trailing, className }: ThreeSlots): React.JSX.Element;
-/** Icon button that drives the nearest Scaffold's sidebar; opens the drawer when compact. */
-export declare function ScaffoldToggleButton({ action, label, }: {
-    /** `cycle` steps expanded → rail → hidden, `restore` expands, `drawer` always opens the drawer. */
-    action?: 'cycle' | 'restore' | 'drawer';
-    /** Accessible name. Defaults to a description of what the click does. */
-    label?: string;
-}): React.JSX.Element;
-export {};
 //# sourceMappingURL=scaffold.d.ts.map

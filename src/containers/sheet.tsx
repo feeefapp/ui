@@ -588,7 +588,7 @@ function SheetPresentation({
   const dialogHeight = metrics ? Math.min(metrics.natural, metrics.hostHeight - 64) : 0
   React.useLayoutEffect(() => {
     if (columnMode) {
-      // animation_level: 1. Resizing snaps layout; the shared Sheet engine animates presentation.
+      // Resizing snaps layout; the shared Sheet engine animates presentation.
       visible.stop()
       shown.stop()
       lift.stop()

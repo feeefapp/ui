@@ -310,7 +310,7 @@ export const TemporalField = React.forwardRef<HTMLButtonElement, TemporalFieldPr
                   variant="text"
                   controlSize="small"
                   className="lab-temporal-field-clear"
-                  aria-label={`Clear ${title}`}
+                  aria-label={i18n.t('lab.field.clear', { label: title })}
                   onClick={() => {
                     trigger.current?.focus()
                     commit(null)

@@ -29,8 +29,10 @@ export type { FieldShellProps, FieldDecorationProps, FieldControlState, } from '
 export { PopoverSurface } from './primitives/popover-surface.js';
 export type { PopoverSurfaceProps } from './primitives/popover-surface.js';
 export type { IconButtonProps } from './primitives/button.js';
-export { Scaffold, ScaffoldSide, ScaffoldAppBar, ScaffoldTopBar, ScaffoldToggleButton, useScaffold, } from './workspace/scaffold.js';
+export { Scaffold, ScaffoldSide, ScaffoldSideHeader, ScaffoldAppBar, ScaffoldTopBar, ScaffoldToggleButton, useScaffold, } from './workspace/scaffold.js';
 export type { ScaffoldProps, ScaffoldState, ScaffoldSideMode } from './workspace/scaffold.js';
+export { NavigationGroup, NavigationItem, NavigationList, NavigationSection } from './navigation/index.js';
+export type { NavigationGroupProps, NavigationItemProps, WorkspaceAction } from './navigation/index.js';
 export { FilterBar } from './filter-bar.js';
 export type { FilterBarProps, FilterOption, FilterValue } from './filter-bar.js';
 export { Slider, SlideSwitch, SlideSwitchIndicator } from './primitives/slider.js';

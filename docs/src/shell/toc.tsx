@@ -4,6 +4,13 @@ import { useViewport } from './viewport'
 
 type Entry = { id: string; text: string; level: number }
 
+/** The heading as read aloud: without its `#` link and its decorative number. */
+function headingText(heading: HTMLElement) {
+  const copy = heading.cloneNode(true) as HTMLElement
+  for (const node of copy.querySelectorAll('[aria-hidden="true"]')) node.remove()
+  return copy.textContent?.trim() ?? ''
+}
+
 /**
  * "On this page": the current page's headings, with the one in view highlighted. Pages scroll in
  * the scaffold's content viewport, so that is the observer root.
@@ -22,7 +29,7 @@ export function Toc() {
       setEntries(
         [...root.querySelectorAll<HTMLElement>('.docs-page [data-toc]')].map((el) => ({
           id: el.id,
-          text: el.textContent?.replace(/^#/, '').trim() ?? '',
+          text: headingText(el),
           level: Number(el.dataset.toc),
         }))
       )

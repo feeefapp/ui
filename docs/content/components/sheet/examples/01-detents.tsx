@@ -8,12 +8,12 @@ import { PresentationDock } from '@feeef.dev/ui/presentation'
 import { Device } from '../../../../src/blocks/device'
 
 const STATUSES = ['New', 'Confirmed', 'Shipped', 'Delivered', 'Returned', 'Cancelled']
-const WILAYAS = ['Alger', 'Oran', 'Constantine', 'Blida', 'Sétif', 'Annaba', 'Tlemcen', 'Béjaïa', 'Batna', 'Djelfa']
+const STATES = ['Alger', 'Oran', 'Constantine', 'Blida', 'Sétif', 'Annaba', 'Tlemcen', 'Béjaïa', 'Batna', 'Djelfa']
 
 export default function FilterSheet() {
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState('Confirmed')
-  const [wilayas, setWilayas] = useState<string[]>(['Alger'])
+  const [states, setStates] = useState<string[]>(['Alger'])
   return (
     <Device label="A phone with a filters sheet">
       {(screen) => (
@@ -24,7 +24,7 @@ export default function FilterSheet() {
               <NavigationPage
                 key="orders"
                 title="Orders"
-                subtitle={`${status} · ${wilayas.length ? wilayas.join(', ') : 'All wilayas'}`}
+                subtitle={`${status} · ${states.length ? states.join(', ') : 'All states'}`}
                 trailing={
                   <ToolbarGroup label="Orders tools">
                     <Button variant="text" appearance="toolbar" onClick={() => setOpen(true)}>
@@ -38,7 +38,7 @@ export default function FilterSheet() {
                     <ListRow
                       key={i}
                       static
-                      title={`#${1048 - i} · ${wilayas[0] ?? 'Alger'}`}
+                      title={`#${1048 - i} · ${states[0] ?? 'Alger'}`}
                       subtitle={status}
                       trailing={`${(2 + i) * 450} DA`}
                     />
@@ -57,7 +57,7 @@ export default function FilterSheet() {
             title="Filters"
             trailing={
               <ToolbarGroup label="Sheet actions">
-                <Button variant="text" appearance="toolbar" onClick={() => setWilayas([])}>
+                <Button variant="text" appearance="toolbar" onClick={() => setStates([])}>
                   Reset
                 </Button>
               </ToolbarGroup>
@@ -80,14 +80,14 @@ export default function FilterSheet() {
                 />
               ))}
             </ListSection>
-            <ListSection header="Wilaya" footer="Drag the sheet up to see every wilaya.">
-              {WILAYAS.map((w) => (
+            <ListSection header="State" footer="Drag the sheet up to see every state.">
+              {STATES.map((w) => (
                 <ListRow
                   key={w}
                   title={w}
-                  trailing={wilayas.includes(w) ? <F7Checkmark size={18} aria-label="Selected" /> : undefined}
+                  trailing={states.includes(w) ? <F7Checkmark size={18} aria-label="Selected" /> : undefined}
                   onClick={() =>
-                    setWilayas((list) => (list.includes(w) ? list.filter((x) => x !== w) : [...list, w]))
+                    setStates((list) => (list.includes(w) ? list.filter((x) => x !== w) : [...list, w]))
                   }
                 />
               ))}

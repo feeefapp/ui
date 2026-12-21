@@ -23,6 +23,7 @@ body {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  margin-inline-start: -6px;
   padding: 6px;
   border-radius: var(--docs-radius-small);
   color: var(--lab-ink);
@@ -41,67 +42,10 @@ body {
   font-size: 12px;
   font-weight: 500;
 }
-.docs-side-head { display: grid; gap: var(--lab-shell-gap); min-width: 0; }
-.docs-side-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.docs-side-brand[data-rail], .docs-side-rail .docs-side-foot { justify-content: center; }
-/* Fade moving links beneath the fixed brand, search and appearance controls.
-   The ScrollArea measures these reservations when the search or sidebar changes size. */
-.docs-side .lab-workspace-side-main > .lab-scroll-viewport {
-  mask-image: linear-gradient(to bottom,
-    transparent calc(var(--lab-scroll-top-reserve) - 2 * var(--lab-shell-gap)),
-    black var(--lab-scroll-top-reserve),
-    black calc(100% - var(--lab-scroll-bottom-reserve)),
-    transparent calc(100% - var(--lab-scroll-bottom-reserve) + 2 * var(--lab-shell-gap)));
-}
-.docs-side-rail .lab-scroll-viewport { scrollbar-gutter: auto; scrollbar-width: none; }
-.docs-side-rail .docs-nav-tree > li > ul > li { display: grid; justify-items: center; }
-.docs-side-nav ul { list-style: none; padding: 0; margin: 0; }
-.docs-nav-tree > li + li { margin-top: 5px; }
-.docs-branch-toggle, .docs-page-link {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  min-height: 32px;
-  padding: 5px 9px;
-  border: 0;
-  border-radius: var(--docs-radius-small);
-  background: transparent;
-  color: var(--lab-muted);
-  text-align: start;
-  text-decoration: none;
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.4;
-  cursor: pointer;
-}
-.docs-nav-tree > li > .docs-branch-toggle { color: var(--lab-ink); font-weight: 600; font-size: 14px; }
-.docs-branch-chevron { margin-inline-start: auto; }
-.docs-branch-toggle[aria-expanded='false'] .docs-branch-chevron { transform: rotate(-90deg); }
-.docs-side-nav .docs-branch-items {
-  margin: 2px 0 6px 17px;
-  padding-inline-start: 8px;
-  border-inline-start: 1px solid var(--lab-line);
-}
-.docs-page-link:hover, .docs-branch-toggle:hover { background: var(--lab-surface-soft); color: var(--lab-ink); }
-.docs-page-link[aria-current] {
-  position: relative;
-  color: var(--lab-ink);
-  background: color-mix(in srgb, var(--lab-primary) 15%, transparent);
-  font-weight: 600;
-}
-.docs-page-link[aria-current]::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: -9px;
-  inset-block: 6px;
-  width: 2px;
-  background: var(--lab-primary);
-}
-.docs-side-foot { display: flex; align-items: center; }
-.docs-side-empty { color: var(--lab-muted); font-size: 13px; }
+/* The page's own text sits right on the ground: keep its texture for the home page. */
+.docs-scaffold:has(.docs-page) { --lab-ground-pixels-opacity: 0; }
 @media (pointer: coarse) {
-  .docs-page-link, .docs-branch-toggle, .docs-toc-toggle { min-height: 44px; }
+  .docs-toc-toggle { min-height: 44px; }
 }
 
 /* App bar contents */

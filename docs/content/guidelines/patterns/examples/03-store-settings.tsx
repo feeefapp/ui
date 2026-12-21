@@ -12,7 +12,7 @@ import '../patterns.css'
 type Settings = {
   name: string
   phone: string
-  wilaya: string
+  state: string
   homeFee: number
   deskFee: number
   freeOver: boolean
@@ -22,7 +22,7 @@ type Settings = {
 const SAVED: Settings = {
   name: 'Atlas Store',
   phone: '0555 12 34 56',
-  wilaya: '16',
+  state: '16',
   homeFee: 600,
   deskFee: 400,
   freeOver: false,
@@ -147,7 +147,7 @@ export default function StoreSettings() {
                 }}
                 onBlur={() => setErrors({ phone: phoneError(draft.phone) })}
               />
-              <Select hint="Ship from" value={draft.wilaya} onValueChange={(value) => set('wilaya', value ?? '16')}>
+              <Select hint="Ship from" value={draft.state} onValueChange={(value) => set('state', value ?? '16')}>
                 <Option value="16">16 · Alger</Option>
                 <Option value="31">31 · Oran</Option>
                 <Option value="25">25 · Constantine</Option>
@@ -165,7 +165,7 @@ export default function StoreSettings() {
             </div>
             <Checkbox
               label="Free delivery over 10 000 DA"
-              description="Orders above this total ship free to every wilaya."
+              description="Orders above this total ship free to every state."
               checked={draft.freeOver}
               onCheckedChange={(on) => set('freeOver', on)}
             />

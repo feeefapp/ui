@@ -173,10 +173,11 @@ export function NavigationStack({
   children,
   onBack,
   swipeBack = 'content',
-  label = 'Pages',
+  label,
   className,
   style,
 }: NavigationStackProps) {
+  const { t } = useI18n()
   const pages: React.ReactElement[] = []
   React.Children.forEach(children, (child) => {
     if (React.isValidElement(child)) pages.push(child)
@@ -565,7 +566,7 @@ export function NavigationStack({
       : [...current.keys, ...current.leaving]
   const back = React.useCallback(() => live.current.onBack?.(), [])
   return (
-    <div ref={root} className={cn('lab-nav-stack', className)} style={style} role="region" aria-label={label}>
+    <div ref={root} className={cn('lab-nav-stack', className)} style={style} role="region" aria-label={label ?? t('lab.nav.pages')}>
       {[...new Set(order)].map((key) => {
         const element = latched.current.get(key)
         if (!element) return null
@@ -716,7 +717,7 @@ export function NavigationPage({
       className="lab-nav-bar"
       leading={
         page.canGoBack || leading ? (
-          <ToolbarGroup label="Navigation" className="lab-nav-bar-leading">
+          <ToolbarGroup label={t('lab.nav.navigation')} className="lab-nav-bar-leading">
             {page.canGoBack && (
               <Button
                 variant="text"

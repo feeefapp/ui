@@ -29,7 +29,7 @@ function OrderFacts() {
       {[
         ['Status', 'Waiting for confirmation'],
         ['Phone', '0555 12 34 56'],
-        ['Wilaya', '16 · Alger, Bab Ezzouar'],
+        ['State', '16 · Alger, Bab Ezzouar'],
         ['Courier', 'Yalidine · home delivery'],
         ['Delivery fee', '600 DA'],
         ['Total to collect', '9 600 DA'],

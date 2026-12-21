@@ -3,6 +3,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 import { FoAnimatedLogo } from '../brand/logo.js';
 import { Link, Toolbar, ToolbarGroup } from '../ui.js';
 import { useI18n } from '../i18n.js';
+import './workspace-header.css';
 /**
  * Floating workspace header: a glass group with the sidebar toggle and logo, the page title and
  * detail, then optional `tools` and `actions` groups at the end. Pages supply context and

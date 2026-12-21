@@ -58,12 +58,16 @@ export type { IconButtonProps } from './primitives/button'
 export {
   Scaffold,
   ScaffoldSide,
+  ScaffoldSideHeader,
   ScaffoldAppBar,
   ScaffoldTopBar,
   ScaffoldToggleButton,
   useScaffold,
 } from './workspace/scaffold'
 export type { ScaffoldProps, ScaffoldState, ScaffoldSideMode } from './workspace/scaffold'
+
+export { NavigationGroup, NavigationItem, NavigationList, NavigationSection } from './navigation'
+export type { NavigationGroupProps, NavigationItemProps, WorkspaceAction } from './navigation'
 
 export { FilterBar } from './filter-bar'
 export type { FilterBarProps, FilterOption, FilterValue } from './filter-bar'

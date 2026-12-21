@@ -1,4 +1,4 @@
-/* animation_level: 1. Column allocation snaps; compact presentations reuse Sheet's
+/* Column allocation snaps; compact presentations reuse Sheet's
    reduced-motion-aware spring, pan, focus and scroll engine. No independent transition. */
 .lab-panel-host {
   position: relative;

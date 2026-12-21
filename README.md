@@ -154,9 +154,27 @@ Then bump each consumer's `"@feeef.dev/ui": "github:feeefapp/ui#vX.Y.Z"` and rei
 
 ## Rules
 
-See [AGENTS.md](AGENTS.md). In short: change shared look and behaviour here, never by
-copying or overriding kit files inside an app; keep platform access behind `Services`;
-update the `/ui` reference in the Lab when a public primitive changes.
+Design: [DESIGN.md](DESIGN.md). Code: [AGENTS.md](AGENTS.md). In short: change shared look and
+behaviour here, never by copying or overriding kit files inside an app; keep platform access behind
+`Services`; update the docs page (`docs/content/`) in the same commit as the component.
+
+## Sidebar
+
+```tsx
+import { NavigationGroup, NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
+
+<ScaffoldSide leading={<ScaffoldSideHeader>Atlas Store</ScaffoldSideHeader>}>
+  <NavigationList label="Store">
+    <NavigationItem label="Products" icon={<F7CubeBox />} active asChild>
+      <Link to="/products" />
+    </NavigationItem>
+    <NavigationGroup label="Orders" icon={<F7Bag />} active={false}>…</NavigationGroup>
+  </NavigationList>
+</ScaffoldSide>
+```
+
+The rows read their `Scaffold`: icons with tooltips in the rail, a panel of pages for a group, and
+the drawer closes after a choice. Don't pass rail state or close the drawer by hand.
 
 ## Segmented controls bring no surface
 
@@ -224,7 +242,8 @@ Search across Lab and Cloud uses `ToolbarSearch`, including list filters, catalo
 history, and model/voice pickers. Command palettes can pass `renderInput` to retain their own
 combobox registration; the shared surface still owns search interaction and geometry.
 `inputRef` and `onInputKeyDown` preserve catalog focus and arrow navigation. `defaultExpanded`
-is available when search is the primary task.
+is available when search is the primary task; `collapsible={false}` keeps the field open for good
+(a sidebar filter).
 
 The morph uses the shared bounded spring integrator, retaining velocity on reversal and
 retargeting on resize. Adjacent controls occupy a stable grid cell throughout the transition.

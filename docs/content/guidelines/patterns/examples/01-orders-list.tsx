@@ -8,23 +8,23 @@ import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { Checkbox } from '@feeef.dev/ui/primitives/choice'
 import '../patterns.css'
 
-type Order = { id: string; customer: string; wilaya: string; courier: string; total: string; confirmed: boolean; called: boolean }
+type Order = { id: string; customer: string; state: string; courier: string; total: string; confirmed: boolean; called: boolean }
 
 const ORDERS: Order[] = [
-  { id: '1048', customer: 'Amina Benali', wilaya: 'Alger', courier: 'Yalidine', total: '9 600 DA', confirmed: false, called: true },
-  { id: '1047', customer: 'Yacine Haddad', wilaya: 'Oran', courier: 'ZR Express', total: '2 900 DA', confirmed: false, called: false },
-  { id: '1046', customer: 'Sara Meziane', wilaya: 'Constantine', courier: 'Yalidine', total: '7 200 DA', confirmed: true, called: true },
-  { id: '1045', customer: 'Karim Saidi', wilaya: 'Blida', courier: 'Maystro', total: '3 100 DA', confirmed: false, called: false },
-  { id: '1044', customer: 'Lina Cherif', wilaya: 'Sétif', courier: 'ZR Express', total: '5 650 DA', confirmed: false, called: true },
-  { id: '1043', customer: 'Omar Belkacem', wilaya: 'Annaba', courier: 'Yalidine', total: '1 800 DA', confirmed: false, called: false },
-  { id: '1042', customer: 'Nour Hamidi', wilaya: 'Alger', courier: 'Maystro', total: '4 300 DA', confirmed: true, called: true },
+  { id: '1048', customer: 'Amina Benali', state: 'Alger', courier: 'Yalidine', total: '9 600 DA', confirmed: false, called: true },
+  { id: '1047', customer: 'Yacine Haddad', state: 'Oran', courier: 'ZR Express', total: '2 900 DA', confirmed: false, called: false },
+  { id: '1046', customer: 'Sara Meziane', state: 'Constantine', courier: 'Yalidine', total: '7 200 DA', confirmed: true, called: true },
+  { id: '1045', customer: 'Karim Saidi', state: 'Blida', courier: 'Maystro', total: '3 100 DA', confirmed: false, called: false },
+  { id: '1044', customer: 'Lina Cherif', state: 'Sétif', courier: 'ZR Express', total: '5 650 DA', confirmed: false, called: true },
+  { id: '1043', customer: 'Omar Belkacem', state: 'Annaba', courier: 'Yalidine', total: '1 800 DA', confirmed: false, called: false },
+  { id: '1042', customer: 'Nour Hamidi', state: 'Alger', courier: 'Maystro', total: '4 300 DA', confirmed: true, called: true },
 ]
 
 const FILTERS: FilterOption[] = [
   { id: 'notCalled', label: 'Not called yet', description: 'No confirmation call so far' },
   {
-    id: 'wilaya',
-    label: 'Wilaya',
+    id: 'state',
+    label: 'State',
     type: 'enum',
     choices: ['Alger', 'Oran', 'Constantine', 'Blida', 'Sétif', 'Annaba'].map((name) => ({ value: name, label: name })),
   },
@@ -49,7 +49,7 @@ export default function OrdersList() {
     (order) =>
       (!q || `${order.id} ${order.customer}`.toLowerCase().includes(q)) &&
       (!toggles.includes('notCalled') || !order.called) &&
-      (!values.wilaya || order.wilaya === values.wilaya) &&
+      (!values.state || order.state === values.state) &&
       (!values.courier || order.courier === values.courier)
   )
   const visibleSelected = selected.filter((id) => rows.some((order) => order.id === id))
@@ -136,7 +136,7 @@ export default function OrdersList() {
                   <span className="demo-choice-details">
                     <span>
                       #{order.id} · {order.customer}
-                      <small>{order.wilaya} · {order.courier}</small>
+                      <small>{order.state} · {order.courier}</small>
                     </span>
                     <span className="pt-row-end">
                       <strong>{order.total}</strong>

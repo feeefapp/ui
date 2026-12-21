@@ -9,7 +9,7 @@ import '../patterns.css'
 const phoneError = (phone: string) =>
   /^0[567]\d{8}$/.test(phone.replace(/\s/g, '')) ? null : 'Enter all 10 digits, starting with 05, 06 or 07.'
 
-type Address = { wilaya: string; commune: string; street: string }
+type Address = { state: string; city: string; street: string }
 
 /** One field, one value: edit it where it is. Enter saves, Escape puts it back. */
 function PhoneRow() {
@@ -67,7 +67,7 @@ function PhoneRow() {
 
 /** A few related fields that must change together: a dialog with its actions in a dock. */
 function AddressRow() {
-  const [address, setAddress] = useState<Address>({ wilaya: '16 · Alger', commune: 'Bab Ezzouar', street: 'Cité 2068 Logements, Bt 12' })
+  const [address, setAddress] = useState<Address>({ state: '16 · Alger', city: 'Bab Ezzouar', street: 'Cité 2068 Logements, Bt 12' })
   const [draft, setDraft] = useState(address)
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
@@ -75,7 +75,7 @@ function AddressRow() {
     <div className="pt-edit-row">
       <span>
         <small>Delivery address</small>
-        {address.street}, {address.commune}, {address.wilaya}
+        {address.street}, {address.city}, {address.state}
       </span>
       <Button
         variant="tonal"
@@ -111,12 +111,12 @@ function AddressRow() {
         }
       >
         <div style={{ display: 'grid', gap: 16 }}>
-          <Select hint="Wilaya" value={draft.wilaya} onValueChange={(wilaya) => setDraft({ ...draft, wilaya: wilaya ?? draft.wilaya })}>
+          <Select hint="State" value={draft.state} onValueChange={(state) => setDraft({ ...draft, state: state ?? draft.state })}>
             <Option>16 · Alger</Option>
             <Option>31 · Oran</Option>
             <Option>25 · Constantine</Option>
           </Select>
-          <TextField hint="Commune" value={draft.commune} onValueChange={(commune) => setDraft({ ...draft, commune })} />
+          <TextField hint="City" value={draft.city} onValueChange={(city) => setDraft({ ...draft, city })} />
           <TextField hint="Street and building" value={draft.street} onValueChange={(street) => setDraft({ ...draft, street })} />
         </div>
       </Modal>

@@ -109,7 +109,8 @@ function focusPage(host) {
  * pushed with `zoomSource` grows out of that element instead and can be dragged down to shrink
  * back into it. Every page stays mounted, so scroll positions and drafts survive.
  */
-export function NavigationStack({ children, onBack, swipeBack = 'content', label = 'Pages', className, style, }) {
+export function NavigationStack({ children, onBack, swipeBack = 'content', label, className, style, }) {
+    const { t } = useI18n();
     const pages = [];
     React.Children.forEach(children, (child) => {
         if (React.isValidElement(child))
@@ -493,7 +494,7 @@ export function NavigationStack({ children, onBack, swipeBack = 'content', label
         ? [...current.keys.slice(0, -1), ...current.leaving, top]
         : [...current.keys, ...current.leaving];
     const back = React.useCallback(() => live.current.onBack?.(), []);
-    return (_jsx("div", { ref: root, className: cn('lab-nav-stack', className), style: style, role: "region", "aria-label": label, children: [...new Set(order)].map((key) => {
+    return (_jsx("div", { ref: root, className: cn('lab-nav-stack', className), style: style, role: "region", "aria-label": label ?? t('lab.nav.pages'), children: [...new Set(order)].map((key) => {
             const element = latched.current.get(key);
             if (!element)
                 return null;
@@ -565,7 +566,7 @@ export function NavigationPage({ title, titleDisplay, subtitle, leading, trailin
     }, [display]);
     const titleShown = display === 'inline' || collapsed;
     const backLabel = page.previousTitle ? t('lab.nav.backTo', { title: page.previousTitle }) : t('lab.nav.back');
-    const header = hideBar ? undefined : (_jsx(ScaffoldAppBar, { className: "lab-nav-bar", leading: page.canGoBack || leading ? (_jsxs(ToolbarGroup, { label: "Navigation", className: "lab-nav-bar-leading", children: [page.canGoBack && (_jsxs(Button, { variant: "text", appearance: "toolbar", className: "lab-nav-back", "aria-label": backLabel, onClick: page.back, children: [_jsx(F7ChevronLeft, { className: "lab-dir-flip", "aria-hidden": "true" }), _jsx("span", { className: "lab-nav-back-label", children: page.previousTitle ?? t('lab.nav.back') })] })), leading] })) : undefined, trailing: trailing, children: _jsx("div", { className: "lab-nav-bar-title", "data-shown": titleShown, "aria-hidden": display === 'large' ? true : undefined, children: display === 'inline' ? (_jsx("h1", { className: "lab-nav-bar-heading", tabIndex: -1, "data-lab-page-title": true, children: title })) : (_jsx("span", { className: "lab-nav-bar-heading", children: title })) }) }));
+    const header = hideBar ? undefined : (_jsx(ScaffoldAppBar, { className: "lab-nav-bar", leading: page.canGoBack || leading ? (_jsxs(ToolbarGroup, { label: t('lab.nav.navigation'), className: "lab-nav-bar-leading", children: [page.canGoBack && (_jsxs(Button, { variant: "text", appearance: "toolbar", className: "lab-nav-back", "aria-label": backLabel, onClick: page.back, children: [_jsx(F7ChevronLeft, { className: "lab-dir-flip", "aria-hidden": "true" }), _jsx("span", { className: "lab-nav-back-label", children: page.previousTitle ?? t('lab.nav.back') })] })), leading] })) : undefined, trailing: trailing, children: _jsx("div", { className: "lab-nav-bar-title", "data-shown": titleShown, "aria-hidden": display === 'large' ? true : undefined, children: display === 'inline' ? (_jsx("h1", { className: "lab-nav-bar-heading", tabIndex: -1, "data-lab-page-title": true, children: title })) : (_jsx("span", { className: "lab-nav-bar-heading", children: title })) }) }));
     return (_jsxs(ScrollArea, { ref: viewport, className: cn('lab-nav-page', className), label: contentLabel ?? title, contentPadding: contentPadding, top: header ? _jsx("div", { ref: bar, className: "lab-nav-bar-host", children: header }) : undefined, bottom: bottom, children: [display === 'large' && (_jsxs("header", { className: "lab-nav-large-title", children: [_jsx("h1", { ref: heading, tabIndex: -1, "data-lab-page-title": true, children: title }), subtitle && _jsx("div", { className: "lab-nav-subtitle", children: subtitle })] })), children] }));
 }
 //# sourceMappingURL=navigation-stack.js.map

@@ -162,7 +162,7 @@ function BadStacked() {
         <TextField hint="Search orders" controlSize="small" containerClassName="gl-grow" />
         <div>
           <Button variant="outlined" controlSize="small">
-            Wilaya
+            State
           </Button>
           <Button variant="outlined" controlSize="small">
             Courier
@@ -319,6 +319,34 @@ function Overview() {
         <Anatomy />
       </Section>
 
+      <Section title="Sidebar">
+        <p>
+          The sidebar answers two questions: where am I, and where can I go. Build it from{' '}
+          <Link to="/components/navigation-item">the navigation parts</Link>; they turn into icons in the
+          rail and close the drawer by themselves.
+        </p>
+        <Table
+          head={['Place', 'Holds', 'Rule']}
+          rows={[
+            ['Top', <><C>ScaffoldSideHeader</C>: brand and toggle</>, 'Add a filter under it only when the list is longer than the screen'],
+            ['Middle', <><C>NavigationList</C></>, 'Up to seven rows flat; then headings (NavigationSection); pages of one destination in a NavigationGroup'],
+            ['Bottom', 'The account', 'One row. Settings are a page, not a footer of icons'],
+          ]}
+        />
+        <DoDont
+          doItems={[
+            'Order rows by how often people open them; settings come last.',
+            'Give each top-level row its own icon: in the rail it is all people see.',
+            'Name pages with one or two words: Orders, Products, Stock.',
+          ]}
+          dontItems={[
+            'Put actions in the sidebar. “New order” goes in the dock.',
+            'List filters of the same records (All, Late, Paid) as pages.',
+            'Show a count that asks for nothing.',
+          ]}
+        />
+      </Section>
+
       <Section title="Bubbles">
         <p>
           The app bar is not a bar. It is an unpainted row of glass bubbles (
@@ -450,7 +478,7 @@ function Overview() {
             ['≥ 1200px', 'Expanded (304px), logo in it', 'App bar', 'Beside the content'],
             ['1024–1199px', 'Rail (64px); the logo rises into the app bar', 'App bar', 'Beside the content'],
             ['720–1023px', 'Rail, or hidden by the user', 'App bar', 'A dialog behind a tool'],
-            ['< 720px', 'Drawer; logo and menu toggle in the app bar', 'Bottom dock', 'A dialog or sheet'],
+            ['< 720px', 'Drawer; logo and menu toggle in the app bar', 'Under the page title', 'A dialog or sheet'],
           ]}
         />
         <p>

@@ -35,6 +35,18 @@ html[data-lab-theme] .lab-toolbar-search-glyph > svg { width: 20px; height: 20px
 .lab-toolbar-search-glyph > svg:last-child { opacity: 0; transform: rotate(-45deg) scale(.75); }
 .lab-toolbar-search-glyph[data-expanded='true'] > svg:first-child { opacity: 0; transform: rotate(45deg) scale(.75); }
 .lab-toolbar-search-glyph[data-expanded='true'] > svg:last-child { opacity: 1; transform: none; }
+.lab-toolbar-search-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--lab-toolbar-control);
+  height: var(--lab-toolbar-control);
+  color: var(--lab-muted);
+  pointer-events: auto;
+}
+html[data-lab-theme] .lab-toolbar-search-mark > svg { width: 20px; height: 20px; }
+/* Nothing to clear: the button keeps its place, so typing never shifts the text. */
+html[data-lab-theme] .lab-toolbar-search-editor > .lab-control:disabled { visibility: hidden; }
 .lab-toolbar-search-editor {
   display: flex;
   align-items: center;

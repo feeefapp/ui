@@ -1,0 +1,67 @@
+# Dialogs, sheets, menus and scrolling
+
+## Dialogs and sheets
+
+Presentation surfaces (`src/presentation`, `flutter/lib/presentation`): Alert and Modal (and
+Sheet in containers, whose `regular: 'pane'` is the inspector beside the page) are built from the same parts (motion: `useSurfaceMotion` plays transform and
+opacity as Web Animations on the compositor, `will-change` only while moving, the scrim on the same
+timing, entering from nothing one frame after the costly first frame; fades use a fixed curve
+that ends on time, never a spring tail; Flutter fades with `MotionValue.easeTo` and moves the
+surface as a layer: motion ticks rebuild only the wrappers around a `RepaintBoundary`, never the
+surface; a leaving surface keeps its controls' look (handlers ignore a second close); the dialog
+element is shown before its content's layout effects run, so nothing measures inside display:
+none): `PresentationHost` (top layer or container,
+Escape, focus in and back), `PresentationHeader` (glass title, trailing and close bubbles; with
+nothing but the close to show it hands the close to the content's first own top bar,
+`PresentationCloseBubble`, which `ScaffoldAppBar` includes, so no row ever holds only the close),
+`PresentationBody` (a ScrollArea that hugs content + chrome up to its room, or fills) and
+`PresentationDock`. Alert and Modal share the pop motion (`motion.ts`: spring from 1.1, fade out
+only); the alert layout rule is pure (`alert-model.ts`, tested on both sides). Flutter adds
+`PresentationRoute` and `showAlert/showModal/showSheet`; a routed surface reads
+`PresentationRouteScope` instead of `open`. Never hand-roll a dialog shell: compose these parts.
+
+## Menus and floating panels
+
+Menus are glass container shapes (`GlassContainer material="menu"` / `GlassKind.menu`): thicker
+than toolbar glass so their text reads over anything, with the container's hairline, moving light
+and lens. A menu grows out of its button as a droplet and collapses back into it as a teardrop, the
+button giving way and catching it. Never paint your own menu glass or morph: use `MenuSurface`.
+
+Menus and floating panels (`src/menu`, `flutter/lib/menu`): a list of commands or choices behind a
+button is a `MenuSurface` (asChild on the Radix content): a `GlassContainer` with `material="menu"`
+(Flutter `GlassKind.menu`; `GLASS_MENU` in material.ts: the full regular material veiled ≥ 88 %,
+blurred ≥ 20 px, deeper shadow; hairline, pointer light and lens as all container glass) holding one
+`motion: 'follow'` platter bubble the surface moves every frame. The morph (platter droplet ↔
+teardrop, rows scaled/faded/blurred and clipped to it, trigger fade, recoil and squash) is a port of
+liquid_glass_widgets' `LiquidMorphPhysics`, pure in `morph-model.ts` and its Dart twin (vectors in
+`flutter/test/fixtures/menu.json` via `flutter/tool/generate_menu_fixture.ts`); a closing menu stays
+mounted `MENU_MORPH.closeEnd` (`--lab-menu-exit`) while the trigger catches the glass. Film it with
+`research/liquid-glass/tools/menu_morph.mjs`. No menu paints its own glass. A menu covering a field
+(Select) morphs out of the field's whole frame instead (`fieldRadius` on the setup; web: the
+`.lab-text-field-shell`, Flutter: `FieldShell.frameKey` → `FieldFrame` as the panel's anchor): edges
+on edges, the whole frame (outline, hint, icons) hides under it, no bubble, droplet, recoil or
+narrowing. Never mark a closing menu `inert` (its glass would die; `.lab-menu[data-closing]` already
+takes no pointer), and menu rows show focus with their highlight fill, never a ring.
+It supplies the Radix placement (cover offset, align, collision padding and boundary); don't set those
+on the content. Forms and pickers stay on `PopoverSurface`. Every floating panel respects the app's
+bounds: pass `useFloatingBoundary()` as portal container and `collisionBoundary`; apps in a frame wrap
+themselves in `FloatingBoundary`. In Flutter every popup lays out in `AnchoredPanel` (inside the
+hosting overlay, flip, shift, max extent, follows scrolling); never position a popup with
+`CompositedTransformFollower` or screen maths. A bubble in an overlay opened from inside another bubble
+(a menu from a toolbar button) belongs to its own container, not the opener's (`_InsideBubble.registry`).
+
+## Containers and physics
+
+Containers and physics (`src/containers`, `src/physics`): navigation stack, sheet, split view and
+layout transitions share one physics core (analytic springs with velocity, pan recognizer, momentum
+projection, rubber band). Gestures write transform/opacity/clip-path only and track velocity with
+event timestamps; layout changes happen once at rest. Pure geometry lives in `*-model.ts` with tests
+in `tests/physics.test.ts` and `tests/containers.test.ts`. Never hand-roll a drag or a page
+transition in a feature: extend these.
+
+## Scrolling surfaces
+
+A bounded scrolling surface is a `ScrollArea` filling the nearest closed or bordered container. Controls
+float in its `top`/`bottom` slots, which reserve their measured height plus twice the edge gap: never a
+fixed spacer. A menu with a search field or an action dock uses the same contract. Never nest scroll
+containers for one task, and never restore a separate header row above the scroll area.

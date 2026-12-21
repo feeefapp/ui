@@ -32,16 +32,6 @@ a {
   transform: scaleX(-1);
 }
 
-/* ---------- Top bar ---------- */
-
-/* ---------- Layout ---------- */
-
-/* ---------- Side navigation ---------- */
-
-/* ---------- Drawer (phones) ---------- */
-
-/* ---------- Table of contents ---------- */
-
 /* ---------- Page ---------- */
 .docs-page {
   max-width: var(--docs-content);
@@ -57,6 +47,10 @@ a {
 }
 .docs-breadcrumb a {
   color: inherit;
+  text-decoration: none;
+}
+.docs-breadcrumb a:hover {
+  color: var(--lab-ink);
 }
 .docs-page h1 {
   margin: 0;
@@ -65,7 +59,7 @@ a {
   line-height: 1.15;
   letter-spacing: -0.015em;
 }
-.docs-summary {
+.docs-page .docs-summary {
   max-width: 64ch;
   margin: 12px 0 0;
   color: var(--lab-muted);
@@ -78,6 +72,9 @@ a {
   border-radius: var(--docs-radius-small);
   background: color-mix(in srgb, var(--lab-warning, #8a5300) 10%, var(--lab-surface));
   font-size: 14px;
+}
+.docs-page-header > .demo-segmented-box {
+  margin-top: 16px;
 }
 .docs-page-meta {
   display: flex;
@@ -425,6 +422,7 @@ with ShapeDecoration(color: colors.surfaceSoft, shape: SuperellipseBorder(radius
 .docs-home {
   max-width: 1180px;
   margin: 0 auto;
+  padding-inline: clamp(16px, 3vw, 40px);
 }
 .docs-hero {
   display: grid;
@@ -432,6 +430,9 @@ with ShapeDecoration(color: colors.surfaceSoft, shape: SuperellipseBorder(radius
   align-items: center;
   gap: clamp(24px, 5vw, 72px);
   padding: clamp(16px, 5vw, 56px) 0 48px;
+}
+.docs-hero > * {
+  min-width: 0;
 }
 .docs-eyebrow {
   margin: 0 0 12px;
@@ -473,7 +474,7 @@ with ShapeDecoration(color: colors.surfaceSoft, shape: SuperellipseBorder(radius
 }
 .docs-features {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   padding-bottom: 48px;
 }
@@ -496,6 +497,11 @@ with ShapeDecoration(color: colors.surfaceSoft, shape: SuperellipseBorder(radius
 }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .docs-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 900px) {
   .docs-hero {
     grid-template-columns: minmax(0, 1fr);
@@ -509,6 +515,9 @@ with ShapeDecoration(color: colors.surfaceSoft, shape: SuperellipseBorder(radius
   }
 }
 @media (max-width: 640px) {
+  .docs-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .docs-stage {
     padding: 28px 16px;
   }

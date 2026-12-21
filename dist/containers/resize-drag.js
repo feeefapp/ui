@@ -1,5 +1,5 @@
 /** Transient layout, not a gesture recognizer: ResizeDivider still owns the shared pan.
- * animation_level: 1. Only schedules frames with pending direct input, even under motion:none.
+ * Only schedules frames with pending direct input, even under motion:none.
  * No spring/idle clock; reduced motion never changes direct pointer tracking.
  */
 export function createResizeDrag({ paint, commit, restore, requestFrame = requestAnimationFrame, cancelFrame = cancelAnimationFrame, }) {

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { SlideSwitchIndicator } from '@feeef.dev/ui/primitives/slider'
 
-const COLUMNS = ['Customer', 'Phone', 'Wilaya', 'Courier', 'Total']
+const COLUMNS = ['Customer', 'Phone', 'State', 'Courier', 'Total']
 
 export default function MenuIndicator() {
-  const [visible, setVisible] = useState<string[]>(['Customer', 'Wilaya', 'Total'])
+  const [visible, setVisible] = useState<string[]>(['Customer', 'State', 'Total'])
   const toggle = (column: string) =>
     setVisible((list) => (list.includes(column) ? list.filter((c) => c !== column) : [...list, column]))
   return (

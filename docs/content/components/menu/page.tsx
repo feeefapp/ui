@@ -157,7 +157,7 @@ import { MenuSurface } from '@feeef.dev/ui/menu'
 
 // ActionsBar groups (web and Flutter), ActionsMenuAnchor (Flutter): a label filters by row label
 GroupAction(id: 'courier', label: 'Send with', search: 'Search couriers', actions: couriers)
-ActionsMenuAnchor(label: 'Wilaya', search: 'Search wilayas', actions: wilayas, builder: …)`}
+ActionsMenuAnchor(label: 'State', search: 'Search states', actions: states, builder: …)`}
         />
       </Section>
 
@@ -254,7 +254,7 @@ ActionsMenuAnchor(
           Give a menu of more than about a dozen rows a search field: see the{' '}
           <Link to="/components/menu/examples#example-03-searchable-menu">searchable menu</Link>. For
           a picker with a form around it, use a popover: see the{' '}
-          <Link to="/components/select/examples#example-07-searchable-dropdown">searchable wilaya picker</Link>.
+          <Link to="/components/select/examples#example-07-searchable-dropdown">searchable state picker</Link>.
         </p>
         <DoDont
           doItems={[

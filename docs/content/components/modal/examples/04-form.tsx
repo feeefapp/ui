@@ -4,7 +4,7 @@ import { Button } from '@feeef.dev/ui/primitives/button'
 import { TextField } from '@feeef.dev/ui/primitives/text-field'
 import { Modal, PresentationDock } from '@feeef.dev/ui/presentation'
 
-const SAVED = { wilaya: 'Alger', commune: 'Bab Ezzouar', street: 'Cité 2068 Logements, Bt 12' }
+const SAVED = { state: 'Alger', city: 'Bab Ezzouar', street: 'Cité 2068 Logements, Bt 12' }
 
 export default function FormDialog() {
   const [open, setOpen] = useState(false)
@@ -20,7 +20,7 @@ export default function FormDialog() {
           setOpen(true)
         }}
       >
-        <F7MapPin size={18} /> {address.commune}, {address.wilaya}
+        <F7MapPin size={18} /> {address.city}, {address.state}
       </Button>
       <Modal
         open={open}
@@ -45,8 +45,8 @@ export default function FormDialog() {
         }
       >
         <div style={{ display: 'grid', gap: 16 }}>
-          <TextField hint="Wilaya" value={draft.wilaya} onValueChange={(wilaya) => setDraft({ ...draft, wilaya })} />
-          <TextField hint="Commune" value={draft.commune} onValueChange={(commune) => setDraft({ ...draft, commune })} />
+          <TextField hint="State" value={draft.state} onValueChange={(state) => setDraft({ ...draft, state })} />
+          <TextField hint="City" value={draft.city} onValueChange={(city) => setDraft({ ...draft, city })} />
           <TextField
             hint="Street and building"
             value={draft.street}

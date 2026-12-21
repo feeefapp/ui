@@ -69,10 +69,11 @@ export function SplitView({
   maxListWidth = 520,
   resizable = true,
   compactBreakpoint = 720,
-  label = 'List and detail',
+  label: labelProp,
   className,
 }: SplitViewProps) {
   const { t } = useI18n()
+  const label = labelProp ?? t('lab.nav.listAndDetail')
   const root = React.useRef<HTMLDivElement>(null)
   const [hostWidth, setHostWidth] = React.useState<number | null>(null)
   const [localWidth, setLocalWidth] = React.useState(defaultListWidth)
@@ -102,7 +103,7 @@ export function SplitView({
     if (controlledWidth === undefined) setLocalWidth(clamped)
     onListWidthChange?.(clamped)
   }
-  // animation_level: 1. Frame-coalesced direct manipulation; no overshoot or release clock.
+  // Frame-coalesced direct manipulation; no overshoot or release clock.
   const step = (next: number) => {
     drag.current?.finish(true)
     drag.current = null
@@ -158,7 +159,7 @@ export function SplitView({
         }} />
       <div className="lab-split-detail">
         {pages.length ? (
-          <NavigationStack label={`${label}: detail`} onBack={onBack}>
+          <NavigationStack label={t('lab.nav.detailOf', { label })} onBack={onBack}>
             {pages}
           </NavigationStack>
         ) : (

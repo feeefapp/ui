@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { F7Bag, F7ChartBar, F7CubeBox, F7Gear, F7Person2, F7Shippingbox } from '@feeef.dev/ui/icons'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationItem, NavigationList, NavigationSection } from '@feeef.dev/ui/navigation'
 import '../nav-demo.css'
 
 const MAIN = [
@@ -9,7 +9,7 @@ const MAIN = [
   { label: 'Deliveries', icon: <F7Shippingbox /> },
   { label: 'Customers', icon: <F7Person2 /> },
 ]
-const MORE = [
+const STORE = [
   { label: 'Analytics', icon: <F7ChartBar /> },
   { label: 'Settings', icon: <F7Gear /> },
 ]
@@ -17,26 +17,20 @@ const MORE = [
 export default function Sidebar() {
   const [page, setPage] = useState('Orders')
   const item = ({ label, icon }: { label: string; icon: ReactNode }) => (
-    <NavigationItem
-      key={label}
-      compact={false}
-      label={label}
-      icon={icon}
-      active={page === label}
-      onSelect={() => setPage(label)}
-    />
+    <NavigationItem key={label} label={label} icon={icon} active={page === label} onSelect={() => setPage(label)} />
   )
   return (
-    <nav aria-label="Store" className="nav-demo-side">
-      {MAIN.map(item)}
-      <span className="nav-demo-side-heading">STORE</span>
-      {MORE.map(item)}
-    </nav>
+    <div className="nav-demo-side">
+      <NavigationList label="Main">
+        {MAIN.map(item)}
+        <NavigationSection label="Store">{STORE.map(item)}</NavigationSection>
+      </NavigationList>
+    </div>
   )
 }
 
 export const meta = {
   title: 'Sidebar navigation',
   description:
-    'Each item is an icon and a label. active marks the current page; put the items in a nav with an aria-label.',
+    'NavigationList is the nav landmark and spaces the rows; NavigationSection puts a heading over a run of them. active marks the current page.',
 }

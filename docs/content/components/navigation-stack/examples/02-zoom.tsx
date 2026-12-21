@@ -74,7 +74,7 @@ export default function ZoomGallery() {
               <div className="stack-demo-body">
                 <h2>{product.name}</h2>
                 <p>
-                  Handmade in small batches. Cash on delivery to all 58 wilayas, delivered in two to
+                  Handmade in small batches. Cash on delivery to all 58 states, delivered in two to
                   four days.
                 </p>
                 <ListSection header="Details">

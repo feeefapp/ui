@@ -60,3 +60,10 @@ test('the theme switch names every mode in each language', () => {
     'المظهر: فاتح. التبديل إلى الوضع: داكن'
   )
 })
+
+test('no component hard-codes an accessible name', () => {
+  const names = sources(src).flatMap((text) =>
+    [...text.matchAll(/\baria-label=(?:"[A-Za-z][^"]*"|\{`[^`]*[A-Za-z]{3,} [^`]*`\})/g)].map((match) => match[0])
+  )
+  assert.deepEqual(names, [], 'use a lab.* message key')
+})

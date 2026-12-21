@@ -408,7 +408,7 @@ function Overview() {
               </>,
             ],
             [
-              'Exactly one of a longer or familiar list: wilaya, courier, currency?',
+              'Exactly one of a longer or familiar list: state, courier, currency?',
               <>
                 <Link to="/components/select">Select</Link>. For longer lists that people need to
                 filter by name or code, use a{' '}
@@ -511,7 +511,7 @@ function Overview() {
           </p>
           <ul>
             <li>A unit price times a quantity, when an agent rebuilds an order on the phone.</li>
-            <li>A product price plus the delivery fee for the customer’s wilaya.</li>
+            <li>A product price plus the delivery fee for the customer’s state.</li>
             <li>A percentage discount or commission on a known amount.</li>
             <li>Splitting one courier invoice over several orders.</li>
           </ul>
@@ -620,6 +620,7 @@ function Overview() {
             ['A short form that blocks the rest', <C>Modal</C>, 'Page is inert; the actions float in a dock; focus returns.'],
             ['Details of the thing the page is about', <C>{'<Sheet regular="pane">'}</C>, 'Beside the page when wide, a sheet on phones.'],
             ['A short task about the page, mostly on phones', <C>Sheet</C>, 'Detents, drag and flick; a dialog on wide screens.'],
+            ['Moving between the pages of an app', <C>NavigationList</C>, 'The sidebar: icons in the rail, a drawer on phones.'],
             ['Going deeper and coming back', <C>NavigationStack</C>, 'Push and pop, swipe back, pages stay mounted.'],
             ['Many items from one list', <C>SplitView</C>, 'Two columns when wide, a navigation stack on phones; deeper pages stay in the detail column.'],
             ['Related records opening more records', <Link to="/components/panel-host">PanelHost + Panel</Link>, 'A coordinated chain of desktop columns and stacked sheets on phones; content stays independent.'],

@@ -32,6 +32,8 @@ export type ToolbarSearchProps = {
     className?: string;
     /** Starts open. A non-empty `value` also starts it open. */
     defaultExpanded?: boolean;
+    /** `false` keeps the field open for good, e.g. the filter at the top of a sidebar. It does not take focus by itself, and Escape only clears it. */
+    collapsible?: boolean;
     /** Ref to the input element. */
     inputRef?: Ref<InputElement>;
     /** Replaces the default input, e.g. with a combobox; spread the given props onto it. */
@@ -47,5 +49,5 @@ export type ToolbarSearchProps = {
  * a velocity-preserving spring. The row's other bubbles (`children`, `trailing`) are absorbed into
  * the search glass as it opens and grow back out of it when it closes.
  */
-export declare function ToolbarSearch({ label, value, onValueChange, placeholder, children, trailing, disabled, className, defaultExpanded, inputRef, renderInput, onInputKeyDown, onExpandedChange }: ToolbarSearchProps): import("react").JSX.Element;
+export declare function ToolbarSearch({ label, value, onValueChange, placeholder, children, trailing, disabled, className, defaultExpanded, collapsible, inputRef, renderInput, onInputKeyDown, onExpandedChange }: ToolbarSearchProps): import("react").JSX.Element;
 //# sourceMappingURL=toolbar-search.d.ts.map

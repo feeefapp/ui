@@ -7,12 +7,11 @@ import { PixelArtwork, PixelTexture } from '@feeef.dev/ui/pixel-art'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
 import { Input, Label } from '@feeef.dev/ui/primitives/fields'
 import { SlideSwitch } from '@feeef.dev/ui/primitives/slider'
-import '@feeef.dev/ui/account-sidebar.css'
 
 /**
  * Scenes for the brand, header and avatar ports (flutter/example/lib/brand_scenes.dart).
- * `header`: WorkspaceHeader embedded in a `.lab-scaffold` (the Lab's stylesheet,
- * account-sidebar.css). At the 800px capture viewport the title column is hidden (≤ 900px).
+ * `header`: WorkspaceHeader embedded in a `.lab-scaffold` (its fixed place
+ * comes from there). At the 800px capture viewport the title column is hidden (≤ 900px).
  */
 export function HeaderScene() {
   return (

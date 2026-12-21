@@ -5,7 +5,7 @@ export default function Descriptions() {
     <div className="demo-column">
       <RadioGroup
         label="Delivery type"
-        description="Prices are shown at checkout for the customer’s wilaya."
+        description="Prices are shown at checkout for the customer’s state."
         name="delivery"
         defaultValue="home"
         options={[

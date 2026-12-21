@@ -4,7 +4,7 @@ import { test } from 'node:test'
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8')
 const slot = read('../src/primitives/square-slot.css')
-const nav = read('../src/navigation/navigation-item.css')
+const nav = read('../src/navigation/navigation.css')
 const list = read('../src/primitives/list.css')
 const system = read('../src/system.css')
 
@@ -25,10 +25,10 @@ test('in a button the slot is the button height and replaces the padding at its 
 
 test('a navigation item is a regular button: no height, radius or icon box of its own', () => {
   assert.doesNotMatch(nav, /--lab-row-height/)
-  assert.doesNotMatch(nav, /(^|[^-])height:/m)
+  const rows = nav.replace(/[^{}]*chevron[^{}]*\{[^}]*\}/g, '')
+  assert.doesNotMatch(rows, /(^|[^-])height:/m)
   assert.doesNotMatch(nav, /lab-navigation-(icon|label)/)
-  // The tooltip is the only surface it paints itself.
-  assert.equal(nav.match(/border-radius:/g)?.length, 1)
+  assert.doesNotMatch(nav, /border-radius:/)
 })
 
 test('the current page is the button selected state, also in forced colors', () => {

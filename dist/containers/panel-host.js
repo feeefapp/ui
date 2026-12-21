@@ -85,7 +85,7 @@ export function PanelHost({ panels, onPanelsChange, resizable = true, widths: co
         drag.current?.finish(true);
         drag.current = null;
     }, [panels, controlledWidths, width, spacing, compact, resizable, geometry]);
-    // animation_level: 1. Direct manipulation snaps to feasible geometry; no easing or idle loop.
+    // Direct manipulation snaps to feasible geometry; no easing or idle loop.
     const resize = (first, second, total, requested) => {
         const pair = resizePanelPair(first, second, total, requested);
         // Snapshot the other visible widths too: changing preference priority must not redistribute siblings.

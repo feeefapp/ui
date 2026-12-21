@@ -4,9 +4,10 @@ import {
   Scaffold,
   ScaffoldAppBar,
   ScaffoldSide,
+  ScaffoldSideHeader,
   ScaffoldToggleButton,
 } from '@feeef.dev/ui/workspace/scaffold'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import '../scaffold-demo.css'
 
@@ -24,25 +25,21 @@ export default function CompactDrawer() {
       <Scaffold
         compact
         drawerLabel="Store navigation"
-        side={(state) => (
-          <ScaffoldSide leading={<strong className="scaffold-demo-brand">Atlas Store</strong>}>
-            <nav aria-label="Store pages" className="scaffold-demo-nav">
+        side={
+          <ScaffoldSide leading={<ScaffoldSideHeader>Atlas Store</ScaffoldSideHeader>}>
+            <NavigationList label="Store pages">
               {PAGES.map((item) => (
                 <NavigationItem
                   key={item.label}
-                  compact={false}
                   label={item.label}
                   icon={item.icon}
                   active={page === item.label}
-                  onSelect={() => {
-                    setPage(item.label)
-                    state.setDrawerOpen(false)
-                  }}
+                  onSelect={() => setPage(item.label)}
                 />
               ))}
-            </nav>
+            </NavigationList>
           </ScaffoldSide>
-        )}
+        }
         appBar={
           <ScaffoldAppBar
             leading={
@@ -75,5 +72,5 @@ export default function CompactDrawer() {
 export const meta = {
   title: 'Compact drawer',
   description:
-    'Below 720px the sidebar becomes a modal drawer from the start edge. compact forces that layout here; the toggle opens the drawer.',
+    'Below 720px the sidebar becomes a modal drawer from the start edge. compact forces that layout here. The toggle opens the drawer, and choosing a page closes it.',
 }

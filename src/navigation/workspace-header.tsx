@@ -4,6 +4,7 @@ import type { ReactNode, RefObject } from 'react'
 import { FoAnimatedLogo } from '../brand/logo'
 import { Link, Toolbar, ToolbarGroup } from '../ui'
 import { useI18n } from '../i18n'
+import './workspace-header.css'
 
 /**
  * Floating workspace header: a glass group with the sidebar toggle and logo, the page title and

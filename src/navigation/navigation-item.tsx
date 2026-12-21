@@ -1,101 +1,81 @@
-import type { ReactNode } from 'react'
-import * as Tooltip from '@radix-ui/react-tooltip'
-import { Button } from '../ui'
-import { SquareSlot } from '../primitives/square-slot'
-import { useFloatingBoundary } from '../menu/boundary'
-import './navigation-item.css'
+'use client'
+
+import * as React from 'react'
+import { useNavigationScope } from './navigation-context'
+import { NavigationRow } from './navigation-row'
+import { revealInSidebar } from './reveal'
 
 /** A navigation entry described as data. */
 export type WorkspaceAction = {
   id: string
   label: string
-  icon: ReactNode
+  icon: React.ReactNode
   active?: boolean
   onSelect(): void
 }
 
+export type NavigationItemProps = {
+  /** Visible label; also the accessible name and the rail tooltip. */
+  label: string
+  /** 20px icon, centred in a square as tall as the item. Leave it out inside a `NavigationGroup`. */
+  icon?: React.ReactNode
+  /** A badge, count or chevron at the end, centred in a square like the icon. Hidden in the rail, where it stays in the accessible name. */
+  trailing?: React.ReactNode
+  /** Renders a plain link. With a client-side router use `asChild`; without either the item is a button. */
+  href?: string
+  /** Turns the single child, your router's link, into the row. The kit fills in its content. */
+  asChild?: boolean
+  /** The router link for `asChild`, e.g. `<Link to="/orders" />`. */
+  children?: React.ReactElement
+  /** Called on click, links included. `event.preventDefault()` stops a link from loading. */
+  onSelect?(event: React.MouseEvent<HTMLElement>): void
+  /** Marks the current page (`aria-current="page"`), paints it selected and scrolls it into view. */
+  active?: boolean
+  /** Icon-only with a tooltip label. Follows the enclosing Scaffold's rail when omitted. */
+  compact?: boolean
+}
+
+/** A click that opens a new tab or window leaves this page, and its drawer, as they are. */
+const opensElsewhere = (event: React.MouseEvent) => event.metaKey || event.ctrlKey || event.shiftKey
+
 /**
- * One row of sidebar navigation: a ghost toolbar `Button` as tall as every regular button, with
- * the icon in a square `SquareSlot` at the start, the label, and an optional trailing slot. A link
- * with `href`, a button without. In `compact` (rail) mode the item is just the icon's square and the
- * label moves into a tooltip. Needs a Radix Tooltip.Provider above it in compact mode.
+ * One sidebar destination: a row as tall as every regular button with an icon, a label and an
+ * optional count. It follows its `Scaffold` by itself: icon only in the rail, and choosing it closes
+ * the drawer. Smaller inside a `NavigationGroup`.
  */
 export function NavigationItem({
   label,
   icon,
   trailing,
   href,
+  asChild,
+  children,
   onSelect,
-  active,
+  active = false,
   compact,
-}: {
-  /** Visible label; also the accessible name and the rail tooltip. */
-  label: string
-  /** 20px icon, centred in a square as tall as the item. */
-  icon: ReactNode
-  /** A badge, count or chevron at the end, centred in a square like the icon. Hidden in the rail, where it stays in the accessible name. */
-  trailing?: ReactNode
-  /** Renders a link. Without it the item is a button. */
-  href?: string
-  /** Called on click (also for links, e.g. to route client-side or close a drawer). */
-  onSelect?(): void
-  /** Marks the current page (`aria-current="page"`) and paints it selected. */
-  active?: boolean
-  /** Icon-only rail mode with a tooltip label. */
-  compact: boolean
-}) {
-  const boundary = useFloatingBoundary()
-  const content = (
-    <>
-      <SquareSlot aria-hidden="true">{icon}</SquareSlot>
-      {compact ? (
-        <span className="lab-sr-only">
-          {label}
-          {trailing != null && <> {trailing}</>}
-        </span>
-      ) : (
-        <>
-          <span className="lab-control-label">{label}</span>
-          {trailing != null && <SquareSlot>{trailing}</SquareSlot>}
-        </>
-      )}
-    </>
-  )
-  const current = active ? ('page' as const) : undefined
-  const item = href ? (
-    <Button asChild variant="ghost" appearance="toolbar" className="lab-navigation-item" data-compact={compact}>
-      <a href={href} aria-current={current} onClick={onSelect}>
-        {content}
-      </a>
-    </Button>
-  ) : (
-    <Button
-      variant="ghost"
-      appearance="toolbar"
-      className="lab-navigation-item"
-      data-compact={compact}
-      aria-current={current}
-      onClick={onSelect}
-    >
-      {content}
-    </Button>
-  )
-  // Only the rail shows a tooltip, so a full-width item works without a Tooltip.Provider.
-  if (!compact) return item
+}: NavigationItemProps) {
+  const row = React.useRef<HTMLButtonElement>(null)
+  const scope = useNavigationScope()
+  const rail = compact ?? scope.rail
+  React.useEffect(() => {
+    if (!active) return
+    // After the scroll area has measured its floating header and footer.
+    const frame = requestAnimationFrame(() => row.current && revealInSidebar(row.current))
+    return () => cancelAnimationFrame(frame)
+  }, [active, rail])
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>{item}</Tooltip.Trigger>
-      <Tooltip.Portal container={boundary ?? undefined}>
-        <Tooltip.Content
-          className="lab-navigation-tooltip"
-          side="right"
-          sideOffset={8}
-          collisionPadding={12}
-          collisionBoundary={boundary ?? undefined}
-        >
-          {label}
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+    <NavigationRow
+      ref={row}
+      label={label}
+      icon={icon}
+      trailing={trailing}
+      rail={rail}
+      link={asChild ? React.Children.only(children) : href ? <a href={href} /> : undefined}
+      aria-current={active ? 'page' : undefined}
+      onClick={(event) => {
+        onSelect?.(event)
+        if (!opensElsewhere(event)) scope.leave()
+      }}
+    />
   )
 }

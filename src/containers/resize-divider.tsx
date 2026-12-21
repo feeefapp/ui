@@ -13,11 +13,16 @@ type ResizeDividerProps = {
   className: string
   style?: React.CSSProperties
   enabled?: boolean
+  /** The column sits after the divider: dragging toward the start grows it. */
+  reverse?: boolean
   onChange: (value: number) => void
   onDragStart?: () => number
   onDragMove?: (value: number, point: PanPoint) => void
   onDragEnd?: (point: PanPoint & { cancelled: boolean }) => void
 }
+
+/** Whether moving right shrinks the column: right-to-left, or a column after the divider, not both. */
+const flipped = (el: Element, reverse = false) => (getComputedStyle(el).direction === 'rtl') !== reverse
 
 /** Internal shared separator: one pan recognizer and physical-arrow/RTL contract for columns. */
 export function ResizeDivider(props: ResizeDividerProps) {
@@ -28,18 +33,18 @@ export function ResizeDivider(props: ResizeDividerProps) {
   React.useEffect(() => {
     const el = element.current
     if (!el || !enabled) return
-    let start = 0, rtl = false
+    let start = 0, flip = false
     return attachPan(el, () => ({
       axis: 'x', threshold: 1,
       onStart: () => {
         const p = live.current
         start = p.onDragStart?.() ?? p.value
-        rtl = getComputedStyle(el).direction === 'rtl'
+        flip = flipped(el, p.reverse)
         el.setAttribute('data-resizing', '')
       },
       onMove: point => {
         const p = live.current
-        const next = start + (rtl ? -point.dx : point.dx)
+        const next = start + (flip ? -point.dx : point.dx)
         if (p.onDragMove) p.onDragMove(next, point)
         else p.onChange(Math.max(p.min, Math.min(p.max, next)))
       },
@@ -57,7 +62,7 @@ export function ResizeDivider(props: ResizeDividerProps) {
     onDoubleClick={() => enabled && props.onChange(Math.max(props.min, Math.min(props.max, props.reset)))}
     onKeyDown={event => {
       if (!enabled) return
-      const next = dividerKeyValue(event.key, props.value, props.min, props.max, getComputedStyle(event.currentTarget).direction === 'rtl')
+      const next = dividerKeyValue(event.key, props.value, props.min, props.max, flipped(event.currentTarget, props.reverse))
       if (next === null) return
       event.preventDefault()
       props.onChange(next)

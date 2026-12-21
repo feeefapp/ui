@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { F7Bag, F7ChevronRight, F7CubeBox, F7Shippingbox, F7Tray } from '@feeef.dev/ui/icons'
-import { NavigationItem } from '@feeef.dev/ui/navigation/navigation-item'
+import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
 import '../nav-demo.css'
 
 const PAGES = [
@@ -13,19 +13,20 @@ const PAGES = [
 export default function Counts() {
   const [page, setPage] = useState('Orders')
   return (
-    <nav aria-label="Store" className="nav-demo-side">
-      {PAGES.map((item) => (
-        <NavigationItem
-          key={item.label}
-          compact={false}
-          label={item.label}
-          icon={item.icon}
-          trailing={item.trailing}
-          active={page === item.label}
-          onSelect={() => setPage(item.label)}
-        />
-      ))}
-    </nav>
+    <div className="nav-demo-side">
+      <NavigationList label="Store">
+        {PAGES.map((item) => (
+          <NavigationItem
+            key={item.label}
+            label={item.label}
+            icon={item.icon}
+            trailing={item.trailing}
+            active={page === item.label}
+            onSelect={() => setPage(item.label)}
+          />
+        ))}
+      </NavigationList>
+    </div>
   )
 }
 

@@ -26,8 +26,9 @@ function detailPages(detail) {
  * screens, collapsing into one navigation stack (list → detail, swipe back) on narrow ones. The
  * same pages render in both, so a phone and a desktop share one implementation.
  */
-export function SplitView({ list, detail, placeholder, onBack, listWidth: controlledWidth, defaultListWidth = 360, onListWidthChange, minListWidth = 280, maxListWidth = 520, resizable = true, compactBreakpoint = 720, label = 'List and detail', className, }) {
+export function SplitView({ list, detail, placeholder, onBack, listWidth: controlledWidth, defaultListWidth = 360, onListWidthChange, minListWidth = 280, maxListWidth = 520, resizable = true, compactBreakpoint = 720, label: labelProp, className, }) {
     const { t } = useI18n();
+    const label = labelProp ?? t('lab.nav.listAndDetail');
     const root = React.useRef(null);
     const [hostWidth, setHostWidth] = React.useState(null);
     const [localWidth, setLocalWidth] = React.useState(defaultListWidth);
@@ -56,7 +57,7 @@ export function SplitView({ list, detail, placeholder, onBack, listWidth: contro
             setLocalWidth(clamped);
         onListWidthChange?.(clamped);
     };
-    // animation_level: 1. Frame-coalesced direct manipulation; no overshoot or release clock.
+    // Frame-coalesced direct manipulation; no overshoot or release clock.
     const step = (next) => {
         drag.current?.finish(true);
         drag.current = null;
@@ -88,7 +89,7 @@ export function SplitView({ list, detail, placeholder, onBack, listWidth: contro
                 }, onDragMove: raw => drag.current?.move(raw), onDragEnd: ({ cancelled }) => {
                     drag.current?.finish(cancelled);
                     drag.current = null;
-                } }), _jsx("div", { className: "lab-split-detail", children: pages.length ? (_jsx(NavigationStack, { label: `${label}: detail`, onBack: onBack, children: pages })) : (placeholder) })] }));
+                } }), _jsx("div", { className: "lab-split-detail", children: pages.length ? (_jsx(NavigationStack, { label: t('lab.nav.detailOf', { label }), onBack: onBack, children: pages })) : (placeholder) })] }));
 }
 /** Quiet centered message for an empty detail column. */
 export function SplitPlaceholder({ icon, title, children, }) {
