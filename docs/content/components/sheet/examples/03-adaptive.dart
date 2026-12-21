@@ -52,8 +52,8 @@ class _AdaptiveSheetState extends State<AdaptiveSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                TextField(hint: 'Wilaya', defaultValue: 'Alger'),
-                TextField(hint: 'Commune', defaultValue: 'Bab Ezzouar'),
+                TextField(hint: 'State', defaultValue: 'Alger'),
+                TextField(hint: 'City', defaultValue: 'Bab Ezzouar'),
                 TextField(
                   hint: 'Street and building',
                   defaultValue: 'Cité 2068 Logements, Bt 12',

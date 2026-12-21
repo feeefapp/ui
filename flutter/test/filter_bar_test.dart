@@ -23,7 +23,7 @@ Widget _host(
       // The kit's real font: the test font's square glyphs are far wider than text.
       child: DefaultTextStyle(
         style: const TextStyle(
-          fontFamily: 'IBM Plex Sans Arabic',
+          fontFamily: kitFontFamily,
           fontSize: 14,
           color: Color(0xFF000000),
         ),
@@ -124,7 +124,7 @@ _HarnessState _state(WidgetTester tester) =>
 
 void main() {
   setUpAll(() async {
-    final loader = FontLoader('IBM Plex Sans Arabic')
+    final loader = FontLoader(kitFontFamily)
       ..addFont(
         File('fonts/IBMPlexSansArabic-Regular.ttf')
             .readAsBytes()

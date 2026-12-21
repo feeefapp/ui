@@ -14,8 +14,8 @@ import '../menu/anchored_panel.dart';
 enum TooltipSide { top, right, bottom, left }
 
 /// A short label shown next to its target after hovering it for a moment (700ms) or when it takes
-/// keyboard focus: the kit's tooltip surface (`.lab-navigation-tooltip`: surface, 1px line, small
-/// radius, glass shadow, 13/20 text). Decorative for assistive technology: the target carries the
+/// keyboard focus, on the kit's tooltip surface (surface color, 1px line, small radius, glass
+/// shadow, 13/20 text). Decorative for assistive technology: the target carries the
 /// name itself.
 class Tooltip extends StatefulWidget {
   const Tooltip({

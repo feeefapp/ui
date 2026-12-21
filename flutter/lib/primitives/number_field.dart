@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
 import '../glass/container.dart' show GlassScope;
+import '../i18n/i18n.dart';
 import '../icons/f7.dart';
 import '../scaffold.dart' show GlassGroup;
 import '../theme.dart';
@@ -496,7 +497,10 @@ class _NumberFieldState extends State<NumberField>
             height: double.infinity,
             child: Semantics(
               button: true,
-              label: '${up ? 'Increase' : 'Decrease'} ${widget.label}',
+              label: I18n.of(context).t(
+                up ? 'lab.field.increase' : 'lab.field.decrease',
+                {'label': widget.label},
+              ),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: blocked

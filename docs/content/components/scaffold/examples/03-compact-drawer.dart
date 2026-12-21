@@ -26,34 +26,20 @@ class _CompactDrawerState extends State<CompactDrawer> {
       child: Scaffold(
         compact: true,
         drawerLabel: 'Store navigation',
-        side: Builder(
-          builder: (context) {
-            final state = Scaffold.of(context);
-            return ScaffoldSide(
-              leading: const _Brand(),
-              child: Semantics(
-                container: true,
-                label: 'Store pages',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 2,
-                  children: [
-                    for (final item in _pages)
-                      NavigationItem(
-                        compact: false,
-                        label: item.label,
-                        icon: F7Icon(item.icon),
-                        active: _page == item.label,
-                        onSelect: () {
-                          setState(() => _page = item.label);
-                          state.setDrawerOpen(false);
-                        },
-                      ),
-                  ],
+        side: ScaffoldSide(
+          leading: const ScaffoldSideHeader(child: Text('Atlas Store')),
+          child: NavigationList(
+            label: 'Store pages',
+            children: [
+              for (final item in _pages)
+                NavigationItem(
+                  label: item.label,
+                  icon: F7Icon(item.icon),
+                  active: _page == item.label,
+                  onSelect: () => setState(() => _page = item.label),
                 ),
-              ),
-            );
-          },
+            ],
+          ),
         ),
         appBar: ScaffoldAppBar(
           leading: const ToolbarGroup(
@@ -119,27 +105,6 @@ class _CompactDrawerState extends State<CompactDrawer> {
       ),
     );
   }
-}
-
-/// `<strong className="scaffold-demo-brand">`.
-class _Brand extends StatelessWidget {
-  const _Brand();
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 44),
-    child: const Padding(
-      padding: EdgeInsetsDirectional.only(start: 10),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        widthFactor: 1,
-        child: Text(
-          'Atlas Store',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-        ),
-      ),
-    ),
-  );
 }
 
 /// `.scaffold-demo-frame[data-size='phone']`: a bounded, phone-wide box.

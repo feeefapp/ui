@@ -3,7 +3,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
-const _columns = ['Customer', 'Phone', 'Wilaya', 'Courier', 'Total'];
+const _columns = ['Customer', 'Phone', 'State', 'Courier', 'Total'];
 
 class MenuIndicator extends StatefulWidget {
   const MenuIndicator({super.key});
@@ -13,7 +13,7 @@ class MenuIndicator extends StatefulWidget {
 }
 
 class _MenuIndicatorState extends State<MenuIndicator> {
-  List<String> visible = ['Customer', 'Wilaya', 'Total'];
+  List<String> visible = ['Customer', 'State', 'Total'];
 
   void _toggle(String column) => setState(
     () => visible = visible.contains(column)

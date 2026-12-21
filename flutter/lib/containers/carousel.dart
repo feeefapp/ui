@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../brand/geometry.dart';
 import '../glass/container.dart';
+import '../i18n/i18n.dart';
 import '../icons/f7.dart';
 import '../physics/spring.dart';
 import '../primitives/button.dart';
@@ -384,6 +385,7 @@ class _CarouselState extends State<Carousel> {
 
   @override
   Widget build(BuildContext context) {
+    final t = I18n.of(context).t;
     final theme = ThemeProvider.of(context);
     _rtl = Directionality.of(context) == TextDirection.rtl;
     _syncProgress();
@@ -413,7 +415,7 @@ class _CarouselState extends State<Carousel> {
           for (var i = 0; i < n; i++)
             Semantics(
               container: true,
-              label: '${i + 1} of $n',
+              label: t('lab.carousel.slide', {'index': i + 1, 'count': n}),
               child: CarouselProgress(
                 effect: widget.effect,
                 progress: _progress[i],
@@ -494,7 +496,11 @@ class _CarouselState extends State<Carousel> {
         onShowFocusHighlight: (v) => setState(() => _focusVisible = v),
         child: Semantics(
           container: true,
-          label: '${widget.label}, slide ${_current + 1} of $n',
+          label: t('lab.carousel.position', {
+            'label': widget.label,
+            'index': _current + 1,
+            'count': n,
+          }),
           child: FocusRing(
             visible: _focusVisible,
             radius: theme.sizes.radiusGroup,
@@ -515,7 +521,9 @@ class _CarouselState extends State<Carousel> {
       Widget control(bool start) {
         final previous = start;
         final disabled = previous ? _current == 0 : _current == n - 1;
-        final name = previous ? 'Previous slide' : 'Next slide';
+        final name = t(
+          previous ? 'lab.carousel.previous' : 'lab.carousel.next',
+        );
         // Pointing back in reading order: the icon flips in right-to-left.
         final left = previous != _rtl;
         // A disabled control fades out with its glass but stays mounted (the web kit's
@@ -601,7 +609,7 @@ class _CarouselState extends State<Carousel> {
             Semantics(
               container: true,
               explicitChildNodes: true,
-              label: '${widget.label} slides',
+              label: t('lab.carousel.slides', {'label': widget.label}),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 2,
@@ -771,7 +779,8 @@ class _DotState extends State<_Dot> {
     return Semantics(
       button: true,
       selected: widget.current,
-      label: 'Go to slide ${widget.index + 1}',
+      label: I18n.of(context)
+          .t('lab.carousel.goTo', {'index': widget.index + 1}),
       excludeSemantics: true,
       onTap: widget.onTap,
       child: FocusableActionDetector(

@@ -1,7 +1,7 @@
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
-const _wilayas = [
+const _states = [
   '09 Blida',
   '13 Tlemcen',
   '15 Tizi Ouzou',
@@ -32,7 +32,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
 
   @override
   Widget build(BuildContext context) => Popover(
-    label: 'Choose a wilaya',
+    label: 'Choose a state',
     width: 320,
     sideOffset: 8,
     collisionPadding: 12,
@@ -49,19 +49,19 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
         });
       },
       children: [
-        Text(_selected.isEmpty ? 'Choose a wilaya' : 'Wilaya · $_selected'),
+        Text(_selected.isEmpty ? 'Choose a state' : 'State · $_selected'),
         const F7Icon(F7Icons.chevronDown),
       ],
     ),
     content: (context, close) {
       final query = _query.trim().toLowerCase();
-      final matches = _wilayas.where(
+      final matches = _states.where(
         (name) => name.toLowerCase().contains(query),
       );
       return SizedBox(
         height: 318,
         child: ScrollArea(
-          label: 'Wilaya results',
+          label: 'State results',
           top: TextField(
             focusNode: _searchFocus,
             hint: 'Search by name or code',
@@ -72,7 +72,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
           child: matches.isEmpty
               ? Semantics(
                   liveRegion: true,
-                  child: const Text('No matching wilayas'),
+                  child: const Text('No matching states'),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

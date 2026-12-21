@@ -23,10 +23,7 @@ class _InspectorState extends State<Inspector> {
         Button(
           variant: .tonal,
           onClick: () => setState(() => _open = true),
-          children: const [
-            F7Icon(F7Icons.pencil),
-            Text('Edit customer'),
-          ],
+          children: const [F7Icon(F7Icons.pencil), Text('Edit customer')],
         ),
         const SizedBox(height: 16),
         Semantics(liveRegion: true, child: Text(_status)),
@@ -64,8 +61,8 @@ class _InspectorState extends State<Inspector> {
                 keyboardType: TextInputType.phone,
                 defaultValue: '0555 12 34 56',
               ),
-              TextField(hint: 'Wilaya', defaultValue: 'Alger'),
-              TextField(hint: 'Commune', defaultValue: 'Bab Ezzouar'),
+              TextField(hint: 'State', defaultValue: 'Alger'),
+              TextField(hint: 'City', defaultValue: 'Bab Ezzouar'),
               TextField(
                 hint: 'Note for the courier',
                 defaultValue: 'Call before coming.',

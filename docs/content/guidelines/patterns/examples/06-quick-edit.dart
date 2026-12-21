@@ -147,7 +147,7 @@ class _PhoneRowState extends State<_PhoneRow> {
   }
 }
 
-typedef _Address = ({String wilaya, String commune, String street});
+typedef _Address = ({String state, String city, String street});
 
 /// A few related fields that must change together: a dialog with its actions in a dock.
 class _AddressRow extends StatefulWidget {
@@ -159,8 +159,8 @@ class _AddressRow extends StatefulWidget {
 
 class _AddressRowState extends State<_AddressRow> {
   _Address _address = (
-    wilaya: '16 · Alger',
-    commune: 'Bab Ezzouar',
+    state: '16 · Alger',
+    city: 'Bab Ezzouar',
     street: 'Cité 2068 Logements, Bt 12',
   );
   late _Address _draft = _address;
@@ -176,8 +176,7 @@ class _AddressRowState extends State<_AddressRow> {
         children: [
           _Value(
             label: 'Delivery address',
-            value:
-                '${_address.street}, ${_address.commune}, ${_address.wilaya}',
+            value: '${_address.street}, ${_address.city}, ${_address.state}',
           ),
           Button(
             variant: .tonal,
@@ -223,12 +222,12 @@ class _AddressRowState extends State<_AddressRow> {
           spacing: 16,
           children: [
             Select(
-              hint: 'Wilaya',
-              value: _draft.wilaya,
-              onValueChange: (wilaya) => setState(
+              hint: 'State',
+              value: _draft.state,
+              onValueChange: (state) => setState(
                 () => _draft = (
-                  wilaya: wilaya,
-                  commune: _draft.commune,
+                  state: state,
+                  city: _draft.city,
                   street: _draft.street,
                 ),
               ),
@@ -239,12 +238,12 @@ class _AddressRowState extends State<_AddressRow> {
               ],
             ),
             TextField(
-              hint: 'Commune',
-              value: _draft.commune,
-              onValueChange: (commune) => setState(
+              hint: 'City',
+              value: _draft.city,
+              onValueChange: (city) => setState(
                 () => _draft = (
-                  wilaya: _draft.wilaya,
-                  commune: commune,
+                  state: _draft.state,
+                  city: city,
                   street: _draft.street,
                 ),
               ),
@@ -254,8 +253,8 @@ class _AddressRowState extends State<_AddressRow> {
               value: _draft.street,
               onValueChange: (street) => setState(
                 () => _draft = (
-                  wilaya: _draft.wilaya,
-                  commune: _draft.commune,
+                  state: _draft.state,
+                  city: _draft.city,
                   street: street,
                 ),
               ),

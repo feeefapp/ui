@@ -1,5 +1,28 @@
 ## Unreleased
 
+* New `NavigationList`, `NavigationSection` and `NavigationGroup` for sidebars: a group opens in
+  place, and in the rail opens its pages in a panel beside its icon (`Popover` gained `side`).
+* `NavigationItem` follows its `Scaffold`: `compact` and `icon` are optional, it closes the drawer
+  when chosen and scrolls into view in its sidebar when active. New `ScaffoldState.rail`.
+* New `ScaffoldSideHeader`: the brand hides in the rail, the toggle hides in the drawer.
+* `ToolbarSearch.collapsible: false` keeps the field open. The clear button is now invisible while
+  the query is empty.
+* Built-in accessible names of `Scaffold`, `SplitView`, `TabView`, `Carousel` and `NavigationStack`
+  are translated (label props are now nullable). English wording changed, e.g. "Collapse sidebar".
+* `NumberField` and `TemporalField` (web): the step and clear buttons' names are translated
+  (`lab.field.*`).
+* Web `@feeef.dev/ui/navigation`: the same parts. `NavigationItem asChild` turns a router link into
+  the row. `ScaffoldSide` fades its rows under the floating header and footer; the first layout of a
+  `Scaffold` appears in place instead of sliding in.
+* Web, when upgrading: `account-sidebar.css` and `tabbar.css` are gone (delete the imports),
+  `navigation-item.css` is now `navigation/navigation.css`, and `.lab-navigation-tooltip`,
+  `.lab-workspace-actions` and `.lab-workspace-toolgroup` no longer exist. Drop hand-written
+  `compact={rail}` and "close the drawer" code: the rows do both.
+* Flutter: a `FilterBar` alone inside a `ToolbarSearch` no longer fails to lay out; it scrolls in
+  the width the search leaves.
+* Guidelines: DESIGN.md has a philosophy, a "how to decide" order and a Sidebar section; AGENTS.md is
+  short, with the deep contracts in `docs/engineering/`.
+
 * Chat pieces, twins of the web kit's: `ChatBubble` (direction inbound/outbound at the start/end
   edge, runs with the tail on the last bubble, `ChatTicks` status, reply quote, media, reactions
   and action slots, internal-note and system variants, RTL), `MessageList<T>` (day groups, unread

@@ -76,6 +76,7 @@ class ToolbarSearch extends StatefulWidget {
     this.trailing,
     this.disabled = false,
     this.defaultExpanded = false,
+    this.collapsible = true,
     this.inputRef,
     this.renderInput,
     this.onInputKeyDown,
@@ -107,6 +108,10 @@ class ToolbarSearch extends StatefulWidget {
 
   /// Starts open. A non-empty [value] also starts it open.
   final bool defaultExpanded;
+
+  /// False keeps the field open for good, e.g. the filter at the top of a sidebar. It does not
+  /// take focus by itself, and Escape only clears it.
+  final bool collapsible;
 
   /// Focus node of the input (the web kit's input ref), e.g. to focus it from outside.
   final FocusNode? inputRef;
@@ -151,6 +156,14 @@ class ToolbarSearch extends StatefulWidget {
         ),
       )
       ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'always open',
+          defaultValue: true,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<FocusNode>(
           'inputRef',
           inputRef,
@@ -184,7 +197,8 @@ class _ToolbarSearchState extends State<ToolbarSearch>
     with SingleTickerProviderStateMixin {
   static int _serial = 0;
   final String _id = 'lab-toolbar-search-${_serial++}';
-  late bool _expanded = widget.defaultExpanded || widget.value.isNotEmpty;
+  late bool _expanded =
+      !widget.collapsible || widget.defaultExpanded || widget.value.isNotEmpty;
   bool _moving = false;
   String _closingValue = '';
   final _trigger = FocusNode(debugLabel: 'ToolbarSearch trigger');
@@ -200,7 +214,7 @@ class _ToolbarSearchState extends State<ToolbarSearch>
   void initState() {
     super.initState();
     // Like the web layout effect: an open capsule takes focus when it mounts.
-    if (_expanded) _focusFieldSoon();
+    if (_expanded && widget.collapsible) _focusFieldSoon();
   }
 
   @override
@@ -274,8 +288,9 @@ class _ToolbarSearchState extends State<ToolbarSearch>
 
   KeyEventResult _keyDown(KeyEvent event) {
     if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.escape) {
-      _change(false);
+        event.logicalKey == LogicalKeyboardKey.escape &&
+        (widget.collapsible || widget.value.isNotEmpty)) {
+      widget.collapsible ? _change(false) : widget.onValueChange('');
       return KeyEventResult.handled;
     }
     return widget.onInputKeyDown?.call(event) ?? KeyEventResult.ignored;
@@ -361,21 +376,39 @@ class _ToolbarSearchState extends State<ToolbarSearch>
                   touchTarget: size,
                   child: Row(
                     children: [
-                      Semantics(
-                        expanded: _expanded,
-                        child: IconButton(
-                          variant: ButtonVariant.text,
-                          appearance: ButtonAppearance.toolbar,
-                          controlSize: ControlSize.regular,
-                          focusNode: _trigger,
-                          ariaLabel: _expanded
-                              ? t('lab.search.collapse')
-                              : widget.label,
-                          disabled: widget.disabled,
-                          onClick: () => _change(!_expanded),
-                          icon: _SearchGlyph(expanded: _expanded, rtl: rtl),
+                      if (widget.collapsible)
+                        Semantics(
+                          expanded: _expanded,
+                          child: IconButton(
+                            variant: ButtonVariant.text,
+                            appearance: ButtonAppearance.toolbar,
+                            controlSize: ControlSize.regular,
+                            focusNode: _trigger,
+                            ariaLabel: _expanded
+                                ? t('lab.search.collapse')
+                                : widget.label,
+                            disabled: widget.disabled,
+                            onClick: () => _change(!_expanded),
+                            icon: _SearchGlyph(expanded: _expanded, rtl: rtl),
+                          ),
+                        )
+                      else
+                        // The web `<label>`: a plain magnifier that focuses the field.
+                        ExcludeSemantics(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _field.requestFocus,
+                            child: SizedBox.square(
+                              dimension: size,
+                              child: Center(
+                                child: F7Search(
+                                  size: 20,
+                                  color: theme.colors.muted,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
                       Expanded(
                         child: _Editor(
                           expanded: _expanded,
@@ -394,19 +427,29 @@ class _ToolbarSearchState extends State<ToolbarSearch>
                                       ),
                               ),
                             ),
-                            IconButton(
-                              variant: ButtonVariant.text,
-                              appearance: ButtonAppearance.toolbar,
-                              controlSize: ControlSize.regular,
-                              ariaLabel: t('lab.search.clear'),
-                              disabled: widget.value.isEmpty || widget.disabled,
-                              onClick: () {
-                                if (widget.value.isNotEmpty) {
-                                  widget.onValueChange('');
-                                }
-                                _field.requestFocus();
-                              },
-                              icon: const F7Xmark(),
+                            // Nothing to clear: the button keeps its place, so typing
+                            // never shifts the text.
+                            Visibility(
+                              visible:
+                                  widget.value.isNotEmpty && !widget.disabled,
+                              maintainSize: true,
+                              maintainAnimation: true,
+                              maintainState: true,
+                              child: IconButton(
+                                variant: ButtonVariant.text,
+                                appearance: ButtonAppearance.toolbar,
+                                controlSize: ControlSize.regular,
+                                ariaLabel: t('lab.search.clear'),
+                                disabled:
+                                    widget.value.isEmpty || widget.disabled,
+                                onClick: () {
+                                  if (widget.value.isNotEmpty) {
+                                    widget.onValueChange('');
+                                  }
+                                  _field.requestFocus();
+                                },
+                                icon: const F7Xmark(),
+                              ),
                             ),
                           ],
                         ),
@@ -443,11 +486,15 @@ class _ToolbarSearchState extends State<ToolbarSearch>
                         Expanded(
                           child: Align(
                             alignment: AlignmentDirectional.topStart,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: widget.children,
-                            ),
+                            // A lone FilterBar needs the bounded width: it scrolls inside it.
+                            child: widget.children.length == 1
+                                ? widget.children.single
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: widget.children,
+                                  ),
                           ),
                         )
                       else

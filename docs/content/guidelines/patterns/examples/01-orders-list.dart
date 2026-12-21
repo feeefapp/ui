@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 typedef _Order = ({
   String id,
   String customer,
-  String wilaya,
+  String state,
   String courier,
   String total,
   bool confirmed,
@@ -15,7 +15,7 @@ const List<_Order> _orders = [
   (
     id: '1048',
     customer: 'Amina Benali',
-    wilaya: 'Alger',
+    state: 'Alger',
     courier: 'Yalidine',
     total: '9 600 DA',
     confirmed: false,
@@ -24,7 +24,7 @@ const List<_Order> _orders = [
   (
     id: '1047',
     customer: 'Yacine Haddad',
-    wilaya: 'Oran',
+    state: 'Oran',
     courier: 'ZR Express',
     total: '2 900 DA',
     confirmed: false,
@@ -33,7 +33,7 @@ const List<_Order> _orders = [
   (
     id: '1046',
     customer: 'Sara Meziane',
-    wilaya: 'Constantine',
+    state: 'Constantine',
     courier: 'Yalidine',
     total: '7 200 DA',
     confirmed: true,
@@ -42,7 +42,7 @@ const List<_Order> _orders = [
   (
     id: '1045',
     customer: 'Karim Saidi',
-    wilaya: 'Blida',
+    state: 'Blida',
     courier: 'Maystro',
     total: '3 100 DA',
     confirmed: false,
@@ -51,7 +51,7 @@ const List<_Order> _orders = [
   (
     id: '1044',
     customer: 'Lina Cherif',
-    wilaya: 'Sétif',
+    state: 'Sétif',
     courier: 'ZR Express',
     total: '5 650 DA',
     confirmed: false,
@@ -60,7 +60,7 @@ const List<_Order> _orders = [
   (
     id: '1043',
     customer: 'Omar Belkacem',
-    wilaya: 'Annaba',
+    state: 'Annaba',
     courier: 'Yalidine',
     total: '1 800 DA',
     confirmed: false,
@@ -69,7 +69,7 @@ const List<_Order> _orders = [
   (
     id: '1042',
     customer: 'Nour Hamidi',
-    wilaya: 'Alger',
+    state: 'Alger',
     courier: 'Maystro',
     total: '4 300 DA',
     confirmed: true,
@@ -84,8 +84,8 @@ final _filters = [
     description: 'No confirmation call so far',
   ),
   FilterOption.choices(
-    id: 'wilaya',
-    label: 'Wilaya',
+    id: 'state',
+    label: 'State',
     choices: [
       for (final name in [
         'Alger',
@@ -147,7 +147,7 @@ class _OrdersListState extends State<OrdersList> {
             ? (
                 id: order.id,
                 customer: order.customer,
-                wilaya: order.wilaya,
+                state: order.state,
                 courier: order.courier,
                 total: order.total,
                 confirmed: true,
@@ -161,14 +161,14 @@ class _OrdersListState extends State<OrdersList> {
   @override
   Widget build(BuildContext context) {
     final q = _query.trim().toLowerCase();
-    final wilaya = _text('wilaya'), courier = _text('courier');
+    final state = _text('state'), courier = _text('courier');
     final rows = _all
         .where(
           (order) =>
               (q.isEmpty ||
                   '${order.id} ${order.customer}'.toLowerCase().contains(q)) &&
               (!_toggles.contains('notCalled') || !order.called) &&
-              (wilaya == null || order.wilaya == wilaya) &&
+              (state == null || order.state == state) &&
               (courier == null || order.courier == courier),
         )
         .toList();
@@ -248,10 +248,7 @@ class _OrdersListState extends State<OrdersList> {
                   Button(
                     variant: .filled,
                     onClick: () {},
-                    children: const [
-                      F7Icon(F7Icons.plus),
-                      Text('New order'),
-                    ],
+                    children: const [F7Icon(F7Icons.plus), Text('New order')],
                   ),
                 ],
               ),
@@ -390,7 +387,7 @@ class _OrderRow extends StatelessWidget {
                   children: [
                     Text('#${order.id} · ${order.customer}'),
                     Text(
-                      '${order.wilaya} · ${order.courier}',
+                      '${order.state} · ${order.courier}',
                       style: TextStyle(fontSize: 12, color: c.muted),
                     ),
                   ],

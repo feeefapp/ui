@@ -15,36 +15,20 @@ class TopBar extends StatelessWidget {
     child: Scaffold(
       compactBreakpoint: 420,
       defaultSideMode: .hidden,
-      side: Builder(
-        builder: (context) {
-          final state = Scaffold.of(context);
-          return ScaffoldSide(
-            leading: const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ScaffoldToggleButton(),
-            ),
-            child: Semantics(
-              container: true,
-              label: 'Store pages',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 2,
-                children: [
-                  for (final (index, item) in _pages.indexed)
-                    NavigationItem(
-                      compact:
-                          state.sideMode == ScaffoldSideMode.rail &&
-                          !state.drawerOpen,
-                      label: item.label,
-                      icon: F7Icon(item.icon),
-                      active: index == 1,
-                      onSelect: () {},
-                    ),
-                ],
+      side: ScaffoldSide(
+        leading: const ScaffoldSideHeader(child: Text('Atlas Store')),
+        child: NavigationList(
+          label: 'Store pages',
+          children: [
+            for (final (index, item) in _pages.indexed)
+              NavigationItem(
+                label: item.label,
+                icon: F7Icon(item.icon),
+                active: index == 1,
+                onSelect: () {},
               ),
-            ),
-          );
-        },
+          ],
+        ),
       ),
       // The top row only appears while the sidebar is hidden, so its controls are never doubled.
       topSide: Builder(

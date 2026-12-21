@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 typedef _Settings = ({
   String name,
   String phone,
-  String wilaya,
+  String state,
   double homeFee,
   double deskFee,
   bool freeOver,
@@ -17,7 +17,7 @@ typedef _Settings = ({
 const _Settings _saved = (
   name: 'Atlas Store',
   phone: '0555 12 34 56',
-  wilaya: '16',
+  state: '16',
   homeFee: 600,
   deskFee: 400,
   freeOver: false,
@@ -131,7 +131,7 @@ class _StoreSettingsState extends State<StoreSettings> {
                       onValueChange: (value) => _set((
                         name: value,
                         phone: d.phone,
-                        wilaya: d.wilaya,
+                        state: d.state,
                         homeFee: d.homeFee,
                         deskFee: d.deskFee,
                         freeOver: d.freeOver,
@@ -158,7 +158,7 @@ class _StoreSettingsState extends State<StoreSettings> {
                           _set((
                             name: d.name,
                             phone: value,
-                            wilaya: d.wilaya,
+                            state: d.state,
                             homeFee: d.homeFee,
                             deskFee: d.deskFee,
                             freeOver: d.freeOver,
@@ -172,11 +172,11 @@ class _StoreSettingsState extends State<StoreSettings> {
                     ),
                     Select(
                       hint: 'Ship from',
-                      value: d.wilaya,
+                      value: d.state,
                       onValueChange: (value) => _set((
                         name: d.name,
                         phone: d.phone,
-                        wilaya: value,
+                        state: value,
                         homeFee: d.homeFee,
                         deskFee: d.deskFee,
                         freeOver: d.freeOver,
@@ -209,7 +209,7 @@ class _StoreSettingsState extends State<StoreSettings> {
                       onValueChange: (value) => _set((
                         name: d.name,
                         phone: d.phone,
-                        wilaya: d.wilaya,
+                        state: d.state,
                         homeFee: value,
                         deskFee: d.deskFee,
                         freeOver: d.freeOver,
@@ -226,7 +226,7 @@ class _StoreSettingsState extends State<StoreSettings> {
                       onValueChange: (value) => _set((
                         name: d.name,
                         phone: d.phone,
-                        wilaya: d.wilaya,
+                        state: d.state,
                         homeFee: d.homeFee,
                         deskFee: value,
                         freeOver: d.freeOver,
@@ -238,13 +238,13 @@ class _StoreSettingsState extends State<StoreSettings> {
                 Checkbox(
                   label: const Text('Free delivery over 10 000 DA'),
                   description: const Text(
-                    'Orders above this total ship free to every wilaya.',
+                    'Orders above this total ship free to every state.',
                   ),
                   checked: d.freeOver,
                   onCheckedChange: (on) => _set((
                     name: d.name,
                     phone: d.phone,
-                    wilaya: d.wilaya,
+                    state: d.state,
                     homeFee: d.homeFee,
                     deskFee: d.deskFee,
                     freeOver: on,
@@ -266,7 +266,7 @@ class _StoreSettingsState extends State<StoreSettings> {
                       onValueChange: (value) => _set((
                         name: d.name,
                         phone: d.phone,
-                        wilaya: d.wilaya,
+                        state: d.state,
                         homeFee: d.homeFee,
                         deskFee: d.deskFee,
                         freeOver: d.freeOver,

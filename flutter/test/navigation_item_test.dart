@@ -107,7 +107,17 @@ void main() {
     final slot = tester.getRect(find.byType(SquareSlot));
     expect(slot.size, item.size);
     expect((slot.center - item.center).distance, lessThan(0.5));
-    expect(find.text('12'), findsNothing);
+    // The count stays in the accessible name only, unpainted.
+    expect(
+      tester
+          .widget<Opacity>(
+            find
+                .ancestor(of: find.text('12'), matching: find.byType(Opacity))
+                .first,
+          )
+          .opacity,
+      0,
+    );
     expect(find.text('Orders'), findsNothing);
     expect(item.center.dx, tester.getCenter(find.byType(SizedBox).first).dx);
   });

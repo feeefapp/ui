@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../i18n/i18n.dart';
 import '../brand/geometry.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
@@ -31,8 +32,8 @@ class SplitView extends StatefulWidget {
     this.maxListWidth = 520,
     this.resizable = true,
     this.compactBreakpoint = 720,
-    this.label = 'List and detail',
-    this.resizeLabel = 'Resize the list',
+    this.label,
+    this.resizeLabel,
   });
 
   /// The list column: usually a NavigationPage with selectable rows.
@@ -70,10 +71,10 @@ class SplitView extends StatefulWidget {
   final double compactBreakpoint;
 
   /// Accessible name of the split view.
-  final String label;
+  final String? label;
 
   /// Accessible name of the divider.
-  final String resizeLabel;
+  final String? resizeLabel;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -112,14 +113,8 @@ class SplitView extends StatefulWidget {
           defaultValue: 720.0,
         ),
       )
-      ..add(StringProperty('label', label, defaultValue: 'List and detail'))
-      ..add(
-        StringProperty(
-          'resizeLabel',
-          resizeLabel,
-          defaultValue: 'Resize the list',
-        ),
-      );
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(StringProperty('resizeLabel', resizeLabel, defaultValue: null));
   }
 
   @override
@@ -133,23 +128,24 @@ class _SplitViewState extends State<SplitView> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final compact = constraints.maxWidth < widget.compactBreakpoint;
+      final label = widget.label ?? I18n.of(context).t('lab.nav.listAndDetail');
       if (compact) {
         return Semantics(
           container: true,
           explicitChildNodes: true,
-          label: widget.label,
+          label: label,
           child: NavigationStack(
-            label: widget.label,
+            label: label,
             onBack: widget.onBack,
             children: [widget.list, ...widget.detail],
           ),
         );
       }
-      return _wide(context);
+      return _wide(context, label);
     },
   );
 
-  Widget _wide(BuildContext context) {
+  Widget _wide(BuildContext context, String label) {
     final c = ThemeProvider.of(context).colors;
     // Under a scaffold that extends its body behind the sidebar, the start padding is the
     // sidebar: the list column grows by it (its pages pad past it) and the detail drops it.
@@ -158,7 +154,7 @@ class _SplitViewState extends State<SplitView> {
     final detail = widget.detail.isEmpty
         ? widget.placeholder ?? const SizedBox.shrink()
         : NavigationStack(
-            label: '${widget.label}: detail',
+            label: I18n.of(context).t('lab.nav.detailOf', {'label': label}),
             onBack: widget.onBack,
             children: widget.detail,
           );
@@ -169,13 +165,13 @@ class _SplitViewState extends State<SplitView> {
       min: widget.minListWidth,
       max: widget.maxListWidth,
       resizable: widget.resizable,
-      label: widget.resizeLabel,
+      label: widget.resizeLabel ?? I18n.of(context).t('lab.panel.resize'),
       builder: (context, painted, grip) {
         final width = painted + inset;
         return Semantics(
           container: true,
           explicitChildNodes: true,
-          label: widget.label,
+          label: label,
           child: ColoredBox(
             color: c.surface,
             child: Stack(

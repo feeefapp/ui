@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 
 const _options = [
   FilterOption.choices(
-    id: 'wilaya',
-    label: 'Wilaya',
+    id: 'state',
+    label: 'State',
     choices: [
       FilterChoice(value: 'alger', label: 'Alger'),
       FilterChoice(value: 'oran', label: 'Oran'),
@@ -47,16 +47,16 @@ const _options = [
 ];
 
 const _orders = [
-  (id: '#1048', wilaya: 'alger', courier: 'yalidine', created: '2026-10-18'),
-  (id: '#1047', wilaya: 'oran', courier: 'zr', created: '2026-10-17'),
+  (id: '#1048', state: 'alger', courier: 'yalidine', created: '2026-10-18'),
+  (id: '#1047', state: 'oran', courier: 'zr', created: '2026-10-17'),
   (
     id: '#1046',
-    wilaya: 'constantine',
+    state: 'constantine',
     courier: 'yalidine',
     created: '2026-10-12',
   ),
-  (id: '#1045', wilaya: 'alger', courier: 'maystro', created: '2026-10-09'),
-  (id: '#1044', wilaya: 'blida', courier: 'zr', created: '2026-10-02'),
+  (id: '#1045', state: 'alger', courier: 'maystro', created: '2026-10-09'),
+  (id: '#1044', state: 'blida', courier: 'zr', created: '2026-10-02'),
 ];
 
 class Values extends StatefulWidget {
@@ -67,8 +67,8 @@ class Values extends StatefulWidget {
 }
 
 class _ValuesState extends State<Values> {
-  Map<String, FilterValue?> _values = {'wilaya': const FilterText('alger')};
-  List<String> _pinned = ['wilaya', 'created'];
+  Map<String, FilterValue?> _values = {'state': const FilterText('alger')};
+  List<String> _pinned = ['state', 'created'];
 
   @override
   Widget build(BuildContext context) {
@@ -80,10 +80,10 @@ class _ValuesState extends State<Values> {
     final created = _values['created'] is FilterRange
         ? _values['created']! as FilterRange
         : null;
-    final wilaya = text('wilaya'), courier = text('courier');
+    final state = text('state'), courier = text('courier');
     final rows = _orders.where(
       (order) =>
-          (wilaya == null || order.wilaya == wilaya) &&
+          (state == null || order.state == state) &&
           (courier == null || order.courier == courier) &&
           (created == null ||
               created.from.isEmpty ||
@@ -122,7 +122,7 @@ class _ValuesState extends State<Values> {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         Text(
-                          '${order.wilaya} · ${order.courier} · ${order.created}',
+                          '${order.state} · ${order.courier} · ${order.created}',
                           style: TextStyle(fontSize: 13 / 1.2, color: muted),
                         ),
                       ],

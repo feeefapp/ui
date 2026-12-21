@@ -10,12 +10,12 @@ class Validation extends StatefulWidget {
 
 class _ValidationState extends State<Validation> {
   String? method;
-  String? wilaya = 'Tamanrasset';
+  String? state = 'Tamanrasset';
   String status = '';
 
   @override
   Widget build(BuildContext context) => FieldForm(
-    onSubmit: (_) => setState(() => status = 'Shipping $method to $wilaya.'),
+    onSubmit: (_) => setState(() => status = 'Shipping $method to $state.'),
     child: SizedBox(
       width: 360,
       child: Column(
@@ -36,10 +36,10 @@ class _ValidationState extends State<Validation> {
             ],
           ),
           Select(
-            hint: 'Wilaya',
-            name: 'wilaya',
-            value: wilaya,
-            onValueChange: (value) => setState(() => wilaya = value),
+            hint: 'State',
+            name: 'state',
+            value: state,
+            onValueChange: (value) => setState(() => state = value),
             validator: (value) => method == 'home' && value == 'Tamanrasset'
                 ? 'Home delivery is not available here yet.'
                 : null,

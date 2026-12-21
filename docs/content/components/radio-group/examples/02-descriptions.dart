@@ -14,7 +14,7 @@ class Descriptions extends StatelessWidget {
         RadioGroup(
           label: 'Delivery type',
           description: Text(
-            'Prices are shown at checkout for the customer’s wilaya.',
+            'Prices are shown at checkout for the customer’s state.',
           ),
           defaultValue: 'home',
           options: [

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:feeef_ui/icons/f7.dart';
 import 'package:feeef_ui/primitives/button.dart';
 import 'package:feeef_ui/scaffold.dart';
 import 'package:feeef_ui/theme.dart';
@@ -64,9 +65,13 @@ Finder trigger() =>
     find.descendant(of: capsule(), matching: find.byType(IconButton)).first;
 
 class _Harness extends StatefulWidget {
-  const _Harness({this.onExpanded, this.defaultExpanded = false});
+  const _Harness({
+    this.onExpanded,
+    this.defaultExpanded = false,
+    this.collapsible = true,
+  });
   final ValueChanged<bool>? onExpanded;
-  final bool defaultExpanded;
+  final bool defaultExpanded, collapsible;
   @override
   State<_Harness> createState() => _HarnessState();
 }
@@ -79,6 +84,7 @@ class _HarnessState extends State<_Harness> {
     label: 'Search orders',
     value: value,
     defaultExpanded: widget.defaultExpanded,
+    collapsible: widget.collapsible,
     onValueChange: (v) => setState(() => value = v),
     onExpandedChange: widget.onExpanded,
     trailing: const SizedBox(key: Key('trailing'), width: 50, height: 46),
@@ -275,6 +281,37 @@ void main() {
       await finish(tester);
     }, variant: macOS);
   }
+  testWidgets('collapsible false stays open, unfocused; Escape only clears', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_host(const _Harness(collapsible: false)));
+    await frames(tester);
+    final state =
+        tester.state<State<_Harness>>(find.byType(_Harness)) as _HarnessState;
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(capsuleWidth(tester), closeTo(400, 1e-6));
+    expect(field.focusNode.hasFocus, isFalse);
+    // A plain magnifier, no back button; the clear button is unseen but keeps its place.
+    expect(find.semantics.byLabel('Close search'), findsNothing);
+    expect(find.semantics.byLabel('Clear search'), findsNothing);
+    final empty = tester.getRect(find.byType(EditableText));
+
+    await tester.tap(find.byType(F7Search));
+    await tester.pump();
+    expect(field.focusNode.hasFocus, isTrue);
+    await tester.enterText(find.byType(EditableText), 'abc');
+    await tester.pump();
+    expect(find.semantics.byLabel('Clear search'), findsOne);
+    expect(tester.getRect(find.byType(EditableText)), empty);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await frames(tester);
+    expect(state.value, '');
+    expect(capsuleWidth(tester), closeTo(400, 1e-6));
+    semantics.dispose();
+    await finish(tester);
+  }, variant: macOS);
 }
 
 typedef StepSpringStateLike = ({double position, double velocity});

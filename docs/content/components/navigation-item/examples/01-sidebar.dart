@@ -7,7 +7,7 @@ const _main = [
   (label: 'Deliveries', icon: F7Icons.shippingbox),
   (label: 'Customers', icon: F7Icons.person2),
 ];
-const _more = [
+const _store = [
   (label: 'Analytics', icon: F7Icons.chartBar),
   (label: 'Settings', icon: F7Icons.gear),
 ];
@@ -23,7 +23,6 @@ class _SidebarState extends State<Sidebar> {
   String _page = 'Orders';
 
   Widget _item(({String label, F7IconData icon}) item) => NavigationItem(
-    compact: false,
     label: item.label,
     icon: F7Icon(item.icon),
     active: _page == item.label,
@@ -31,57 +30,35 @@ class _SidebarState extends State<Sidebar> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final c = ThemeProvider.of(context).colors;
-    return _NavDemoSide(
-      label: 'Store',
+  Widget build(BuildContext context) => _NavDemoSide(
+    child: NavigationList(
+      label: 'Main',
       children: [
         ..._main.map(_item),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-          child: Text(
-            'STORE',
-            style: TextStyle(
-              color: c.muted,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.44,
-            ),
-          ),
-        ),
-        ..._more.map(_item),
+        NavigationSection(label: 'Store', children: [..._store.map(_item)]),
       ],
-    );
-  }
+    ),
+  );
 }
 
-/// `.nav-demo-side`: a 260px sidebar stand-in.
+/// `.nav-demo-side`: a sidebar stand-in, 260px or one rail button wide.
 class _NavDemoSide extends StatelessWidget {
-  const _NavDemoSide({required this.label, required this.children});
-  final String label;
-  final List<Widget> children;
+  const _NavDemoSide({required this.child});
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context);
     final c = theme.colors;
-    return Semantics(
-      container: true,
-      label: label,
-      child: Container(
-        width: 260,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Color.lerp(c.ground, c.primary, 0.03),
-          border: Border.all(color: c.line),
-          borderRadius: BorderRadius.circular(theme.sizes.radiusPanel),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 2,
-          children: children,
-        ),
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Color.lerp(c.ground, c.primary, 0.03),
+        border: Border.all(color: c.line),
+        borderRadius: BorderRadius.circular(theme.sizes.radiusPanel),
       ),
+      child: child,
     );
   }
 }

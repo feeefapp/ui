@@ -9,6 +9,7 @@ import '../scroll/metrics.dart' show floatingBarBottom, floatingBarSide;
 import '../scroll/scroll_area.dart';
 
 import '../glass/container.dart';
+import '../i18n/i18n.dart';
 import '../icons/f7.dart' show F7Search;
 import '../layout/size_reporter.dart';
 import '../physics/motion_value.dart';
@@ -109,7 +110,7 @@ class TabView extends StatefulWidget {
     this.minimize = TabMinimize.scroll,
     this.accessory,
     this.search,
-    this.label = 'Tabs',
+    this.label,
     this.showBar = true,
   });
 
@@ -139,8 +140,8 @@ class TabView extends StatefulWidget {
   /// stays full.
   final SearchTab? search;
 
-  /// Accessible name of the tab bar.
-  final String label;
+  /// Accessible name of the tab bar. Translated when null.
+  final String? label;
 
   /// Shows the floating phone tab bar. Set false when the same destinations live in a
   /// wide scaffold sidebar; mounted panels and their state stay intact, with no bar reservation.
@@ -164,7 +165,7 @@ class TabView extends StatefulWidget {
         ),
       )
       ..add(StringProperty('search', search?.id, defaultValue: null))
-      ..add(StringProperty('label', label, defaultValue: 'Tabs'))
+      ..add(StringProperty('label', label, defaultValue: null))
       ..add(
         FlagProperty(
           'showBar',
@@ -508,7 +509,7 @@ class _TabViewState extends State<TabView> {
             equalWidth: !wide,
             sizes: wide ? _wideTabs : _tabs,
             pill: SelectionPillPaint(fill: pill, ink: ink, lensInk: ink),
-            label: widget.label,
+            label: widget.label ?? I18n.of(context).t('lab.nav.tabs'),
             value: widget.value,
             onSelect: _select,
             draggable: !_minimized || widget.minimize == TabMinimize.compact,

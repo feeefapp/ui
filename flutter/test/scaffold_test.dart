@@ -171,17 +171,17 @@ void main() {
     expect(tester.getTopLeft(find.text('Page content')).dx, 304);
     expect(find.text('Nav item').hitTestable(), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Minimize workspace sidebar'));
+    await tester.tap(find.bySemanticsLabel('Collapse sidebar'));
     await settle(tester);
     expect(tester.getTopLeft(find.text('Page content')).dx, 64);
 
-    await tester.tap(find.bySemanticsLabel('Hide workspace sidebar'));
+    await tester.tap(find.bySemanticsLabel('Hide sidebar'));
     await settle(tester);
     // The hidden mode gives the full width to the page.
     expect(tester.getTopLeft(find.text('Page content')).dx, 0);
     expect(find.text('Nav item').hitTestable(), findsNothing, reason: 'inert');
 
-    await tester.tap(find.bySemanticsLabel('Expand workspace sidebar'));
+    await tester.tap(find.bySemanticsLabel('Expand sidebar'));
     await settle(tester);
     expect(modes, [
       ScaffoldSideMode.rail,
@@ -324,7 +324,7 @@ void main() {
       // Compact: the sidebar is a drawer, so the content fills the window edge to edge.
       expect(tester.getTopLeft(find.text('Page content')).dx, 0);
 
-      await tester.tap(find.bySemanticsLabel('Open workspace navigation'));
+      await tester.tap(find.bySemanticsLabel('Open navigation'));
       await settle(tester);
       expect(find.text('Nav item'), findsOneWidget);
       // Attached to the start edge, min(320, width - 56) wide.
@@ -334,7 +334,7 @@ void main() {
       await settle(tester);
       expect(find.text('Nav item'), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Open workspace navigation'));
+      await tester.tap(find.bySemanticsLabel('Open navigation'));
       await settle(tester);
       await tester.tapAt(const Offset(580, 400));
       await settle(tester);
@@ -441,7 +441,7 @@ void main() {
       greaterThan(tester.getCenter(palette).dx),
     );
 
-    await tester.tap(find.bySemanticsLabel('Minimize workspace sidebar'));
+    await tester.tap(find.bySemanticsLabel('Collapse sidebar'));
     await settle(tester);
     expect(
       tester.getCenter(palette).dx,

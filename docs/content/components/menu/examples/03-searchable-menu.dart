@@ -1,7 +1,7 @@
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart' hide Action;
 
-const _wilayas = [
+const _states = [
   '01 Adrar',
   '05 Batna',
   '06 Béjaïa',
@@ -28,28 +28,25 @@ class SearchableMenu extends StatefulWidget {
 }
 
 class _SearchableMenuState extends State<SearchableMenu> {
-  String _wilaya = '16 Alger';
+  String _state = '16 Alger';
 
   @override
   Widget build(BuildContext context) => ActionsMenuAnchor(
-    label: 'Wilaya',
-    search: 'Search wilayas',
+    label: 'State',
+    search: 'Search states',
     actions: [
-      for (final name in _wilayas)
+      for (final name in _states)
         ToggleAction(
           id: name,
           label: name,
-          checked: name == _wilaya,
-          onCheckedChange: (_) => setState(() => _wilaya = name),
+          checked: name == _state,
+          onCheckedChange: (_) => setState(() => _state = name),
         ),
     ],
     builder: (open) => Button(
       variant: .outlined,
       onClick: open,
-      children: [
-        Text('Wilaya · $_wilaya'),
-        const F7Icon(F7Icons.chevronDown),
-      ],
+      children: [Text('State · $_state'), const F7Icon(F7Icons.chevronDown)],
     ),
   );
 }

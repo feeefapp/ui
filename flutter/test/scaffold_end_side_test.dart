@@ -89,7 +89,7 @@ Widget scaffold(
   ),
 );
 
-Finder get edge => find.bySemanticsLabel('Resize the panel');
+Finder get edge => find.bySemanticsLabel('Resize the side panel');
 
 void main() {
   setUp(() => Counter.inits = 0);

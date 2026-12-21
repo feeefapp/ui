@@ -471,7 +471,7 @@ class _TemporalFieldState extends State<TemporalField> {
             controlSize: ControlSize.regular,
             disabled: empty,
             onClick: _clear,
-            children: const [Text('Clear')],
+            children: [Text(I18n.of(context).t('lab.temporal.clear'))],
           ),
           if (!_instant)
             Button(
@@ -479,7 +479,7 @@ class _TemporalFieldState extends State<TemporalField> {
               appearance: ButtonAppearance.toolbar,
               controlSize: ControlSize.regular,
               onClick: _apply,
-              children: const [Text('Apply')],
+              children: [Text(I18n.of(context).t('lab.temporal.apply'))],
             ),
         ],
       ),
@@ -510,7 +510,8 @@ class _TemporalFieldState extends State<TemporalField> {
             height: 28,
             radius: theme.sizes.radiusControlSmall,
             child: IconButton(
-              ariaLabel: 'Clear $_title',
+              ariaLabel: I18n.of(context)
+                  .t('lab.field.clear', {'label': _title}),
               onClick: () {
                 _focus.requestFocus();
                 _commit(null);

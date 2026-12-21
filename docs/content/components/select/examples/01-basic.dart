@@ -1,7 +1,7 @@
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
-const _wilayas = [
+const _states = [
   'Alger',
   'Annaba',
   'Blida',
@@ -20,7 +20,7 @@ class Basic extends StatefulWidget {
 }
 
 class _BasicState extends State<Basic> {
-  String? wilaya;
+  String? state;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -30,10 +30,10 @@ class _BasicState extends State<Basic> {
       spacing: 16,
       children: [
         Select(
-          hint: 'Wilaya',
-          value: wilaya,
-          onValueChange: (value) => setState(() => wilaya = value),
-          children: [for (final name in _wilayas) Option(child: Text(name))],
+          hint: 'State',
+          value: state,
+          onValueChange: (value) => setState(() => state = value),
+          children: [for (final name in _states) Option(child: Text(name))],
         ),
       ],
     ),

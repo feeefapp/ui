@@ -46,6 +46,7 @@ class ControlOverrides extends InheritedWidget {
   const ControlOverrides({
     super.key,
     this.height,
+    this.smallHeight,
     this.radius,
     this.pressedFill,
     this.pressedEdge,
@@ -57,6 +58,9 @@ class ControlOverrides extends InheritedWidget {
     required super.child,
   });
   final double? height, radius;
+
+  /// The height of small controls, e.g. full-height rows for fingers. Null: the size token.
+  final double? smallHeight;
 
   /// Paint a host gives its controls at rest, hovered and while held, and their ink: the web kit's
   /// `--lab-control-fill`, `--lab-control-fill-hover`, `--lab-control-fill-pressed` and `color`
@@ -75,6 +79,7 @@ class ControlOverrides extends InheritedWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('height', height, defaultValue: null))
+      ..add(DoubleProperty('smallHeight', smallHeight, defaultValue: null))
       ..add(DoubleProperty('radius', radius, defaultValue: null))
       ..add(ColorProperty('fill', fill, defaultValue: null))
       ..add(ColorProperty('hoverFill', hoverFill, defaultValue: null))
@@ -92,6 +97,7 @@ class ControlOverrides extends InheritedWidget {
   static Widget merge(
     BuildContext context, {
     double? height,
+    double? smallHeight,
     double? radius,
     Color? pressedFill,
     Color? pressedEdge,
@@ -105,6 +111,7 @@ class ControlOverrides extends InheritedWidget {
     final outer = maybeOf(context);
     return ControlOverrides(
       height: height ?? outer?.height,
+      smallHeight: smallHeight ?? outer?.smallHeight,
       radius: radius ?? outer?.radius,
       pressedFill: pressedFill ?? outer?.pressedFill,
       pressedEdge: pressedEdge ?? outer?.pressedEdge,
@@ -120,6 +127,7 @@ class ControlOverrides extends InheritedWidget {
   @override
   bool updateShouldNotify(ControlOverrides old) =>
       old.height != height ||
+      old.smallHeight != smallHeight ||
       old.radius != radius ||
       old.touchTarget != touchTarget ||
       old.pressedFill != pressedFill ||
@@ -493,7 +501,7 @@ class _ButtonState extends State<Button> {
     // A host (toolbar group, dock) sets the regular height; small and large keep their tokens.
     final regular = overrides?.height ?? s.controlHeight;
     final height = switch (size) {
-      ControlSize.small => s.controlSmall,
+      ControlSize.small => overrides?.smallHeight ?? s.controlSmall,
       ControlSize.large => s.controlLarge,
       _ => regular,
     };

@@ -21,9 +21,6 @@ class _RailState extends State<Rail> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ThemeProvider.of(context);
-    final c = theme.colors;
-    final s = theme.sizes;
     return SizedBox(
       width: double.infinity,
       // `.nav-demo-layout`: the sidebar and the switch side by side, wrapping, centred.
@@ -32,32 +29,20 @@ class _RailState extends State<Rail> {
         runSpacing: 16,
         alignment: WrapAlignment.center,
         children: [
-          Semantics(
-            container: true,
-            label: 'Store',
-            child: Container(
-              // `.nav-demo-side[data-compact='true']`: one rail button wide.
-              width: _compact ? s.controlHeight + 22 : 260,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Color.lerp(c.ground, c.primary, 0.03),
-                border: Border.all(color: c.line),
-                borderRadius: BorderRadius.circular(s.radiusPanel),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 2,
-                children: [
-                  for (final item in _pages)
-                    NavigationItem(
-                      compact: _compact,
-                      label: item.label,
-                      icon: F7Icon(item.icon),
-                      active: _page == item.label,
-                      onSelect: () => setState(() => _page = item.label),
-                    ),
-                ],
-              ),
+          _NavDemoSide(
+            rail: _compact,
+            child: NavigationList(
+              label: 'Store',
+              children: [
+                for (final item in _pages)
+                  NavigationItem(
+                    compact: _compact,
+                    label: item.label,
+                    icon: F7Icon(item.icon),
+                    active: _page == item.label,
+                    onSelect: () => setState(() => _page = item.label),
+                  ),
+              ],
             ),
           ),
           Wrap(
@@ -76,6 +61,29 @@ class _RailState extends State<Rail> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// `.nav-demo-side`: a sidebar stand-in, 260px or one rail button wide.
+class _NavDemoSide extends StatelessWidget {
+  const _NavDemoSide({required this.child, required this.rail});
+  final Widget child;
+  final bool rail;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ThemeProvider.of(context);
+    final c = theme.colors;
+    return Container(
+      width: rail ? theme.sizes.controlHeight + 22 : 260,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Color.lerp(c.ground, c.primary, 0.03),
+        border: Border.all(color: c.line),
+        borderRadius: BorderRadius.circular(theme.sizes.radiusPanel),
+      ),
+      child: child,
     );
   }
 }

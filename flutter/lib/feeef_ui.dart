@@ -81,6 +81,7 @@ export 'menu/morph_model.dart';
 export 'model_ladder.dart' hide clamp;
 export 'motion.dart';
 export 'navigation/navigation_item.dart';
+export 'navigation/navigation_list.dart';
 export 'navigation/workspace_header.dart';
 export 'physics/layout_group.dart';
 export 'physics/motion_value.dart';

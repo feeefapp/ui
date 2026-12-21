@@ -76,6 +76,7 @@ class Popover extends StatefulWidget {
     required this.trigger,
     required this.content,
     this.label,
+    this.side = PanelSide.bottom,
     this.align = PanelAlign.center,
     this.sideOffset = 0,
     this.collisionPadding = 0,
@@ -94,6 +95,9 @@ class Popover extends StatefulWidget {
 
   /// Accessible name of the panel (`aria-label` on `Popover.Content`).
   final String? label;
+
+  /// Which side of the trigger the panel opens on (Radix `side`).
+  final PanelSide side;
 
   /// Where the panel lines up with the trigger (Radix `align`).
   final PanelAlign align;
@@ -126,6 +130,9 @@ class Popover extends StatefulWidget {
         >.has('content', content),
       )
       ..add(StringProperty('label', label, defaultValue: null))
+      ..add(
+        EnumProperty<PanelSide>('side', side, defaultValue: PanelSide.bottom),
+      )
       ..add(
         EnumProperty<PanelAlign>(
           'align',
@@ -194,6 +201,7 @@ class _PopoverState extends State<Popover> {
   Widget build(BuildContext context) => AnchoredPanel(
     open: _open,
     onDismiss: _close,
+    side: widget.side,
     align: widget.align,
     sideOffset: widget.sideOffset,
     collisionPadding: widget.collisionPadding,

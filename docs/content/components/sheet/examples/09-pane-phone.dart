@@ -66,10 +66,7 @@ class _PhonePaneState extends State<PhonePane> {
                 Button(
                   variant: .text,
                   onClick: _close,
-                  children: const [
-                    F7Icon(F7Icons.phone),
-                    Text('Call'),
-                  ],
+                  children: const [F7Icon(F7Icons.phone), Text('Call')],
                 ),
                 Button(
                   variant: .filled,
@@ -85,7 +82,7 @@ class _PhonePaneState extends State<PhonePane> {
                   trailing: Text(_order.name),
                 ),
                 ListRow(
-                  title: const Text('Wilaya'),
+                  title: const Text('State'),
                   trailing: Text(_order.city),
                 ),
                 ListRow(

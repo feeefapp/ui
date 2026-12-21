@@ -875,21 +875,12 @@ final Map<String, List<Widget> Function()> scenes = {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: const [
                       NavigationItem(
-                        compact: false,
                         label: 'Orders',
                         icon: LucideShoppingBag(),
                         active: true,
                       ),
-                      NavigationItem(
-                        compact: false,
-                        label: 'Products',
-                        icon: LucidePackage(),
-                      ),
-                      NavigationItem(
-                        compact: false,
-                        label: 'Deliveries',
-                        icon: LucideTruck(),
-                      ),
+                      NavigationItem(label: 'Products', icon: LucidePackage()),
+                      NavigationItem(label: 'Deliveries', icon: LucideTruck()),
                     ],
                   ),
                 ),

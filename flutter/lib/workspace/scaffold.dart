@@ -13,8 +13,10 @@ import '../containers/resizer.dart';
 import '../glass/container.dart';
 import '../glass/member.dart' show GlassHidden, GlassMemberBox;
 import '../glass/material.dart' show GlassKind;
+import '../i18n/i18n.dart';
 import '../icons/f7.dart';
 import '../layout/size_reporter.dart';
+import '../navigation/navigation_row.dart' show SidebarScroll;
 import '../physics/layout_group.dart';
 import '../presentation/header.dart' show PresentationCloseBubble;
 import '../primitives/button.dart';
@@ -46,6 +48,9 @@ class ScaffoldState {
 
   /// Current sidebar mode (ignored while compact).
   final ScaffoldSideMode sideMode;
+
+  /// True while the sidebar shows icons only. Never in the drawer, which is always full width.
+  bool get rail => !compact && sideMode == ScaffoldSideMode.rail;
 
   /// Sets the sidebar mode and calls `onSideModeChange`.
   final ValueChanged<ScaffoldSideMode> setSideMode;
@@ -118,15 +123,15 @@ class Scaffold extends StatefulWidget {
     this.glassSidebar = true,
     this.extendBodyBehindSidebar = false,
     this.contentController,
-    this.contentLabel = 'Workspace content',
+    this.contentLabel,
     this.sideMode,
     this.defaultSideMode = ScaffoldSideMode.expanded,
     this.onSideModeChange,
     this.compact,
     this.compactBreakpoint = 720,
     this.drawerReturnFocus,
-    this.drawerLabel = 'Workspace navigation',
-    this.drawerCloseLabel = 'Close',
+    this.drawerLabel,
+    this.drawerCloseLabel,
     this.textDirection,
     this.endSide,
     this.endSideOpen = true,
@@ -136,8 +141,8 @@ class Scaffold extends StatefulWidget {
     this.minEndSideWidth = 320,
     this.maxEndSideWidth = 640,
     this.endSideResizable = true,
-    this.endSideLabel = 'Panel',
-    this.endSideResizeLabel = 'Resize the panel',
+    this.endSideLabel,
+    this.endSideResizeLabel,
   });
 
   /// Replaces the default content scroll area; [child] is then not rendered.
@@ -169,8 +174,8 @@ class Scaffold extends StatefulWidget {
   /// Controller of the content scroll viewport (the web kit's `contentViewportRef`).
   final ScrollController? contentController;
 
-  /// Accessible name of the content scroll region.
-  final String contentLabel;
+  /// Accessible name of the content scroll region. Translated when null.
+  final String? contentLabel;
 
   /// Controlled sidebar mode. Pair with [onSideModeChange].
   final ScaffoldSideMode? sideMode;
@@ -190,11 +195,11 @@ class Scaffold extends StatefulWidget {
   /// Receives focus when the compact drawer closes (default: what had focus before it opened).
   final FocusNode? drawerReturnFocus;
 
-  /// Accessible name of the compact drawer dialog.
-  final String drawerLabel;
+  /// Accessible name of the compact drawer dialog. Translated when null.
+  final String? drawerLabel;
 
-  /// Accessible name of the drawer's close button.
-  final String drawerCloseLabel;
+  /// Accessible name of the drawer's close button. Translated when null.
+  final String? drawerCloseLabel;
 
   /// Text direction for the scaffold and its drawer. Inherited when omitted.
   final TextDirection? textDirection;
@@ -235,11 +240,11 @@ class Scaffold extends StatefulWidget {
   /// Lets the [endSide] panel be resized.
   final bool endSideResizable;
 
-  /// Accessible name of the [endSide] panel.
-  final String endSideLabel;
+  /// Accessible name of the [endSide] panel. Translated when null.
+  final String? endSideLabel;
 
-  /// Accessible name of the [endSide] panel's resize edge.
-  final String endSideResizeLabel;
+  /// Accessible name of the [endSide] panel's resize edge. Translated when null.
+  final String? endSideResizeLabel;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -272,13 +277,7 @@ class Scaffold extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(
-        StringProperty(
-          'contentLabel',
-          contentLabel,
-          defaultValue: 'Workspace content',
-        ),
-      )
+      ..add(StringProperty('contentLabel', contentLabel, defaultValue: null))
       ..add(
         EnumProperty<ScaffoldSideMode?>(
           'sideMode',
@@ -321,18 +320,12 @@ class Scaffold extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(
-        StringProperty(
-          'drawerLabel',
-          drawerLabel,
-          defaultValue: 'Workspace navigation',
-        ),
-      )
+      ..add(StringProperty('drawerLabel', drawerLabel, defaultValue: null))
       ..add(
         StringProperty(
           'drawerCloseLabel',
           drawerCloseLabel,
-          defaultValue: 'Close',
+          defaultValue: null,
         ),
       )
       ..add(
@@ -386,12 +379,12 @@ class Scaffold extends StatefulWidget {
           defaultValue: true,
         ),
       )
-      ..add(StringProperty('endSideLabel', endSideLabel, defaultValue: 'Panel'))
+      ..add(StringProperty('endSideLabel', endSideLabel, defaultValue: null))
       ..add(
         StringProperty(
           'endSideResizeLabel',
           endSideResizeLabel,
-          defaultValue: 'Resize the panel',
+          defaultValue: null,
         ),
       );
   }
@@ -538,7 +531,7 @@ class _ScaffoldWidgetState extends State<Scaffold> {
                 widget.renderViewport!(context, widget.appBar, widget.bottom),
           )
         : ScrollArea(
-            label: widget.contentLabel,
+            label: widget.contentLabel ?? I18n.of(context).t('lab.nav.content'),
             controller: widget.contentController,
             // Content and floats sit the shell gap G from the panel; the app bar and dock sit
             // --lab-toolbar-inset (G by default) from its sides.
@@ -704,7 +697,9 @@ class _ScaffoldWidgetState extends State<Scaffold> {
             child: Semantics(
               container: true,
               explicitChildNodes: true,
-              label: widget.endSideLabel,
+              label:
+                  widget.endSideLabel ??
+                  I18n.of(context).t('lab.nav.sidePanel'),
               child: Focus(
                 focusNode: _endFocus,
                 skipTraversal: true,
@@ -727,7 +722,9 @@ class _ScaffoldWidgetState extends State<Scaffold> {
       resizable: widget.endSideResizable,
       reverse: true,
       restingLine: false,
-      label: widget.endSideResizeLabel,
+      label:
+          widget.endSideResizeLabel ??
+          I18n.of(context).t('lab.nav.resizeSidePanel'),
       builder: (context, size, grip) => _EndBoundary(
         open: visibleEnd,
         size: size,
@@ -788,8 +785,12 @@ class _ScaffoldWidgetState extends State<Scaffold> {
               _WorkspaceDrawer(
                 glassSidebar: widget.glassSidebar,
                 open: _drawerOpen,
-                label: widget.drawerLabel,
-                closeLabel: widget.drawerCloseLabel,
+                label:
+                    widget.drawerLabel ??
+                    I18n.of(context).t('lab.nav.workspaceNavigation'),
+                closeLabel:
+                    widget.drawerCloseLabel ??
+                    I18n.of(context).t('lab.common.close'),
                 returnFocus: widget.drawerReturnFocus,
                 textDirection: direction,
                 close: () => _setDrawerOpen(false),
@@ -1547,15 +1548,16 @@ class _GrainPainter extends CustomPainter {
 }
 
 /// Sidebar body: a scroll area with [leading] floating at the top and [trailing] at the bottom.
-/// The twin of `ScaffoldSide`.
-class ScaffoldSide extends StatelessWidget {
+/// Fill it with a [ScaffoldSideHeader], a `NavigationList` and the account tile; the current
+/// destination scrolls into view by itself. The twin of `ScaffoldSide`.
+class ScaffoldSide extends StatefulWidget {
   const ScaffoldSide({
     super.key,
     this.leading,
     this.child,
     this.trailing,
-    this.label = 'Workspace sidebar',
-    this.contentLabel = 'Sidebar navigation content',
+    this.label,
+    this.contentLabel,
   });
 
   /// Pinned at the top: a brand, back button or toggle.
@@ -1567,43 +1569,60 @@ class ScaffoldSide extends StatelessWidget {
   /// Pinned at the bottom: usually the account tile.
   final Widget? trailing;
 
-  /// Accessible name of the sidebar.
-  final String label;
+  /// Accessible name of the sidebar. Translated when null.
+  final String? label;
 
-  /// Accessible name of its scroll region.
-  final String contentLabel;
+  /// Accessible name of its scroll region. Translated when null.
+  final String? contentLabel;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label, defaultValue: 'Workspace sidebar'))
-      ..add(
-        StringProperty(
-          'contentLabel',
-          contentLabel,
-          defaultValue: 'Sidebar navigation content',
-        ),
-      );
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(StringProperty('contentLabel', contentLabel, defaultValue: null));
+  }
+
+  @override
+  State<ScaffoldSide> createState() => _ScaffoldSideState();
+}
+
+class _ScaffoldSideState extends State<ScaffoldSide> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context);
-    final rail = Scaffold.maybeOf(context)?.sideMode == ScaffoldSideMode.rail;
+    final t = I18n.of(context).t;
+    final scaffold = Scaffold.maybeOf(context);
+    final rail = scaffold?.rail ?? false;
+    final leading = widget.leading, trailing = widget.trailing;
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: label,
+      label: widget.label ?? t('lab.nav.sidebar'),
       child: ScrollArea(
-        label: contentLabel,
+        label: widget.contentLabel ?? t('lab.nav.sidebarContent'),
+        controller: _scroll,
         // The ScrollArea's default shell gap G: from the window, between the header/footer and
         // the items, and (the content panel has no start margin beside it) between the items and
         // the panel.
         surface: theme.colors.ground,
         top: leading == null
             ? null
-            : SizedBox(width: double.infinity, child: leading),
+            : Padding(
+                // The drawer's close button sits in this corner.
+                padding: EdgeInsetsDirectional.only(
+                  end: scaffold?.compact ?? false ? 48 : 0,
+                ),
+                child: SizedBox(width: double.infinity, child: leading),
+              ),
         // In the rail the sidebar is one toolbar bubble wide: bottom groups stack their controls,
         // and a layout transition carries each control from the row to the column.
         bottom: trailing == null
@@ -1615,11 +1634,54 @@ class ScaffoldSide extends StatelessWidget {
                   child: LayoutGroup(
                     layoutKey: rail,
                     animateEnter: false,
-                    child: trailing!,
+                    child: trailing,
                   ),
                 ),
               ),
-        child: child ?? const SizedBox.shrink(),
+        child: SidebarScroll(
+          controller: _scroll,
+          child: widget.child ?? const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+}
+
+/// The sidebar's top row: your brand, then the toggle. In the rail only the toggle stays; in the
+/// drawer only the brand does (the drawer has its own close button). Put a `ToolbarSearch` after
+/// it in `leading` to filter a long sidebar. The twin of `ScaffoldSideHeader`.
+class ScaffoldSideHeader extends StatelessWidget {
+  const ScaffoldSideHeader({super.key, this.child, this.toggleLabel});
+
+  /// The brand or back link, shown while the sidebar has room for it.
+  final Widget? child;
+
+  /// Accessible name of the toggle. Defaults to what the click does.
+  final String? toggleLabel;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      StringProperty('toggleLabel', toggleLabel, defaultValue: null),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = Scaffold.of(context);
+    final sizes = ThemeProvider.of(context).sizes;
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: sizes.toolbarItem),
+      child: Row(
+        mainAxisAlignment: state.rail
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.spaceBetween,
+        spacing: sizes.shellGap,
+        children: [
+          if (!state.rail && child != null) Flexible(child: child!),
+          if (!state.compact) ScaffoldToggleButton(label: toggleLabel),
+        ],
       ),
     );
   }
@@ -1766,23 +1828,20 @@ class ScaffoldToggleButton extends StatelessWidget {
     final mode = state.sideMode;
     final accessibleLabel =
         label ??
-        (drawer
-            ? 'Open workspace navigation'
-            : action == ScaffoldToggleAction.restore ||
-                  mode == ScaffoldSideMode.hidden
-            ? 'Expand workspace sidebar'
-            : mode == ScaffoldSideMode.expanded
-            ? 'Minimize workspace sidebar'
-            : 'Hide workspace sidebar');
+        I18n.of(context).t(
+          drawer
+              ? 'lab.nav.openNavigation'
+              : action == ScaffoldToggleAction.restore ||
+                    mode == ScaffoldSideMode.hidden
+              ? 'lab.nav.expandSidebar'
+              : mode == ScaffoldSideMode.expanded
+              ? 'lab.nav.collapseSidebar'
+              : 'lab.nav.hideSidebar',
+        );
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final Widget icon = drawer
         ? const F7LineHorizontal3()
-        : Transform.flip(
-            flipX: rtl,
-            child: mode == ScaffoldSideMode.expanded
-                ? const F7SidebarLeft()
-                : const F7SidebarLeft(),
-          );
+        : Transform.flip(flipX: rtl, child: const F7SidebarLeft());
     return Semantics(
       expanded: drawer ? state.drawerOpen : mode != ScaffoldSideMode.hidden,
       child: IconButton(

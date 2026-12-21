@@ -95,7 +95,7 @@ void main() {
     final widths = <double>[];
     await tester.pumpWidget(app(Mail(widths: widths)));
     await tester.pumpAndSettle();
-    final divider = find.bySemanticsLabel('Resize the list');
+    final divider = find.bySemanticsLabel('Resize adjacent panels');
     expect(divider, findsOneWidget);
     expect(tester.getCenter(divider).dx, 360);
 
@@ -136,7 +136,7 @@ void main() {
       app(Mail(widths: widths), direction: TextDirection.rtl),
     );
     await tester.pumpAndSettle();
-    final divider = find.bySemanticsLabel('Resize the list');
+    final divider = find.bySemanticsLabel('Resize adjacent panels');
     expect(tester.getCenter(divider).dx, 1200 - 360);
     await tester.drag(divider, const Offset(-40, 0));
     await tester.pumpAndSettle();
@@ -153,7 +153,7 @@ void main() {
       await tester.pumpWidget(app(const Mail()));
       await tester.pumpAndSettle();
       expect(find.text('Select a message'), findsNothing);
-      expect(find.bySemanticsLabel('Resize the list'), findsNothing);
+      expect(find.bySemanticsLabel('Resize adjacent panels'), findsNothing);
       await tester.tap(find.text('Row Hello'));
       await tester.pumpAndSettle();
       expect(find.text('Hello body'), findsOneWidget);

@@ -9,7 +9,7 @@ const _statuses = [
   'Returned',
   'Cancelled',
 ];
-const _wilayas = [
+const _states = [
   'Alger',
   'Oran',
   'Constantine',
@@ -32,11 +32,11 @@ class FilterSheet extends StatefulWidget {
 class _FilterSheetState extends State<FilterSheet> {
   bool _open = false;
   String _status = 'Confirmed';
-  List<String> _wilayasPicked = ['Alger'];
+  List<String> _statesPicked = ['Alger'];
 
   @override
   Widget build(BuildContext context) {
-    final picked = _wilayasPicked;
+    final picked = _statesPicked;
     return _Device(
       label: 'A phone with a filters sheet',
       child: Stack(
@@ -51,7 +51,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     key: const ValueKey('orders'),
                     title: 'Orders',
                     subtitle: Text(
-                      '$_status · ${picked.isNotEmpty ? picked.join(', ') : 'All wilayas'}',
+                      '$_status · ${picked.isNotEmpty ? picked.join(', ') : 'All states'}',
                     ),
                     trailing: ToolbarGroup(
                       label: 'Orders tools',
@@ -100,7 +100,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     Button(
                       variant: .text,
                       appearance: .toolbar,
-                      onClick: () => setState(() => _wilayasPicked = []),
+                      onClick: () => setState(() => _statesPicked = []),
                       children: const [Text('Reset')],
                     ),
                   ],
@@ -137,12 +137,10 @@ class _FilterSheetState extends State<FilterSheet> {
                     ],
                   ),
                   ListSection(
-                    header: const Text('Wilaya'),
-                    footer: const Text(
-                      'Drag the sheet up to see every wilaya.',
-                    ),
+                    header: const Text('State'),
+                    footer: const Text('Drag the sheet up to see every state.'),
                     children: [
-                      for (final w in _wilayas)
+                      for (final w in _states)
                         ListRow(
                           title: Text(w),
                           trailing: picked.contains(w)
@@ -153,7 +151,7 @@ class _FilterSheetState extends State<FilterSheet> {
                                 )
                               : null,
                           onClick: () => setState(
-                            () => _wilayasPicked = picked.contains(w)
+                            () => _statesPicked = picked.contains(w)
                                 ? picked.where((x) => x != w).toList()
                                 : [...picked, w],
                           ),

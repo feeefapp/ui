@@ -1,11 +1,11 @@
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart';
 
-typedef _Address = ({String wilaya, String commune, String street});
+typedef _Address = ({String state, String city, String street});
 
 const _saved = (
-  wilaya: 'Alger',
-  commune: 'Bab Ezzouar',
+  state: 'Alger',
+  city: 'Bab Ezzouar',
   street: 'Cité 2068 Logements, Bt 12',
 );
 
@@ -46,20 +46,20 @@ class _FormDialogState extends State<FormDialog> {
           spacing: 16,
           children: [
             TextField(
-              hint: 'Wilaya',
-              defaultValue: draft.wilaya,
-              onValueChange: (wilaya) => draft = (
-                wilaya: wilaya,
-                commune: draft.commune,
+              hint: 'State',
+              defaultValue: draft.state,
+              onValueChange: (state) => draft = (
+                state: state,
+                city: draft.city,
                 street: draft.street,
               ),
             ),
             TextField(
-              hint: 'Commune',
-              defaultValue: draft.commune,
-              onValueChange: (commune) => draft = (
-                wilaya: draft.wilaya,
-                commune: commune,
+              hint: 'City',
+              defaultValue: draft.city,
+              onValueChange: (city) => draft = (
+                state: draft.state,
+                city: city,
                 street: draft.street,
               ),
             ),
@@ -67,8 +67,8 @@ class _FormDialogState extends State<FormDialog> {
               hint: 'Street and building',
               defaultValue: draft.street,
               onValueChange: (street) => draft = (
-                wilaya: draft.wilaya,
-                commune: draft.commune,
+                state: draft.state,
+                city: draft.city,
                 street: street,
               ),
             ),
@@ -91,7 +91,7 @@ class _FormDialogState extends State<FormDialog> {
           onClick: _edit,
           children: [
             const F7Icon(F7Icons.mapPin),
-            Text('${_address.commune}, ${_address.wilaya}'),
+            Text('${_address.city}, ${_address.state}'),
           ],
         ),
       ],

@@ -121,7 +121,7 @@ class _ZoomGalleryState extends State<ZoomGallery> {
                   padding: const EdgeInsets.only(bottom: 20),
                   child: Text(
                     'Handmade in small batches. Cash on delivery to all 58 '
-                    'wilayas, delivered in two to four days.',
+                    'states, delivered in two to four days.',
                     style: TextStyle(
                       color: c.muted,
                       fontSize: 15,

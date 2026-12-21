@@ -19,8 +19,7 @@ class _LinksState extends State<Links> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ThemeProvider.of(context);
-    final c = theme.colors;
+    final c = ThemeProvider.of(context).colors;
     return SizedBox(
       width: double.infinity,
       // `.nav-demo-layout`
@@ -29,33 +28,20 @@ class _LinksState extends State<Links> {
         runSpacing: 16,
         alignment: WrapAlignment.center,
         children: [
-          Semantics(
-            container: true,
-            label: 'Store',
-            child: Container(
-              width: 260,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Color.lerp(c.ground, c.primary, 0.03),
-                border: Border.all(color: c.line),
-                borderRadius: BorderRadius.circular(theme.sizes.radiusPanel),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 2,
-                children: [
-                  for (final item in _pages)
-                    NavigationItem(
-                      compact: false,
-                      label: item.label,
-                      icon: F7Icon(item.icon),
-                      href: item.href,
-                      active: _path == item.href,
-                      // Flutter has no browser navigation: route on select.
-                      onSelect: () => setState(() => _path = item.href),
-                    ),
-                ],
-              ),
+          _NavDemoSide(
+            child: NavigationList(
+              label: 'Store',
+              children: [
+                for (final item in _pages)
+                  NavigationItem(
+                    label: item.label,
+                    icon: F7Icon(item.icon),
+                    href: item.href,
+                    active: _path == item.href,
+                    // Flutter has no browser navigation: route on select.
+                    onSelect: () => setState(() => _path = item.href),
+                  ),
+              ],
             ),
           ),
           Semantics(
@@ -67,6 +53,28 @@ class _LinksState extends State<Links> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// `.nav-demo-side`: a sidebar stand-in, 260px or one rail button wide.
+class _NavDemoSide extends StatelessWidget {
+  const _NavDemoSide({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ThemeProvider.of(context);
+    final c = theme.colors;
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Color.lerp(c.ground, c.primary, 0.03),
+        border: Border.all(color: c.line),
+        borderRadius: BorderRadius.circular(theme.sizes.radiusPanel),
+      ),
+      child: child,
     );
   }
 }

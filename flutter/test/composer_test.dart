@@ -366,19 +366,22 @@ void main() {
     );
 
     testWidgets(
-      'calm on one line; focus or text opens the second row on a spring',
+      'tools stay beside a short draft; a second line opens their row on a spring',
       (tester) async {
         await tester.pumpWidget(app(_Chat()));
         await settle(tester, 30);
-        expect(toolsShown(tester), isFalse);
+        expect(toolsShown(tester), isTrue);
         final calm = capsule(tester);
         final field = tester.getRect(find.byType(EditableText));
         final send = tester.getRect(find.bySemanticsLabel('Send'));
         expect((field.center.dy - send.center.dy).abs(), lessThan(4));
         expect(calm.height, 44);
 
-        // Focus opens the second row; the capsule springs to its new height.
+        // Focus changes nothing; a second line springs the capsule to its new height.
         await tester.tap(find.byType(EditableText));
+        await settle(tester, 30);
+        expect(capsule(tester).height, calm.height);
+        await tester.enterText(find.byType(EditableText), 'x\ny');
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 60));
         final moving = capsule(tester).height;
@@ -400,10 +403,6 @@ void main() {
           closeTo(below.center.dy, 2),
         );
 
-        // With text it stays open without focus.
-        await tester.pumpWidget(app(_Chat(initial: 'Hello')));
-        await settle(tester, 30);
-        expect(toolsShown(tester), isTrue);
         await finish(tester);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.macOS),
