@@ -11,6 +11,26 @@ import '../theme/color_mix.dart';
 
 const _tabular = [ui.FontFeature.tabularFigures()];
 
+/// A tile's accent: the charts and badges below it (a [SegmentMeter], a [Sparkline], a
+/// [RankedRow], a [StatTile] icon) draw in it instead of ink. Colour lives in the content.
+class ChartAccent extends InheritedWidget {
+  const ChartAccent({super.key, required this.color, required super.child});
+
+  final Color color;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(ColorProperty('color', color));
+  }
+
+  static Color? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ChartAccent>()?.color;
+
+  @override
+  bool updateShouldNotify(ChartAccent oldWidget) => color != oldWidget.color;
+}
+
 /// Which way a change is good for: up (orders) or down (returns).
 enum DeltaTone { positive, negative, neutral }
 
@@ -114,7 +134,7 @@ class SegmentMeter extends StatelessWidget {
         painter: _MeterPainter(
           decided: decided.clamp(0, 1),
           pending: pending.clamp(0, 1),
-          ink: c.ink,
+          ink: ChartAccent.maybeOf(context) ?? c.ink,
           track: c.line,
           rtl: Directionality.of(context) == TextDirection.rtl,
         ),
@@ -212,7 +232,7 @@ class Sparkline extends StatelessWidget {
         painter: _SparkPainter(
           values: values,
           compare: compare,
-          color: color ?? c.ink,
+          color: color ?? ChartAccent.maybeOf(context) ?? c.ink,
           compareColor: c.muted.withValues(alpha: c.muted.a * 0.6),
           rtl: Directionality.of(context) == TextDirection.rtl,
         ),
@@ -266,8 +286,28 @@ class _SparkPainter extends CustomPainter {
         }
       }
     }
+    // The area under the line fades out downwards, in the line's colour.
+    final line = path(values);
+    final startX = rtl ? size.width : 0.0;
+    final endX = rtl ? 0.0 : size.width;
+    final area = Path.from(line)
+      ..lineTo(endX, size.height)
+      ..lineTo(startX, size.height)
+      ..close();
     canvas.drawPath(
-      path(values),
+      area,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, size.height),
+          [
+            color.withValues(alpha: color.a * 0.28),
+            color.withValues(alpha: 0),
+          ],
+        ),
+    );
+    canvas.drawPath(
+      line,
       Paint()
         ..color = color
         ..strokeWidth = 1.6
@@ -292,6 +332,8 @@ class StatTile extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    this.icon,
+    this.hue,
     this.delta,
     this.chart,
     this.footer,
@@ -302,6 +344,12 @@ class StatTile extends StatelessWidget {
 
   final String label;
   final String value;
+
+  /// A small badge before the label, tinted with the tile's accent ([hue] or an ambient [ChartAccent]).
+  final Widget? icon;
+
+  /// This figure's own accent (its badge and chart).
+  final Color? hue;
   final Widget? delta;
   final Widget? chart;
   final String? footer;
@@ -319,6 +367,7 @@ class StatTile extends StatelessWidget {
       ..add(StringProperty('label', label))
       ..add(StringProperty('value', value))
       ..add(StringProperty('footer', footer, defaultValue: null))
+      ..add(ColorProperty('hue', hue, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('framed', value: framed, ifFalse: 'frameless'));
@@ -328,6 +377,7 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context);
     final c = theme.colors;
+    final accent = hue ?? ChartAccent.maybeOf(context) ?? c.ink;
     final shape = SuperellipseBorder(
       radius: theme.sizes.radiusPanel,
       side: BorderSide(
@@ -346,12 +396,30 @@ class StatTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 2,
           children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, height: 20 / 13, color: c.muted),
-            ),
+            if (icon != null)
+              Row(
+                spacing: 8,
+                children: [
+                  SizedBox.square(
+                    dimension: 26,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: accent.withValues(alpha: accent.a * 0.16),
+                        shape: const SuperellipseBorder(radius: 8),
+                      ),
+                      child: Center(
+                        child: IconTheme(
+                          data: IconThemeData(size: 15, color: accent),
+                          child: icon!,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(child: _label(c)),
+                ],
+              )
+            else
+              _label(c),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               spacing: 8,
@@ -399,12 +467,20 @@ class StatTile extends StatelessWidget {
         ),
       );
     }
+    if (hue != null) tile = ChartAccent(color: hue!, child: tile);
     return Semantics(
       button: onTap != null,
       label: '$label $value',
       child: tile,
     );
   }
+
+  Widget _label(ColorTokens c) => Text(
+    label,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(fontSize: 13, height: 20 / 13, color: c.muted),
+  );
 }
 
 /// One line of a ranked list: name, a bar for the share, the count and an optional rate
@@ -445,6 +521,7 @@ class RankedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ThemeProvider.of(context).colors;
+    final accent = ChartAccent.maybeOf(context);
     final figures = TextStyle(
       fontSize: 12,
       height: 16 / 12,
@@ -473,8 +550,10 @@ class RankedRow extends StatelessWidget {
                 painter: _ShareBar(
                   fraction: fraction.clamp(0, 1),
                   fill: emphasis
-                      ? c.ink
-                      : c.muted.withValues(alpha: c.muted.a * 0.55),
+                      ? (accent ?? c.ink)
+                      : (accent ?? c.muted).withValues(
+                          alpha: (accent ?? c.muted).a * 0.45,
+                        ),
                   track: c.line,
                   rtl: Directionality.of(context) == TextDirection.rtl,
                 ),
