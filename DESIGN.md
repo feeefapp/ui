@@ -88,6 +88,9 @@ Toolbars, Accessibility) and its Liquid Glass sessions.
    because it matters, not because it's the brand. Only the view's one `filled` action carries the
    tint, on its background, not its icon. Never tint several controls in one bar. Brand lives in
    the content: imagery, charts, illustration, type.
+   Chrome stays neutral; color lives in content. Charts, badges and figure icons take the content
+   tints (`--lab-tint-blue` … `--lab-tint-gray`, `Tint` / `tintVar` from `@feeef.dev/ui/charts`), which
+   ignore the palette and never paint chrome.
 7. **Motion explains change.** Springs for direct manipulation, short fades for presence
    (`Presence`). Never animate data being read or block input. Respect reduced motion and the app's ThemeConfig
    `motion` (`full`/`reduced`/`none`): read `prefersReducedMotion()` / `reducedMotionOf(context)`;

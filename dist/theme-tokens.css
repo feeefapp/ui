@@ -20,6 +20,16 @@ html[data-lab-theme] {
   --lab-focus: #315d2c;
   --lab-field-error: #a02b2b;
   --lab-pixel-ink: #86e672;
+  /* Content tints (charts, badges, figure icons; never chrome). Not part of any palette: they stay the same in lab and mono. */
+  --lab-tint-blue: #007aff;
+  --lab-tint-indigo: #5856d6;
+  --lab-tint-purple: #af52de;
+  --lab-tint-teal: #30b0c7;
+  --lab-tint-green: #34c759;
+  --lab-tint-orange: #ff9500;
+  --lab-tint-red: #ff3b30;
+  --lab-tint-pink: #ff2d55;
+  --lab-tint-gray: #8e8e93;
   color-scheme: light;
 }
 html[data-lab-theme='dark'] {
@@ -36,6 +46,15 @@ html[data-lab-theme='dark'] {
   --lab-focus: #b7e593;
   --lab-field-error: #ffb4ab;
   --lab-pixel-ink: #b7e593;
+  --lab-tint-blue: #0a84ff;
+  --lab-tint-indigo: #5e5ce6;
+  --lab-tint-purple: #bf5af2;
+  --lab-tint-teal: #40c8e0;
+  --lab-tint-green: #30d158;
+  --lab-tint-orange: #ff9f0a;
+  --lab-tint-red: #ff453a;
+  --lab-tint-pink: #ff375f;
+  --lab-tint-gray: #98989d;
   color-scheme: dark;
 }
 
