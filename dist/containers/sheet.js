@@ -106,7 +106,10 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
     const presentation = wide && regular !== 'sheet' && regular !== 'pane' ? regular : 'sheet';
     const heights = metrics ? detentHeights(detents, metrics) : [];
     const large = metrics ? detentHeight('large', metrics) : 0;
-    const hasPartial = heights.some((h) => h < large - 0.5);
+    // Without the floating gap: with it, a fit sheet within one gap of `large` would turn attached (no gap), then float
+    // again, forever.
+    const hasPartial = !!metrics &&
+        detentHeights(detents, { ...metrics, natural: metrics.natural - metrics.gap, peek: metrics.peek - metrics.gap }).some((h) => h < large - 0.5);
     const mode = presentation === 'card' ? 'card' : (floating ?? hasPartial) ? 'float' : 'attached';
     /** The content column keeps the floating gap at every height, so nothing reflows while it moves. */
     const columnInset = presentation === 'dialog' || mode === 'attached' ? 0 : (metrics?.inset ?? 0);
@@ -423,6 +426,7 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
                 peek: Math.ceil(peek),
                 inset,
                 radius,
+                gap,
             };
             setMetrics((m) => m &&
                 m.width === next.width &&
@@ -431,7 +435,8 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
                 m.natural === next.natural &&
                 m.peek === next.peek &&
                 m.inset === next.inset &&
-                m.radius === next.radius
+                m.radius === next.radius &&
+                m.gap === next.gap
                 ? m
                 : next);
         };
