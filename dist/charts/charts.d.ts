@@ -156,7 +156,8 @@ export interface BarChartProps {
 }
 /**
  * Stacked bars over time with optional lines: the kit's daily chart. Time follows the reading direction, the value axis
- * sits on the start edge with round ticks; tap or hover selects a bucket and the others fade.
+ * sits on the start edge with round ticks (whole ones when every value is whole); tap or hover selects a bucket and the
+ * others fade.
  */
 export declare function BarChart({ labels, bars, lines, height, formatValue, selected, onSelect, semanticLabel, }: BarChartProps): import("react").JSX.Element;
 export interface DonutChartProps {

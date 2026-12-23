@@ -1,11 +1,11 @@
 /** Pure chart math and number formatting (no DOM, no React). */
 export const scaleFraction = (scale, value) => (scale.top <= 0 ? 0 : Math.min(Math.max(value / scale.top, 0), 1));
-export function niceScale(max, maxTicks = 4) {
+export function niceScale(max, maxTicks = 4, whole = false) {
     if (!(max > 0) || !Number.isFinite(max))
         return { top: 1, step: 1, ticks: [0, 1] };
-    const raw = max / maxTicks;
+    const raw = whole ? Math.max(max / maxTicks, 1) : max / maxTicks;
     const magnitude = 10 ** Math.floor(Math.log10(raw));
-    const step = [1, 2, 2.5, 5, 10].map((v) => v * magnitude).find((v) => v >= raw - 1e-9);
+    const step = [1, 2, 2.5, 5, 10].map((v) => v * magnitude).find((v) => v >= raw - 1e-9 && (!whole || Number.isInteger(v)));
     const count = Math.ceil(max / step - 1e-9);
     return { top: step * count, step, ticks: Array.from({ length: count + 1 }, (_, i) => Number((step * i).toFixed(6))) };
 }

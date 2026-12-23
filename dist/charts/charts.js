@@ -111,7 +111,8 @@ const BOTTOM = 20;
 const TOP = 8;
 /**
  * Stacked bars over time with optional lines: the kit's daily chart. Time follows the reading direction, the value axis
- * sits on the start edge with round ticks; tap or hover selects a bucket and the others fade.
+ * sits on the start edge with round ticks (whole ones when every value is whole); tap or hover selects a bucket and the
+ * others fade.
  */
 export function BarChart({ labels, bars = [], lines = [], height = 200, formatValue = compactNumber, selected, onSelect, semanticLabel, }) {
     const { dir } = useI18n();
@@ -121,6 +122,7 @@ export function BarChart({ labels, bars = [], lines = [], height = 200, formatVa
     const active = selected ?? hover;
     const n = labels.length;
     let max = 0;
+    const whole = [...bars, ...lines].every((s) => s.values.every(Number.isInteger));
     for (let i = 0; i < n; i++) {
         let stack = 0;
         for (const b of bars)
@@ -130,7 +132,7 @@ export function BarChart({ labels, bars = [], lines = [], height = 200, formatVa
             if (i < l.values.length)
                 max = Math.max(max, l.values[i]);
     }
-    const scale = niceScale(max * 1.04);
+    const scale = niceScale(max * 1.04, 4, whole);
     const axisWidth = scale.ticks.reduce((w, t) => Math.max(w, textWidth(formatValue(t), LABEL)), 0);
     const plot = { left: axisWidth + AXIS_GAP, top: TOP, right: width, bottom: height - BOTTOM };
     const plotW = plot.right - plot.left;
