@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Flutter: `ThemeConfig.fontFamily` sets the app's text font. Glass, docks and tab bars reset an
+  app's own font to the kit's; now they keep it.
 * `BarChart`: when every value is whole (orders, people), the axis only has whole steps: no more
   empty half lines. `niceScale` gained `whole`. Both kits.
 * Web `BarChart`: in Arabic, dates sit under their bars and axis numbers beside the plot again.

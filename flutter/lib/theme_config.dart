@@ -7,6 +7,9 @@ import 'dart:ui' show Color;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show ColorProperty;
 
+/// The kit's text font as a package font (`--lab-font` ends in IBM Plex Sans Arabic).
+const kitFontFamily = 'packages/feeef_ui/IBM Plex Sans Arabic';
+
 /// Color palette: `lab` (Feeef green) or `mono` (black and white).
 enum Palette { lab, mono }
 
@@ -35,6 +38,7 @@ Duration motionFade(Motion motion, Duration fade) =>
 /// The look of an app. Unset options fall back to [ThemeConfig.defaults].
 class ThemeConfig with Diagnosticable {
   const ThemeConfig({
+    this.fontFamily = kitFontFamily,
     this.palette = Palette.lab,
     this.primary,
     this.density = Density.comfortable,
@@ -51,6 +55,12 @@ class ThemeConfig with Diagnosticable {
     this.performance = Performance.auto,
     this.metrics = const Metrics(),
   });
+
+  /// The text font of the app and of every kit part (`--lab-font` in the web kit). Default: the
+  /// kit's own, which also backs the glyphs another font lacks. A font from a package needs its full
+  /// name, `packages/<package>/<family>`; text styles above the kit must name it the same way, not
+  /// with `TextStyle.package`, which would prefix the kit's names too.
+  final String fontFamily;
 
   /// `lab` (default): Feeef green. `mono`: black and white; color only where it means something.
   final Palette palette;
@@ -138,6 +148,7 @@ class ThemeConfig with Diagnosticable {
   /// Same look with the given options replaced. Callers that only change density (or one glass
   /// switch) use this so a new [ThemeConfig] field cannot be dropped by a hand-written clone.
   ThemeConfig copyWith({
+    String? fontFamily,
     Palette? palette,
     Object? primary = _keep,
     Density? density,
@@ -154,6 +165,7 @@ class ThemeConfig with Diagnosticable {
     Performance? performance,
     Metrics? metrics,
   }) => ThemeConfig(
+    fontFamily: fontFamily ?? this.fontFamily,
     palette: palette ?? this.palette,
     // Pass null to go back to the palette's own colour.
     primary: identical(primary, _keep) ? this.primary : primary as Color?,
@@ -178,6 +190,9 @@ class ThemeConfig with Diagnosticable {
     super.debugFillProperties(properties);
     const d = defaults;
     properties
+      ..add(
+        StringProperty('fontFamily', fontFamily, defaultValue: d.fontFamily),
+      )
       ..add(EnumProperty<Palette>('palette', palette, defaultValue: d.palette))
       ..add(ColorProperty('primary', primary, defaultValue: null))
       ..add(EnumProperty<Density>('density', density, defaultValue: d.density))

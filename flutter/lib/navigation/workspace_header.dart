@@ -236,7 +236,7 @@ class WorkspaceHeader extends StatelessWidget {
       trailing: trailing,
     );
     return DefaultTextStyle.merge(
-      style: TextStyle(color: c.ink, fontFamily: kitFontFamily),
+      style: TextStyle(color: c.ink, fontFamily: theme.config.fontFamily),
       child: Semantics(
         container: true,
         explicitChildNodes: true,

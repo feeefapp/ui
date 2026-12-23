@@ -481,7 +481,7 @@ class _RawFieldState extends State<_RawField> {
     final s = theme.sizes;
     final radius = s.radiusControl;
     final style = TextStyle(
-      fontFamily: kitFontFamily,
+      fontFamily: theme.config.fontFamily,
       fontSize: 13,
       height: 20 / 13,
       color: c.ink,

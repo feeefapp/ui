@@ -12,9 +12,7 @@ export 'theme/tokens.dart'
     show ColorTokens, ControlVariant, SizeTokens, VariantPaint;
 export 'theme_config.dart';
 
-/// The kit's text font as a package font (`--lab-font` ends in IBM Plex Sans Arabic; Outfit is the
-/// brand face). Platform system fonts come first, as in the CSS stack.
-const kitFontFamily = 'packages/feeef_ui/IBM Plex Sans Arabic';
+/// The brand face, as a package font.
 const brandFontFamily = 'packages/feeef_ui/Outfit';
 
 /// The resolved theme: config, colours for the current brightness and sizes for the density.
@@ -62,6 +60,7 @@ class ThemeData with Diagnosticable {
       other is ThemeData &&
       other.brightness == brightness &&
       other.colors.backdropTone == colors.backdropTone &&
+      other.config.fontFamily == config.fontFamily &&
       other.config.palette == config.palette &&
       other.config.primary == config.primary &&
       other.config.density == config.density &&
@@ -82,6 +81,7 @@ class ThemeData with Diagnosticable {
   int get hashCode => Object.hash(
     brightness,
     colors.backdropTone,
+    config.fontFamily,
     config.palette,
     config.primary,
     config.density,
@@ -225,7 +225,7 @@ class ThemeProvider extends StatelessWidget {
             child: DefaultTextStyle.merge(
               style: TextStyle(
                 color: data.colors.ink,
-                fontFamily: kitFontFamily,
+                fontFamily: data.config.fontFamily,
                 fontFamilyFallback: const [kitFontFamily],
                 decoration: TextDecoration.none,
               ),
