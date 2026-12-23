@@ -16,6 +16,14 @@ test('niceScale falls back for empty or invalid maxima', () => {
   for (const v of [0, -5, NaN, Infinity]) assert.deepEqual(niceScale(v), { top: 1, step: 1, ticks: [0, 1] })
 })
 
+test('niceScale keeps whole steps for counts', () => {
+  assert.deepEqual(niceScale(1.04, 4, true).ticks, [0, 1, 2])
+  assert.deepEqual(niceScale(3.12, 4, true).ticks, [0, 1, 2, 3, 4])
+  assert.deepEqual(niceScale(9.36, 4, true).ticks, [0, 5, 10])
+  assert.deepEqual(niceScale(9.36).ticks, [0, 2.5, 5, 7.5, 10])
+  assert.deepEqual(niceScale(93.6, 4, true).ticks, [0, 25, 50, 75, 100])
+})
+
 test('scaleFraction clamps to the axis', () => {
   const s = niceScale(40)
   assert.equal(scaleFraction(s, -3), 0)

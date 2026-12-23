@@ -16,6 +16,14 @@ void main() {
       expect(niceScale(0).top, 1);
     });
 
+    test('whole steps for counts', () {
+      expect(niceScale(1.04, whole: true).ticks, [0, 1, 2]);
+      expect(niceScale(3.12, whole: true).ticks, [0, 1, 2, 3, 4]);
+      expect(niceScale(9.36, whole: true).ticks, [0, 5, 10]);
+      expect(niceScale(9.36).ticks, [0, 2.5, 5, 7.5, 10]);
+      expect(niceScale(93.6, whole: true).ticks, [0, 25, 50, 75, 100]);
+    });
+
     test('compact and grouped figures', () {
       expect(compactNumber(950), '950');
       expect(compactNumber(1200), '1.2k');

@@ -40,8 +40,9 @@ class LineSeries {
 ///
 /// - Time follows the reading direction: the oldest bucket at the start (right in Arabic), the
 ///   value axis on the start edge.
-/// - The value axis uses [niceScale] (round ticks, at most 4 intervals) and [compactNumber]
-///   labels, measured so they never wrap or collide; x labels skip buckets to fit.
+/// - The value axis uses [niceScale] (round ticks, whole ones when every value is whole, at most 4
+///   intervals) and [compactNumber] labels, measured so they never wrap or collide; x labels skip
+///   buckets to fit.
 /// - Tap or hover selects a bucket ([onSelect]); the others fade so the selection reads. Data
 ///   never animates.
 class BarChart extends StatefulWidget {
@@ -243,7 +244,11 @@ class _BarChartPainter extends CustomPainter {
         if (i < l.values.length) max = math.max(max, l.values[i]);
       }
     }
-    final scale = niceScale(max * 1.04);
+    final whole = [
+      for (final b in bars) b.values,
+      for (final l in lines) l.values,
+    ].every((values) => values.every((v) => v % 1 == 0));
+    final scale = niceScale(max * 1.04, whole: whole);
     final axisWidth = scale.ticks
         .map((t) => _text(format(t)).width)
         .fold(0.0, math.max);
