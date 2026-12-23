@@ -2,6 +2,7 @@
 
 * `BarChart`: when every value is whole (orders, people), the axis only has whole steps: no more
   empty half lines. `niceScale` gained `whole`. Both kits.
+* Web `BarChart`: in Arabic, dates sit under their bars and axis numbers beside the plot again.
 * New `Keypad`: a phone's number keys for amounts and PIN codes, and `QuantityStepper`: − 2 +, with a
   bin at the minimum. Both kits.
 * Flutter: `ScrollArea.builder` for long lists and grids that build only what is on screen;
