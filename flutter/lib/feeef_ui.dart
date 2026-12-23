@@ -74,6 +74,7 @@ export 'image/prompt_settings_panel.dart';
 export 'image/types.dart';
 export 'image/workspace.dart';
 export 'layout/size_reporter.dart';
+export 'media/media_viewer.dart';
 export 'menu/anchored_panel.dart';
 export 'menu/menu_search.dart';
 export 'menu/menu_surface.dart';

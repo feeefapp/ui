@@ -100,10 +100,13 @@ export { Notice, type NoticeProps } from './primitives/notice'
 export { Avatar, type AvatarProps, type AvatarSize, type AvatarTone } from './primitives/avatar'
 export { Chip, type ChipProps, type ChipVariant } from './primitives/chip'
 export { EmptyState, type EmptyStateProps } from './primitives/empty-state'
-export { ChatBubble, ChatTicks, LinkText, MessageList } from './chat'
+export { ChatBubble, ChatMeta, ChatTicks, LinkText, MessageList } from './chat'
+export { MediaViewer, MediaViewerSource } from './media'
+export type { MediaViewerItem, MediaViewerProps, MediaViewerSourceProps, MediaSize } from './media'
 export type {
   ChatBubbleProps,
   ChatDirection,
+  ChatMediaMeta,
   ChatPosition,
   ChatQuote,
   ChatStatus,

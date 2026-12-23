@@ -487,14 +487,16 @@ class _ToolbarSearchState extends State<ToolbarSearch>
                           child: Align(
                             alignment: AlignmentDirectional.topStart,
                             // A lone FilterBar needs the bounded width: it scrolls inside it.
-                            child: widget.children.length == 1
-                                ? widget.children.single
-                                : Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: widget.children,
-                                  ),
+                            // Loose here as in a row, so its Flexible adds nothing.
+                            child: switch (widget.children) {
+                              [Flexible(:final child)] => child,
+                              [final child] => child,
+                              final children => Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: children,
+                              ),
+                            },
                           ),
                         )
                       else

@@ -72,6 +72,7 @@ class MessageList<T> extends StatefulWidget {
     this.controller,
     this.top,
     this.bottom,
+    this.contentWidth = 760,
   });
 
   /// The loaded messages, oldest first. Add newer ones at the end and older ones at the start.
@@ -136,6 +137,10 @@ class MessageList<T> extends StatefulWidget {
 
   /// Accessible name of the message log.
   final String? label;
+
+  /// The widest the conversation gets: on a wide screen it (and [bottom]) stays a centred column,
+  /// so both sides of it are read together.
+  final double contentWidth;
 
   /// Tells whether the reader is at the newest message.
   final ValueChanged<bool>? onAtBottomChange;
@@ -463,7 +468,10 @@ class _MessageListState<T> extends State<MessageList<T>> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _build(context, box.maxWidth));
+
+  Widget _build(BuildContext context, double width) {
     final theme = ThemeProvider.of(context);
     final i18n = I18n.of(context);
     final w = widget;
@@ -484,9 +492,14 @@ class _MessageListState<T> extends State<MessageList<T>> {
     final bottomPad = w.bottom == null
         ? 12.0 + over.bottom
         : scrollContentReserve(_bottom, gap, 12) + bottomBase + over.bottom;
+    // The column's margins. They are inside the scroll view: a row may paint over them.
+    final margin = math.max(0.0, (width - w.contentWidth) / 2);
+    final side = EdgeInsets.symmetric(
+      horizontal: math.max(theme.sizes.shellGap + 4, margin),
+    );
     Widget float(Widget child, bool top) => Positioned(
-      left: safe.left + gap,
-      right: safe.right + gap,
+      left: math.max(safe.left + gap, top ? 0 : margin),
+      right: math.max(safe.right + gap, top ? 0 : margin),
       top: top ? gap + safe.top + over.top : null,
       bottom: top ? null : gap + bottomBase + over.bottom,
       child: SizeReporter(
@@ -504,13 +517,13 @@ class _MessageListState<T> extends State<MessageList<T>> {
     Widget body;
     if (w.messages.isEmpty && !w.loading && w.empty != null) {
       body = Padding(
-        padding: EdgeInsets.only(top: topPad, bottom: bottomPad),
+        padding: side.copyWith(top: topPad, bottom: bottomPad),
         child: w.empty!,
       );
     } else if (w.loading && w.messages.isEmpty) {
       body = ExcludeSemantics(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(12, topPad, 12, bottomPad),
+          padding: side + EdgeInsets.fromLTRB(12, topPad, 12, bottomPad),
           child: Column(
             spacing: 8,
             children: [
@@ -560,7 +573,7 @@ class _MessageListState<T> extends State<MessageList<T>> {
             semanticChildCount: _rows.length,
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.only(bottom: bottomPad),
+                padding: side.copyWith(bottom: bottomPad),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, i) => _row(newer[i], theme, i18n),
@@ -574,7 +587,7 @@ class _MessageListState<T> extends State<MessageList<T>> {
               ),
               SliverPadding(
                 key: _olderKey,
-                padding: EdgeInsets.only(top: topPad),
+                padding: side.copyWith(top: topPad),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, i) => i < older.length
@@ -610,14 +623,7 @@ class _MessageListState<T> extends State<MessageList<T>> {
       label: w.label ?? i18n.t('lab.chat.messages'),
       child: Stack(
         children: [
-          Positioned.fill(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: theme.sizes.shellGap + 4,
-              ),
-              child: body,
-            ),
-          ),
+          Positioned.fill(child: body),
           if (w.top != null ||
               w.bottom != null ||
               over.top > 0 ||

@@ -136,14 +136,24 @@ export type SheetScrollState = {
     scroll: number;
 };
 /**
- * Splits one finger movement over the content between the sheet and its scroll, like iOS sheets
- * and Flutter's DraggableScrollableSheet. `delta` > 0 moves the content up (finger up): the sheet
- * grows to `max` first, then the content scrolls to `scrollMax` and stops there; content that does
- * not scroll lets the sheet stretch past `max`. `delta` < 0 undoes that in reverse: the stretch, then the scroll back to the top, then the
- * sheet shrinks (below its lowest detent the caller's `dragHeight` applies). `raw` is the height
- * before rubber-banding.
+ * Splits one finger movement over the content between the sheet and its scroll, the content always
+ * first. `delta` > 0 moves the content up (finger up): a sheet pulled below its lowest height
+ * (`min`) comes back to it, the content scrolls to `scrollMax`, and only what is left grows the
+ * sheet to `max`; content that does not scroll lets the sheet stretch past `max`. `delta` < 0: the
+ * stretch, then the scroll back to the top, then the sheet shrinks (below its lowest detent the
+ * caller's `dragHeight` applies). `raw` is the height before rubber-banding.
  */
-export declare function sheetScrollStep(state: SheetScrollState, delta: number, max: number, scrollMax: number): SheetScrollState;
+export declare function sheetScrollStep(state: SheetScrollState, delta: number, min: number, max: number, scrollMax: number): SheetScrollState;
+/**
+ * Content pulled `past` px beyond its bottom edge: a finger turning back (`delta` < 0) undoes that
+ * 1:1 before anything else moves. Returns what is left of both.
+ */
+export declare function sheetPullBack(past: number, delta: number): {
+    past: number;
+    delta: number;
+};
+/** `past` after the finger moves `extra` px more beyond the content's end, in a `dimension` tall view. */
+export declare function sheetPull(past: number, extra: number, dimension: number): number;
 /** iOS UIScrollView's normal deceleration per ms, for content flung inside a sheet. */
 export declare const SCROLL_DECELERATION = 0.998;
 /**

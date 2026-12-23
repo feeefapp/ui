@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { projectMomentum } from '../src/physics/spring.ts'
+import { projectMomentum, rubberBandInverse } from '../src/physics/spring.ts'
 import { diffStack, dragDismissRect, mixRect, slideFrame, zoomFrame } from '../src/containers/stack-model.ts'
 import {
   detentHeight,
@@ -17,6 +17,8 @@ import {
   sheetDim,
   sheetFrame,
   sheetMorphFrame,
+  sheetPull,
+  sheetPullBack,
   sheetRecede,
 } from '../src/containers/sheet-model.ts'
 
@@ -190,17 +192,20 @@ test('free release: momentum, kept between the lowest and highest detents', () =
   assert.equal(nearestDetent(10, heights), 0)
 })
 
-test('scroll handoff: grow, then scroll, then stretch; back in reverse', () => {
-  // Growing from medium: 300 to the top, the rest scrolls; content that scrolls stops at its end.
-  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, 500, 700, 1000), { raw: 700, scroll: 200 })
-  assert.deepEqual(sheetScrollStep({ raw: 700, scroll: 950 }, 100, 700, 1000), { raw: 700, scroll: 1000 })
+test('scroll handoff: scroll first, then grow; back in reverse', () => {
+  // Up from medium: the content scrolls to its end first, only the rest grows the sheet.
+  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, 500, 300, 700, 1000), { raw: 400, scroll: 500 })
+  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 950 }, 100, 300, 700, 1000), { raw: 450, scroll: 1000 })
+  assert.deepEqual(sheetScrollStep({ raw: 700, scroll: 950 }, 100, 300, 700, 1000), { raw: 700, scroll: 1000 })
   // Down: the stretch goes first, then the scroll back to the top, then the sheet shrinks.
-  assert.deepEqual(sheetScrollStep({ raw: 750, scroll: 1000 }, -60, 700, 1000), { raw: 700, scroll: 990 })
-  assert.deepEqual(sheetScrollStep({ raw: 700, scroll: 200 }, -500, 700, 1000), { raw: 400, scroll: 0 })
-  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, -500, 700, 1000), { raw: -100, scroll: 0 })
+  assert.deepEqual(sheetScrollStep({ raw: 750, scroll: 1000 }, -60, 300, 700, 1000), { raw: 700, scroll: 990 })
+  assert.deepEqual(sheetScrollStep({ raw: 700, scroll: 200 }, -500, 300, 700, 1000), { raw: 400, scroll: 0 })
+  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, -500, 300, 700, 1000), { raw: -100, scroll: 0 })
+  // Pulled below its lowest height: back up to it before the content scrolls.
+  assert.deepEqual(sheetScrollStep({ raw: 260, scroll: 0 }, 100, 300, 700, 1000), { raw: 300, scroll: 60 })
   // Content that does not scroll: everything moves the sheet.
-  assert.deepEqual(sheetScrollStep({ raw: 690, scroll: 0 }, 30, 700, 0), { raw: 720, scroll: 0 })
-  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, 0, 700, 0), { raw: 400, scroll: 0 })
+  assert.deepEqual(sheetScrollStep({ raw: 690, scroll: 0 }, 30, 300, 700, 0), { raw: 720, scroll: 0 })
+  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, 0, 300, 700, 0), { raw: 400, scroll: 0 })
 })
 
 test('content fling decays like UIScrollView and reports what is left', () => {
@@ -211,4 +216,17 @@ test('content fling decays like UIScrollView and reports what is left', () => {
   const far = flingStep(0, 2000, 100000)
   assert.ok(Math.abs(far.scroll - projectMomentum(0, 2000, 0.998)) < 1e-6)
   assert.ok(far.velocity < 1e-6)
+})
+
+test('content past its end: rubber band out, 1:1 back before anything else moves', () => {
+  const past = sheetPull(0, 200, 400)
+  assert.ok(past > 80 && past < 200)
+  // Moving on continues the same curve.
+  assert.ok(Math.abs(sheetPull(sheetPull(0, 80, 400), 120, 400) - past) < 1e-9)
+  assert.ok(Math.abs(rubberBandInverse(past, 400) - 200) < 1e-9)
+  assert.equal(rubberBandInverse(0, 400), 0)
+  assert.deepEqual(sheetPullBack(100, -60), { past: 40, delta: 0 })
+  assert.deepEqual(sheetPullBack(100, -130), { past: 0, delta: -30 })
+  assert.deepEqual(sheetPullBack(100, 20), { past: 100, delta: 20 })
+  assert.deepEqual(sheetPullBack(0, -20), { past: 0, delta: -20 })
 })

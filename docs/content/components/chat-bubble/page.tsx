@@ -10,7 +10,7 @@ export default definePage({
   section: 'components', id: 'chat-bubble', title: 'ChatBubble', group: 'Messaging', order: 10,
   summary: 'One message of a conversation: direction, delivery ticks, quote, media, reactions, actions, internal notes and activity lines.',
   importLine: "import { ChatBubble } from '@feeef.dev/ui/chat'",
-  source: 'src/chat/chat-bubble.tsx', api: ['ChatBubble'],
+  source: 'src/chat/chat-bubble.tsx', api: ['ChatBubble', 'ChatMeta', 'ChatTicks'],
   keywords: ['message','whatsapp','inbox','conversation','note'],
   Overview: () => <>
     <Section title="Usage">
@@ -20,6 +20,9 @@ export default definePage({
     <Section title="Quotes, media, reactions and actions">
       <p>Slots carry what a message holds. A note is a dashed amber card with a lock, and an activity line is a quiet centred pill.</p>
       <Stage align="start"><Slots /></Stage>
+    </Section>
+    <Section title="Time and ticks on media">
+      <p>A picture or video fills the bubble to its edges, and alone it is the bubble (no colour behind it, no tail). With words the time ends the text. Media alone takes them by <C>mediaMeta</C>: <C>over</C> puts them on a chip in its corner, <C>inside</C> lets the media place a <C>ChatMeta</C>, <C>under</C> (default) keeps their own line. A failed message keeps them under, by the error.</p>
     </Section>
     <Section title="Guidelines">
       <DoDont doItems={['Show a note with variant="note": it can never be mistaken for a sent message.','Pass the time already formatted for the reader.']} dontItems={['Colour a note like a message.','Hide a failed message: show its reason and a retry.']} />

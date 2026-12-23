@@ -37,7 +37,7 @@ function defaultDay(at, t) {
  * additions.
  */
 export function MessageList(props) {
-    const { messages, getId, getTime, getDirection, getGroup, renderMessage, unreadFromId, unreadCount, unreadLabel, hasOlder, loadingOlder, onLoadOlder, loading, empty, formatDay, newMessagesLabel, jumpLabel, loadOlderLabel, loadingOlderLabel, label, estimateHeight, className, ref, } = props;
+    const { messages, getId, getTime, getDirection, getGroup, renderMessage, unreadFromId, unreadCount, contentWidth = 760, unreadLabel, hasOlder, loadingOlder, onLoadOlder, loading, empty, formatDay, newMessagesLabel, jumpLabel, loadOlderLabel, loadingOlderLabel, label, estimateHeight, className, ref, } = props;
     const { t } = useI18n();
     const scroller = React.useRef(null);
     const heights = React.useRef(new Map());
@@ -271,7 +271,7 @@ export function MessageList(props) {
     };
     const showJump = !atBottom && (newCount > 0 || far);
     const jumpText = newCount > 0 ? (newMessagesLabel ?? ((count) => t('lab.chat.newMessages', { count })))(newCount) : null;
-    return (_jsxs("div", { className: cn('lab-message-list', className), children: [_jsx(ScrollArea, { ref: scroller, label: label ?? t('lab.chat.messages'), gradient: false, contentPadding: 12, viewportProps: {
+    return (_jsxs("div", { className: cn('lab-message-list', className), style: { '--lab-message-list-width': `${contentWidth}px` }, children: [_jsx(ScrollArea, { ref: scroller, label: label ?? t('lab.chat.messages'), gradient: false, contentPadding: 12, viewportProps: {
                     role: 'log',
                     'aria-label': label ?? t('lab.chat.messages'),
                     'aria-live': 'polite',

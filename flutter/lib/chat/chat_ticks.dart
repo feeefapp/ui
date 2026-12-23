@@ -15,9 +15,12 @@ const chatClockHands = [11.0, 3.2, 11.0, 5.6, 12.6, 6.6];
 /// when delivered, two in the accent when read, and a red dot with "!" when it failed.
 /// Decorative: the accessible state is the text next to it. Ticks never mirror in right-to-left.
 class ChatTicks extends StatelessWidget {
-  const ChatTicks({super.key, required this.status});
+  const ChatTicks({super.key, required this.status, this.color});
 
   final ChatStatus status;
+
+  /// Colour of a clock or grey ticks, for a mark over a picture. Default: the muted ink.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +28,7 @@ class ChatTicks extends StatelessWidget {
     final color = switch (status) {
       ChatStatus.read => c.focus,
       ChatStatus.failed => c.danger,
-      _ => c.muted,
+      _ => this.color ?? c.muted,
     };
     return ExcludeSemantics(
       child: SizedBox.fromSize(

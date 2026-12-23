@@ -22,6 +22,40 @@ enum ChatDirection { inbound, outbound }
 /// centred activity line.
 enum ChatVariant { message, note, system }
 
+/// Where a bubble with [ChatBubble.media] and no words puts its time and ticks. With words they
+/// always end the text, and a message that failed keeps them on a line of their own.
+enum ChatMediaMeta {
+  /// On a line under the media.
+  under,
+
+  /// On a chip in the media's bottom end corner: pictures, videos, stickers.
+  over,
+
+  /// Where the media itself puts a [ChatMeta]: at the end of a voice note's length, of a file's
+  /// size.
+  inside,
+}
+
+/// The time and ticks of the bubble around it, for media that places them itself
+/// ([ChatMediaMeta.inside]). Nothing when the bubble shows them elsewhere.
+class ChatMeta extends StatelessWidget {
+  const ChatMeta({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_MetaScope>()?.meta ??
+      const SizedBox.shrink();
+}
+
+class _MetaScope extends InheritedWidget {
+  const _MetaScope({required this.meta, required super.child});
+  // ignore: diagnostic_describe_all_properties
+  final Widget? meta;
+
+  @override
+  bool updateShouldNotify(_MetaScope old) => old.meta != meta;
+}
+
 /// The message a bubble answers, shown inside it.
 @immutable
 class ChatQuote {
@@ -39,18 +73,16 @@ class ChatQuote {
 
 const _radius = 18.0;
 const _join = 5.0;
-const _tail = Size(8, 10);
-const _tailReach = 7.0;
 
 /// The bubble outline: per-corner superellipse radii (top-left, top-right, bottom-right,
-/// bottom-left, physical) and an optional hook on the bottom-left or bottom-right corner.
+/// bottom-left, physical) and an optional tail on the bottom-left or bottom-right corner.
 @immutable
 class _BubbleBorder extends ShapeBorder {
   const _BubbleBorder(this.radii, {this.tail});
 
   final List<double> radii;
 
-  /// `true` hook on the bottom-left, `false` on the bottom-right, null none.
+  /// `true` tail on the bottom-left, `false` on the bottom-right, null none.
   final bool? tail;
 
   @override
@@ -62,36 +94,25 @@ class _BubbleBorder extends ShapeBorder {
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
-    final path = Path()..addPath(superellipsePath(rect, radii), Offset.zero);
+    final body = superellipsePath(rect, radii);
     final left = tail;
-    if (left != null) {
-      // The web kit's mask: M8 0V10H3.6C2.3 10 1 9.6 0 8.8 4.2 8.2 7.2 5.4 8 0Z, attached at x = 8.
-      Offset p(double x, double y) => left
-          ? Offset(rect.left - _tailReach + x, rect.bottom - _tail.height + y)
-          : Offset(rect.right + _tailReach - x, rect.bottom - _tail.height + y);
-      path
-        ..moveTo(p(8, 0).dx, p(8, 0).dy)
-        ..lineTo(p(8, 10).dx, p(8, 10).dy)
-        ..lineTo(p(3.6, 10).dx, p(3.6, 10).dy)
-        ..cubicTo(
-          p(2.3, 10).dx,
-          p(2.3, 10).dy,
-          p(1, 9.6).dx,
-          p(1, 9.6).dy,
-          p(0, 8.8).dx,
-          p(0, 8.8).dy,
-        )
-        ..cubicTo(
-          p(4.2, 8.2).dx,
-          p(4.2, 8.2).dy,
-          p(7.2, 5.4).dx,
-          p(7.2, 5.4).dy,
-          p(8, 0).dx,
-          p(8, 0).dy,
-        )
-        ..close();
-    }
-    return path;
+    if (left == null) return body;
+    // Messages' tail, flowing out of the rounded corner: `x` inward from the bubble's side, `y`
+    // up from its bottom.
+    Offset p(double x, double y) =>
+        Offset(left ? rect.left + x : rect.right - x, rect.bottom - y);
+    void curve(Path path, Offset a, Offset b, Offset end) =>
+        path.cubicTo(a.dx, a.dy, b.dx, b.dy, end.dx, end.dy);
+    final start = p(0, 18);
+    final hook = Path()
+      ..moveTo(start.dx, start.dy)
+      ..lineTo(p(0, 11).dx, p(0, 11).dy);
+    curve(hook, p(0, 1), p(-5, 0), p(-5, 0));
+    curve(hook, p(0, -.4), p(4.2, 1), p(7, 4));
+    hook
+      ..lineTo(p(18, 18).dx, p(18, 18).dy)
+      ..close();
+    return Path.combine(PathOperation.union, body, hook);
   }
 
   @override
@@ -124,6 +145,7 @@ class ChatBubble extends StatelessWidget {
     this.retryLabel,
     this.quote,
     this.media,
+    this.mediaMeta = ChatMediaMeta.under,
     this.reactions,
     this.actions,
     this.avatar,
@@ -174,8 +196,12 @@ class ChatBubble extends StatelessWidget {
   /// The message this one answers.
   final ChatQuote? quote;
 
-  /// Picture, file or voice note above the text, inset in the bubble.
+  /// Picture, file or voice note above the text: a picture or video ([ChatMediaMeta.over]) fills
+  /// the bubble to its edges, the rest is inset in it.
   final Widget? media;
+
+  /// Where the time and ticks go when [media] is all there is. Default [ChatMediaMeta.under].
+  final ChatMediaMeta mediaMeta;
 
   /// Reactions, overlapping the bubble's bottom edge at its end.
   final Widget? reactions;
@@ -200,6 +226,13 @@ class ChatBubble extends StatelessWidget {
       ..add(EnumProperty<ChatVariant>('variant', variant))
       ..add(EnumProperty<ChatPosition>('position', position))
       ..add(EnumProperty<ChatStatus>('status', status, defaultValue: null))
+      ..add(
+        EnumProperty<ChatMediaMeta>(
+          'mediaMeta',
+          mediaMeta,
+          defaultValue: ChatMediaMeta.under,
+        ),
+      )
       ..add(StringProperty('text', text, defaultValue: null));
   }
 
@@ -213,14 +246,20 @@ class ChatBubble extends StatelessWidget {
     final ambient = Directionality.of(context);
     final scale = theme.sizes.radiusScale;
     final outbound = direction == ChatDirection.outbound;
-    final tail =
+    final lastOfRun =
         variant == ChatVariant.message &&
         (position == ChatPosition.last || position == ChatPosition.single);
+    // A picture or a video fills the bubble to its edges, and alone it is the bubble.
+    final flush =
+        media != null &&
+        mediaMeta == ChatMediaMeta.over &&
+        variant == ChatVariant.message;
     final gap =
         (position == ChatPosition.middle || position == ChatPosition.last)
         ? 2.0
         : 10.0;
-    final body = child ?? (text != null ? LinkText(text!, onLink: onLink) : null);
+    final body =
+        child ?? (text != null ? LinkText(text!, onLink: onLink) : null);
 
     if (variant == ChatVariant.system) {
       return Padding(
@@ -274,9 +313,12 @@ class ChatBubble extends StatelessWidget {
         ? mixSrgb(c.primary, 0.24, c.surface)
         : mixSrgb(c.ink, 0.07, c.surface);
     final soft = note ? mixSrgb(c.warning, 0.45, c.muted) : c.muted;
+    final bare =
+        flush && body == null && quote == null && status != ChatStatus.failed;
+    final tail = lastOfRun && !bare;
     final r = _radius * scale;
     final j = _join * scale;
-    // Corners on the sender's side join a run: small between messages, none under the tail.
+    // Corners on the sender's side join a run: small between messages.
     final senderLeft = outbound == (ambient == TextDirection.rtl);
     List<double> radii() {
       if (note) return List.filled(4, 14 * scale);
@@ -285,7 +327,7 @@ class ChatBubble extends StatelessWidget {
       final bottomJoin =
           position == ChatPosition.first || position == ChatPosition.middle;
       final top = topJoin ? j : r;
-      final bottom = tail ? 0.0 : (bottomJoin ? j : r);
+      final bottom = bottomJoin ? j : r;
       return senderLeft ? [top, r, r, bottom] : [r, top, bottom, r];
     }
 
@@ -295,8 +337,19 @@ class ChatBubble extends StatelessWidget {
         statusLabel ??
         (status != null ? i18n.t('lab.chat.status.${status!.name}') : '');
 
+    // Media without words carries the time and ticks itself; a failed one leaves them to the error.
+    final carried = media == null || body != null || status == ChatStatus.failed
+        ? ChatMediaMeta.under
+        : mediaMeta;
+    final over = carried == ChatMediaMeta.over;
+    const light = Color(0xFFFFFFFF);
+
     final textStyle = TextStyle(fontSize: 15, height: 21 / 15, color: c.ink);
-    final metaStyle = TextStyle(fontSize: 11, height: 16 / 11, color: soft);
+    final metaStyle = TextStyle(
+      fontSize: 11,
+      height: 16 / 11,
+      color: over ? light : soft,
+    );
 
     Widget? meta;
     double metaWidth = 0;
@@ -317,7 +370,8 @@ class ChatBubble extends StatelessWidget {
         children: [
           if (time != null)
             Text(time!, textDirection: TextDirection.ltr, style: metaStyle),
-          if (showStatus) ChatTicks(status: status!),
+          if (showStatus)
+            ChatTicks(status: status!, color: over ? light : null),
           if (showStatus)
             Semantics(label: spoken, child: const SizedBox.shrink()),
         ],
@@ -327,7 +381,7 @@ class ChatBubble extends StatelessWidget {
     // Text with the time and ticks at the end of its last line (or on a line of their own when
     // they do not fit): a spacer as wide as the meta ends the text, the meta floats over it.
     Widget? content;
-    if (body != null || meta != null) {
+    if (body != null || (meta != null && carried == ChatMediaMeta.under)) {
       final inner = body == null
           ? Align(alignment: AlignmentDirectional.centerEnd, child: meta)
           : Stack(
@@ -343,7 +397,9 @@ class ChatBubble extends StatelessWidget {
               ],
             );
       content = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: flush
+            ? const EdgeInsets.fromLTRB(12, 6, 12, 8)
+            : const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Directionality(
           textDirection:
               (text != null ? chatTextDirection(text!) : null) ?? ambient,
@@ -402,32 +458,63 @@ class ChatBubble extends StatelessWidget {
               ),
             ),
           ),
-        if (quote != null) _QuoteBlock(quote: quote!, bg: bg, radius: r - 8),
-        if (media != null)
+        if (quote != null)
           Padding(
-            padding: EdgeInsets.only(bottom: content == null ? 0 : 0),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(
-                shape: SuperellipseBorder(radius: math.max(0, r - 4)),
+            padding: EdgeInsets.all(flush ? 4 : 0),
+            child: _QuoteBlock(quote: quote!, bg: bg, radius: r - 8),
+          ),
+        if (media != null)
+          ClipPath(
+            clipper: ShapeBorderClipper(
+              shape: SuperellipseBorder(
+                // The bubble's own outline cuts what fills it.
+                radius: flush ? 0 : math.max(0, r - 4),
               ),
-              child: media,
             ),
+            child: over && meta != null
+                ? Stack(
+                    children: [
+                      media!,
+                      PositionedDirectional(
+                        end: 8,
+                        bottom: 8,
+                        child: IgnorePointer(child: _MetaChip(child: meta)),
+                      ),
+                    ],
+                  )
+                : _MetaScope(
+                    meta: carried == ChatMediaMeta.inside ? meta : null,
+                    child: media!,
+                  ),
           ),
         if (content != null)
           Padding(
-            padding: EdgeInsets.only(top: media != null ? 2 : 0),
+            padding: EdgeInsets.only(top: media != null && !flush ? 2 : 0),
             child: content,
           ),
       ],
     );
     bubbleBody = Padding(
-      padding: EdgeInsets.all(note ? 3 : 4),
+      padding: EdgeInsets.all(
+        note
+            ? 3
+            : flush
+            ? 0
+            : 4,
+      ),
       child: IntrinsicWidth(child: bubbleBody),
     );
 
+    if (flush) {
+      bubbleBody = ClipPath(
+        clipper: ShapeBorderClipper(shape: _BubbleBorder(radii())),
+        child: bubbleBody,
+      );
+    }
+
     Widget bubble = DecoratedBox(
       decoration: ShapeDecoration(
-        color: bg,
+        color: bare ? const Color(0x00000000) : bg,
         shape: _BubbleBorder(radii(), tail: tail ? senderLeft : null),
       ),
       child: bubbleBody,
@@ -479,9 +566,7 @@ class ChatBubble extends StatelessWidget {
                 color: c.danger,
               ),
               child: Wrap(
-                alignment: outbound
-                    ? WrapAlignment.end
-                    : WrapAlignment.start,
+                alignment: outbound ? WrapAlignment.end : WrapAlignment.start,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 8,
                 runSpacing: 4,
@@ -509,7 +594,8 @@ class ChatBubble extends StatelessWidget {
         Align(
           alignment: side,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            // Clear of the tail.
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: _Pull(pull: 12, child: reactions!),
           ),
         ),
@@ -531,7 +617,10 @@ class ChatBubble extends StatelessWidget {
 
     final avatarSlot = avatar == null
         ? null
-        : SizedBox.square(dimension: avatarSide, child: tail ? avatar : null);
+        : SizedBox.square(
+            dimension: avatarSide,
+            child: lastOfRun ? avatar : null,
+          );
 
     return Semantics(
       container: true,
@@ -539,7 +628,11 @@ class ChatBubble extends StatelessWidget {
         padding: EdgeInsets.only(top: gap),
         child: LayoutBuilder(
           builder: (context, box) {
-            final maxStack = math.min(box.maxWidth * 0.78, 544.0);
+            // A caption wraps under its picture instead of stretching it.
+            final maxStack = math.min(
+              box.maxWidth * 0.78,
+              flush ? 280.0 : 544.0,
+            );
             return Row(
               textDirection: outbound ? flipDirection(ambient) : ambient,
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -559,6 +652,24 @@ class ChatBubble extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The dark chip that keeps the time readable on any picture.
+class _MetaChip extends StatelessWidget {
+  const _MetaChip({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const ShapeDecoration(
+      color: Color(0x80000000),
+      shape: StadiumBorder(),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+      child: child,
+    ),
+  );
 }
 
 /// The opposite of [d].

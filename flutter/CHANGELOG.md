@@ -1,5 +1,9 @@
 ## Unreleased
 
+* New `MediaViewer` and `MediaViewerSource` (Flutter `showMediaViewer`): pictures and videos over the whole screen, growing
+  out of their thumbnail, with swipe, zoom and pull to close. Web: `@feeef.dev/ui/media`.
+* `ChatBubble.mediaMeta` (`under`, `over`, `inside`), `ChatMeta` and `ChatTicks.color`: media without words carries the time
+  and ticks itself.
 * New `NavigationList`, `NavigationSection` and `NavigationGroup` for sidebars: a group opens in
   place, and in the rail opens its pages in a panel beside its icon (`Popover` gained `side`).
 * `NavigationItem` follows its `Scaffold`: `compact` and `icon` are optional, it closes the drawer

@@ -61,6 +61,9 @@ export type MessageListProps<T> = {
     onAtBottomChange?: (atBottom: boolean) => void;
     /** Height guess in px for a message not yet drawn. Default 64. */
     estimateHeight?: (message: T) => number;
+    /** The widest the conversation gets, in px: on a wide screen it stays a centred column, so both sides of it are read
+     * together. The scroll view keeps the full width, so a row may paint to its edges. Default 760. */
+    contentWidth?: number;
     className?: string;
     ref?: React.Ref<MessageListHandle>;
 };

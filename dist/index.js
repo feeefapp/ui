@@ -27,5 +27,6 @@ export { Notice } from './primitives/notice.js';
 export { Avatar } from './primitives/avatar.js';
 export { Chip } from './primitives/chip.js';
 export { EmptyState } from './primitives/empty-state.js';
-export { ChatBubble, ChatTicks, LinkText, MessageList } from './chat/index.js';
+export { ChatBubble, ChatMeta, ChatTicks, LinkText, MessageList } from './chat/index.js';
+export { MediaViewer, MediaViewerSource } from './media/index.js';
 //# sourceMappingURL=index.js.map

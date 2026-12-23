@@ -1,0 +1,76 @@
+/* MediaViewer: always dark, as pictures are looked at. Script moves the slides and frames (transform, clip-path, opacity). */
+.lab-media-source { display: block; border-radius: inherit; }
+.lab-media-viewer {
+  --lab-ink: #fff;
+  --lab-muted: rgb(255 255 255 / 70%);
+  --lab-surface: #1c1c1e;
+  --lab-surface-soft: #2c2c2e;
+  --lab-line: rgb(255 255 255 / 24%);
+  --lab-focus: #fff;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  color-scheme: dark;
+}
+.lab-media-backdrop { position: absolute; inset: 0; background: #000; opacity: 0; }
+.lab-media-stage { position: absolute; inset: 0; direction: ltr; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lab-media-viewer[data-zoomed='true'] .lab-media-stage { cursor: grab; }
+.lab-media-slide { position: absolute; inset: 0; }
+.lab-media-frame { position: absolute; inset-block-start: 0; left: 0; transform-origin: 0 0; }
+.lab-media-frame > img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; -webkit-user-drag: none; }
+.lab-media-frame > .lab-media-placeholder { object-fit: cover; filter: blur(8px); }
+.lab-media-broken { position: absolute; inset: 0; margin: auto; color: rgb(255 255 255 / 60%); }
+
+.lab-media-bars { position: absolute; inset: 0; pointer-events: none; transition: opacity 160ms; }
+.lab-media-viewer:is([data-bars='false'], [data-pulled='true']) .lab-media-bars:not(:has(:focus-visible)) { opacity: 0; }
+.lab-media-viewer:is([data-bars='false'], [data-pulled='true']) .lab-media-bars:not(:has(:focus-visible)) * { pointer-events: none; }
+html[data-lab-motion='none'] .lab-media-bars { transition: none; }
+.lab-media-top,
+.lab-media-bottom { position: absolute; inset-inline: 0; pointer-events: auto; }
+.lab-media-top {
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 28px calc(12px + env(safe-area-inset-left));
+  background: linear-gradient(rgb(0 0 0 / 60%), transparent);
+}
+.lab-media-bottom {
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  background: linear-gradient(transparent, rgb(0 0 0 / 60%));
+}
+.lab-media-heading { flex: 1; display: flex; flex-direction: column; min-inline-size: 0; }
+.lab-media-title,
+.lab-media-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-media-title { font: 600 15px/20px var(--lab-font, inherit); inline-size: fit-content; max-inline-size: 100%; }
+.lab-media-subtitle { font: 400 12px/16px var(--lab-font, inherit); color: rgb(255 255 255 / 70%); }
+.lab-media-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  margin: 0;
+  text-align: center;
+  font: 400 15px/21px var(--lab-font, inherit);
+  white-space: pre-wrap;
+}
+/* Buttons over a picture: a dark disc in every theme, the app's own actions included. */
+html[data-lab-theme] .lab-media-viewer .lab-media-top .lab-control,
+html[data-lab-theme] .lab-media-viewer .lab-media-bottom .lab-control,
+html[data-lab-theme] .lab-media-viewer .lab-media-arrow {
+  flex: none;
+  background: rgb(40 40 42 / 72%);
+  color: #fff;
+}
+/* Arrows only where there is room for them beside the media. */
+.lab-media-arrow { display: none !important; position: absolute; inset-block: 0; margin-block: auto; pointer-events: auto; }
+.lab-media-arrow[data-step='previous'] { inset-inline-start: 16px; }
+.lab-media-arrow[data-step='next'] { inset-inline-end: 16px; }
+@media (min-width: 720px) {
+  .lab-media-arrow { display: inline-flex !important; }
+}

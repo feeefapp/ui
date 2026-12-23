@@ -377,26 +377,30 @@ int nearestDetent(double height, List<double> heights) {
 /// One gesture over a resizable sheet's content: the sheet's unclamped height and the scroll.
 typedef SheetScrollState = ({double raw, double scroll});
 
-/// Splits one finger movement over the content between the sheet and its scroll, like iOS sheets
-/// and Flutter's DraggableScrollableSheet. [delta] > 0 moves the content up (finger up): the sheet
-/// grows to [max] first, then the content scrolls to [scrollMax] and stops there; content that
-/// does not scroll lets the sheet stretch past [max]. [delta] < 0 undoes that in reverse: the
-/// stretch, then the scroll back to the top, then the sheet shrinks (below its lowest detent the
-/// caller's [dragHeight] applies). `raw` is the height before rubber-banding.
+/// Splits one finger movement over the content between the sheet and its scroll, the content
+/// always first. [delta] > 0 moves the content up (finger up): a sheet pulled below its lowest
+/// height ([min]) comes back to it, the content scrolls to [scrollMax], and only what is left grows
+/// the sheet to [max]; content that does not scroll lets the sheet stretch past [max]. [delta] < 0:
+/// the stretch, then the scroll back to the top, then the sheet shrinks (below its lowest detent
+/// the caller's [dragHeight] applies). `raw` is the height before rubber-banding.
 SheetScrollState sheetScrollStep(
   SheetScrollState state,
   double delta,
+  double min,
   double max,
   double scrollMax,
 ) {
   var raw = state.raw, scroll = state.scroll, d = delta;
   if (d > 0) {
-    final grow = math.max(0.0, math.min(d, max - raw));
-    raw += grow;
-    d -= grow;
+    final restore = math.max(0.0, math.min(d, min - raw));
+    raw += restore;
+    d -= restore;
     final scrolled = math.max(0.0, math.min(d, scrollMax - scroll));
     scroll += scrolled;
     d -= scrolled;
+    final grow = math.max(0.0, math.min(d, max - raw));
+    raw += grow;
+    d -= grow;
     // Content that scrolls stops at its end, like a list; a sheet with nothing to scroll stretches.
     if (scrollMax <= 0) raw += d;
   } else if (d < 0) {

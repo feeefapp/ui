@@ -406,6 +406,8 @@ class _ScrollAreaState extends State<ScrollArea> {
       padding,
     );
     final safe = MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero;
+    // What an ancestor (a bleeding sheet) floats over this view's top and bottom edges.
+    final over = ScrollOverlayInset.of(context);
     // Space a host's own floating chrome (a tab bar) takes over this area's bottom edge.
     final extra = ScrollExtraBottom.of(context);
     // Under the area: its bottom float's base (lowered over the home indicator like iOS 26's
@@ -416,8 +418,8 @@ class _ScrollAreaState extends State<ScrollArea> {
     Widget float(Widget child, bool top) => Positioned(
       left: safe.left + side,
       right: safe.right + side,
-      top: top ? gap + safe.top : null,
-      bottom: top ? null : gap + bottomBase,
+      top: top ? gap + safe.top + over.top : null,
+      bottom: top ? null : gap + bottomBase + over.bottom,
       child: SizeReporter(
         onSize: (size) => _measured(top, size),
         child: MediaQuery.removePadding(
@@ -462,29 +464,32 @@ class _ScrollAreaState extends State<ScrollArea> {
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(
                         padding + safe.left,
-                        topReserve + safe.top,
+                        topReserve + safe.top + over.top,
                         padding + safe.right,
-                        bottomReserve + bottomBase,
+                        bottomReserve + bottomBase + over.bottom,
                       ),
                       // Nested areas start from zero (.lab-scroll-content > * resets it).
                       child: ScrollRevealPadding(
                         // scroll-padding: what revealScrollChild keeps clear.
                         padding: EdgeInsets.only(
-                          top: topReserve + safe.top,
-                          bottom: bottomReserve + bottomBase,
+                          top: topReserve + safe.top + over.top,
+                          bottom: bottomReserve + bottomBase + over.bottom,
                         ),
                         child: ScrollExtraBottom(
                           value: 0,
                           child: ScrollTopReserve(
-                            value: topReserve + safe.top,
+                            value: topReserve + safe.top + over.top,
                             // Areas inside this one keep their own controllers.
                             child: ScrollAreaPrimary(
                               controller: null,
-                              child: MediaQuery.removePadding(
-                                context: context,
-                                removeLeft: true,
-                                removeRight: true,
-                                child: widget.child,
+                              // Areas inside this one start from zero.
+                              child: ScrollOverlayInset(
+                                child: MediaQuery.removePadding(
+                                  context: context,
+                                  removeLeft: true,
+                                  removeRight: true,
+                                  child: widget.child,
+                                ),
                               ),
                             ),
                           ),
@@ -528,10 +533,10 @@ class _ScrollAreaState extends State<ScrollArea> {
               metrics: _metrics,
               topHeight:
                   widget.topFadeHeight ??
-                  (_top + gap * 2).clamp(100, double.infinity),
+                  (_top + gap * 2 + over.top).clamp(100, double.infinity),
               bottomHeight:
                   widget.bottomFadeHeight ??
-                  (_bottom + gap * 2).clamp(140, double.infinity),
+                  (_bottom + gap * 2 + over.bottom).clamp(140, double.infinity),
               color: widget.surface ?? theme.colors.surface,
               // 0 by default: a panel-radius clip shortens the flat top/bottom washes
               // (rounded corners eat the left/right ends). The enclosing panel already

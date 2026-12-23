@@ -78,6 +78,12 @@ export function rubberBand(overshoot, dimension, coefficient = 0.55) {
     const pulled = (1 - 1 / ((Math.abs(overshoot) * coefficient) / dimension + 1)) * dimension;
     return Math.sign(overshoot) * pulled;
 }
+/** The overshoot that `rubberBand` shows as `pulled`. */
+export function rubberBandInverse(pulled, dimension, coefficient = 0.55) {
+    if (!pulled || dimension <= 0)
+        return 0;
+    return pulled / (coefficient * (1 - Math.abs(pulled) / dimension));
+}
 /** Clamps `value` to [min, max], letting it stretch past either end with rubber-band resistance. */
 export function rubberBandClamp(value, min, max, dimension, coefficient = 0.55) {
     if (value < min)

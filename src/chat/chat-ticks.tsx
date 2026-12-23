@@ -16,10 +16,16 @@ const polyline = (p: readonly number[]) => `${p[0]},${p[1]} ${p[2]},${p[3]} ${p[
  * delivered, two in the accent when read, and a red dot with "!" when it failed. Decorative: the
  * accessible state is the text next to it.
  */
-export function ChatTicks({ status }: { status: ChatStatus }) {
+export function ChatTicks({ status, color }: {
+  /** How far the message got. */
+  status: ChatStatus
+  /** Colour of a clock or grey ticks, for a mark over a picture. Default: the text colour around it. */
+  color?: string
+}) {
   return (
     <svg
       className="lab-chat-ticks"
+      style={color && status !== 'read' && status !== 'failed' ? { color } : undefined}
       data-status={status}
       width={CHAT_TICK_BOX.width}
       height={CHAT_TICK_BOX.height}

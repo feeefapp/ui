@@ -66,6 +66,8 @@ export declare function projectMomentum(position: number, velocity: number, dece
  * `dimension`-sized container. Grows quickly at first, then resists, and never exceeds `dimension`.
  */
 export declare function rubberBand(overshoot: number, dimension: number, coefficient?: number): number;
+/** The overshoot that `rubberBand` shows as `pulled`. */
+export declare function rubberBandInverse(pulled: number, dimension: number, coefficient?: number): number;
 /** Clamps `value` to [min, max], letting it stretch past either end with rubber-band resistance. */
 export declare function rubberBandClamp(value: number, min: number, max: number, dimension: number, coefficient?: number): number;
 /** The target closest to `value` (e.g. a projected position). */

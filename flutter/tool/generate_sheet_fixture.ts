@@ -80,7 +80,7 @@ const fixture = {
   scroll: [400, 700, 750].flatMap((raw) =>
     [0, 200, 1000].flatMap((scroll) =>
       [0, 1000].flatMap((scrollMax) =>
-        [-900, -250, -30, 0, 30, 250, 900].map((delta) => ({ raw, scroll: Math.min(scroll, scrollMax), delta, max: 700, scrollMax, out: sheetScrollStep({ raw, scroll: Math.min(scroll, scrollMax) }, delta, 700, scrollMax) }))
+        [-900, -250, -30, 0, 30, 250, 900].map((delta) => ({ raw, scroll: Math.min(scroll, scrollMax), delta, min: 300, max: 700, scrollMax, out: sheetScrollStep({ raw, scroll: Math.min(scroll, scrollMax) }, delta, 300, 700, scrollMax) }))
       )
     )
   ),

@@ -51,7 +51,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.speech.block': 'Speech block {index}',
     'lab.speech.reorder': 'Reorder speech block {index}',
     'lab.speech.hint': 'Drag to reorder, or use the up and down arrow keys. Escape cancels a drag.',
-    'lab.speech.picked': 'Speech block {index} picked up. Drag to move; Escape cancels.',
+    'lab.speech.picked':
+        'Speech block {index} picked up. Drag to move; Escape cancels.',
     'lab.speech.position': 'Position {index} of {count}. Release to place.',
     'lab.speech.cancelled': 'Reorder cancelled.',
     'lab.speech.moved': 'Speech block moved to position {index} of {count}.',
@@ -68,10 +69,12 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.canvas.op_remove_bg': 'Cutout',
     'lab.canvas.op_expand': 'Expanded',
     'lab.canvas.op_layers': 'Layers',
-    'lab.board.canvasHint': 'Canvas. Drag to move, pinch or Ctrl+scroll to zoom.',
+    'lab.board.canvasHint':
+        'Canvas. Drag to move, pinch or Ctrl+scroll to zoom.',
     'lab.board.creating': 'Creating your image',
     'lab.board.describeSignIn': 'Describe an image below and sign in to create it. Your idea is saved on this device.',
-    'lab.board.describeBelow': 'Describe an image below. Every version lands here, side by side.',
+    'lab.board.describeBelow':
+        'Describe an image below. Every version lands here, side by side.',
     'lab.board.fitSelection': 'Fit selection',
     'lab.board.generatedImage': 'Generated image',
     'lab.board.showAll': 'Show all',
@@ -92,8 +95,10 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.board.err_request_too_large': 'This writing model can’t take a poster this size. Choose a stronger writing model and try again.',
     'lab.board.err_copy_failed': 'Writing the poster copy failed. Try again.',
     'lab.board.err_copy_empty': 'The writing model returned no copy. Try again or choose another model.',
-    'lab.board.err_model_unavailable': 'This model is no longer available. Choose another one.',
-    'lab.board.err_image_missing': 'The image model returned no picture. Try again.',
+    'lab.board.err_model_unavailable':
+        'This model is no longer available. Choose another one.',
+    'lab.board.err_image_missing':
+        'The image model returned no picture. Try again.',
     'lab.board.err_billing_reconciliation_required': 'Feeef Cloud could not settle this request. You were not charged; try again.',
     'lab.imgcomposer.add': 'Add',
     'lab.imgcomposer.addImages': 'Add images',
@@ -186,7 +191,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.filter.naturalAvailable': 'Available: {names}.',
     'lab.filter.pinned': 'Pinned filters',
     'lab.filter.more': 'More filters',
-    'lab.filter.moreCount': '{count, plural, one {# more filter} other {# more filters}}',
+    'lab.filter.moreCount':
+        '{count, plural, one {# more filter} other {# more filters}}',
     'lab.filter.options': '{name} options',
     'lab.filter.search': 'Search {name}',
     'lab.filter.valueActions': 'Filter value actions',
@@ -196,13 +202,15 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.filter.choices': '{name} choices',
     'lab.filter.noOptions': 'No matching options.',
     'lab.filter.editorActions': 'Filter editor actions',
-    'lab.filter.editorHint': 'Set a value, or clear it while keeping this filter pinned.',
+    'lab.filter.editorHint':
+        'Set a value, or clear it while keeping this filter pinned.',
     'lab.temporal.invalid': 'Enter a valid date or time.',
     'lab.temporal.dayStep': 'Choose a date in {step}-day steps.',
     'lab.temporal.secondStep': 'Choose a time in {step}-second steps.',
     'lab.temporal.min': 'Use a value on or after {min}.',
     'lab.temporal.max': 'Use a value on or before {max}.',
-    'lab.temporal.endTimeBeforeStart': 'The end time must be on or after the start time.',
+    'lab.temporal.endTimeBeforeStart':
+        'The end time must be on or after the start time.',
     'lab.temporal.endBeforeStart': 'The end must be on or after the start.',
     'lab.temporal.today': 'Today',
     'lab.temporal.yesterday': 'Yesterday',
@@ -231,7 +239,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.temporal.date': 'Date',
     'lab.temporal.start': 'Start',
     'lab.temporal.end': 'End',
-    'lab.temporal.overnight': 'An end time before the start time continues into the next day.',
+    'lab.temporal.overnight':
+        'An end time before the start time continues into the next day.',
     'lab.temporal.hideTyped': 'Hide typed entry',
     'lab.temporal.typeDates': 'Type the dates',
     'lab.temporal.typeTimes': 'Type the times',
@@ -250,10 +259,15 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.calendar.chooseMonthIn': 'Choose a month in {year}',
     'lab.calendar.chooseMonth': '{title}, choose month and year',
     'lab.calendar.monthsOf': 'Months of {year}',
+    'lab.media.next': 'Next',
+    'lab.media.previous': 'Previous',
+    'lab.media.count': '{index} of {count}',
     'lab.chat.today': 'Today',
     'lab.chat.yesterday': 'Yesterday',
-    'lab.chat.unread': '{count, plural, one {# unread message} other {# unread messages}}',
-    'lab.chat.newMessages': '{count, plural, one {# new message} other {# new messages}}',
+    'lab.chat.unread':
+        '{count, plural, one {# unread message} other {# unread messages}}',
+    'lab.chat.newMessages':
+        '{count, plural, one {# new message} other {# new messages}}',
     'lab.chat.jumpToLatest': 'Jump to the latest message',
     'lab.chat.loadOlder': 'Load earlier messages',
     'lab.chat.loadingOlder': 'Loading earlier messages…',
@@ -331,7 +345,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.speech.block': 'مقطع الكلام {index}',
     'lab.speech.reorder': 'إعادة ترتيب مقطع الكلام {index}',
     'lab.speech.hint': 'اسحب لإعادة الترتيب، أو استخدم سهمي الأعلى والأسفل. اضغط Escape للإلغاء.',
-    'lab.speech.picked': 'تم التقاط مقطع الكلام {index}. اسحب للنقل؛ Escape للإلغاء.',
+    'lab.speech.picked':
+        'تم التقاط مقطع الكلام {index}. اسحب للنقل؛ Escape للإلغاء.',
     'lab.speech.position': 'الموضع {index} من {count}. أفلت لوضع المقطع.',
     'lab.speech.cancelled': 'تم إلغاء إعادة الترتيب.',
     'lab.speech.moved': 'تم نقل مقطع الكلام إلى الموضع {index} من {count}.',
@@ -350,8 +365,10 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.canvas.op_layers': 'طبقات',
     'lab.board.canvasHint': 'اللوحة. اسحب للتحريك، قرّب أو Ctrl+تمرير للتكبير.',
     'lab.board.creating': 'جارٍ إنشاء صورتك',
-    'lab.board.describeSignIn': 'صف صورة أدناه وسجّل الدخول لإنشائها. فكرتك محفوظة على هذا الجهاز.',
-    'lab.board.describeBelow': 'صف صورة أدناه. كل إصدار يصل هنا، جنبًا إلى جنب.',
+    'lab.board.describeSignIn':
+        'صف صورة أدناه وسجّل الدخول لإنشائها. فكرتك محفوظة على هذا الجهاز.',
+    'lab.board.describeBelow':
+        'صف صورة أدناه. كل إصدار يصل هنا، جنبًا إلى جنب.',
     'lab.board.fitSelection': 'ملاءمة التحديد',
     'lab.board.generatedImage': 'الصورة المولّدة',
     'lab.board.showAll': 'عرض الكل',
@@ -371,10 +388,13 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.board.hideLayer': 'إخفاء {name}',
     'lab.board.err_request_too_large': 'نموذج الكتابة هذا لا يستوعب ملصقًا بهذا الحجم. اختر نموذج كتابة أقوى وحاول مجددًا.',
     'lab.board.err_copy_failed': 'تعذّرت كتابة نص الملصق. حاول مجددًا.',
-    'lab.board.err_copy_empty': 'لم يُرجع نموذج الكتابة أي نص. حاول مجددًا أو اختر نموذجًا آخر.',
-    'lab.board.err_model_unavailable': 'هذا النموذج لم يعد متاحًا. اختر نموذجًا آخر.',
+    'lab.board.err_copy_empty':
+        'لم يُرجع نموذج الكتابة أي نص. حاول مجددًا أو اختر نموذجًا آخر.',
+    'lab.board.err_model_unavailable':
+        'هذا النموذج لم يعد متاحًا. اختر نموذجًا آخر.',
     'lab.board.err_image_missing': 'لم يُرجع نموذج الصور أي صورة. حاول مجددًا.',
-    'lab.board.err_billing_reconciliation_required': 'تعذّر على Feeef Cloud تسوية هذا الطلب. لم يُخصم منك شيء؛ حاول مجددًا.',
+    'lab.board.err_billing_reconciliation_required':
+        'تعذّر على Feeef Cloud تسوية هذا الطلب. لم يُخصم منك شيء؛ حاول مجددًا.',
     'lab.imgcomposer.add': 'إضافة',
     'lab.imgcomposer.addImages': 'إضافة صور',
     'lab.imgcomposer.describeImage': 'صف صورتك',
@@ -458,7 +478,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.filter.naturalBody': 'وصف عامل التصفية',
     'lab.filter.naturalActions': 'إجراءات الوصف',
     'lab.filter.applyFilters': 'تطبيق عوامل التصفية',
-    'lab.filter.naturalUnsupported': 'اختر عامل تصفية مدعومًا من نوع تشغيل/إيقاف.',
+    'lab.filter.naturalUnsupported':
+        'اختر عامل تصفية مدعومًا من نوع تشغيل/إيقاف.',
     'lab.filter.naturalFailed': 'تعذّر إنشاء عامل التصفية هذا.',
     'lab.filter.naturalPrompt': 'صِف ما تريد',
     'lab.filter.naturalHint': 'وصف عامل التصفية',
@@ -476,14 +497,17 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.filter.choices': 'اختيارات {name}',
     'lab.filter.noOptions': 'لا توجد خيارات مطابقة.',
     'lab.filter.editorActions': 'إجراءات المحرّر',
-    'lab.filter.editorHint': 'حدّد قيمة، أو امسحها مع إبقاء عامل التصفية مثبّتًا.',
+    'lab.filter.editorHint':
+        'حدّد قيمة، أو امسحها مع إبقاء عامل التصفية مثبّتًا.',
     'lab.temporal.invalid': 'أدخل تاريخًا أو وقتًا صالحًا.',
     'lab.temporal.dayStep': 'اختر تاريخًا بخطوات من {step} أيام.',
     'lab.temporal.secondStep': 'اختر وقتًا بخطوات من {step} ثانية.',
     'lab.temporal.min': 'استخدم قيمة في {min} أو بعده.',
     'lab.temporal.max': 'استخدم قيمة في {max} أو قبله.',
-    'lab.temporal.endTimeBeforeStart': 'يجب أن يكون وقت النهاية مساويًا لوقت البداية أو بعده.',
-    'lab.temporal.endBeforeStart': 'يجب أن تكون النهاية مساوية للبداية أو بعدها.',
+    'lab.temporal.endTimeBeforeStart':
+        'يجب أن يكون وقت النهاية مساويًا لوقت البداية أو بعده.',
+    'lab.temporal.endBeforeStart':
+        'يجب أن تكون النهاية مساوية للبداية أو بعدها.',
     'lab.temporal.today': 'اليوم',
     'lab.temporal.yesterday': 'أمس',
     'lab.temporal.now': 'الآن',
@@ -511,7 +535,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.temporal.date': 'التاريخ',
     'lab.temporal.start': 'البداية',
     'lab.temporal.end': 'النهاية',
-    'lab.temporal.overnight': 'وقت النهاية قبل وقت البداية يمتد إلى اليوم التالي.',
+    'lab.temporal.overnight':
+        'وقت النهاية قبل وقت البداية يمتد إلى اليوم التالي.',
     'lab.temporal.hideTyped': 'إخفاء الإدخال اليدوي',
     'lab.temporal.typeDates': 'كتابة التاريخين',
     'lab.temporal.typeTimes': 'كتابة الوقتين',
@@ -530,6 +555,9 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.calendar.chooseMonthIn': 'اختر شهرًا في {year}',
     'lab.calendar.chooseMonth': '{title}، اختر الشهر والسنة',
     'lab.calendar.monthsOf': 'أشهر {year}',
+    'lab.media.next': 'التالي',
+    'lab.media.previous': 'السابق',
+    'lab.media.count': '{index} من {count}',
     'lab.chat.today': 'اليوم',
     'lab.chat.yesterday': 'أمس',
     'lab.chat.unread': '{count, plural, zero {لا رسائل غير مقروءة} one {رسالة غير مقروءة} two {رسالتان غير مقروءتين} few {# رسائل غير مقروءة} many {# رسالة غير مقروءة} other {# رسالة غير مقروءة}}',
@@ -611,8 +639,10 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.speech.block': 'Bloc vocal {index}',
     'lab.speech.reorder': 'Réordonner le bloc vocal {index}',
     'lab.speech.hint': 'Glissez pour réordonner, ou utilisez les flèches haut et bas. Échap annule le déplacement.',
-    'lab.speech.picked': 'Bloc vocal {index} saisi. Glissez pour déplacer ; Échap annule.',
-    'lab.speech.position': 'Position {index} sur {count}. Relâchez pour placer.',
+    'lab.speech.picked':
+        'Bloc vocal {index} saisi. Glissez pour déplacer ; Échap annule.',
+    'lab.speech.position':
+        'Position {index} sur {count}. Relâchez pour placer.',
     'lab.speech.cancelled': 'Déplacement annulé.',
     'lab.speech.moved': 'Bloc vocal déplacé en position {index} sur {count}.',
     'lab.composer.removeItem': 'Retirer {name}',
@@ -628,7 +658,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.canvas.op_remove_bg': 'Détourage',
     'lab.canvas.op_expand': 'Étendue',
     'lab.canvas.op_layers': 'Calques',
-    'lab.board.canvasHint': 'Canevas. Glissez pour déplacer, pincez ou Ctrl+défilez pour zoomer.',
+    'lab.board.canvasHint':
+        'Canevas. Glissez pour déplacer, pincez ou Ctrl+défilez pour zoomer.',
     'lab.board.creating': 'Création de votre image',
     'lab.board.describeSignIn': 'Décrivez une image ci-dessous et connectez-vous pour la créer. Votre idée est enregistrée sur cet appareil.',
     'lab.board.describeBelow': 'Décrivez une image ci-dessous. Chaque version arrive ici, côte à côte.',
@@ -650,15 +681,19 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.board.showLayer': 'Afficher {name}',
     'lab.board.hideLayer': 'Masquer {name}',
     'lab.board.err_request_too_large': 'Ce modèle d’écriture ne peut pas traiter une affiche de cette taille. Choisissez un modèle plus puissant et réessayez.',
-    'lab.board.err_copy_failed': 'La rédaction du texte de l’affiche a échoué. Réessayez.',
+    'lab.board.err_copy_failed':
+        'La rédaction du texte de l’affiche a échoué. Réessayez.',
     'lab.board.err_copy_empty': 'Le modèle d’écriture n’a renvoyé aucun texte. Réessayez ou choisissez un autre modèle.',
-    'lab.board.err_model_unavailable': 'Ce modèle n’est plus disponible. Choisissez-en un autre.',
-    'lab.board.err_image_missing': 'Le modèle d’image n’a renvoyé aucune image. Réessayez.',
+    'lab.board.err_model_unavailable':
+        'Ce modèle n’est plus disponible. Choisissez-en un autre.',
+    'lab.board.err_image_missing':
+        'Le modèle d’image n’a renvoyé aucune image. Réessayez.',
     'lab.board.err_billing_reconciliation_required': 'Feeef Cloud n’a pas pu régler cette demande. Rien ne vous a été facturé ; réessayez.',
     'lab.imgcomposer.add': 'Ajouter',
     'lab.imgcomposer.addImages': 'Ajouter des images',
     'lab.imgcomposer.describeImage': 'Décrivez votre image',
-    'lab.imgcomposer.describeProductOffer': 'Décrivez votre produit et votre offre',
+    'lab.imgcomposer.describeProductOffer':
+        'Décrivez votre produit et votre offre',
     'lab.imgcomposer.files': 'Fichiers',
     'lab.imgcomposer.generatedImage': 'Image générée',
     'lab.imgcomposer.composer': 'Compositeur image',
@@ -674,7 +709,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.imgcomposer.startFromIdea': 'Partir d’une idée',
     'lab.imgcomposer.suggestIdeas': 'Suggérer des idées',
     'lab.imgcomposer.suggestThree': 'Suggérer trois idées',
-    'lab.imgcomposer.modelNoReference': 'Ce modèle ne prend pas d’images de référence',
+    'lab.imgcomposer.modelNoReference':
+        'Ce modèle ne prend pas d’images de référence',
     'lab.imgcomposer.closeSettings': 'Fermer les paramètres de sortie',
     'lab.imgcomposer.auto': 'Auto',
     'lab.imgcomposer.moreShapes': 'Plus de formes',
@@ -738,7 +774,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.filter.naturalBody': 'Description du filtre',
     'lab.filter.naturalActions': 'Actions de la description',
     'lab.filter.applyFilters': 'Appliquer les filtres',
-    'lab.filter.naturalUnsupported': 'Choisissez un filtre activé/désactivé pris en charge.',
+    'lab.filter.naturalUnsupported':
+        'Choisissez un filtre activé/désactivé pris en charge.',
     'lab.filter.naturalFailed': 'Impossible de créer ce filtre.',
     'lab.filter.naturalPrompt': 'Décrivez ce que vous voulez',
     'lab.filter.naturalHint': 'Description du filtre',
@@ -746,7 +783,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.filter.naturalAvailable': 'Disponibles : {names}.',
     'lab.filter.pinned': 'Filtres épinglés',
     'lab.filter.more': 'Autres filtres',
-    'lab.filter.moreCount': '{count, plural, one {# autre filtre} other {# autres filtres}}',
+    'lab.filter.moreCount':
+        '{count, plural, one {# autre filtre} other {# autres filtres}}',
     'lab.filter.options': 'Options de {name}',
     'lab.filter.search': 'Rechercher dans {name}',
     'lab.filter.valueActions': 'Actions de la valeur',
@@ -756,14 +794,18 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.filter.choices': 'Choix de {name}',
     'lab.filter.noOptions': 'Aucune option ne correspond.',
     'lab.filter.editorActions': 'Actions de l’éditeur',
-    'lab.filter.editorHint': 'Définissez une valeur, ou effacez-la en gardant ce filtre épinglé.',
+    'lab.filter.editorHint':
+        'Définissez une valeur, ou effacez-la en gardant ce filtre épinglé.',
     'lab.temporal.invalid': 'Saisissez une date ou une heure valide.',
     'lab.temporal.dayStep': 'Choisissez une date par pas de {step} jours.',
-    'lab.temporal.secondStep': 'Choisissez une heure par pas de {step} secondes.',
+    'lab.temporal.secondStep':
+        'Choisissez une heure par pas de {step} secondes.',
     'lab.temporal.min': 'Utilisez une valeur égale ou postérieure à {min}.',
     'lab.temporal.max': 'Utilisez une valeur égale ou antérieure à {max}.',
-    'lab.temporal.endTimeBeforeStart': 'L’heure de fin doit être égale ou postérieure à l’heure de début.',
-    'lab.temporal.endBeforeStart': 'La fin doit être égale ou postérieure au début.',
+    'lab.temporal.endTimeBeforeStart':
+        'L’heure de fin doit être égale ou postérieure à l’heure de début.',
+    'lab.temporal.endBeforeStart':
+        'La fin doit être égale ou postérieure au début.',
     'lab.temporal.today': 'Aujourd’hui',
     'lab.temporal.yesterday': 'Hier',
     'lab.temporal.now': 'Maintenant',
@@ -791,7 +833,8 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.temporal.date': 'Date',
     'lab.temporal.start': 'Début',
     'lab.temporal.end': 'Fin',
-    'lab.temporal.overnight': 'Une heure de fin avant l’heure de début se poursuit le lendemain.',
+    'lab.temporal.overnight':
+        'Une heure de fin avant l’heure de début se poursuit le lendemain.',
     'lab.temporal.hideTyped': 'Masquer la saisie',
     'lab.temporal.typeDates': 'Saisir les dates',
     'lab.temporal.typeTimes': 'Saisir les heures',
@@ -810,10 +853,15 @@ const Map<String, Map<String, String>> uiMessages = {
     'lab.calendar.chooseMonthIn': 'Choisir un mois en {year}',
     'lab.calendar.chooseMonth': '{title}, choisir le mois et l’année',
     'lab.calendar.monthsOf': 'Mois de {year}',
+    'lab.media.next': 'Suivant',
+    'lab.media.previous': 'Précédent',
+    'lab.media.count': '{index} sur {count}',
     'lab.chat.today': 'Aujourd’hui',
     'lab.chat.yesterday': 'Hier',
-    'lab.chat.unread': '{count, plural, one {# message non lu} other {# messages non lus}}',
-    'lab.chat.newMessages': '{count, plural, one {# nouveau message} other {# nouveaux messages}}',
+    'lab.chat.unread':
+        '{count, plural, one {# message non lu} other {# messages non lus}}',
+    'lab.chat.newMessages':
+        '{count, plural, one {# nouveau message} other {# nouveaux messages}}',
     'lab.chat.jumpToLatest': 'Aller au dernier message',
     'lab.chat.loadOlder': 'Charger les messages précédents',
     'lab.chat.loadingOlder': 'Chargement des messages précédents…',

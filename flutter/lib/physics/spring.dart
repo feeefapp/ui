@@ -124,6 +124,15 @@ double rubberBand(
   return overshoot.sign * pulled;
 }
 
+/// The overshoot that [rubberBand] shows as [pulled].
+double rubberBandInverse(
+  double pulled,
+  double dimension, [
+  double coefficient = 0.55,
+]) => pulled == 0 || dimension <= 0
+    ? 0
+    : pulled / (coefficient * (1 - pulled.abs() / dimension));
+
 /// Clamps [value] to [min]–[max], letting it stretch past either end with rubber-band
 /// resistance inside a [dimension]-sized container.
 double rubberBandClamp(

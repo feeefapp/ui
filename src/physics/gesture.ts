@@ -308,7 +308,9 @@ export function canChildPan(
     } else {
       const max = node.scrollHeight - node.clientHeight
       if (max <= 1) continue
-      if (direction === 1 ? node.scrollTop > 1 : node.scrollTop < max - 1) return true
+      // A `column-reverse` list (a chat) scrolls in negative offsets from its bottom.
+      const top = style.flexDirection === 'column-reverse' ? max + node.scrollTop : node.scrollTop
+      if (direction === 1 ? top > 1 : top < max - 1) return true
     }
   }
   return false

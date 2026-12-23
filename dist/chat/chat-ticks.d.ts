@@ -25,7 +25,10 @@ export declare const CHAT_FAILED: {
  * delivered, two in the accent when read, and a red dot with "!" when it failed. Decorative: the
  * accessible state is the text next to it.
  */
-export declare function ChatTicks({ status }: {
+export declare function ChatTicks({ status, color }: {
+    /** How far the message got. */
     status: ChatStatus;
+    /** Colour of a clock or grey ticks, for a mark over a picture. Default: the text colour around it. */
+    color?: string;
 }): import("react").JSX.Element;
 //# sourceMappingURL=chat-ticks.d.ts.map

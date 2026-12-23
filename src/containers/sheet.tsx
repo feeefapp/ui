@@ -24,6 +24,8 @@ import {
   sheetDim,
   sheetFrame,
   sheetMorphFrame,
+  sheetPull,
+  sheetPullBack,
   sheetRecede,
   sheetScrollStep,
   wheelDismisses,
@@ -53,8 +55,9 @@ export type SheetProps = PresentationChromeProps & {
    * The content brings its own scroll view (the twin of Flutter's `Sheet.builder`): it fills the
    * sheet instead of scrolling in the sheet's body, and the outermost scroller in it (a
    * `ScrollArea`, or an element passed to `useScrollAreaPrimary`) takes the sheet's scroll, so a
-   * drag over it grows the sheet before it scrolls and shrinks it once scrolled back to the top.
-   * A `fit` detent then takes all the room.
+   * drag over it scrolls to the end before it grows the sheet, and back to the top before it shrinks
+   * it. Laid out at the live height between the detents, so what floats over its bottom (a reply
+   * box) stays put while the top edge moves. A `fit` detent then takes all the room.
    */
   ownScroll?: boolean
   /**
@@ -214,11 +217,23 @@ type Metrics = {
   /** The floating gap and the sheet radius, resolved from the theme tokens. */
   inset: number
   radius: number
+  /** The floating gap that `natural` and `peek` include right now. */
+  gap: number
 }
 
 /** Rendered px per layout px of `el` (a sheet inside a scaled demo frame). */
 function scaleOf(el: HTMLElement) {
   return el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1
+}
+
+/** How far a scroller can scroll. */
+const scrollRange = (v: HTMLElement) => Math.max(0, v.scrollHeight - v.clientHeight)
+/** A `column-reverse` list (a chat resting on its latest message) scrolls in negative offsets from its bottom. */
+const isReversed = (v: HTMLElement) => getComputedStyle(v).flexDirection === 'column-reverse'
+/** The distance scrolled from the content's top edge, whichever way it scrolls. */
+const fromTop = (v: HTMLElement) => (isReversed(v) ? scrollRange(v) + v.scrollTop : v.scrollTop)
+const scrollFromTop = (v: HTMLElement, top: number) => {
+  v.scrollTop = isReversed(v) ? top - scrollRange(v) : top
 }
 
 const EDITABLE = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, [contenteditable=""], [contenteditable="true"]'
@@ -293,7 +308,11 @@ function SheetPresentation({
   const presentation: 'sheet' | 'card' | 'dialog' = wide && regular !== 'sheet' && regular !== 'pane' ? regular : 'sheet'
   const heights = metrics ? detentHeights(detents, metrics) : []
   const large = metrics ? detentHeight('large', metrics) : 0
-  const hasPartial = heights.some((h) => h < large - 0.5)
+  // Without the floating gap: with it, a fit sheet within one gap of `large` would turn attached (no gap), then float
+  // again, forever.
+  const hasPartial =
+    !!metrics &&
+    detentHeights(detents, { ...metrics, natural: metrics.natural - metrics.gap, peek: metrics.peek - metrics.gap }).some((h) => h < large - 0.5)
   const mode: 'float' | 'attached' | 'card' =
     presentation === 'card' ? 'card' : (floating ?? hasPartial) ? 'float' : 'attached'
   /** The content column keeps the floating gap at every height, so nothing reflows while it moves. */
@@ -314,7 +333,7 @@ function SheetPresentation({
   const minHeight = heights.length ? Math.min(...heights) : 0
   const maxHeight = heights.length ? Math.max(...heights) : 0
   const free = !snap && freeHeight !== null && detents[index] === reported.current
-  /** A sheet that changes height: its content gestures grow it before they scroll, and back. */
+  /** A sheet that changes height: its content gestures scroll to the end, then grow it, and back. */
   const resizable = presentation !== 'dialog' && (!snap || new Set(heights).size > 1)
 
   // Motion: `visible` is the sheet's visible height (sheet, card); `shown` 0–1 and `lift` px
@@ -325,6 +344,15 @@ function SheetPresentation({
   const morph = React.useRef(new MotionValue(1, 0.002)).current
   const expansion = React.useRef(new MotionValue(0, 0.001)).current
   const motionHeight = React.useRef(0)
+  /**
+   * Set while the sheet moves with its content laid out at the live height, never below this one:
+   * content with its own scroll, or scrolled away from its top (a taller viewport would clamp it).
+   */
+  const liveFloor = React.useRef<number | null>(null)
+  /** Px the content is pulled past its bottom edge by a drag that grows the sheet. */
+  const pull = React.useRef(new MotionValue(0, 0.5)).current
+  /** Set by that pull: the content stays on its end while the sheet settles. */
+  const heldEnd = React.useRef(false)
   const presented = React.useRef(false)
   const dragging = React.useRef(false)
   /** Set while the sheet grows out of (or back into) its source: the rects of that morph. */
@@ -363,6 +391,15 @@ function SheetPresentation({
         )
       : []
   }
+  /**
+   * The element that scrolls: the outermost scroller that claimed it ([ownScroll]), else the body's
+   * scroll area viewport (inside its frame with the floats).
+   */
+  const scroller = () => {
+    const claimed = [...claims.current]
+    const outer = claimed.find((el) => el.isConnected && !claimed.some((other) => other !== el && other.contains(el)))
+    return outer ?? viewport.current?.querySelector<HTMLElement>(':scope > .lab-scroll-viewport') ?? viewport.current
+  }
   const paintRecede = (v: number) => {
     const m = live.current.metrics
     if (!backdrop || !m) return
@@ -400,18 +437,32 @@ function SheetPresentation({
     const el = panel.current
     const L = live.current
     if (!el || L.presentation === 'dialog' || !L.metrics) return
-    const H = motionHeight.current
+    const floor = liveFloor.current
+    const H = floor !== null ? Math.max(v, floor) : motionHeight.current
     const offset = H ? H - v : 0
+    // What the content rests on stays put while its view changes height: the end it was pulled past,
+    // or the oldest message of a reversed list, which rides the sheet's top edge.
+    const s = floor !== null ? scroller() : null
+    const atTop = !!s && isReversed(s) && scrollRange(s) > 0 && fromTop(s) <= 1
     if (H) {
+      if (floor !== null) el.style.height = `${H}px`
       el.style.transform = `translate3d(0, ${offset}px, 0)`
       for (const node of pinned()) node.style.translate = `0 ${-offset}px`
     }
+    if (s && (heldEnd.current || atTop)) scrollFromTop(s, heldEnd.current ? scrollRange(s) : 0)
     paintSurface(
       sheetFrame(v, { heights: L.heights, large: L.large, inset: L.metrics.inset, radius: L.metrics.radius, mode: L.mode }),
       offset
     )
     paintScrim(v)
     paintRecede(v)
+  }
+  /** The pulled content moves as one, clipped to the box it had, so nothing draws outside it. */
+  const paintPull = (past: number) => {
+    const v = scroller()
+    if (!v) return
+    v.style.translate = past ? `0 ${-past}px` : ''
+    v.style.clipPath = past ? `inset(${past}px 0 0 0)` : ''
   }
   /** One frame of the morph: the panel at rest, clipped to the source's size and moved over it. */
   const paintMorph = (p: number) => {
@@ -452,7 +503,10 @@ function SheetPresentation({
     if (on) el.setAttribute(GLASS_INSTANT_ATTRIBUTE, '')
     else settleGlass(el)
   }
-  /** Switches to transform-only motion: the panel is tall enough for any position, nothing reflows. */
+  /**
+   * Switches to transform-only motion: the panel is tall enough for any position, nothing reflows.
+   * Content that would lose its scroll position or its bottom floats that way is laid out live.
+   */
   const beginMotion = () => {
     const el = panel.current
     riding(true)
@@ -461,7 +515,12 @@ function SheetPresentation({
       morph.set(1)
       endMorph()
     }
-    if (!el || motionHeight.current) return
+    if (!el || motionHeight.current || liveFloor.current !== null) return
+    const low = gesture.current.minHeight
+    if (visible.get() >= low - 0.5 && (ownScrollRef.current || (scroller()?.scrollTop ?? 0) !== 0)) {
+      liveFloor.current = low
+      return paintSheet(visible.get())
+    }
     motionHeight.current = Math.max(...live.current.heights, visible.get(), 1) + 240
     el.style.height = `${motionHeight.current}px`
     paintSheet(visible.get())
@@ -471,11 +530,13 @@ function SheetPresentation({
     const el = panel.current
     if (!el) return
     motionHeight.current = 0
+    liveFloor.current = null
     if (!morphing.current) riding(false)
     el.style.height = `${height}px`
     if (!morphing.current) el.style.transform = ''
     for (const node of pinned()) node.style.translate = ''
     paintSheet(height)
+    heldEnd.current = false
   }
   const moveTo = (height: number, spring: Spring = SPRINGS.smooth, velocity?: number) => {
     beginMotion()
@@ -519,6 +580,7 @@ function SheetPresentation({
   }
   React.useLayoutEffect(() => visible.subscribe(paintSheet), [])
   React.useLayoutEffect(() => morph.subscribe(paintMorph), [])
+  React.useLayoutEffect(() => pull.subscribe(paintPull), [])
   React.useLayoutEffect(() => {
     const a = shown.subscribe(paintDialog),
       b = lift.subscribe(paintDialog)
@@ -552,6 +614,7 @@ function SheetPresentation({
         peek: Math.ceil(peek),
         inset,
         radius,
+        gap,
       }
       setMetrics((m) =>
         m &&
@@ -561,7 +624,8 @@ function SheetPresentation({
         m.natural === next.natural &&
         m.peek === next.peek &&
         m.inset === next.inset &&
-        m.radius === next.radius
+        m.radius === next.radius &&
+        m.gap === next.gap
           ? m
           : next
       )
@@ -593,8 +657,10 @@ function SheetPresentation({
       shown.stop()
       lift.stop()
       morph.stop()
+      pull.set(0)
       endMorph()
       motionHeight.current = 0
+      liveFloor.current = null
       presented.current = false
       for (const node of [panel.current, surface.current, solid.current, column.current]) node?.removeAttribute('style')
       for (const node of pinned()) node.style.translate = ''
@@ -646,6 +712,8 @@ function SheetPresentation({
           })
         } else {
           beginMotion()
+          // It slides away whole.
+          if (liveFloor.current !== null) liveFloor.current = Math.max(liveFloor.current, visible.get())
           void visible.animateTo(0, { spring: SPRINGS.smooth }).then((a) => a && done())
         }
       }
@@ -661,6 +729,7 @@ function SheetPresentation({
       if (el) {
         el.style.height = `${dialogHeight}px`
         motionHeight.current = 0
+        liveFloor.current = null
         for (const node of pinned()) node.style.translate = ''
       }
       const s = surface.current
@@ -721,6 +790,8 @@ function SheetPresentation({
       }
       // Reopened while still leaving: turn around from where it is.
       if (!visible.isAnimating()) visible.set(0)
+      // Content with its own scroll slides in at the height it opens to.
+      if (ownScrollRef.current) liveFloor.current = target
       void moveTo(target)
       return
     }
@@ -790,9 +861,9 @@ function SheetPresentation({
   releaseRef.current = releaseSheet
 
   // Drag: the grabber and chrome always move the sheet. On a resizable sheet a gesture over the
-  // content is split between the sheet and its scroll (grow, then scroll; scroll back, then
-  // shrink), the way iOS sheets and Flutter's DraggableScrollableSheet behave, so the sheet drives
-  // the content's scroll and momentum itself for touch. On a fixed sheet the content scrolls
+  // content is split between the sheet and its scroll (scroll to the end, then grow; scroll back,
+  // then shrink: `sheetScrollStep`), so the sheet drives the content's scroll and momentum itself
+  // for touch. On a fixed sheet the content scrolls
   // natively and drags the sheet down only from its top. Touch claims early so the browser does
   // not start scrolling first.
   React.useEffect(() => {
@@ -800,57 +871,34 @@ function SheetPresentation({
     if (!el || columnMode) return
     let start = 0
     let scale = 1
-    /** A content gesture on a resizable sheet: the split state and the last finger offset. */
-    let content: { state: { raw: number; scroll: number }; last: number; scrollMax: number } | null = null
+    /** A content gesture on a resizable sheet: the split state, where it began and the last finger offset. */
+    let content: { raw: number; scroll: number; from: number; last: number } | null = null
     let fling = 0
     const stopFling = () => {
       if (fling) cancelAnimationFrame(fling)
       fling = 0
     }
-    /**
-     * The element that scrolls: the outermost scroller that claimed it ([ownScroll]), else the body's
-     * scroll area viewport (inside its frame with the floats).
-     */
-    const scroller = () => {
-      const claimed = [...claims.current]
-      const outer = claimed.find((el) => el.isConnected && !claimed.some((other) => other !== el && other.contains(el)))
-      return outer ?? viewport.current?.querySelector<HTMLElement>(':scope > .lab-scroll-viewport') ?? viewport.current
-    }
     // The grabber, the floating header and dock, and anything marked as a handle move the sheet.
     const isChrome = (target: Element | null) =>
       !!target && (!scroller()?.contains(target) || !!target.closest('[data-lab-sheet-handle]'))
-    /** How far the content can scroll once the sheet is at `max` (measured at the current rest height). */
-    const scrollMaxAt = (max: number) => {
-      const v = scroller()
-      if (!v) return 0
-      return Math.max(0, v.scrollHeight - v.clientHeight - Math.max(0, max - visible.get()))
-    }
-    /** The content keeps moving after a flick; reaching its top going down, it hands on to the sheet. */
+    /** The content keeps moving after a flick, and stops at its edges: the next gesture moves the sheet. */
     const flingContent = (velocity: number) => {
       const v = scroller()
       if (!v) return
       stopFling()
+      heldEnd.current = false
       let speed = velocity
-      let scroll = v.scrollTop
+      let scroll = fromTop(v)
       let last = performance.now()
-      const max = v.scrollHeight - v.clientHeight
       const frame = (now: number) => {
         const step = flingStep(scroll, speed, Math.min(64, now - last))
         last = now
         scroll = step.scroll
         speed = step.velocity
-        if (scroll <= 0 && speed < 0) {
-          v.scrollTop = 0
-          fling = 0
-          // What is left of the flick carries the sheet down (and may close it).
-          if (speed < -80) {
-            beginMotion()
-            releaseRef.current(speed, false)
-          }
-          return
-        }
-        v.scrollTop = Math.min(max, scroll)
-        if (scroll >= max || Math.abs(speed) < 12) {
+        // Read every frame: the sheet may still be settling.
+        const max = scrollRange(v)
+        scrollFromTop(v, Math.max(0, Math.min(max, scroll)))
+        if ((speed < 0 ? scroll <= 0 : scroll >= max) || Math.abs(speed) < 12) {
           fling = 0
           return
         }
@@ -894,11 +942,15 @@ function SheetPresentation({
         start = visible.get()
         const target = lastTarget
         if (gesture.current.resizable && !isChrome(target) && pointerType !== 'mouse') {
-          // Lay the content out at the height it shows, so its scroll range is the real one.
+          // Laid out at the height it shows, so its scroll range is the real one all along.
           if (motionHeight.current) rest(start)
-          const max = gesture.current.maxHeight
-          content = { state: { raw: start, scroll: scroller()?.scrollTop ?? 0 }, last: 0, scrollMax: scrollMaxAt(max) }
-          if (start < max - 0.5) beginMotion()
+          riding(true)
+          liveFloor.current = gesture.current.minHeight
+          // A finger catches content still springing back, where it is.
+          pull.stop()
+          heldEnd.current = pull.get() > 0
+          const v = scroller()
+          content = { raw: start, scroll: v ? fromTop(v) : 0, from: start, last: 0 }
           return
         }
         beginMotion()
@@ -913,16 +965,25 @@ function SheetPresentation({
         }
         const c = content
         if (c) {
-          const max = gesture.current.maxHeight
-          c.state = sheetScrollStep(c.state, -(move - c.last), max, c.scrollMax)
-          c.last = move
-          const atTop = Math.abs(c.state.raw - max) < 0.5
-          // At its full height the sheet rests (exact layout) and only the content scrolls.
-          if (atTop && motionHeight.current) rest(max)
-          if (!atTop && !motionHeight.current) beginMotion()
+          const G = gesture.current
           const v = scroller()
-          if (v) v.scrollTop = c.state.scroll
-          visible.track(dragHeight(c.state.raw, L.heights, L.metrics?.hostHeight ?? 800, L.dismissible), time)
+          // Growing shortens the range and the browser keeps the content at its end, so its scroll is
+          // read back (but for the fraction of a pixel scrollTop may round away).
+          if (v && Math.abs(fromTop(v) - c.scroll) >= 1) c.scroll = fromTop(v)
+          const { past, delta } = sheetPullBack(pull.get(), -(move - c.last))
+          c.last = move
+          const range = v ? scrollRange(v) : 0
+          const from = c.scroll
+          Object.assign(c, sheetScrollStep(c, delta, G.minHeight, G.maxHeight, range))
+          if (v) scrollFromTop(v, c.scroll)
+          // At its end, what the finger moves beyond the scroll pulls the content past it: the end
+          // rides the sheet's bottom while it grows, so it would stand still. Content shorter than a
+          // view it starts at already rides the top edge.
+          const extra = delta - (c.scroll - from)
+          const next = v && extra > 0 && c.scroll >= range - 0.5 && (range > 0 || isReversed(v)) ? sheetPull(past, extra, v.clientHeight) : past
+          heldEnd.current = next > 0
+          pull.set(next)
+          visible.track(dragHeight(c.raw, L.heights, L.metrics?.hostHeight ?? 800, L.dismissible), time)
           return
         }
         visible.track(dragHeight(start - move, L.heights, L.metrics?.hostHeight ?? 800, L.dismissible), time)
@@ -940,18 +1001,26 @@ function SheetPresentation({
         }
         const c = content
         content = null
-        const max = gesture.current.maxHeight
-        if (c && c.state.raw >= max - 0.5 && !cancelled) {
-          // At full height: settle any stretch, and let the content carry the flick.
+        if (c) void pull.animateTo(0, { spring: SPRINGS.smooth, instant: prefersReducedMotion() })
+        if (c && !cancelled) {
+          const max = gesture.current.maxHeight
           const speed = -vy / scale
-          if (c.state.raw > max + 0.5) void moveTo(max, SPRINGS.release, visible.getVelocity(time))
-          else if (motionHeight.current) rest(max)
-          // It rests at its highest detent: report it.
-          if (gesture.current.snap) setDetentRef.current(L.heights.indexOf(max))
-          else settleFreeRef.current(max)
-          const scroll = c.state.scroll
-          if ((speed > 0 && scroll < c.scrollMax - 0.5) || (speed < 0 && scroll > 0.5)) flingContent(speed)
-          return
+          const full = c.raw >= max - 0.5
+          const v = scroller()
+          const room = speed > 0 ? !!v && c.scroll < scrollRange(v) - 0.5 : speed < 0 && c.scroll > 0.5
+          // The content carries the flick when the sheet did not move or there is some left to scroll.
+          if (full || room || Math.abs(c.raw - c.from) < 0.5) {
+            if (!full) releaseRef.current(0, true)
+            else {
+              if (c.raw > max + 0.5) void moveTo(max, SPRINGS.release, visible.getVelocity(time))
+              else rest(max)
+              // It rests at its highest detent: report it.
+              if (gesture.current.snap) setDetentRef.current(L.heights.indexOf(max))
+              else settleFreeRef.current(max)
+            }
+            if (room) flingContent(speed)
+            return
+          }
         }
         releaseRef.current(visible.getVelocity(time), cancelled)
       },
@@ -964,7 +1033,7 @@ function SheetPresentation({
     el.addEventListener('pointerdown', remember, true)
     el.addEventListener('touchstart', remember, { capture: true, passive: true })
 
-    // Wheel and trackpad: grow before scrolling down, shrink once scrolled back to the top, and on
+    // Wheel and trackpad: grow once scrolled to the end, shrink once scrolled back to the top, and on
     // a dismissible sheet go on below the lowest height until it closes. A snapping sheet settles
     // on a detent when the wheel stops.
     let idle = 0
@@ -998,16 +1067,20 @@ function SheetPresentation({
       // A nested scroller inside the content keeps its own wheel.
       if (!delta || (v.contains(target) && canChildPan(target, v, 'y', delta > 0 ? -1 : 1))) return
       const height = visible.get()
-      // A fixed sheet only moves to close.
-      const grow = G.resizable && delta > 0 && height < G.maxHeight - 0.5
+      // Pulled below its lowest height it comes back first; a fixed sheet only moves to close.
+      const low = height < G.minHeight - 0.5
+      const grow =
+        delta > 0 &&
+        (low || (G.resizable && height < G.maxHeight - 0.5 && fromTop(v) >= scrollRange(v) - 1))
       const shrink =
-        delta < 0 && v.scrollTop <= 0 && (L.dismissible ? height > 0.5 : G.resizable && height > G.minHeight + 0.5)
+        delta < 0 && fromTop(v) <= 0.5 && (L.dismissible ? height > 0.5 : G.resizable && height > G.minHeight + 0.5)
       if (!grow && !shrink) return
       event.preventDefault()
       stopFling()
+      heldEnd.current = false
       visible.stop()
       beginMotion()
-      visible.set(wheelHeight(height, delta, G.minHeight, G.maxHeight, L.dismissible))
+      visible.set(wheelHeight(height, low && grow ? Math.min(delta, G.minHeight - height) : delta, G.minHeight, G.maxHeight, L.dismissible))
       window.clearTimeout(idle)
       idle = window.setTimeout(settleWheel, 160)
     }
@@ -1015,6 +1088,7 @@ function SheetPresentation({
     return () => {
       stopPan()
       stopFling()
+      pull.stop()
       window.clearTimeout(idle)
       el.removeEventListener('pointerdown', remember, true)
       el.removeEventListener('touchstart', remember, { capture: true })

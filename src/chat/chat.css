@@ -45,6 +45,7 @@
 }
 .lab-chat-bubble {
   position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   max-inline-size: 100%;
   padding: 4px;
@@ -54,7 +55,7 @@
   color: var(--chat-ink);
   overflow-wrap: anywhere;
 }
-/* Corners on the sender's side join a run: small between messages, none under the tail. */
+/* Corners on the sender's side join a run: small between messages. */
 .lab-chat-row[data-direction='inbound'][data-position='middle'] .lab-chat-bubble,
 .lab-chat-row[data-direction='inbound'][data-position='last'] .lab-chat-bubble { border-start-start-radius: var(--chat-join); }
 .lab-chat-row[data-direction='inbound'][data-position='first'] .lab-chat-bubble,
@@ -63,21 +64,20 @@
 .lab-chat-row[data-direction='outbound'][data-position='last'] .lab-chat-bubble { border-start-end-radius: var(--chat-join); }
 .lab-chat-row[data-direction='outbound'][data-position='first'] .lab-chat-bubble,
 .lab-chat-row[data-direction='outbound'][data-position='middle'] .lab-chat-bubble { border-end-end-radius: var(--chat-join); }
-.lab-chat-row[data-direction='inbound'] .lab-chat-bubble[data-tail] { border-end-start-radius: 0; }
-.lab-chat-row[data-direction='outbound'] .lab-chat-bubble[data-tail] { border-end-end-radius: 0; }
-/* The tail: a hook on the bottom corner on the sender's side, the bubble's own colour. */
+/* The tail, as Messages draws it: it flows out of the rounded corner, in the bubble's own colour, behind what is in it. */
 .lab-chat-bubble[data-tail]::after {
   content: '';
   position: absolute;
-  inset-block-end: 0;
-  inline-size: 8px;
-  block-size: 10px;
+  z-index: -1;
+  inset-block-end: -0.2px;
+  inline-size: 23px;
+  block-size: 18.2px;
   background: var(--chat-bg);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'%3E%3Cpath d='M8 0V10H3.6C2.3 10 1 9.6 0 8.8 4.2 8.2 7.2 5.4 8 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'%3E%3Cpath d='M8 0V10H3.6C2.3 10 1 9.6 0 8.8 4.2 8.2 7.2 5.4 8 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 18.2' preserveAspectRatio='none'%3E%3Cpath d='M5 0V7C5 17 0 18 0 18C5 18.4 9.2 17 12 14L23 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 18.2' preserveAspectRatio='none'%3E%3Cpath d='M5 0V7C5 17 0 18 0 18C5 18.4 9.2 17 12 14L23 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-.lab-chat-row[data-direction='inbound'] .lab-chat-bubble[data-tail]::after { inset-inline-start: -7px; }
-.lab-chat-row[data-direction='outbound'] .lab-chat-bubble[data-tail]::after { inset-inline-end: -7px; transform: scaleX(-1); }
+.lab-chat-row[data-direction='inbound'] .lab-chat-bubble[data-tail]::after { inset-inline-start: -5px; }
+.lab-chat-row[data-direction='outbound'] .lab-chat-bubble[data-tail]::after { inset-inline-end: -5px; transform: scaleX(-1); }
 .lab-chat-row[data-direction='inbound'] .lab-chat-bubble[data-tail]:dir(rtl)::after { transform: scaleX(-1); }
 .lab-chat-row[data-direction='outbound'] .lab-chat-bubble[data-tail]:dir(rtl)::after { transform: none; }
 
@@ -106,6 +106,7 @@
 
 /* Media sits inset in the bubble with a radius one inset smaller than the bubble's own. */
 .lab-chat-media {
+  position: relative;
   overflow: hidden;
   border-radius: calc(var(--chat-radius) - 4px);
   corner-shape: superellipse(1.5);
@@ -113,6 +114,30 @@
 .lab-chat-media > img,
 .lab-chat-media > video { display: block; max-inline-size: 100%; block-size: auto; }
 .lab-chat-media + .lab-chat-content { padding-block-start: 6px; }
+/* A picture or a video fills the bubble to its edges; a caption wraps under it instead of stretching it. */
+.lab-chat-row[data-flush] .lab-chat-stack { max-inline-size: min(78%, 280px); }
+.lab-chat-row[data-flush] .lab-chat-bubble { padding: 0; }
+.lab-chat-bubble[data-bare] { background: none; }
+.lab-chat-row[data-flush] .lab-chat-media { border-radius: 0; }
+.lab-chat-row[data-flush] .lab-chat-media:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.lab-chat-row[data-flush] .lab-chat-media:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.lab-chat-row[data-flush] .lab-chat-media > :first-child { min-inline-size: 100%; }
+.lab-chat-row[data-flush] .lab-chat-content { padding: 6px 12px 8px; }
+.lab-chat-row[data-flush] .lab-chat-quote { inline-size: auto; margin: 4px; }
+/* Where the media carries the time and ticks, they are laid out by it. */
+.lab-chat-media .lab-chat-meta { float: none; margin: 0; }
+/* The dark chip that keeps the time readable on any picture. */
+.lab-chat-meta-chip {
+  position: absolute;
+  inset-inline-end: 8px;
+  inset-block-end: 8px;
+  display: flex;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 50%);
+  pointer-events: none;
+}
+.lab-chat-meta-chip .lab-chat-meta { color: #fff; }
 
 .lab-chat-quote {
   all: unset;
@@ -207,6 +232,10 @@ button.lab-chat-quote:focus-visible { outline: 2px solid var(--lab-focus); outli
 /* MessageList */
 .lab-message-list { position: relative; flex: 1 1 0%; min-block-size: 0; min-inline-size: 0; block-size: 100%; }
 .lab-message-list-inner { position: relative; }
+/* The centred column of the conversation; the scroll view around it keeps the full width. */
+.lab-message-list-inner,
+.lab-message-list-state,
+.lab-message-list-skeleton { inline-size: 100%; max-inline-size: var(--lab-message-list-width); margin-inline: auto; }
 .lab-message-list-row { position: absolute; inset-inline: 0; }
 .lab-message-list-day { display: flex; justify-content: center; padding-block: 14px 4px; }
 .lab-message-list-day > span {

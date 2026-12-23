@@ -16,6 +16,21 @@ export type ChatDirection = 'inbound' | 'outbound'
 /** `message` a bubble; `note` an internal note that is never sent to the customer; `system` a centred activity line. */
 export type ChatVariant = 'message' | 'note' | 'system'
 
+/**
+ * Where a bubble with `media` and no words puts its time and ticks. With words they always end the text, and a message
+ * that failed keeps them under, by the error. `under`: on a line under the media. `over`: on a chip in the media's bottom
+ * end corner (pictures, videos, stickers). `inside`: where the media itself puts a `ChatMeta` (at the end of a voice
+ * note's length, of a file's size).
+ */
+export type ChatMediaMeta = 'under' | 'over' | 'inside'
+
+const MetaContext = React.createContext<React.ReactNode>(null)
+
+/** The time and ticks of the bubble around it, for media that places them itself (`mediaMeta="inside"`). Nothing when the bubble shows them elsewhere. */
+export function ChatMeta() {
+  return <>{React.useContext(MetaContext)}</>
+}
+
 /** The message a bubble answers, shown inside it. */
 export interface ChatQuote {
   /** Who wrote it. */
@@ -53,8 +68,10 @@ export type ChatBubbleProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'childr
   retryLabel?: string
   /** The message this one answers. */
   quote?: ChatQuote
-  /** Picture, file or voice note above the text, inset in the bubble. */
+  /** Picture, file or voice note above the text: a picture or video (`mediaMeta="over"`) fills the bubble to its edges, the rest is inset in it. */
   media?: React.ReactNode
+  /** Where the time and ticks go when `media` is all there is. Default `under`. */
+  mediaMeta?: ChatMediaMeta
   /** Reactions, overlapping the bubble's bottom edge at its end. */
   reactions?: React.ReactNode
   /** Buttons under the bubble (quick replies, a call to action), as wide as the bubble. */
@@ -90,6 +107,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
     retryLabel,
     quote,
     media,
+    mediaMeta = 'under',
     reactions,
     actions,
     avatar,
@@ -123,10 +141,17 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
     )
   }
 
+  // Media without words carries the time and ticks itself; a failed one leaves them to the error.
+  const carried: ChatMediaMeta = media == null || body != null || status === 'failed' ? 'under' : mediaMeta
+  const over = carried === 'over'
+  // A picture or a video fills the bubble to its edges, and alone it is the bubble: no colour behind it, no tail.
+  const flush = media != null && mediaMeta === 'over' && variant === 'message'
+  const bare = flush && body == null && quote == null && status !== 'failed'
+
   const meta = (time || showStatus) && (
     <span className="lab-chat-meta" data-status={showStatus ? status : undefined}>
       {time && <span className="lab-chat-time" dir="ltr">{time}</span>}
-      {showStatus && <ChatTicks status={status} />}
+      {showStatus && <ChatTicks status={status} color={over ? '#fff' : undefined} />}
       {showStatus && <span className="lab-sr-only">{spoken}</span>}
     </span>
   )
@@ -145,6 +170,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
       data-position={position}
       data-status={showStatus ? status : undefined}
       data-avatar={avatar != null ? '' : undefined}
+      data-flush={flush ? '' : undefined}
     >
       {avatar != null && (
         <div className="lab-chat-avatar" aria-hidden={tail ? undefined : true}>
@@ -155,7 +181,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
         {author && (position === 'first' || position === 'single') && variant === 'message' && (
           <div className="lab-chat-author" dir="auto">{author}</div>
         )}
-        <div className="lab-chat-bubble" data-tail={tail && variant === 'message' ? '' : undefined}>
+        <div className="lab-chat-bubble" data-tail={tail && variant === 'message' && !bare ? '' : undefined} data-bare={bare ? '' : undefined}>
           {variant === 'note' && (
             <div className="lab-chat-note-head" title={noteHint ?? t('lab.chat.noteHint')}>
               <F7LockFill size={12} />
@@ -165,13 +191,18 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
             </div>
           )}
           {quoteBlock}
-          {media != null && <div className="lab-chat-media">{media}</div>}
-          {(body != null || meta) && (
+          {media != null && (
+            <div className="lab-chat-media" data-meta={carried === 'under' ? undefined : carried}>
+              <MetaContext.Provider value={carried === 'inside' ? meta || null : null}>{media}</MetaContext.Provider>
+              {over && meta && <span className="lab-chat-meta-chip">{meta}</span>}
+            </div>
+          )}
+          {(body != null || (meta && carried === 'under')) && (
             <div className="lab-chat-content" dir="auto">
               {body != null && (
                 <span className="lab-chat-text">{body}</span>
               )}
-              {meta}
+              {carried === 'under' && meta}
             </div>
           )}
         </div>

@@ -205,6 +205,35 @@ void main() {
     await finish(tester);
   }, variant: macOS);
 
+  testWidgets('a lone flexible child keeps to the free width', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        width: 200,
+        ToolbarSearch(
+          label: 'Search',
+          value: '',
+          onValueChange: (_) {},
+          children: const [
+            Flexible(
+              child: Text(
+                'A heading much longer than the toolbar',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await frames(tester, 10);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.textContaining('A heading')).width,
+      lessThan(200),
+    );
+    await finish(tester);
+  });
+
   testWidgets('clear button empties the query and keeps the field open', (
     tester,
   ) async {

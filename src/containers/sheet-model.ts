@@ -3,7 +3,7 @@
  * floating frame (a partial-height sheet floats inset from the edges on glass; rising toward full
  * height it reaches the edges and turns opaque, continuously with the height).
  */
-import { mix, nearestTarget, projectMomentum, rubberBand } from '../physics/spring'
+import { mix, nearestTarget, projectMomentum, rubberBand, rubberBandInverse } from '../physics/spring'
 
 /**
  * A height a sheet can rest at: `peek` (just its header, like the Maps search bar), `medium` (half
@@ -277,23 +277,32 @@ export function nearestDetent(height: number, heights: readonly number[]) {
 export type SheetScrollState = { raw: number; scroll: number }
 
 /**
- * Splits one finger movement over the content between the sheet and its scroll, like iOS sheets
- * and Flutter's DraggableScrollableSheet. `delta` > 0 moves the content up (finger up): the sheet
- * grows to `max` first, then the content scrolls to `scrollMax` and stops there; content that does
- * not scroll lets the sheet stretch past `max`. `delta` < 0 undoes that in reverse: the stretch, then the scroll back to the top, then the
- * sheet shrinks (below its lowest detent the caller's `dragHeight` applies). `raw` is the height
- * before rubber-banding.
+ * Splits one finger movement over the content between the sheet and its scroll, the content always
+ * first. `delta` > 0 moves the content up (finger up): a sheet pulled below its lowest height
+ * (`min`) comes back to it, the content scrolls to `scrollMax`, and only what is left grows the
+ * sheet to `max`; content that does not scroll lets the sheet stretch past `max`. `delta` < 0: the
+ * stretch, then the scroll back to the top, then the sheet shrinks (below its lowest detent the
+ * caller's `dragHeight` applies). `raw` is the height before rubber-banding.
  */
-export function sheetScrollStep(state: SheetScrollState, delta: number, max: number, scrollMax: number): SheetScrollState {
+export function sheetScrollStep(
+  state: SheetScrollState,
+  delta: number,
+  min: number,
+  max: number,
+  scrollMax: number
+): SheetScrollState {
   let { raw, scroll } = state
   let d = delta
   if (d > 0) {
-    const grow = Math.max(0, Math.min(d, max - raw))
-    raw += grow
-    d -= grow
+    const restore = Math.max(0, Math.min(d, min - raw))
+    raw += restore
+    d -= restore
     const scrolled = Math.max(0, Math.min(d, scrollMax - scroll))
     scroll += scrolled
     d -= scrolled
+    const grow = Math.max(0, Math.min(d, max - raw))
+    raw += grow
+    d -= grow
     // Content that scrolls stops at its end, like a list; a sheet with nothing to scroll stretches.
     if (scrollMax <= 0) raw += d
   } else if (d < 0) {
@@ -306,6 +315,20 @@ export function sheetScrollStep(state: SheetScrollState, delta: number, max: num
     raw += d
   }
   return { raw, scroll }
+}
+
+/**
+ * Content pulled `past` px beyond its bottom edge: a finger turning back (`delta` < 0) undoes that
+ * 1:1 before anything else moves. Returns what is left of both.
+ */
+export function sheetPullBack(past: number, delta: number) {
+  const back = Math.max(0, Math.min(past, -delta))
+  return { past: past - back, delta: delta + back }
+}
+
+/** `past` after the finger moves `extra` px more beyond the content's end, in a `dimension` tall view. */
+export function sheetPull(past: number, extra: number, dimension: number) {
+  return rubberBand(rubberBandInverse(past, dimension) + extra, dimension)
 }
 
 /** iOS UIScrollView's normal deceleration per ms, for content flung inside a sheet. */

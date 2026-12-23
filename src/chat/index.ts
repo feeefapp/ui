@@ -1,5 +1,5 @@
-export { ChatBubble } from './chat-bubble'
-export type { ChatBubbleProps, ChatDirection, ChatQuote, ChatVariant } from './chat-bubble'
+export { ChatBubble, ChatMeta } from './chat-bubble'
+export type { ChatBubbleProps, ChatDirection, ChatMediaMeta, ChatQuote, ChatVariant } from './chat-bubble'
 export { LinkText } from './link-text'
 export { ChatTicks } from './chat-ticks'
 export type { ChatStatus } from './chat-ticks'

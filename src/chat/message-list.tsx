@@ -83,6 +83,9 @@ export type MessageListProps<T> = {
   onAtBottomChange?: (atBottom: boolean) => void
   /** Height guess in px for a message not yet drawn. Default 64. */
   estimateHeight?: (message: T) => number
+  /** The widest the conversation gets, in px: on a wide screen it stays a centred column, so both sides of it are read
+   * together. The scroll view keeps the full width, so a row may paint to its edges. Default 760. */
+  contentWidth?: number
   className?: string
   ref?: React.Ref<MessageListHandle>
 }
@@ -127,6 +130,7 @@ export function MessageList<T>(props: MessageListProps<T>) {
     renderMessage,
     unreadFromId,
     unreadCount,
+    contentWidth = 760,
     unreadLabel,
     hasOlder,
     loadingOlder,
@@ -400,7 +404,7 @@ export function MessageList<T>(props: MessageListProps<T>) {
   const jumpText = newCount > 0 ? (newMessagesLabel ?? ((count: number) => t('lab.chat.newMessages', { count })))(newCount) : null
 
   return (
-    <div className={cn('lab-message-list', className)}>
+    <div className={cn('lab-message-list', className)} style={{ '--lab-message-list-width': `${contentWidth}px` } as React.CSSProperties}>
       <ScrollArea
         ref={scroller}
         label={label ?? t('lab.chat.messages')}
