@@ -202,6 +202,8 @@ html[data-lab-glass='solid'] .lab-sheet-solid {
    the body around it never scrolls. Its outermost scroller takes the sheet's drags (ScrollAreaPrimary). */
 .lab-sheet[data-own-scroll] .lab-presentation-scroll > .lab-scroll-viewport {
   overflow: hidden;
+  /* Nothing scrolls here: no room kept for a classic scrollbar (Windows, Linux). */
+  scrollbar-gutter: auto;
 }
 .lab-sheet[data-own-scroll] .lab-presentation-scroll > .lab-scroll-viewport > .lab-scroll-content {
   box-sizing: border-box;
