@@ -1,5 +1,6 @@
 /* @feeef.dev/ui/charts: content charts. Colors come from --lab-* tokens and --chart-accent (default --lab-ink). */
-.lab-chart-svg { display: block; overflow: visible; }
+/* Positions are computed for the reading direction already: in RTL the browser would flip text anchors again. */
+.lab-chart-svg { direction: ltr; display: block; overflow: visible; }
 .lab-chart-tappable { cursor: pointer; }
 
 /* DeltaChip */
