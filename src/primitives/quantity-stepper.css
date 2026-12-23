@@ -1,0 +1,20 @@
+/* − 2 + (Flutter: QuantityStepper). The number keeps its width, so + does not move while counting. */
+html[data-lab-theme] .lab-quantity-stepper {
+  display: inline-flex;
+  align-items: center;
+  touch-action: manipulation;
+}
+html[data-lab-theme] .lab-quantity-stepper > :is(output, .lab-control:not([data-control-size='icon'])) {
+  min-width: 34px;
+  padding-inline: 0;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+html[data-lab-theme]
+  .lab-quantity-stepper:not([data-control-size='small'])
+  > :is(output, .lab-control:not([data-control-size='icon'])) {
+  min-width: 52px;
+  font-size: 14px;
+}

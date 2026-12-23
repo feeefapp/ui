@@ -1,5 +1,10 @@
 ## Unreleased
 
+* New `Keypad`: a phone's number keys for amounts and PIN codes, and `QuantityStepper`: − 2 +, with a
+  bin at the minimum. Both kits.
+* Flutter: `ScrollArea.builder` for long lists and grids that build only what is on screen;
+  `showSheet` also takes a widget that builds the `Sheet`, so a stateful one keeps its title and dock
+  in step.
 * New `MediaViewer` and `MediaViewerSource` (Flutter `showMediaViewer`): pictures and videos over the whole screen, growing
   out of their thumbnail, with swipe, zoom and pull to close. Web: `@feeef.dev/ui/media`.
 * `ChatBubble.mediaMeta` (`under`, `over`, `inside`), `ChatMeta` and `ChatTicks.color`: media without words carries the time

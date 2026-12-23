@@ -45,6 +45,8 @@ export { Notice, type NoticeProps } from './primitives/notice.js';
 export { Avatar, type AvatarProps, type AvatarSize, type AvatarTone } from './primitives/avatar.js';
 export { Chip, type ChipProps, type ChipVariant } from './primitives/chip.js';
 export { EmptyState, type EmptyStateProps } from './primitives/empty-state.js';
+export { Keypad, type KeypadProps } from './primitives/keypad.js';
+export { QuantityStepper, type QuantityStepperProps } from './primitives/quantity-stepper.js';
 export { ChatBubble, ChatMeta, ChatTicks, LinkText, MessageList } from './chat/index.js';
 export { MediaViewer, MediaViewerSource } from './media/index.js';
 export type { MediaViewerItem, MediaViewerProps, MediaViewerSourceProps, MediaSize } from './media/index.js';

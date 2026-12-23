@@ -180,10 +180,11 @@ Future<T?> showAlert<T>(
 );
 
 /// Shows a [Sheet] in a route and completes with the value it is closed with (null when it is
-/// dragged down, the scrim is tapped or Escape is pressed).
+/// dragged down, the scrim is tapped or Escape is pressed). [builder] gives the [Sheet], or a widget
+/// that builds one: a stateful widget keeps the title and the dock in step with the content.
 Future<T?> showSheet<T>(
   BuildContext context, {
-  required Sheet Function(BuildContext context) builder,
+  required WidgetBuilder builder,
   bool useRootNavigator = false,
   RouteSettings? settings,
 }) => Navigator.of(context, rootNavigator: useRootNavigator).push(

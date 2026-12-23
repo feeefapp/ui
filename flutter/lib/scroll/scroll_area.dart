@@ -15,6 +15,14 @@ import 'pull_refresh.dart';
 import 'pull_refresh_model.dart';
 import 'reveal.dart';
 
+/// Builds the scroll view of a [ScrollArea.builder]. Give it all three.
+typedef ScrollAreaBuilder =
+    Widget Function(
+      ScrollController controller,
+      ScrollPhysics? physics,
+      EdgeInsets padding,
+    );
+
 /// Full-bleed scroll viewport with local floating chrome, measured spacers and edge washes: the
 /// twin of `ScrollArea` in `@feeef.dev/ui/scroll`. Fills its parent, which must have a bounded
 /// height. Floats are measured, and their height (plus the edge gap on both sides) is reserved as
@@ -36,8 +44,29 @@ class ScrollArea extends StatefulWidget {
     this.controller,
     this.onRefresh,
     this.refreshController,
-    required this.child,
-  });
+    required Widget this.child,
+  }) : builder = null;
+
+  /// A long list or grid that builds only what is on screen. [builder] returns the scroll view and
+  /// gives it the controller, the physics and the padding that keeps content clear of the floats.
+  const ScrollArea.builder({
+    super.key,
+    required this.label,
+    this.top,
+    this.bottom,
+    this.edgeGap,
+    this.sideGap,
+    this.contentPadding,
+    this.gradient = true,
+    this.topFadeHeight,
+    this.bottomFadeHeight,
+    this.surface,
+    this.radius,
+    this.controller,
+    this.onRefresh,
+    this.refreshController,
+    required ScrollAreaBuilder this.builder,
+  }) : child = null;
 
   /// Accessible name of the scroll region.
   final String label;
@@ -80,7 +109,10 @@ class ScrollArea extends StatefulWidget {
 
   /// Runs [onRefresh] from code with the same loader and announcements, for a Refresh button.
   final RefreshController? refreshController;
-  final Widget child;
+  final Widget? child;
+
+  /// Builds the scroll view itself, for content too long to build at once.
+  final ScrollAreaBuilder? builder;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -432,6 +464,13 @@ class _ScrollAreaState extends State<ScrollArea> {
       ),
     );
     final refreshable = widget.onRefresh != null;
+    final physics = refreshable ? PullScrollPhysics(_gate) : null;
+    final inset = EdgeInsets.fromLTRB(
+      padding + safe.left,
+      topReserve + safe.top + over.top,
+      padding + safe.right,
+      bottomReserve + bottomBase + over.bottom,
+    );
     Widget viewport = Semantics(
       container: true,
       label: widget.label,
@@ -450,9 +489,10 @@ class _ScrollAreaState extends State<ScrollArea> {
                 _metrics.tick();
                 return false;
               },
-              child: SingleChildScrollView(
+              child: widget.builder?.call(_controller, physics, inset) ??
+                  SingleChildScrollView(
                 controller: _controller,
-                physics: refreshable ? PullScrollPhysics(_gate) : null,
+                physics: physics,
                 // The content is its own layer: a scroll step moves it instead of painting all of
                 // it again (a SingleChildScrollView adds no boundary of its own, unlike lists).
                 child: RepaintBoundary(
@@ -462,12 +502,7 @@ class _ScrollAreaState extends State<ScrollArea> {
                       minHeight: constraints.maxHeight,
                     ),
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        padding + safe.left,
-                        topReserve + safe.top + over.top,
-                        padding + safe.right,
-                        bottomReserve + bottomBase + over.bottom,
-                      ),
+                      padding: inset,
                       // Nested areas start from zero (.lab-scroll-content > * resets it).
                       child: ScrollRevealPadding(
                         // scroll-padding: what revealScrollChild keeps clear.
@@ -488,7 +523,7 @@ class _ScrollAreaState extends State<ScrollArea> {
                                   context: context,
                                   removeLeft: true,
                                   removeRight: true,
-                                  child: widget.child,
+                                  child: widget.child!,
                                 ),
                               ),
                             ),

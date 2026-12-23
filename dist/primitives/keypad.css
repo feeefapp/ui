@@ -1,0 +1,17 @@
+/* Number keys (Flutter: Keypad). Three equal columns; the keys take the group radius, not a capsule. */
+html[data-lab-theme] .lab-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lab-shell-gap);
+}
+html[data-lab-theme] .lab-keypad > .lab-control[data-variant] {
+  --lab-control-size: var(--lab-keypad-key);
+  width: 100%;
+  border-radius: var(--lab-radius-group);
+  font-size: 26px;
+  font-weight: 500;
+  /* Fast taps must not zoom the page or select the figures. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
