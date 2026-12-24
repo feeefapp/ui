@@ -250,6 +250,14 @@ void main() {
         expect(out.raw, closeTo(_d(r['out']['raw']), 1e-9), reason: '$r');
         expect(out.scroll, closeTo(_d(r['out']['scroll']), 1e-9), reason: '$r');
       }
+      for (final r in fixture['wheel'] as List) {
+        final heights = [for (final h in r['heights'] as List) _d(h)];
+        expect(
+          wheelTarget(_d(r['visible']), _d(r['from']), heights),
+          r['index'],
+          reason: '$r',
+        );
+      }
       for (final r in fixture['fling'] as List) {
         final out = flingStep(120, _d(r['velocity']), _d(r['ms']));
         expect(out.scroll, closeTo(_d(r['scroll']), 1e-6), reason: '$r');
@@ -1558,7 +1566,7 @@ void main() {
     });
 
     testWidgets(
-      'one gesture over the content scrolls it first, then grows the sheet; back down in reverse',
+      'one gesture over the content grows the sheet first, then scrolls it; back down in reverse',
       (tester) async {
         _phone(tester);
         var detent = SheetDetent.medium;
@@ -1576,29 +1584,23 @@ void main() {
         await tester.pumpAndSettle();
         expect(visible(tester), closeTo(400, 0.5));
         final list = contentScroll(tester);
-        var gesture = await tester.startGesture(
+        final gesture = await tester.startGesture(
           tester.getCenter(find.text('Stop 3')),
         );
-        // 300 px up from the top: all of it scrolls, the sheet stays where it is.
+        // 300 px up: all of it grows the sheet, the list does not scroll.
         for (var i = 0; i < 30; i++) {
           await gesture.moveBy(const Offset(0, -10));
           await tester.pump(const Duration(milliseconds: 16));
         }
-        expect(visible(tester), closeTo(400, 0.5));
-        expect(list.pixels, greaterThan(250));
-        // Carried to the end of the list, the next 500 px grow the sheet (390 to large).
-        await gesture.up();
-        await tester.pumpAndSettle();
-        list.jumpTo(list.maxScrollExtent - 100);
-        await tester.pump();
-        gesture = await tester.startGesture(
-          tester.getCenter(find.text('Stop 34')),
-        );
-        for (var i = 0; i < 50; i++) {
+        expect(visible(tester), closeTo(690, 20));
+        expect(list.pixels, 0);
+        // Another 300 px: the last 100 or so to its full height, then the list scrolls.
+        for (var i = 0; i < 30; i++) {
           await gesture.moveBy(const Offset(0, -10));
           await tester.pump(const Duration(milliseconds: 16));
         }
-        expect(visible(tester), closeTo(790, 15));
+        expect(visible(tester), closeTo(790, 0.5));
+        expect(list.pixels, closeTo(200, 20));
         // Back down: the list scrolls to its top before the sheet shrinks.
         for (var i = 0; i < 300 && list.pixels > 0; i++) {
           await gesture.moveBy(const Offset(0, 10));
@@ -1660,7 +1662,7 @@ void main() {
     );
 
     testWidgets(
-      'the wheel scrolls the list before growing the sheet, and scrolls back before shrinking',
+      'the wheel grows the sheet before scrolling the list, and scrolls back before shrinking',
       (tester) async {
         _phone(tester);
         var detent = SheetDetent.medium;
@@ -1687,8 +1689,8 @@ void main() {
         for (var i = 0; i < 3; i++) {
           await wheel(60);
         }
-        expect(visible(tester), closeTo(400, 0.5), reason: 'scrolls first');
-        expect(contentScroll(tester).pixels, 180);
+        expect(visible(tester), closeTo(580, 0.5), reason: 'grows first');
+        expect(contentScroll(tester).pixels, 0);
         for (var i = 0; i < 40; i++) {
           await wheel(60);
         }
@@ -1696,7 +1698,7 @@ void main() {
           contentScroll(tester).pixels,
           contentScroll(tester).maxScrollExtent,
         );
-        expect(visible(tester), closeTo(790, 0.5), reason: 'then grows');
+        expect(visible(tester), closeTo(790, 0.5), reason: 'then scrolls');
         await tester.pump(const Duration(milliseconds: 300));
         await tester.pumpAndSettle();
         expect(detent, SheetDetent.large);
@@ -1740,19 +1742,44 @@ void main() {
       }
 
       final list = contentScroll(tester);
+      // 390 px to its full height: the event grows the sheet, then the rest scrolls the list.
       await wheel(500);
-      expect(visible(tester), closeTo(400, 0.5));
-      expect(list.pixels, 500);
-      // 110 px short of the end: the event scrolls them, then the rest grows the sheet.
-      list.jumpTo(list.maxScrollExtent - 110);
-      await tester.pump();
-      await wheel(500);
-      expect(list.pixels, list.maxScrollExtent);
       expect(visible(tester), closeTo(790, 0.5));
+      expect(list.pixels, closeTo(110, 0.5));
+      // Back: 110 px to the top of the list, then the rest shrinks the sheet.
       await wheel(-160);
-      expect(list.pixels, closeTo(list.maxScrollExtent - 160, 0.5));
-      expect(visible(tester), closeTo(790, 0.5));
+      expect(list.pixels, closeTo(0, 0.5));
+      expect(visible(tester), closeTo(740, 0.5));
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('one wheel notch carries the sheet to its next height', (
+      tester,
+    ) async {
+      _phone(tester);
+      var detent = SheetDetent.medium;
+      await tester.pumpWidget(
+        page(
+          sheet: (set) => free(
+            set,
+            rows: 40,
+            snap: true,
+            detents: const [SheetDetent.medium, SheetDetent.large],
+            onDetent: (d) => set(() => detent = d),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final mouse = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(
+        mouse.hover(tester.getCenter(find.text('Stop 2'))),
+      );
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 100)));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+      expect(visible(tester), closeTo(790, 0.5));
+      expect(detent, SheetDetent.large);
+      expect(contentScroll(tester).pixels, 0);
     });
 
     testWidgets(
@@ -1846,7 +1873,7 @@ void main() {
     }
 
     testWidgets(
-      'native trackpad scrolls first, and reverses into the sheet without losing delta',
+      'native trackpad grows the sheet, scrolls, and reverses into the sheet without losing delta',
       (tester) async {
         _phone(tester);
         await tester.pumpWidget(
@@ -1867,17 +1894,17 @@ void main() {
         );
         await gesture.moveBy(const Offset(0, -30));
         await tester.pump(const Duration(milliseconds: 16));
-        // Up from the top of the list: the list scrolls, the sheet stays.
-        await gesture.moveBy(const Offset(0, -300));
+        // Up: the sheet grows to its full height, then the list scrolls.
+        await gesture.moveBy(const Offset(0, -700));
         await tester.pump(const Duration(milliseconds: 16));
-        expect(visible(tester), closeTo(400, 0.5));
+        expect(visible(tester), closeTo(790, 0.5));
         expect(list.pixels, greaterThan(250));
         // Down: back to the top of the list, then the sheet shrinks.
         final scrolled = list.pixels;
         await gesture.moveBy(Offset(0, scrolled + 100));
         await tester.pump(const Duration(milliseconds: 16));
         expect(list.pixels, 0);
-        expect(visible(tester), lessThan(400));
+        expect(visible(tester), closeTo(690, 0.5));
         await gesture.up();
         await tester.pumpAndSettle();
       },
@@ -2016,9 +2043,9 @@ void main() {
         }
         await gesture.up();
         await tester.pumpAndSettle();
-        // 600 px: the properties scroll first, the sheet stays at its height until they end.
-        expect(detent, SheetDetent.medium);
-        expect(outer.pixels, greaterThan(400));
+        // 600 px: the sheet grows by 390 first, then the properties scroll.
+        expect(detent, SheetDetent.large);
+        expect(outer.pixels, greaterThan(150));
         expect(inner.hasClients, isTrue);
         expect(
           inner.position,
@@ -2196,9 +2223,72 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets(
+      'a chat read halfway follows the finger 1:1 while it grows the sheet, then scrolls',
+      (tester) async {
+        _phone(tester);
+        await tester.pumpWidget(
+          page(
+            sheet: (set) => Sheet(
+              label: 'Chat',
+              container: true,
+              detents: const [SheetDetent.medium, SheetDetent.large],
+              showClose: false,
+              title: const Text('Order'),
+              bleed: true,
+              builder: (context, controller) => MessageList<int>(
+                label: 'Messages',
+                bottom: const SizedBox(height: 56, child: Text('Reply')),
+                messages: [for (var i = 0; i < 60; i++) i],
+                getId: (i) => '$i',
+                getTime: (i) => DateTime(2026, 1, 1, 8, i),
+                renderMessage: (i, _) =>
+                    SizedBox(height: 44, child: Text('Msg $i')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final list = tester
+            .state<ScrollableState>(
+              find.byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.up,
+              ),
+            )
+            .position;
+        list.jumpTo(list.maxScrollExtent - 600);
+        await tester.pumpAndSettle();
+        final shown = [
+          for (var i = 0; i < 60; i++)
+            if (find.text('Msg $i').hitTestable().evaluate().isNotEmpty) i,
+        ];
+        final message = find.text('Msg ${shown[shown.length ~/ 2]}');
+        final gesture = await tester.startGesture(tester.getCenter(message));
+        await gesture.moveBy(const Offset(0, -30));
+        await tester.pump(const Duration(milliseconds: 16));
+        var grew = 0;
+        for (var i = 0; i < 45; i++) {
+          final height = visible(tester);
+          final at = tester.getTopLeft(message).dy;
+          await gesture.moveBy(const Offset(0, -10));
+          await tester.pump(const Duration(milliseconds: 16));
+          if (visible(tester) > height + 5) grew++;
+          expect(
+            at - tester.getTopLeft(message).dy,
+            closeTo(10, 0.5),
+            reason: 'frame $i',
+          );
+        }
+        expect(visible(tester), closeTo(790, 0.5));
+        expect(grew, greaterThan(30));
+        await gesture.up();
+        await tester.pumpAndSettle();
+      },
+    );
+
     for (final up in [true, false]) {
       testWidgets(
-        'a flick ${up ? 'up' : 'down'} inside a half-open sheet only scrolls',
+        'a flick ${up ? 'up grows a half-open sheet' : 'down inside a half-open sheet only scrolls'}',
         (tester) async {
           _phone(tester);
           var detent = SheetDetent.medium;
@@ -2234,9 +2324,15 @@ void main() {
             5000,
           );
           await tester.pumpAndSettle();
-          // Fast enough to run past the finger, and down, all the way to the top.
-          expect((list.pixels - from).abs(), greaterThan(300));
           expect(open, isTrue);
+          if (up) {
+            expect(list.pixels, 0);
+            expect(detent, SheetDetent.large);
+            expect(visible(tester), closeTo(790, 0.5));
+            return;
+          }
+          // Fast enough to run past the finger, all the way to the top.
+          expect(from - list.pixels, greaterThan(300));
           expect(detent, SheetDetent.medium);
           expect(visible(tester), closeTo(400, 0.5));
         },

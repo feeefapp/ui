@@ -21,7 +21,7 @@ export default function OrderChatSheet() {
               <F7BubbleLeftBubbleRight size={18} /> Open chat
             </Button>
           </div>
-          <Sheet open={open} onOpenChange={setOpen} label="Order chat" title="Chat" container={screen} detents={['medium', 'large']} ownScroll>
+          <Sheet open={open} onOpenChange={setOpen} label="Order chat" title="Chat" container={screen} detents={['medium', 'large']} ownScroll bleed>
             <ScrollArea
               label="Messages"
               bottom={
@@ -51,5 +51,5 @@ export default function OrderChatSheet() {
 export const meta = {
   title: 'Content with its own scroll',
   description:
-    'ownScroll (Flutter: builder with bleed): the content brings one scroll area that takes the sheet’s drags. It scrolls to its end before the sheet grows, and the reply bar floating over its bottom stays put while the top edge moves.',
+    'ownScroll with bleed (Flutter: builder with bleed): the content brings one scroll area that takes the sheet’s drags. The sheet grows to its highest detent before it scrolls, and the reply bar floating over its bottom stays put while the top edge moves.',
 }

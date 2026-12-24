@@ -320,8 +320,8 @@ class Sheet extends StatelessWidget {
 
   /// Content that brings its own scroll view instead of [child], like DraggableScrollableSheet: it
   /// fills the sheet under the grabber and the header and gets the sheet's scroll controller, so a
-  /// drag over it scrolls to the end before it grows the sheet (and back to the top before it
-  /// shrinks it). A kit [ScrollArea] or a vertical list inside takes the controller on its own
+  /// drag over it grows the sheet to its highest detent before it scrolls (and scrolls back to the
+  /// top before it shrinks it). A kit [ScrollArea] or a vertical list inside takes the controller on its own
   /// ([ScrollAreaPrimary], [PrimaryScrollController]); pass it to anything else. A `fit` detent
   /// counts as `large`.
   final Widget Function(BuildContext context, ScrollController controller)?
@@ -735,6 +735,13 @@ class _SheetState extends State<_BottomSheet> {
 
   /// A touch held the sheet still (a scroll view's hold), to settle again if no drag follows.
   bool _held = false;
+
+  /// A gesture over the content is growing the sheet (or it is settling from one): the content rides
+  /// its top edge.
+  bool _ridesTop = false;
+
+  /// The height the wheel moved the sheet from.
+  double _wheelFrom = 0;
   Timer? _wheelIdle;
   final _hostKey = GlobalKey();
   final _grabberKey = GlobalKey();
@@ -847,6 +854,8 @@ class _SheetState extends State<_BottomSheet> {
         ),
       )
       ..add(FlagProperty('held', value: _held, ifTrue: 'held'))
+      ..add(FlagProperty('ridesTop', value: _ridesTop, ifTrue: 'rides top'))
+      ..add(DoubleProperty('wheelFrom', _wheelFrom, defaultValue: 0.0))
       ..add(
         FlagProperty(
           'draggedAway',
@@ -1159,6 +1168,8 @@ class _SheetState extends State<_BottomSheet> {
     double? velocity,
   ]) {
     _stopMorph();
+    // Only a gesture's own release goes on carrying the content.
+    if (spring != Springs.release) _ridesTop = false;
     // Presented at its height, or on its way to a lower one: the floor has done its job.
     if (height > 0) _layoutFloor = math.min(_layoutFloor, height);
     return _visible.animateTo(height, spring: spring, velocity: velocity);
@@ -1452,13 +1463,6 @@ class _SheetState extends State<_BottomSheet> {
 
   // ---- Content gestures on a resizable sheet (from [_SheetScrollPosition]) ----
 
-  /// The content is scrolled to its far end (or has nothing to scroll).
-  bool get _contentAtEnd {
-    if (!_scroll.hasClients) return true;
-    final p = _scroll.positions.last;
-    return p is! _SheetScrollPosition || p.room <= 0.5;
-  }
-
   /// How far the content is scrolled from its top edge (0 = at the top), whichever way it
   /// scrolls: a reversed list (a chat that starts at its latest message) counts from its far end.
   double get _contentScroll {
@@ -1498,6 +1502,7 @@ class _SheetState extends State<_BottomSheet> {
       _maxHeight,
       scrollMax,
     );
+    _ridesTop = next.raw > content.raw;
     _content = (raw: next.raw, from: content.from);
     _visible.set(
       dragHeight(
@@ -1511,10 +1516,10 @@ class _SheetState extends State<_BottomSheet> {
   }
 
   /// The content drag ended with [velocity] (px/s, positive = content moving up) and the content
-  /// at [scroll] of [scrollMax]. Returns true when the content carries the fling itself: the sheet
-  /// is at its full height, did not move, or there is content left to scroll that way. A fling
-  /// that reaches the content's edge stops there; the next gesture moves the sheet.
-  bool _contentEnd(double velocity, double scroll, double scrollMax) {
+  /// at [scroll]. Returns true when the content carries the fling itself: up, once the sheet is at
+  /// its full height; down, while there is content left to scroll or the sheet did not move. A
+  /// fling that reaches the content's edge stops there; the next gesture moves the sheet.
+  bool _contentEnd(double velocity, double scroll) {
     final content = _content;
     _content = null;
     final held = _held;
@@ -1537,8 +1542,8 @@ class _SheetState extends State<_BottomSheet> {
       return true;
     }
     final scrolls =
-        (content.raw - content.from).abs() < 0.5 ||
-        (velocity > 0 ? scroll < scrollMax - 0.5 : scroll > 0.5);
+        velocity <= 0 &&
+        ((content.raw - content.from).abs() < 0.5 || scroll > 0.5);
     _release(scrolls ? 0 : velocity, scrolls);
     return scrolls;
   }
@@ -1549,13 +1554,8 @@ class _SheetState extends State<_BottomSheet> {
     if (!_ready || !_open || _dragging) return false;
     if (_presentation == SheetPresentation.dialog) return false;
     final height = _visible.get();
-    // Down: the content scrolls to its end first, then the sheet grows; one pulled below its lowest
-    // height comes back up before anything scrolls.
-    if (delta > 0) {
-      return _contentMovable &&
-          (height < _minHeight - 0.5 ||
-              (height < _maxHeight - 0.5 && _contentAtEnd));
-    }
+    // Down: the sheet grows to its full height before anything scrolls.
+    if (delta > 0) return _contentMovable && height < _maxHeight - 0.5;
     if (delta >= 0 || scroll > 0) return false;
     return widget.sheet.dismissible
         ? height > 0.5
@@ -1579,6 +1579,8 @@ class _SheetState extends State<_BottomSheet> {
   void _wheel(double delta) {
     _stopMorph();
     _visible.stop();
+    if (!_wheeling) _wheelFrom = _visible.get();
+    _ridesTop = delta > 0;
     _visible.set(
       wheelHeight(
         _visible.get(),
@@ -1615,7 +1617,9 @@ class _SheetState extends State<_BottomSheet> {
       return;
     }
     if (widget.sheet.snap) {
-      _release(0, true);
+      final heights = _heights, next = wheelTarget(height, _wheelFrom, heights);
+      _setDetentIndex(next);
+      _moveTo(heights[next], Springs.release);
     } else {
       _settleFree(height);
     }
@@ -1723,13 +1727,13 @@ class _SheetState extends State<_BottomSheet> {
       return direction == 1 && widget.sheet.dismissible && _isChrome(global);
     }
     if (_isChrome(global)) return true;
-    // Down: only from the content's top. Up: only from its end, while the sheet can still grow.
+    // Down: only from the content's top. Up: while the sheet can still grow.
     // Use positions.last: a keyed editor handoff can briefly leave two views attached
     // (see scroll_gradient_handoff_test); .offset asserts on multi-client controllers.
     if (direction == 1) {
       return !(_contentScroll > 1);
     }
-    return _visible.get() < _heights.reduce(math.max) - 1 && _contentAtEnd;
+    return _visible.get() < _heights.reduce(math.max) - 1;
   }
 
   double _gestureY(PointerEvent event) => _localY(
@@ -2819,9 +2823,10 @@ class _SheetScrollController extends ScrollController {
 }
 
 /// The scroll position of a sheet's content, the technique of Flutter's
-/// DraggableScrollableSheet with the content first ([sheetScrollStep]): a drag, wheel or trackpad
-/// scrolls to the content's end, then grows the sheet; back, it scrolls to the top, then shrinks
-/// it. A fling belongs to the content while there is some left to scroll, else to the sheet.
+/// DraggableScrollableSheet ([sheetScrollStep]): a drag, wheel or trackpad grows the sheet to its
+/// full height, then scrolls the content; back, it scrolls to the top, then shrinks the sheet. A
+/// fling up belongs to the sheet until it is at its full height, one down to the content until its
+/// top.
 class _SheetScrollPosition extends ScrollPositionWithSingleContext {
   _SheetScrollPosition({
     required this.sheet,
@@ -2908,19 +2913,26 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
   }
 
   /// While the sheet's height changes, what the content was resting on stays put: a reversed list
-  /// read from its oldest message rides the sheet's top edge (it would keep its distance from the
-  /// latest one), and content pulled past its bottom edge keeps that much give.
+  /// (it would keep its distance from its latest message) rides the sheet's top edge when read from
+  /// its oldest one or when the gesture over it grows the sheet, and content pulled past its bottom
+  /// edge keeps that much give.
   @override
   bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
     final moving = sheet._moving && hasContentDimensions;
-    final atTop = moving && _reversed && _range > 0 && fromTop < 0.5;
+    final top = moving ? fromTop : 0.0;
+    final range = maxScrollExtent - minScrollExtent;
+    final rides =
+        moving &&
+        _reversed &&
+        _range > 0 &&
+        (top < 0.5 || (sheet._ridesTop && range < _range));
     final past = moving ? math.max(_past, _clamped) : 0.0;
     _clamped = 0;
     final done = super.applyContentDimensions(minScrollExtent, maxScrollExtent);
     final target = past > 0.01
         ? (_reversed ? minScrollExtent - past : maxScrollExtent + past)
-        : atTop
-        ? maxScrollExtent
+        : rides
+        ? math.max(minScrollExtent, maxScrollExtent - top)
         : pixels;
     if ((pixels - target).abs() < 0.01) return done;
     correctPixels(target);
@@ -2934,7 +2946,6 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
     final carries = sheet._contentEnd(
       _reversed ? -velocity : velocity,
       fromTop,
-      _range,
     );
     super.goBallistic(carries ? velocity : 0);
   }
@@ -2943,20 +2954,17 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
   void pointerScroll(double delta) {
     // [delta] > 0 scrolls down in offset terms; mirrored to "toward the bottom" first.
     final down = _reversed ? -delta : delta;
-    // A single wheel event can cross the boundary: what the content leaves moves the sheet.
+    // A single wheel event can cross the boundary: what the sheet leaves scrolls the content, and
+    // what the content leaves on the way back moves the sheet.
     if (down > 0 && sheet._contentMovable) {
-      final low = sheet._minHeight - sheet._visible.get();
-      final restore = low > 0.5 && sheet._wheelMoves(down, fromTop)
-          ? math.min(down, low)
+      final grow = sheet._wheelMoves(down, fromTop)
+          ? math.min(down, sheet._maxHeight - sheet._visible.get())
           : 0.0;
-      if (restore > 0) sheet._wheel(restore);
-      final scrolled = math.min(down - restore, room);
+      if (grow > 0) sheet._wheel(grow);
+      // The view is that much taller at the next layout, with less left to scroll.
+      final scrolled = math.min(down - grow, room - grow);
       if (scrolled > precisionErrorTolerance) {
         super.pointerScroll(_reversed ? -scrolled : scrolled);
-      }
-      final rest = down - restore - scrolled;
-      if (rest > precisionErrorTolerance && sheet._wheelMoves(rest, fromTop)) {
-        sheet._wheel(rest);
       }
       return;
     }

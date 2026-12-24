@@ -17,6 +17,7 @@ import {
   sheetMorphFrame,
   sheetRecede,
   sheetScrollStep,
+  wheelTarget,
   type SheetDetent,
   type SheetMetrics,
 } from '../../src/containers/sheet-model'
@@ -96,6 +97,11 @@ const fixture = {
       const [, side, bottom, , radius] = f.clip.match(/-?[\d.]+(?=px)/g)!.map(Number)
       return { p, panel, source, sourceRadius, dx, dy, side, bottom, radius, content: f.content }
     })
+  ),
+  wheel: raws.flatMap((visible) =>
+    [visible - 100, visible - 5, visible, visible + 100].flatMap((from) =>
+      [[406, 755], [755, 406], [96, 406, 755], [755]].map((heights) => ({ visible, from, heights, index: wheelTarget(visible, from, heights) }))
+    )
   ),
   recede: [0, 300, 543.6, 600, 700, 755, 800].flatMap((visible) =>
     [0, 755, 630].map((large) => ({ visible, large, recede: sheetRecede(visible, large) }))

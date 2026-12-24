@@ -38,6 +38,10 @@
         var(--lab-scroll-drop, var(--lab-scroll-drop-default, 0px))
     );
 }
+/* The children reserve the floats themselves (ScrollOverlayInset). */
+.lab-scroll-area[data-bleed] > .lab-scroll-viewport > .lab-scroll-content {
+  padding: 0;
+}
 /* A bottom float, on its own, sits over the home indicator's upper part like iOS 26's bars (the
 Flutter twin's floatingBarBottom): the safe inset less 14px, never below the gap. The area
 drops by what that saves. A host that reserves its own chrome (a tab bar) sets --lab-scroll-drop: 0px. */
@@ -63,11 +67,11 @@ drops by what that saves. A host that reserves its own chrome (a tab bar) sets -
   max-width: 100%;
 }
 .lab-scroll-float--top {
-  top: calc(var(--lab-scroll-gap) + env(safe-area-inset-top, 0px));
+  top: calc(var(--lab-scroll-gap) + var(--lab-scroll-over-top) + env(safe-area-inset-top, 0px));
 }
 .lab-scroll-float--bottom {
   bottom: calc(
-    var(--lab-scroll-gap) + var(--lab-scroll-extra-bottom, 0px) + env(safe-area-inset-bottom, 0px) -
+    var(--lab-scroll-gap) + var(--lab-scroll-over-bottom) + var(--lab-scroll-extra-bottom, 0px) + env(safe-area-inset-bottom, 0px) -
       var(--lab-scroll-drop, var(--lab-scroll-drop-default, 0px))
   );
 }

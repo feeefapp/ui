@@ -1,5 +1,13 @@
 ## Unreleased
 
+* `Sheet`: moving up over the content (finger, wheel, trackpad) grows the sheet to its highest detent
+  first, and only then scrolls. A flick up grows it too, and one wheel notch carries it to its next
+  detent. Moving down is unchanged: back to the top, then the sheet shrinks. Both kits.
+* React: `MessageList` takes `top` and `bottom` like its Flutter twin: the contact's bar and the reply box
+  float over a list that fills its view, instead of cutting it. Its scrollbar is thin and paints no
+  track over the bubbles.
+* React: `Sheet` takes `bleed` like its Flutter twin: content with its own scroll fills the sheet and
+  runs under its header and dock, which the `ScrollArea` or `MessageList` in it reserves.
 * `DESIGN.md`, "Open over, never away": a record another page mentions opens over that page, and Cancel
   gives the page back as it was.
 * Flutter: `KeyboardScope` (one, in the app's `builder`) makes the on-screen keyboard native

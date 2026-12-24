@@ -168,7 +168,7 @@ function Overview() {
           rows={[
             ['Grabber, header and dock', 'Always moves the sheet.'],
             ['Content, finger moving down', 'Scrolls the content. When the content is already at the top, pulling down drags the sheet instead, and a pull past the lowest detent closes it.'],
-            ['Content, finger moving up', 'Scrolls the content. When the content is already at its end (or has nothing to scroll), pulling up grows the sheet to its next detent.'],
+            ['Content, finger moving up', 'Grows the sheet. Only once it is at its highest detent does the content scroll.'],
             ['Mouse', 'The grabber and the chrome; the content keeps text selection.'],
           ]}
         />
@@ -179,11 +179,12 @@ function Overview() {
           arrow keys) to step through the heights.
         </p>
         <p>
-          A flick inside the content stays there: it stops at the content’s edge, and the next drag moves
-          the sheet. A wheel and a trackpad follow the same order as a finger.
+          A flick up grows the sheet; at its highest detent it scrolls the content. A flick down over
+          scrolled content stops at its top, and the next drag moves the sheet. A wheel and a trackpad
+          follow the same order as a finger, and one notch up carries the sheet to its next detent.
         </p>
         <p>
-          Content with its own scroll view (a chat, a virtual list) goes in with <C>ownScroll</C> and one{' '}
+          Content with its own scroll view (a chat, a virtual list) goes in with <C>ownScroll</C>, <C>bleed</C> and one{' '}
           <Link to="/components/scroll-area">scroll area</Link> that fills the sheet, its bar and reply box in
           the area’s <C>top</C> and <C>bottom</C>. Between the detents only the sheet’s top edge moves: what
           floats over the bottom stays put. In Flutter that is <C>builder</C> with <C>bleed: true</C>.

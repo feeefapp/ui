@@ -14,6 +14,7 @@ import {
   flingStep,
   nearestDetent,
   sheetScrollStep,
+  wheelTarget,
   sheetDim,
   sheetFrame,
   sheetMorphFrame,
@@ -192,20 +193,34 @@ test('free release: momentum, kept between the lowest and highest detents', () =
   assert.equal(nearestDetent(10, heights), 0)
 })
 
-test('scroll handoff: scroll first, then grow; back in reverse', () => {
-  // Up from medium: the content scrolls to its end first, only the rest grows the sheet.
-  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, 500, 300, 700, 1000), { raw: 400, scroll: 500 })
-  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 950 }, 100, 300, 700, 1000), { raw: 450, scroll: 1000 })
+test('scroll handoff: grow first, then scroll; back in reverse', () => {
+  // Up from medium: the sheet grows to its full height first, only the rest scrolls the content.
+  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, 200, 300, 700, 1000), { raw: 600, scroll: 0 })
+  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, 500, 300, 700, 1000), { raw: 700, scroll: 200 })
+  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 500 }, 100, 300, 700, 1000), { raw: 500, scroll: 500 })
+  // 300 px taller, the content has 300 px less to scroll.
+  assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 650 }, 500, 300, 700, 1000), { raw: 700, scroll: 700 })
   assert.deepEqual(sheetScrollStep({ raw: 700, scroll: 950 }, 100, 300, 700, 1000), { raw: 700, scroll: 1000 })
   // Down: the stretch goes first, then the scroll back to the top, then the sheet shrinks.
   assert.deepEqual(sheetScrollStep({ raw: 750, scroll: 1000 }, -60, 300, 700, 1000), { raw: 700, scroll: 990 })
   assert.deepEqual(sheetScrollStep({ raw: 700, scroll: 200 }, -500, 300, 700, 1000), { raw: 400, scroll: 0 })
   assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, -500, 300, 700, 1000), { raw: -100, scroll: 0 })
-  // Pulled below its lowest height: back up to it before the content scrolls.
-  assert.deepEqual(sheetScrollStep({ raw: 260, scroll: 0 }, 100, 300, 700, 1000), { raw: 300, scroll: 60 })
+  // Pulled below its lowest height: back up through it.
+  assert.deepEqual(sheetScrollStep({ raw: 260, scroll: 0 }, 100, 300, 700, 1000), { raw: 360, scroll: 0 })
   // Content that does not scroll: everything moves the sheet.
   assert.deepEqual(sheetScrollStep({ raw: 690, scroll: 0 }, 30, 300, 700, 0), { raw: 720, scroll: 0 })
   assert.deepEqual(sheetScrollStep({ raw: 400, scroll: 0 }, 0, 300, 700, 0), { raw: 400, scroll: 0 })
+})
+
+test('a wheel that grew the sheet carries it to the next height up', () => {
+  const heights = [80, 400, 700]
+  assert.equal(wheelTarget(460, 400, heights), 2)
+  assert.equal(wheelTarget(200, 80, heights), 1)
+  assert.equal(wheelTarget(700, 400, heights), 2)
+  // A tremor, or a wheel that shrank it: the nearest.
+  assert.equal(wheelTarget(404, 400, heights), 1)
+  assert.equal(wheelTarget(600, 700, heights), 2)
+  assert.equal(wheelTarget(500, 700, heights), 1)
 })
 
 test('content fling decays like UIScrollView and reports what is left', () => {

@@ -149,6 +149,18 @@ double wheelHeight(
       : math.max(0.0, math.min(visible, min) - (step - above) * 0.5);
 }
 
+/// The detent a wheel that moved the sheet from [from] to [visible] settles on, as an index: a
+/// sheet it grew goes on to the next height up (one notch must be enough, or it would spring back
+/// and the content never scroll), else the nearest.
+int wheelTarget(double visible, double from, List<double> heights) {
+  final up = [
+    for (final h in heights)
+      if (h >= visible - 0.5) h,
+  ];
+  if (visible - from < 8 || up.isEmpty) return nearestDetent(visible, heights);
+  return heights.indexOf(up.reduce(math.min));
+}
+
 /// A sheet the wheel pulled to [visible], below its lowest height [min], closes when it stops.
 bool wheelDismisses(double visible, double min) =>
     min - visible >= math.min(64.0, min * 0.35);
@@ -377,12 +389,12 @@ int nearestDetent(double height, List<double> heights) {
 /// One gesture over a resizable sheet's content: the sheet's unclamped height and the scroll.
 typedef SheetScrollState = ({double raw, double scroll});
 
-/// Splits one finger movement over the content between the sheet and its scroll, the content
-/// always first. [delta] > 0 moves the content up (finger up): a sheet pulled below its lowest
-/// height ([min]) comes back to it, the content scrolls to [scrollMax], and only what is left grows
-/// the sheet to [max]; content that does not scroll lets the sheet stretch past [max]. [delta] < 0:
-/// the stretch, then the scroll back to the top, then the sheet shrinks (below its lowest detent
-/// the caller's [dragHeight] applies). `raw` is the height before rubber-banding.
+/// Splits one finger movement over the content between the sheet and its scroll. [delta] > 0 moves
+/// the content up (finger up): the sheet grows to [max] first, and only then does the content
+/// scroll, to its end; content that does not scroll lets the sheet stretch past [max]. [delta] < 0:
+/// the stretch, then the scroll back to the top, then the sheet shrinks (below its lowest detent,
+/// [min], the caller's [dragHeight] applies). `raw` is the height before rubber-banding;
+/// [scrollMax] is the range at the height the step starts from.
 SheetScrollState sheetScrollStep(
   SheetScrollState state,
   double delta,
@@ -392,17 +404,17 @@ SheetScrollState sheetScrollStep(
 ) {
   var raw = state.raw, scroll = state.scroll, d = delta;
   if (d > 0) {
-    final restore = math.max(0.0, math.min(d, min - raw));
-    raw += restore;
-    d -= restore;
-    final scrolled = math.max(0.0, math.min(d, scrollMax - scroll));
-    scroll += scrolled;
-    d -= scrolled;
+    final from = math.max(raw, min);
     final grow = math.max(0.0, math.min(d, max - raw));
     raw += grow;
     d -= grow;
+    // A taller view (the content is never laid out below [min]) has less left to scroll.
+    final range = scrollMax - math.max(0.0, raw - from);
+    final scrolled = math.max(0.0, math.min(d, range - scroll));
+    scroll += scrolled;
+    d -= scrolled;
     // Content that scrolls stops at its end, like a list; a sheet with nothing to scroll stretches.
-    if (scrollMax <= 0) raw += d;
+    if (range <= 0) raw += d;
   } else if (d < 0) {
     final unstretch = math.max(0.0, math.min(-d, raw - max));
     raw -= unstretch;

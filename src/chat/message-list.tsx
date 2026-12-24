@@ -67,6 +67,10 @@ export type MessageListProps<T> = {
   loading?: boolean
   /** Shown when there are no messages: usually an `EmptyState`. */
   empty?: React.ReactNode
+  /** Chrome floating over the top edge (the contact's bar): messages scroll under it, and its height is reserved above the oldest one. */
+  top?: React.ReactNode
+  /** Chrome floating over the bottom edge (the reply box), as wide as the conversation. Reserved the same way under the newest message. */
+  bottom?: React.ReactNode
   /** Day header text. Default: Today, Yesterday, then "10 December" in the active language. */
   formatDay?: (at: number) => string
   /** Text of the jump button when messages arrived while reading older ones. Default: the kit's "{count} new messages". */
@@ -137,6 +141,8 @@ export function MessageList<T>(props: MessageListProps<T>) {
     onLoadOlder,
     loading,
     empty,
+    top,
+    bottom,
     formatDay,
     newMessagesLabel,
     jumpLabel,
@@ -197,21 +203,30 @@ export function MessageList<T>(props: MessageListProps<T>) {
   React.useLayoutEffect(() => {
     const el = scroller.current
     if (!el) return
+    const content = el.firstElementChild!
     const measure = () => {
-      const pad = el.firstElementChild ? getComputedStyle(el.firstElementChild) : null
+      const pad = getComputedStyle(content)
       const next = {
         height: el.clientHeight,
-        padTop: pad ? parseFloat(pad.paddingTop) || 0 : 0,
-        padBottom: pad ? parseFloat(pad.paddingBottom) || 0 : 0,
+        padTop: parseFloat(pad.paddingTop) || 0,
+        padBottom: parseFloat(pad.paddingBottom) || 0,
       }
       setView((v) =>
         v.height === next.height && v.padTop === next.padTop && v.padBottom === next.padBottom ? v : { ...v, ...next }
       )
     }
     measure()
+    // The padding follows the floats (a reply box grows as it is typed in). No event tells it, but it
+    // always moves one of the content's two boxes, and an observer watches one box only.
     const observer = new ResizeObserver(measure)
+    const border = new ResizeObserver(measure)
     observer.observe(el)
-    return () => observer.disconnect()
+    observer.observe(content)
+    border.observe(content, { box: 'border-box' })
+    return () => {
+      observer.disconnect()
+      border.disconnect()
+    }
   }, [])
 
   // Row heights: measured on every commit before paint, and again when a row resizes (an image loads).
@@ -358,11 +373,11 @@ export function MessageList<T>(props: MessageListProps<T>) {
       },
       scrollToMessage: (id) => {
         const el = scroller.current
-        const { rows: current, offsets: at, topPad: pad, view: v } = latest.current
+        const { rows: current, offsets: at, topPad: pad } = latest.current
         const index = current.findIndex((row) => row.key === `m:${id}`)
         if (!el || index < 0) return
         stick.current = false
-        el.scrollTo({ top: at[index]! + v.padTop + pad - 16, behavior: 'smooth' })
+        el.scrollTo({ top: at[index]! + pad - 4, behavior: 'smooth' })
       },
     }),
     []
@@ -408,7 +423,9 @@ export function MessageList<T>(props: MessageListProps<T>) {
       <ScrollArea
         ref={scroller}
         label={label ?? t('lab.chat.messages')}
-        gradient={false}
+        top={top}
+        bottom={bottom}
+        gradient={Boolean(top || bottom)}
         contentPadding={12}
         viewportProps={{
           role: 'log',
@@ -451,7 +468,7 @@ export function MessageList<T>(props: MessageListProps<T>) {
         )}
       </ScrollArea>
       {showJump && (
-        <div className="lab-message-list-jump">
+        <div className="lab-message-list-jump" style={{ insetBlockEnd: view.padBottom }}>
           <Button
             variant="elevated"
             controlSize="small"

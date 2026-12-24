@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { cn } from '../utils'
 import { ScrollArea } from '../scroll'
+import { NO_INSET, ScrollOverlayInset } from '../scroll/scroll-area'
 import './presentation.css'
 
 export type PresentationBodyProps = {
@@ -17,6 +18,8 @@ export type PresentationBodyProps = {
    * allows, then it scrolls. True: takes all of that height (lists, full-height panes).
    */
   fill?: boolean
+  /** The content fills the body, under its floats, and brings the scroll area that reserves them. */
+  bleed?: boolean
   /** Space in px between the floats and the edges. Default: the shell gap G. */
   edgeGap?: number
   /** Content padding in px. Default: the shell gap G; dialogs pass 16 (a card's inside). */
@@ -36,7 +39,7 @@ export type PresentationBodyProps = {
  * The forwarded ref is the scrolling viewport.
  */
 export const PresentationBody = React.forwardRef<HTMLDivElement, PresentationBodyProps>(function PresentationBody(
-  { label, top, bottom, fill = false, edgeGap, contentPadding, onNaturalHeight, className, children },
+  { label, top, bottom, fill = false, bleed = false, edgeGap, contentPadding, onNaturalHeight, className, children },
   ref
 ) {
   const root = React.useRef<HTMLDivElement>(null)
@@ -81,19 +84,22 @@ export const PresentationBody = React.forwardRef<HTMLDivElement, PresentationBod
       data-fill={fill || undefined}
       style={!fill && natural !== undefined ? { blockSize: natural } : undefined}
     >
-      <ScrollArea
-        ref={ref}
-        className="lab-presentation-scroll"
-        label={label}
-        top={top ?? undefined}
-        bottom={bottom ?? undefined}
-        edgeGap={edgeGap}
-        contentPadding={contentPadding}
-      >
-        <div ref={body} className="lab-presentation-content">
-          {children}
-        </div>
-      </ScrollArea>
+      <ScrollOverlayInset.Provider value={NO_INSET}>
+        <ScrollArea
+          ref={ref}
+          className="lab-presentation-scroll"
+          label={label}
+          top={top ?? undefined}
+          bottom={bottom ?? undefined}
+          edgeGap={edgeGap}
+          contentPadding={contentPadding}
+          bleed={bleed}
+        >
+          <div ref={body} className="lab-presentation-content">
+            {children}
+          </div>
+        </ScrollArea>
+      </ScrollOverlayInset.Provider>
     </div>
   )
 })

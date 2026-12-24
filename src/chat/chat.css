@@ -232,6 +232,14 @@ button.lab-chat-quote:focus-visible { outline: 2px solid var(--lab-focus); outli
 /* MessageList */
 .lab-message-list { position: relative; flex: 1 1 0%; min-block-size: 0; min-inline-size: 0; block-size: 100%; }
 .lab-message-list-inner { position: relative; }
+/* The scrollbar runs beside the bubbles and over their tails: thin, and with no track painted on them. */
+.lab-message-list > .lab-scroll-area > .lab-scroll-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--lab-muted) 60%, transparent) transparent;
+}
+/* The bars over the list: the top one spans it, the reply box is as wide as the conversation. */
+.lab-message-list > .lab-scroll-area > .lab-scroll-float > .lab-glass-bar > * { flex: 1 1 auto; min-inline-size: 0; }
+.lab-message-list > .lab-scroll-area > .lab-scroll-float--bottom > .lab-glass-bar > * { max-inline-size: var(--lab-message-list-width); }
 /* The centred column of the conversation; the scroll view around it keeps the full width. */
 .lab-message-list-inner,
 .lab-message-list-state,
@@ -257,11 +265,10 @@ button.lab-chat-quote:focus-visible { outline: 2px solid var(--lab-focus); outli
 .lab-message-list-unread::before,
 .lab-message-list-unread::after { content: ''; flex: 1; block-size: 1px; background: color-mix(in srgb, var(--lab-focus) 35%, transparent); }
 .lab-message-list-older { display: flex; justify-content: center; padding-block: 8px; color: var(--lab-muted); font: 500 13px/18px var(--lab-font, inherit); }
-.lab-message-list-state { position: absolute; inset: 0; display: grid; place-items: center; }
+.lab-message-list-state { display: grid; place-items: center; }
 .lab-message-list-jump {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: 12px;
   display: flex;
   justify-content: center;
   pointer-events: none;

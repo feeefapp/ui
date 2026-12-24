@@ -17,7 +17,7 @@ export default definePage({
       <Stage align="start"><Demo /></Stage>
     </Section>
     <Section title="Guidelines">
-      <DoDont doItems={['Give the list a bounded height (a flex child).','Return null from getGroup for notes and activity lines.']} dontItems={['Re-create the messages array on every render without need.','Load older pages by prepending in a new array, not by re-sorting.']} />
+      <DoDont doItems={['Give the list a bounded height (a flex child).','Let the list fill its view, and pass the contact bar as top and the reply box as bottom: messages scroll under them.','Return null from getGroup for notes and activity lines.']} dontItems={['Re-create the messages array on every render without need.','Load older pages by prepending in a new array, not by re-sorting.']} />
     </Section>
     <Section title="Accessibility">
       <p>The list is a live region (<C>role="log"</C>): additions are announced. It scrolls with the keyboard, and the top row is a real button for loading earlier messages.</p>

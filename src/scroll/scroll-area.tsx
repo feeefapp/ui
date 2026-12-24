@@ -4,6 +4,7 @@ import {
   createContext,
   forwardRef,
   useContext,
+  useMemo,
   useRef,
   useLayoutEffect,
   useState,
@@ -38,6 +39,8 @@ export type ScrollAreaProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
   contentPadding?: number
   /** Paints the dithered edge washes that fade content under the floats. */
   gradient?: boolean
+  /** The children fill the area, under its floats, and bring the scroll area that reserves them. */
+  bleed?: boolean
   /** Top wash height in px. Defaults to the top float's height plus two edge gaps, at least 100. */
   topFadeHeight?: number
   /** Bottom wash height in px. Defaults to the bottom float's height plus two edge gaps, at least 140. */
@@ -64,6 +67,15 @@ export type ScrollClaim = (scroller: HTMLElement) => () => void
  * of Flutter's `ScrollAreaPrimary`.
  */
 export const ScrollAreaPrimary = createContext<ScrollClaim | null>(null)
+
+export const NO_INSET = { top: 0, bottom: 0 }
+
+/**
+ * What a container floats over content that fills it (a `Sheet` with `bleed`: its header and dock),
+ * in px. The next `ScrollArea` below reserves it, over its own floats; what opens from there (a menu,
+ * another sheet) starts at none again. The twin of Flutter's `ScrollOverlayInset`.
+ */
+export const ScrollOverlayInset = createContext(NO_INSET)
 
 /**
  * Offers the element in `ref` as the scroll of the container above that hands one down
@@ -92,6 +104,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
     sideGap,
     contentPadding: contentPaddingProp,
     gradient = true,
+    bleed = false,
     topFadeHeight,
     bottomFadeHeight,
     viewportProps,
@@ -108,6 +121,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
   const shellGap = useShellGap(root)
   const edgeGap = edgeGapProp ?? shellGap,
     contentPadding = contentPaddingProp ?? shellGap
+  const over = useContext(ScrollOverlayInset)
   const topRef = useRef<HTMLDivElement>(null),
     bottomRef = useRef<HTMLDivElement>(null)
   const [heights, setHeights] = useState({ top: 0, bottom: 0 })
@@ -131,26 +145,39 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
     return () => resize.disconnect()
   }, [Boolean(top), Boolean(bottom)])
 
+  const reserve = (height: number) => scrollContentReserve(height, edgeGap, bleed ? 0 : contentPadding)
+  const topReserve = reserve(heights.top),
+    bottomReserve = reserve(heights.bottom)
+  const inset = useMemo(
+    () => (bleed ? { top: topReserve, bottom: bottomReserve } : NO_INSET),
+    [bleed, topReserve, bottomReserve]
+  )
+
   return (
     <div
       {...props}
       ref={root}
       className={cn('lab-scroll-area', className)}
       data-bottom={bottom ? '' : undefined}
+      data-bleed={bleed ? '' : undefined}
       style={
         {
           ...style,
           '--lab-scroll-gap': `${Math.max(0, edgeGap)}px`,
           ...(sideGap === undefined ? {} : { '--lab-scroll-side-gap': `${Math.max(0, sideGap)}px` }),
           '--lab-scroll-padding': `${Math.max(0, contentPadding)}px`,
-          '--lab-scroll-top-reserve': `${scrollContentReserve(heights.top, edgeGap, contentPadding)}px`,
-          '--lab-scroll-bottom-reserve': `${scrollContentReserve(heights.bottom, edgeGap, contentPadding)}px`,
+          '--lab-scroll-over-top': `${over.top}px`,
+          '--lab-scroll-over-bottom': `${over.bottom}px`,
+          '--lab-scroll-top-reserve': `${topReserve + over.top}px`,
+          '--lab-scroll-bottom-reserve': `${bottomReserve + over.bottom}px`,
         } as CSSProperties
       }
     >
       {top && (
         <div ref={topRef} className="lab-scroll-float lab-scroll-float--top">
-          <GlassBar>{top}</GlassBar>
+          <ScrollOverlayInset.Provider value={NO_INSET}>
+            <GlassBar>{top}</GlassBar>
+          </ScrollOverlayInset.Provider>
         </div>
       )}
       <div
@@ -161,20 +188,24 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
         aria-label={viewportProps?.['aria-label'] ?? label}
         tabIndex={viewportProps?.tabIndex ?? 0}
       >
-        <div className="lab-scroll-content">{children}</div>
+        <div className="lab-scroll-content">
+          <ScrollOverlayInset.Provider value={inset}>{children}</ScrollOverlayInset.Provider>
+        </div>
       </div>
-      {gradient && (
+      {gradient && !bleed && (
         <ScrollGradientOverlay
           viewport={viewport}
-          topHeight={topFadeHeight ?? Math.max(100, heights.top + edgeGap * 2)}
-          bottomHeight={bottomFadeHeight ?? Math.max(140, heights.bottom + edgeGap * 2)}
+          topHeight={(topFadeHeight ?? Math.max(100, heights.top + edgeGap * 2)) + over.top}
+          bottomHeight={(bottomFadeHeight ?? Math.max(140, heights.bottom + edgeGap * 2)) + over.bottom}
         />
       )}
       {/* Over the washes, under the floats. */}
       {onRefresh && <PullRefreshIndicator pull={refresh.pull} state={refresh.state} />}
       {bottom && (
         <div ref={bottomRef} className="lab-scroll-float lab-scroll-float--bottom">
-          <GlassBar>{bottom}</GlassBar>
+          <ScrollOverlayInset.Provider value={NO_INSET}>
+            <GlassBar>{bottom}</GlassBar>
+          </ScrollOverlayInset.Provider>
         </div>
       )}
     </div>
