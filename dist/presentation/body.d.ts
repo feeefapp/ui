@@ -12,6 +12,8 @@ export type PresentationBodyProps = {
      * allows, then it scrolls. True: takes all of that height (lists, full-height panes).
      */
     fill?: boolean;
+    /** The content fills the body, under its floats, and brings the scroll area that reserves them. */
+    bleed?: boolean;
     /** Space in px between the floats and the edges. Default: the shell gap G. */
     edgeGap?: number;
     /** Content padding in px. Default: the shell gap G; dialogs pass 16 (a card's inside). */

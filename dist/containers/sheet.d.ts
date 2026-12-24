@@ -17,11 +17,17 @@ export type SheetProps = PresentationChromeProps & {
      * The content brings its own scroll view (the twin of Flutter's `Sheet.builder`): it fills the
      * sheet instead of scrolling in the sheet's body, and the outermost scroller in it (a
      * `ScrollArea`, or an element passed to `useScrollAreaPrimary`) takes the sheet's scroll, so a
-     * drag over it scrolls to the end before it grows the sheet, and back to the top before it shrinks
-     * it. Laid out at the live height between the detents, so what floats over its bottom (a reply
+     * drag over it grows the sheet to its highest detent before it scrolls, and scrolls back to the top
+     * before it shrinks it. Laid out at the live height between the detents, so what floats over its bottom (a reply
      * box) stays put while the top edge moves. A `fit` detent then takes all the room.
      */
     ownScroll?: boolean;
+    /**
+     * With `ownScroll`: the content fills the whole sheet and runs under the floating header and dock,
+     * instead of starting below them. Its outermost `ScrollArea` (a `MessageList` has one) reserves
+     * them, and `contentPadding` is not used.
+     */
+    bleed?: boolean;
     /**
      * Heights the sheet rests at, in any order. Default `['large']`. `peek` is just the header (a
      * search field, like Maps), so a sheet with `['peek', 'medium', 'large']` lives on the page.

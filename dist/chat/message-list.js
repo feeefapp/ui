@@ -37,7 +37,7 @@ function defaultDay(at, t) {
  * additions.
  */
 export function MessageList(props) {
-    const { messages, getId, getTime, getDirection, getGroup, renderMessage, unreadFromId, unreadCount, contentWidth = 760, unreadLabel, hasOlder, loadingOlder, onLoadOlder, loading, empty, formatDay, newMessagesLabel, jumpLabel, loadOlderLabel, loadingOlderLabel, label, estimateHeight, className, ref, } = props;
+    const { messages, getId, getTime, getDirection, getGroup, renderMessage, unreadFromId, unreadCount, contentWidth = 760, unreadLabel, hasOlder, loadingOlder, onLoadOlder, loading, empty, top, bottom, formatDay, newMessagesLabel, jumpLabel, loadOlderLabel, loadingOlderLabel, label, estimateHeight, className, ref, } = props;
     const { t } = useI18n();
     const scroller = React.useRef(null);
     const heights = React.useRef(new Map());
@@ -84,19 +84,28 @@ export function MessageList(props) {
         const el = scroller.current;
         if (!el)
             return;
+        const content = el.firstElementChild;
         const measure = () => {
-            const pad = el.firstElementChild ? getComputedStyle(el.firstElementChild) : null;
+            const pad = getComputedStyle(content);
             const next = {
                 height: el.clientHeight,
-                padTop: pad ? parseFloat(pad.paddingTop) || 0 : 0,
-                padBottom: pad ? parseFloat(pad.paddingBottom) || 0 : 0,
+                padTop: parseFloat(pad.paddingTop) || 0,
+                padBottom: parseFloat(pad.paddingBottom) || 0,
             };
             setView((v) => v.height === next.height && v.padTop === next.padTop && v.padBottom === next.padBottom ? v : { ...v, ...next });
         };
         measure();
+        // The padding follows the floats (a reply box grows as it is typed in). No event tells it, but it
+        // always moves one of the content's two boxes, and an observer watches one box only.
         const observer = new ResizeObserver(measure);
+        const border = new ResizeObserver(measure);
         observer.observe(el);
-        return () => observer.disconnect();
+        observer.observe(content);
+        border.observe(content, { box: 'border-box' });
+        return () => {
+            observer.disconnect();
+            border.disconnect();
+        };
     }, []);
     // Row heights: measured on every commit before paint, and again when a row resizes (an image loads).
     const observer = React.useRef(null);
@@ -248,12 +257,12 @@ export function MessageList(props) {
         },
         scrollToMessage: (id) => {
             const el = scroller.current;
-            const { rows: current, offsets: at, topPad: pad, view: v } = latest.current;
+            const { rows: current, offsets: at, topPad: pad } = latest.current;
             const index = current.findIndex((row) => row.key === `m:${id}`);
             if (!el || index < 0)
                 return;
             stick.current = false;
-            el.scrollTo({ top: at[index] + v.padTop + pad - 16, behavior: 'smooth' });
+            el.scrollTo({ top: at[index] + pad - 4, behavior: 'smooth' });
         },
     }), []);
     const unread = unreadCount ?? (unreadFromId ? messages.length - Math.max(0, messages.findIndex((m) => getId(m) === unreadFromId)) : 0);
@@ -271,7 +280,7 @@ export function MessageList(props) {
     };
     const showJump = !atBottom && (newCount > 0 || far);
     const jumpText = newCount > 0 ? (newMessagesLabel ?? ((count) => t('lab.chat.newMessages', { count })))(newCount) : null;
-    return (_jsxs("div", { className: cn('lab-message-list', className), style: { '--lab-message-list-width': `${contentWidth}px` }, children: [_jsx(ScrollArea, { ref: scroller, label: label ?? t('lab.chat.messages'), gradient: false, contentPadding: 12, viewportProps: {
+    return (_jsxs("div", { className: cn('lab-message-list', className), style: { '--lab-message-list-width': `${contentWidth}px` }, children: [_jsx(ScrollArea, { ref: scroller, label: label ?? t('lab.chat.messages'), top: top, bottom: bottom, gradient: Boolean(top || bottom), contentPadding: 12, viewportProps: {
                     role: 'log',
                     'aria-label': label ?? t('lab.chat.messages'),
                     'aria-live': 'polite',
@@ -280,7 +289,7 @@ export function MessageList(props) {
                 }, children: messages.length === 0 && !loading && empty != null ? (_jsx("div", { className: "lab-message-list-state", style: { minBlockSize: Math.max(0, view.height - view.padTop - view.padBottom) }, children: empty })) : loading && messages.length === 0 ? (_jsx("div", { className: "lab-message-list-skeleton", "aria-hidden": "true", children: SKELETON.map(([side, width, h], i) => (_jsx("div", { className: "lab-message-list-skeleton-row", "data-direction": side, children: _jsx("span", { style: { inlineSize: width, blockSize: h } }) }, i))) })) : (_jsx("div", { className: "lab-message-list-inner", style: { blockSize: total + topPad, paddingBlockStart: topPad }, children: rows.slice(range.start, range.end).map((row, k) => {
                         const i = range.start + k;
                         return (_jsx("div", { ref: rowRef(row.key), className: "lab-message-list-row", "data-key": row.key, "data-kind": row.kind, style: { top: offsets[i] + topPad }, children: rowContent(row) }, row.key));
-                    }) })) }), showJump && (_jsx("div", { className: "lab-message-list-jump", children: _jsxs(Button, { variant: "elevated", controlSize: "small", "aria-label": jumpText ? undefined : (jumpLabel ?? t('lab.chat.jumpToLatest')), onClick: () => {
+                    }) })) }), showJump && (_jsx("div", { className: "lab-message-list-jump", style: { insetBlockEnd: view.padBottom }, children: _jsxs(Button, { variant: "elevated", controlSize: "small", "aria-label": jumpText ? undefined : (jumpLabel ?? t('lab.chat.jumpToLatest')), onClick: () => {
                         const el = scroller.current;
                         if (!el)
                             return;

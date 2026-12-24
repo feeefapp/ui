@@ -3,6 +3,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import * as React from 'react';
 import { cn } from '../utils.js';
 import { ScrollArea } from '../scroll/index.js';
+import { NO_INSET, ScrollOverlayInset } from '../scroll/scroll-area.js';
 import './presentation.css';
 /**
  * The scrolling body of a presentation surface: a `ScrollArea` whose header and dock float over
@@ -10,7 +11,7 @@ import './presentation.css';
  * shrinks to the height the surface allows (and then scrolls), or fills that height with `fill`.
  * The forwarded ref is the scrolling viewport.
  */
-export const PresentationBody = React.forwardRef(function PresentationBody({ label, top, bottom, fill = false, edgeGap, contentPadding, onNaturalHeight, className, children }, ref) {
+export const PresentationBody = React.forwardRef(function PresentationBody({ label, top, bottom, fill = false, bleed = false, edgeGap, contentPadding, onNaturalHeight, className, children }, ref) {
     const root = React.useRef(null);
     const body = React.useRef(null);
     const [natural, setNatural] = React.useState();
@@ -43,6 +44,6 @@ export const PresentationBody = React.forwardRef(function PresentationBody({ lab
         measure();
         return () => observer.disconnect();
     }, [top != null, bottom != null]);
-    return (_jsx("div", { ref: root, className: cn('lab-presentation-body', className), "data-fill": fill || undefined, style: !fill && natural !== undefined ? { blockSize: natural } : undefined, children: _jsx(ScrollArea, { ref: ref, className: "lab-presentation-scroll", label: label, top: top ?? undefined, bottom: bottom ?? undefined, edgeGap: edgeGap, contentPadding: contentPadding, children: _jsx("div", { ref: body, className: "lab-presentation-content", children: children }) }) }));
+    return (_jsx("div", { ref: root, className: cn('lab-presentation-body', className), "data-fill": fill || undefined, style: !fill && natural !== undefined ? { blockSize: natural } : undefined, children: _jsx(ScrollOverlayInset.Provider, { value: NO_INSET, children: _jsx(ScrollArea, { ref: ref, className: "lab-presentation-scroll", label: label, top: top ?? undefined, bottom: bottom ?? undefined, edgeGap: edgeGap, contentPadding: contentPadding, bleed: bleed, children: _jsx("div", { ref: body, className: "lab-presentation-content", children: children }) }) }) }));
 });
 //# sourceMappingURL=body.js.map

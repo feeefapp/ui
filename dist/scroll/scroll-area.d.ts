@@ -18,6 +18,8 @@ export type ScrollAreaProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
     contentPadding?: number;
     /** Paints the dithered edge washes that fade content under the floats. */
     gradient?: boolean;
+    /** The children fill the area, under its floats, and bring the scroll area that reserves them. */
+    bleed?: boolean;
     /** Top wash height in px. Defaults to the top float's height plus two edge gaps, at least 100. */
     topFadeHeight?: number;
     /** Bottom wash height in px. Defaults to the bottom float's height plus two edge gaps, at least 140. */
@@ -42,6 +44,19 @@ export type ScrollClaim = (scroller: HTMLElement) => () => void;
  * of Flutter's `ScrollAreaPrimary`.
  */
 export declare const ScrollAreaPrimary: import("react").Context<ScrollClaim | null>;
+export declare const NO_INSET: {
+    top: number;
+    bottom: number;
+};
+/**
+ * What a container floats over content that fills it (a `Sheet` with `bleed`: its header and dock),
+ * in px. The next `ScrollArea` below reserves it, over its own floats; what opens from there (a menu,
+ * another sheet) starts at none again. The twin of Flutter's `ScrollOverlayInset`.
+ */
+export declare const ScrollOverlayInset: import("react").Context<{
+    top: number;
+    bottom: number;
+}>;
 /**
  * Offers the element in `ref` as the scroll of the container above that hands one down
  * (`ScrollAreaPrimary`): `ScrollArea` calls it for its viewport; call it for any other element
@@ -69,6 +84,8 @@ export declare const ScrollArea: import("react").ForwardRefExoticComponent<Omit<
     contentPadding?: number;
     /** Paints the dithered edge washes that fade content under the floats. */
     gradient?: boolean;
+    /** The children fill the area, under its floats, and bring the scroll area that reserves them. */
+    bleed?: boolean;
     /** Top wash height in px. Defaults to the top float's height plus two edge gaps, at least 100. */
     topFadeHeight?: number;
     /** Bottom wash height in px. Defaults to the bottom float's height plus two edge gaps, at least 140. */

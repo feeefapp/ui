@@ -64,6 +64,17 @@ export function wheelDismisses(visible, min) {
     return min - visible >= Math.min(64, min * 0.35);
 }
 /**
+ * The detent a wheel that moved the sheet from `from` to `visible` settles on, as an index: a sheet
+ * it grew goes on to the next height up (one notch must be enough, or it would spring back and the
+ * content never scroll), else the nearest.
+ */
+export function wheelTarget(visible, from, heights) {
+    const up = heights.filter((h) => h >= visible - 0.5);
+    if (visible - from < 8 || !up.length)
+        return nearestDetent(visible, heights);
+    return heights.indexOf(Math.min(...up));
+}
+/**
  * Where a released sheet goes. `velocity` is upward speed in px/s (positive = growing). The
  * height is projected with the flick's momentum and snapped to the nearest detent, or to 0
  * (dismiss) when that is nearer and the sheet is dismissible.
@@ -192,28 +203,28 @@ export function nearestDetent(height, heights) {
     return best;
 }
 /**
- * Splits one finger movement over the content between the sheet and its scroll, the content always
- * first. `delta` > 0 moves the content up (finger up): a sheet pulled below its lowest height
- * (`min`) comes back to it, the content scrolls to `scrollMax`, and only what is left grows the
- * sheet to `max`; content that does not scroll lets the sheet stretch past `max`. `delta` < 0: the
- * stretch, then the scroll back to the top, then the sheet shrinks (below its lowest detent the
- * caller's `dragHeight` applies). `raw` is the height before rubber-banding.
+ * Splits one finger movement over the content between the sheet and its scroll. `delta` > 0 moves
+ * the content up (finger up): the sheet grows to `max` first, and only then does the content
+ * scroll, to its end; content that does not scroll lets the sheet stretch past `max`. `delta` < 0:
+ * the stretch, then the scroll back to the top, then the sheet shrinks (below its lowest detent,
+ * `min`, the caller's `dragHeight` applies). `raw` is the height before rubber-banding; `scrollMax`
+ * is the range at the height the step starts from.
  */
 export function sheetScrollStep(state, delta, min, max, scrollMax) {
     let { raw, scroll } = state;
     let d = delta;
     if (d > 0) {
-        const restore = Math.max(0, Math.min(d, min - raw));
-        raw += restore;
-        d -= restore;
-        const scrolled = Math.max(0, Math.min(d, scrollMax - scroll));
-        scroll += scrolled;
-        d -= scrolled;
+        const from = Math.max(raw, min);
         const grow = Math.max(0, Math.min(d, max - raw));
         raw += grow;
         d -= grow;
+        // A taller view (the content is never laid out below `min`) has less left to scroll.
+        const range = scrollMax - Math.max(0, raw - from);
+        const scrolled = Math.max(0, Math.min(d, range - scroll));
+        scroll += scrolled;
+        d -= scrolled;
         // Content that scrolls stops at its end, like a list; a sheet with nothing to scroll stretches.
-        if (scrollMax <= 0)
+        if (range <= 0)
             raw += d;
     }
     else if (d < 0) {

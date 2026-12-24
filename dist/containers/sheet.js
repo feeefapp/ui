@@ -10,7 +10,7 @@ import { attachPan, canChildPan } from '../physics/gesture.js';
 import { MotionValue, motionOf, prefersReducedMotion } from '../physics/motion-value.js';
 import { motionFade } from '../theme-config.js';
 import { SPRINGS, projectMomentum, rubberBand } from '../physics/spring.js';
-import { detentHeight, detentHeights, dragHeight, flingStep, focusRaise, freeTarget, nearestDetent, releaseTarget, sheetDim, sheetFrame, sheetMorphFrame, sheetPull, sheetPullBack, sheetRecede, sheetScrollStep, wheelDismisses, wheelHeight, sheetShortHost, } from './sheet-model.js';
+import { detentHeight, detentHeights, dragHeight, flingStep, focusRaise, freeTarget, nearestDetent, releaseTarget, sheetDim, sheetFrame, sheetMorphFrame, sheetPull, sheetPullBack, sheetRecede, sheetScrollStep, wheelDismisses, wheelHeight, wheelTarget, sheetShortHost, } from './sheet-model.js';
 import { cn } from '../utils.js';
 import { GLASS_INSTANT_ATTRIBUTE, settleGlass } from '../glass/transitions.js';
 import { POP_MOTION } from '../presentation/motion.js';
@@ -72,7 +72,7 @@ const scrollFromTop = (v, top) => {
     v.scrollTop = isReversed(v) ? top - scrollRange(v) : top;
 };
 const EDITABLE = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, [contenteditable=""], [contenteditable="true"]';
-function SheetPresentation({ open, onOpenChange, label, children, ownScroll = false, detents = DEFAULT_DETENTS, detent: controlledDetent, defaultDetent, onDetentChange, dismissible = true, snap = true, grabber, title, leading, trailing, showClose = true, header, dock, modal = true, backgroundInteraction, floating, source, focusDetent, regular = 'dialog', regularBreakpoint = 720, cardWidth = 380, container, recede = true, contentPadding, initialFocusRef, returnFocusRef, className, onExited, inPlace, }) {
+function SheetPresentation({ open, onOpenChange, label, children, ownScroll = false, bleed = false, detents = DEFAULT_DETENTS, detent: controlledDetent, defaultDetent, onDetentChange, dismissible = true, snap = true, grabber, title, leading, trailing, showClose = true, header, dock, modal = true, backgroundInteraction, floating, source, focusDetent, regular = 'dialog', regularBreakpoint = 720, cardWidth = 380, container, recede = true, contentPadding, initialFocusRef, returnFocusRef, className, onExited, inPlace, }) {
     const { t } = useI18n();
     const host = React.useRef(null);
     const panel = React.useRef(null);
@@ -126,7 +126,7 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
     const minHeight = heights.length ? Math.min(...heights) : 0;
     const maxHeight = heights.length ? Math.max(...heights) : 0;
     const free = !snap && freeHeight !== null && detents[index] === reported.current;
-    /** A sheet that changes height: its content gestures scroll to the end, then grow it, and back. */
+    /** A sheet that changes height: its content gestures grow it to the top, then scroll; and back. */
     const resizable = presentation !== 'dialog' && (!snap || new Set(heights).size > 1);
     // Motion: `visible` is the sheet's visible height (sheet, card); `shown` 0–1 and `lift` px
     // (dialog); `morph` 0–1 the growth out of the source; `expansion` mirrors the frame for content.
@@ -145,6 +145,8 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
     const pull = React.useRef(new MotionValue(0, 0.5)).current;
     /** Set by that pull: the content stays on its end while the sheet settles. */
     const heldEnd = React.useRef(false);
+    /** Set by a gesture over the content that grows the sheet: the content rides its top edge. */
+    const ridesTop = React.useRef(false);
     const presented = React.useRef(false);
     const dragging = React.useRef(false);
     /** Set while the sheet grows out of (or back into) its source: the rects of that morph. */
@@ -235,9 +237,12 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
         const H = floor !== null ? Math.max(v, floor) : motionHeight.current;
         const offset = H ? H - v : 0;
         // What the content rests on stays put while its view changes height: the end it was pulled past,
-        // or the oldest message of a reversed list, which rides the sheet's top edge.
+        // or the top edge for a reversed list (it would keep its distance from its latest message) at its
+        // oldest message, or following the gesture that grows the sheet.
         const s = floor !== null ? scroller() : null;
-        const atTop = !!s && isReversed(s) && scrollRange(s) > 0 && fromTop(s) <= 1;
+        const range = s && isReversed(s) ? scrollRange(s) : 0;
+        const top = s && range > 0 ? fromTop(s) : 0;
+        const atTop = range > 0 && top <= 1;
         if (H) {
             if (floor !== null)
                 el.style.height = `${H}px`;
@@ -247,6 +252,11 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
         }
         if (s && (heldEnd.current || atTop))
             scrollFromTop(s, heldEnd.current ? scrollRange(s) : 0);
+        else if (s && range > 0 && ridesTop.current) {
+            const now = scrollRange(s);
+            if (now < range)
+                scrollFromTop(s, Math.min(top, now));
+        }
         paintSurface(sheetFrame(v, { heights: L.heights, large: L.large, inset: L.metrics.inset, radius: L.metrics.radius, mode: L.mode }), offset);
         paintScrim(v);
         paintRecede(v);
@@ -345,6 +355,7 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
             node.style.translate = '';
         paintSheet(height);
         heldEnd.current = false;
+        ridesTop.current = false;
     };
     const moveTo = (height, spring = SPRINGS.smooth, velocity) => {
         beginMotion();
@@ -709,7 +720,7 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
     const releaseRef = React.useRef(releaseSheet);
     releaseRef.current = releaseSheet;
     // Drag: the grabber and chrome always move the sheet. On a resizable sheet a gesture over the
-    // content is split between the sheet and its scroll (scroll to the end, then grow; scroll back,
+    // content is split between the sheet and its scroll (grow to the top, then scroll; scroll back,
     // then shrink: `sheetScrollStep`), so the sheet drives the content's scroll and momentum itself
     // for touch. On a fixed sheet the content scrolls
     // natively and drags the sheet down only from its top. Touch claims early so the browser does
@@ -829,7 +840,9 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
                     c.last = move;
                     const range = v ? scrollRange(v) : 0;
                     const from = c.scroll;
+                    const height = c.raw;
                     Object.assign(c, sheetScrollStep(c, delta, G.minHeight, G.maxHeight, range));
+                    ridesTop.current = c.raw > height;
                     if (v)
                         scrollFromTop(v, c.scroll);
                     // At its end, what the finger moves beyond the scroll pulls the content past it: the end
@@ -866,9 +879,9 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
                     const speed = -vy / scale;
                     const full = c.raw >= max - 0.5;
                     const v = scroller();
-                    const room = speed > 0 ? !!v && c.scroll < scrollRange(v) - 0.5 : speed < 0 && c.scroll > 0.5;
-                    // The content carries the flick when the sheet did not move or there is some left to scroll.
-                    if (full || room || Math.abs(c.raw - c.from) < 0.5) {
+                    // Up, the flick is the sheet's until it is at its full height; down, the content's until its top.
+                    const room = speed > 0 ? full && !!v && c.scroll < scrollRange(v) - 0.5 : speed < 0 && c.scroll > 0.5;
+                    if (full || room || (speed <= 0 && Math.abs(c.raw - c.from) < 0.5)) {
                         if (!full)
                             releaseRef.current(0, true);
                         else {
@@ -897,11 +910,14 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
         };
         el.addEventListener('pointerdown', remember, true);
         el.addEventListener('touchstart', remember, { capture: true, passive: true });
-        // Wheel and trackpad: grow once scrolled to the end, shrink once scrolled back to the top, and on
-        // a dismissible sheet go on below the lowest height until it closes. A snapping sheet settles
-        // on a detent when the wheel stops.
+        // Wheel and trackpad: grow before the content scrolls, shrink once it is scrolled back to the top,
+        // and on a dismissible sheet go on below the lowest height until it closes. A snapping sheet
+        // settles on a detent when the wheel stops (`wheelTarget`).
         let idle = 0;
+        /** The height the wheel moved the sheet from. */
+        let wheelFrom = 0;
         const settleWheel = () => {
+            idle = 0;
             if (dragging.current || visible.isAnimating())
                 return;
             const L = live.current;
@@ -917,8 +933,11 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
                 void moveTo(G.minHeight, SPRINGS.release);
                 return;
             }
-            if (G.snap)
-                releaseRef.current(0, true);
+            if (G.snap) {
+                const next = wheelTarget(height, wheelFrom, L.heights);
+                setDetentRef.current(next);
+                void moveTo(L.heights[next], SPRINGS.release);
+            }
             else {
                 settleFreeRef.current(height);
                 rest(height);
@@ -938,10 +957,8 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
             if (!delta || (v.contains(target) && canChildPan(target, v, 'y', delta > 0 ? -1 : 1)))
                 return;
             const height = visible.get();
-            // Pulled below its lowest height it comes back first; a fixed sheet only moves to close.
-            const low = height < G.minHeight - 0.5;
-            const grow = delta > 0 &&
-                (low || (G.resizable && height < G.maxHeight - 0.5 && fromTop(v) >= scrollRange(v) - 1));
+            // A fixed sheet only moves to close, and back up when it was pulled below its height.
+            const grow = delta > 0 && height < (G.resizable ? G.maxHeight : G.minHeight) - 0.5;
             const shrink = delta < 0 && fromTop(v) <= 0.5 && (L.dismissible ? height > 0.5 : G.resizable && height > G.minHeight + 0.5);
             if (!grow && !shrink)
                 return;
@@ -950,7 +967,10 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
             heldEnd.current = false;
             visible.stop();
             beginMotion();
-            visible.set(wheelHeight(height, low && grow ? Math.min(delta, G.minHeight - height) : delta, G.minHeight, G.maxHeight, L.dismissible));
+            ridesTop.current = grow;
+            if (!idle)
+                wheelFrom = height;
+            visible.set(wheelHeight(height, delta, G.minHeight, G.maxHeight, L.dismissible));
             window.clearTimeout(idle);
             idle = window.setTimeout(settleWheel, 160);
         };
@@ -1016,7 +1036,7 @@ function SheetPresentation({ open, onOpenChange, label, children, ownScroll = fa
                                             event.preventDefault();
                                             cycle(event.key === 'ArrowUp' ? 1 : -1);
                                         }
-                                    } }) })), _jsx(SheetContext.Provider, { value: sheetState, children: _jsx(PresentationCloseSlot, { value: closeSlot.value, children: _jsx(PresentationBody, { ref: viewport, label: label, top: top, bottom: dock, fill: true, contentPadding: contentPadding, onNaturalHeight: (height) => {
+                                    } }) })), _jsx(SheetContext.Provider, { value: sheetState, children: _jsx(PresentationCloseSlot, { value: closeSlot.value, children: _jsx(PresentationBody, { ref: viewport, label: label, top: top, bottom: dock, fill: true, contentPadding: contentPadding, bleed: ownScroll && bleed, onNaturalHeight: (height) => {
                                             bodyNatural.current = height;
                                             measureRef.current();
                                         }, children: ownScroll ? _jsx(ScrollAreaPrimary.Provider, { value: claimScroll, children: children }) : children }) }) })] })] })] }));

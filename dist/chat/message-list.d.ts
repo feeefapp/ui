@@ -45,6 +45,10 @@ export type MessageListProps<T> = {
     loading?: boolean;
     /** Shown when there are no messages: usually an `EmptyState`. */
     empty?: React.ReactNode;
+    /** Chrome floating over the top edge (the contact's bar): messages scroll under it, and its height is reserved above the oldest one. */
+    top?: React.ReactNode;
+    /** Chrome floating over the bottom edge (the reply box), as wide as the conversation. Reserved the same way under the newest message. */
+    bottom?: React.ReactNode;
     /** Day header text. Default: Today, Yesterday, then "10 December" in the active language. */
     formatDay?: (at: number) => string;
     /** Text of the jump button when messages arrived while reading older ones. Default: the kit's "{count} new messages". */
