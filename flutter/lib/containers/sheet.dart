@@ -15,6 +15,7 @@ import '../i18n/i18n.dart';
 import '../menu/menu_surface.dart' show MenuMaterial;
 import '../physics/motion_value.dart';
 import '../physics/spring.dart';
+import '../platform/keyboard_scope.dart' show KeyboardInset;
 import '../presentation/body.dart';
 import '../presentation/header.dart';
 import '../presentation/host.dart';
@@ -768,6 +769,15 @@ class _SheetState extends State<_BottomSheet> {
 
   Size? _host;
 
+  /// The keyboard's inset [_host] ends at.
+  double _hostInset = 0;
+
+  /// What the keyboard just gave or took of the resting height, until [_sync] adds it to [_visible].
+  double _shift = 0;
+
+  /// The height on screen.
+  double get _shownHeight => _visible.get() + _shift;
+
   /// The body's natural height (content + reserved chrome + safe area), from [PresentationBody].
   double? _bodyNatural;
 
@@ -1097,7 +1107,7 @@ class _SheetState extends State<_BottomSheet> {
   SheetFrame? get _frame {
     if (!_ready || _presentation == SheetPresentation.dialog) return null;
     return sheetFrame(
-      _visible.get(),
+      _shownHeight,
       heights: _heights,
       large: _large,
       inset: _inset,
@@ -1116,7 +1126,7 @@ class _SheetState extends State<_BottomSheet> {
             _mounted &&
             _presentation == SheetPresentation.sheet &&
             !_reduced
-        ? sheetRecede(_visible.get(), m.hostHeight - m.topInset) *
+        ? sheetRecede(_shownHeight, m.hostHeight - m.topInset) *
               _morph.get().clamp(0.0, 1.0)
         : 0.0;
     if (backdrop.value != q) backdrop.value = q;
@@ -1201,7 +1211,39 @@ class _SheetState extends State<_BottomSheet> {
     _endMorph();
   }
 
+  /// The keyboard moved: the sheet has its new room in this same frame and grows or shrinks by what
+  /// its resting height does, also under a finger, so its top edge doesn't move with the keyboard.
+  void _fitKeyboard(double inset) {
+    final host = _host, moved = _hostInset - inset;
+    _hostInset = inset;
+    if (host == null || moved == 0) return;
+    final before = _target;
+    _host = Size(host.width, math.max(0, host.height + moved));
+    if (_ready &&
+        _presented &&
+        _presentation != SheetPresentation.dialog &&
+        !_visible.isAnimating) {
+      _shift += _target - before;
+    }
+    _scheduleSync();
+  }
+
+  /// [_shift] becomes part of the height, and of the drag under way.
+  void _absorbShift() {
+    final shift = _shift;
+    if (shift == 0) return;
+    _shift = 0;
+    _dragStart += shift;
+    final content = _content;
+    if (content != null) {
+      _content = (raw: content.raw + shift, from: content.from + shift);
+    }
+    if (_visible.isAnimating) return;
+    _visible.set(_visible.get() + shift);
+  }
+
   void _sync() {
+    _absorbShift();
     if (!_ready || !_mounted) return;
     final reduced = _reduced;
     final dialog = _presentation == SheetPresentation.dialog;
@@ -1764,6 +1806,7 @@ class _SheetState extends State<_BottomSheet> {
   }
 
   Widget _hostView(BuildContext context) {
+    _fitKeyboard(MediaQuery.viewInsetsOf(context).bottom);
     final theme = ThemeProvider.of(context);
     final c = theme.colors;
     final presentation = _presentation;
@@ -1787,23 +1830,9 @@ class _SheetState extends State<_BottomSheet> {
       // while it dims).
       view = PassThrough(child: view);
     }
-    // The on-screen keyboard: the sheet's host ends at its top edge, so detents, the dock and the
-    // focused field stay above it. Children see no inset (it is already applied here).
-    // Always wrapped (even at 0) so the tree does not change as the keyboard opens.
-    final media = MediaQuery.of(context);
-    final keyboard = media.viewInsets.bottom;
-    view = Padding(
-      padding: EdgeInsets.only(bottom: keyboard),
-      child: MediaQuery(
-        data: keyboard > 0
-            ? media.copyWith(
-                viewInsets: media.viewInsets.copyWith(bottom: 0),
-                padding: media.padding.copyWith(bottom: 0),
-              )
-            : media,
-        child: view,
-      ),
-    );
+    // The sheet's host ends at the keyboard's top edge, so detents, the dock and the focused field
+    // stay above it.
+    view = KeyboardInset(child: view);
     return PresentationRouteScope.none(
       child: PresentationHost(
         label: widget.sheet.label,
@@ -1830,7 +1859,7 @@ class _SheetState extends State<_BottomSheet> {
     final dark = ThemeProvider.of(context).brightness == Brightness.dark;
     final dialog = presentation == SheetPresentation.dialog;
     final host = _host;
-    final v = _visible.get();
+    final v = _shownHeight;
     final morph = _morph.get().clamp(0.0, 1.0);
     final p = _shown.get().clamp(0.0, 1.0) * _dialogFade.get().clamp(0.0, 1.0);
     final heights = _heights;
@@ -2253,7 +2282,7 @@ class _SheetState extends State<_BottomSheet> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final bleed = widget.sheet.bleed;
-                  if (bleed && _open && _visible.get() >= _layoutFloor - 0.5) {
+                  if (bleed && _open && _shownHeight >= _layoutFloor - 0.5) {
                     _layoutFloor = _minHeight;
                   }
                   // [flushToGlass]: the glass closes its floating gap as it rises; the floats over

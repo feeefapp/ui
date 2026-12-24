@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import '../scroll/metrics.dart' show floatingBarBottom, floatingBarSide;
+import '../scroll/metrics.dart'
+    show floatingBarBottom, floatingBarSide, tabBarPresence;
 import '../scroll/scroll_area.dart';
 
 import '../glass/container.dart';
@@ -14,6 +15,7 @@ import '../icons/f7.dart' show F7Search;
 import '../layout/size_reporter.dart';
 import '../physics/motion_value.dart';
 import '../physics/spring.dart';
+import '../platform/keyboard_scope.dart';
 import '../primitives/segmented.dart' show SegmentOption;
 import '../primitives/segmented_model.dart' show SelectionSemantics;
 import '../primitives/selection_track.dart';
@@ -190,6 +192,11 @@ class _TabViewState extends State<TabView> {
   double _chrome = 64;
   final _panelKeys = <String, GlobalKey>{};
 
+  /// How much of the bar shows (1: all). The keyboard takes its place: the bar stays where it is,
+  /// under the keyboard, and comes back when the keyboard leaves.
+  final _presence = MotionValue(1, 0.002);
+  bool _keyboardDragged = false;
+
   /// A switched-to panel fades in quickly; it never slides (tabs are siblings, not depth).
   final _fade = MotionValue(1, 0.004);
   final _opacity = ValueNotifier<double>(1);
@@ -240,7 +247,48 @@ class _TabViewState extends State<TabView> {
     super.initState();
     _unsubscribe
       ..add(_fade.subscribe((v) => _opacity.value = v))
-      ..add(_progress.subscribe(_paint));
+      ..add(_progress.subscribe(_paint))
+      ..add(
+        _presence.subscribe((_) {
+          if (mounted) setState(() {});
+        }),
+      );
+  }
+
+  /// The safe area under the resting bar, also while the keyboard covers it.
+  double _safeBottom(BuildContext context) {
+    final keyboard = KeyboardScope.of(context);
+    return keyboard.height > 0
+        ? keyboard.safeBottom
+        : MediaQuery.maybePaddingOf(context)?.bottom ?? 0;
+  }
+
+  /// Room the full bar takes over the safe area.
+  double _reserve(BuildContext context) {
+    final safe = _safeBottom(context);
+    final inset = ThemeProvider.of(context).sizes.toolbarInset;
+    return _chrome + floatingBarBottom(inset, safe) - safe;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboard = KeyboardScope.of(context);
+    if (keyboard.height > 0) {
+      final next = keyboard.dragging
+          ? 0.0
+          : tabBarPresence(
+              math.max(0, keyboard.height - keyboard.safeBottom),
+              _reserve(context),
+            );
+      if (_presence.isAnimating || _presence.get() != next) _presence.set(next);
+    } else if (_keyboardDragged) {
+      // Dragged away: the keyboard is gone from under the finger, so the bar arrives by itself.
+      _presence.animateTo(1, instant: reducedMotionOf(context));
+    } else if (!_presence.isAnimating && _presence.get() != 1) {
+      _presence.set(1);
+    }
+    _keyboardDragged = keyboard.dragging;
   }
 
   @override
@@ -278,6 +326,7 @@ class _TabViewState extends State<TabView> {
     _idle?.cancel();
     _fade.stop();
     _progress.stop();
+    _presence.stop();
     _opacity.dispose();
     _frame.dispose();
     _minimize.dispose();
@@ -482,235 +531,265 @@ class _TabViewState extends State<TabView> {
     final safe = MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero;
     final inset = theme.sizes.toolbarInset;
     final side = math.max(inset, floatingBarSide);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Wide (container ≥ 600px): icon and label in one row, the bar as wide as its tabs.
-        final wide = _wide = constraints.maxWidth >= 600;
-        final chromeWidth = math.max(0.0, constraints.maxWidth - side * 2);
-        final search = widget.search;
-        final panels = [
-          for (final tab in widget.tabs)
-            if (_visited.contains(tab.id)) _panel(tab.id, tab.content),
-          if (search != null && _visited.contains(search.id))
-            _panel(search.id, search.content),
-        ];
-        // iOS's selected tab: a quiet pill (light: the ground 7% darker; dark: 16% lighter, iOS
-        // 26.3 in the light tunnel, LENS-MEASURED.md §7) under accent ink, with no shadow; the lens
-        // keeps the accent, so the tab under a dragged drop reads as the one that opens.
-        final dark = ThemeProvider.of(context).brightness == Brightness.dark;
-        final pill = c.ink.withValues(alpha: c.ink.a * (dark ? 0.16 : 0.07));
-        final ink = tabInk(c, dark: dark);
-        final track = KeyedSubtree(
-          key: _trackKey,
-          child: SelectionTrack<String>(
-            semantics: SelectionSemantics.tab,
-            layout: SelectionLayout.stacked,
-            // Side-by-side labels need their own width, as in the web tab bar.
-            equalWidth: !wide,
-            sizes: wide ? _wideTabs : _tabs,
-            pill: SelectionPillPaint(fill: pill, ink: ink, lensInk: ink),
-            label: widget.label ?? I18n.of(context).t('lab.nav.tabs'),
-            value: widget.value,
-            onSelect: _select,
-            draggable: !_minimized || widget.minimize == TabMinimize.compact,
-            minimize: _minimize,
-            options: [
+    // The fill also reaches under the keyboard, whose corners are round.
+    return ColoredBox(
+      color: c.surface,
+      child: KeyboardInset(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Wide (container ≥ 600px): icon and label in one row, the bar as wide as its tabs.
+            final wide = _wide = constraints.maxWidth >= 600;
+            final chromeWidth = math.max(0.0, constraints.maxWidth - side * 2);
+            final search = widget.search;
+            final panels = [
               for (final tab in widget.tabs)
-                SegmentOption(
-                  value: tab.id,
-                  label: tab.label,
-                  icon: tab.icon,
-                  badge: tab.badge,
-                ),
-            ],
-          ),
-        );
-        final accessory = widget.accessory;
-        final gap = theme.sizes.toolbarGap;
-        // The search bubble's share of the row: a 62pt circle `gap` after the bar.
-        final searchShare = search == null ? 0.0 : 62 + gap;
-        // The row is never wider than its tabs need (90pt a tab, like Figma's bars) and centres;
-        // the accessory is as wide as the row. Minimized, the pieces spread to the chrome's edges.
-        final rowWidth = math.min(
-          chromeWidth,
-          widget.tabs.length * 90.0 + 16 + searchShare,
-        );
-
-        final chrome = ValueListenableBuilder<MinimizeFrame?>(
-          valueListenable: _frame,
-          builder: (context, frame, _) {
-            final at = frame == null ? null : _boxes;
-            // iOS 27's bar: a 62pt capsule (its 1px border included) as wide as the chrome allows, 90pt
-            // a tab; wide, as wide as its tabs. Minimizing, it clips the tabs (held at their
-            // resting width) and moves them so the selected one ends centred in the circle.
-            final barHeight = frame?.bar.height ?? 0;
-            final radius = frame == null
-                ? 31 * scale
-                : math.min(31 * scale, barHeight / 2);
-            Widget bar = GlassGroup(
-              glassId: 'tabs',
-              glassMotion: GlassMotion.follow,
-              radius: radius,
-              child: ClipRRect(
-                clipBehavior: frame == null ? Clip.none : Clip.antiAlias,
-                borderRadius: BorderRadius.circular(math.max(0, radius - 1)),
-                child: OverflowBox(
-                  alignment: Alignment.topLeft,
-                  fit: OverflowBoxFit.deferToChild,
-                  minWidth: at?.track,
-                  maxWidth: at?.track,
-                  maxHeight: at == null ? null : double.infinity,
-                  child: Transform.scale(
-                    scale: frame == null ? 1 : _trackScale,
-                    alignment: Alignment.topLeft,
-                    child: Transform.translate(
-                      offset: frame?.trackShift ?? Offset.zero,
-                      child: track,
+                if (_visited.contains(tab.id)) _panel(tab.id, tab.content),
+              if (search != null && _visited.contains(search.id))
+                _panel(search.id, search.content),
+            ];
+            // iOS's selected tab: a quiet pill (light: the ground 7% darker; dark: 16% lighter, iOS
+            // 26.3 in the light tunnel, LENS-MEASURED.md §7) under accent ink, with no shadow; the lens
+            // keeps the accent, so the tab under a dragged drop reads as the one that opens.
+            final dark =
+                ThemeProvider.of(context).brightness == Brightness.dark;
+            final pill = c.ink.withValues(
+              alpha: c.ink.a * (dark ? 0.16 : 0.07),
+            );
+            final ink = tabInk(c, dark: dark);
+            final track = KeyedSubtree(
+              key: _trackKey,
+              child: SelectionTrack<String>(
+                semantics: SelectionSemantics.tab,
+                layout: SelectionLayout.stacked,
+                // Side-by-side labels need their own width, as in the web tab bar.
+                equalWidth: !wide,
+                sizes: wide ? _wideTabs : _tabs,
+                pill: SelectionPillPaint(fill: pill, ink: ink, lensInk: ink),
+                label: widget.label ?? I18n.of(context).t('lab.nav.tabs'),
+                value: widget.value,
+                onSelect: _select,
+                draggable:
+                    !_minimized || widget.minimize == TabMinimize.compact,
+                minimize: _minimize,
+                options: [
+                  for (final tab in widget.tabs)
+                    SegmentOption(
+                      value: tab.id,
+                      label: tab.label,
+                      icon: tab.icon,
+                      badge: tab.badge,
                     ),
-                  ),
-                ),
+                ],
               ),
             );
-            bar = wide
-                ? ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: chromeWidth),
-                    child: IntrinsicWidth(child: bar),
-                  )
-                : SizedBox(width: rowWidth - searchShare, child: bar);
-            bar = GestureDetector(
-              key: _barKey,
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: _minimized && widget.minimize == TabMinimize.scroll
-                  ? () => _settle(0)
-                  : null,
-              child: bar,
+            final accessory = widget.accessory;
+            final gap = theme.sizes.toolbarGap;
+            // The search bubble's share of the row: a 62pt circle `gap` after the bar.
+            final searchShare = search == null ? 0.0 : 62 + gap;
+            // The row is never wider than its tabs need (90pt a tab, like Figma's bars) and centres;
+            // the accessory is as wide as the row. Minimized, the pieces spread to the chrome's edges.
+            final rowWidth = math.min(
+              chromeWidth,
+              widget.tabs.length * 90.0 + 16 + searchShare,
             );
-            Widget? searchBubble;
-            if (search != null) {
-              final size = frame?.search?.height ?? 62;
-              searchBubble = _Placed(
-                rest: at?.search,
-                to: frame?.search,
-                child: KeyedSubtree(
-                  key: _searchKey,
-                  child: SizedBox.square(
-                    dimension: frame == null ? 62 : null,
-                    child: GlassGroup(
-                      glassId: 'search',
-                      glassMotion: GlassMotion.follow,
-                      radius: math.min(31 * scale, size / 2),
-                      // 4 from the glass edge, counting the bubble's 1px border.
-                      padding: const EdgeInsets.all(3),
-                      child: _SearchButton(
-                        label: search.label,
-                        selected: _searching,
-                        pill: pill,
-                        onTap: () => _select(search.id),
-                        icon: search.icon,
+
+            final chrome = ValueListenableBuilder<MinimizeFrame?>(
+              valueListenable: _frame,
+              builder: (context, frame, _) {
+                final at = frame == null ? null : _boxes;
+                // iOS 27's bar: a 62pt capsule (its 1px border included) as wide as the chrome allows, 90pt
+                // a tab; wide, as wide as its tabs. Minimizing, it clips the tabs (held at their
+                // resting width) and moves them so the selected one ends centred in the circle.
+                final barHeight = frame?.bar.height ?? 0;
+                final radius = frame == null
+                    ? 31 * scale
+                    : math.min(31 * scale, barHeight / 2);
+                Widget bar = GlassGroup(
+                  glassId: 'tabs',
+                  glassMotion: GlassMotion.follow,
+                  radius: radius,
+                  child: ClipRRect(
+                    clipBehavior: frame == null ? Clip.none : Clip.antiAlias,
+                    borderRadius: BorderRadius.circular(
+                      math.max(0, radius - 1),
+                    ),
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      fit: OverflowBoxFit.deferToChild,
+                      minWidth: at?.track,
+                      maxWidth: at?.track,
+                      maxHeight: at == null ? null : double.infinity,
+                      child: Transform.scale(
+                        scale: frame == null ? 1 : _trackScale,
+                        alignment: Alignment.topLeft,
+                        child: Transform.translate(
+                          offset: frame?.trackShift ?? Offset.zero,
+                          child: track,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            }
-            return Column(
-              key: _chromeKey,
-              mainAxisSize: MainAxisSize.min,
-              spacing: gap,
-              children: [
-                if (accessory != null)
-                  _Placed(
-                    rest: at?.accessory,
-                    to: frame?.accessory,
-                    looseHeight: true,
+                );
+                bar = wide
+                    ? ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: chromeWidth),
+                        child: IntrinsicWidth(child: bar),
+                      )
+                    : SizedBox(width: rowWidth - searchShare, child: bar);
+                bar = GestureDetector(
+                  key: _barKey,
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: _minimized && widget.minimize == TabMinimize.scroll
+                      ? () => _settle(0)
+                      : null,
+                  child: bar,
+                );
+                Widget? searchBubble;
+                if (search != null) {
+                  final size = frame?.search?.height ?? 62;
+                  searchBubble = _Placed(
+                    rest: at?.search,
+                    to: frame?.search,
                     child: KeyedSubtree(
-                      key: _accessoryKey,
-                      child: SizedBox(
-                        width: frame != null
-                            ? null
-                            : wide
-                            ? math.min(chromeWidth, 420)
-                            : rowWidth,
-                        // iOS 26's bottom accessory: a 48pt capsule as wide as the row.
+                      key: _searchKey,
+                      child: SizedBox.square(
+                        dimension: frame == null ? 62 : null,
                         child: GlassGroup(
-                          glassId: 'accessory',
+                          glassId: 'search',
                           glassMotion: GlassMotion.follow,
-                          radius: 24 * scale,
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          // min-height 48 (border-box).
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 46),
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              widthFactor: 1,
-                              child: accessory,
+                          radius: math.min(31 * scale, size / 2),
+                          // 4 from the glass edge, counting the bubble's 1px border.
+                          padding: const EdgeInsets.all(3),
+                          child: _SearchButton(
+                            label: search.label,
+                            selected: _searching,
+                            pill: pill,
+                            onTap: () => _select(search.id),
+                            icon: search.icon,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                return Column(
+                  key: _chromeKey,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: gap,
+                  children: [
+                    if (accessory != null)
+                      _Placed(
+                        rest: at?.accessory,
+                        to: frame?.accessory,
+                        looseHeight: true,
+                        child: KeyedSubtree(
+                          key: _accessoryKey,
+                          child: SizedBox(
+                            width: frame != null
+                                ? null
+                                : wide
+                                ? math.min(chromeWidth, 420)
+                                : rowWidth,
+                            // iOS 26's bottom accessory: a 48pt capsule as wide as the row.
+                            child: GlassGroup(
+                              glassId: 'accessory',
+                              glassMotion: GlassMotion.follow,
+                              radius: 24 * scale,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 3,
+                              ),
+                              // min-height 48 (border-box).
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 46,
+                                ),
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  widthFactor: 1,
+                                  child: accessory,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    // The bar and the search bubble, `gap` apart, centred in a row as wide as the
+                    // chrome (minimized pieces reach its edges and are hit there).
+                    SizedBox(
+                      width: chromeWidth,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: gap,
+                        children: [
+                          _Placed(rest: at?.bar, to: frame?.bar, child: bar),
+                          ?searchBubble,
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+
+            final presence = _presence.get();
+            final hidden = presence < 0.5;
+            return ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ...panels,
+                  // A floating bar: --lab-toolbar-inset (the shell gap G by default) from the panel,
+                  // the accessory --lab-toolbar-gap above it.
+                  if (widget.showBar)
+                    Positioned(
+                      left: side + safe.left,
+                      right: side + safe.right,
+                      // It rests on the screen's edge, not on the keyboard, which covers it.
+                      bottom:
+                          floatingBarBottom(inset, _safeBottom(context)) -
+                          KeyboardScope.of(context).height,
+                      child: SizeReporter(
+                        onSize: (size) {
+                          // Measured only while full: shrinking the reserve would clamp scroll
+                          // positions and read as a scroll up, expanding the bar again.
+                          if (!mounted ||
+                              _progress.get() > 0 ||
+                              size.height == _chrome) {
+                            return;
+                          }
+                          setState(() => _chrome = size.height);
+                        },
+                        child: IgnorePointer(
+                          ignoring: hidden,
+                          child: ExcludeFocus(
+                            excluding: hidden,
+                            child: ExcludeSemantics(
+                              excluding: hidden,
+                              child: Opacity(
+                                opacity: presence.clamp(0.0, 1.0),
+                                child: GlassBar(
+                                  child: GlassScope(
+                                    child: Builder(
+                                      builder: (context) {
+                                        _glass = GlassMember.of(context);
+                                        return chrome;
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                // The bar and the search bubble, `gap` apart, centred in a row as wide as the
-                // chrome (minimized pieces reach its edges and are hit there).
-                SizedBox(
-                  width: chromeWidth,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: gap,
-                    children: [
-                      _Placed(rest: at?.bar, to: frame?.bar, child: bar),
-                      ?searchBubble,
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             );
           },
-        );
-
-        return DecoratedBox(
-          decoration: BoxDecoration(color: c.surface),
-          child: ClipRect(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ...panels,
-                // A floating bar: --lab-toolbar-inset (the shell gap G by default) from the panel,
-                // the accessory --lab-toolbar-gap above it.
-                if (widget.showBar)
-                  Positioned(
-                    left: side + safe.left,
-                    right: side + safe.right,
-                    bottom: floatingBarBottom(inset, safe.bottom),
-                    child: SizeReporter(
-                      onSize: (size) {
-                        // Measured only while full: shrinking the reserve would clamp scroll
-                        // positions and read as a scroll up, expanding the bar again.
-                        if (!mounted ||
-                            _progress.get() > 0 ||
-                            size.height == _chrome) {
-                          return;
-                        }
-                        setState(() => _chrome = size.height);
-                      },
-                      child: GlassBar(
-                        child: GlassScope(
-                          child: Builder(
-                            builder: (context) {
-                              _glass = GlassMember.of(context);
-                              return chrome;
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -721,14 +800,8 @@ class _TabViewState extends State<TabView> {
       onNotification: (n) => _onScroll(id, n),
       child: ScrollExtraBottom(
         // The scroll area adds the safe area itself: what the bar takes above it.
-        value: widget.showBar
-            ? _chrome +
-                  floatingBarBottom(
-                    ThemeProvider.of(context).sizes.toolbarInset,
-                    MediaQuery.maybePaddingOf(context)?.bottom ?? 0,
-                  ) -
-                  (MediaQuery.maybePaddingOf(context)?.bottom ?? 0)
-            : 0,
+        value: widget.showBar ? _reserve(context) * _presence.get() : 0,
+        presence: widget.showBar ? _presence.get() : 1,
         child: child,
       ),
     );

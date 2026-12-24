@@ -446,7 +446,12 @@ class _ScrollAreaState extends State<ScrollArea> {
     // bars), else just the host's reservation and the safe area, so content clears the indicator.
     final bottomBase = widget.bottom == null
         ? extra + safe.bottom
-        : floatingBottomBase(gap, safe.bottom, extra);
+        : floatingBottomBase(
+            gap,
+            safe.bottom,
+            extra,
+            ScrollExtraBottom.presenceOf(context),
+          );
     Widget float(Widget child, bool top) => Positioned(
       left: safe.left + side,
       right: safe.right + side,
@@ -616,11 +621,23 @@ class ScrollExtraBottom extends InheritedWidget {
   const ScrollExtraBottom({
     super.key,
     required this.value,
+    this.presence = 1,
     required super.child,
   });
 
   /// Extra bottom space in px, on top of the area's own reserve and the safe area.
   final double value;
+
+  /// How much of the host's chrome shows (0–1) while it gives its place to the keyboard. [value] is
+  /// already scaled by it.
+  final double presence;
+
+  /// The nearest host's [presence], or 1 when there is none.
+  static double presenceOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<ScrollExtraBottom>()
+          ?.presence ??
+      1;
 
   /// The nearest reservation, or 0 when there is none.
   static double of(BuildContext context) =>
@@ -630,11 +647,14 @@ class ScrollExtraBottom extends InheritedWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DoubleProperty('value', value));
+    properties
+      ..add(DoubleProperty('value', value))
+      ..add(DoubleProperty('presence', presence, defaultValue: 1.0));
   }
 
   @override
-  bool updateShouldNotify(ScrollExtraBottom old) => old.value != value;
+  bool updateShouldNotify(ScrollExtraBottom old) =>
+      old.value != value || old.presence != presence;
 }
 
 /// The space a [ScrollArea] reserves at its top for its top float (plus the safe area): the twin

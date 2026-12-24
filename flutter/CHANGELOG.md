@@ -2,6 +2,16 @@
 
 * `DESIGN.md`, "Open over, never away": a record another page mentions opens over that page, and Cancel
   gives the page back as it was.
+* Flutter: `KeyboardScope` (one, in the app's `builder`) makes the on-screen keyboard native
+  everywhere. On iOS it follows the finger that scrolls a list down to it, down and back up, and
+  sheets, dialogs, pages and reply boxes ride on it. On Android and in phone browsers scrolling hides
+  it. A tap outside a field hides it. `KeyboardInset` ends any other surface at its top edge.
+  `feeef_ui` is now a plugin on iOS (15 or later): run `pod install`.
+* Flutter: `TabView` gives its place to the keyboard: the bar stays under it, fading, and what floated
+  above the bar rests on the keyboard. The bar comes back when the keyboard leaves.
+* Flutter: a `Sheet` keeps its top edge still while the keyboard moves (it slid along and sprang back),
+  and the field typed into rises clear of the sheet's dock.
+* Flutter: a `MessageList` shorter than its view still answers the finger.
 * Flutter: `ThemeConfig.fontFamily` sets the app's text font. Glass, docks and tab bars reset an
   app's own font to the kit's; now they keep it.
 * `BarChart`: when every value is whole (orders, people), the axis only has whole steps: no more

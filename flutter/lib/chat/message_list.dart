@@ -488,7 +488,12 @@ class _MessageListState<T> extends State<MessageList<T>> {
         : scrollContentReserve(_top, gap, 12) + safe.top + over.top;
     final bottomBase = w.bottom == null
         ? 0.0
-        : floatingBottomBase(gap, safe.bottom, extra);
+        : floatingBottomBase(
+            gap,
+            safe.bottom,
+            extra,
+            ScrollExtraBottom.presenceOf(context),
+          );
     final bottomPad = w.bottom == null
         ? 12.0 + over.bottom
         : scrollContentReserve(_bottom, gap, 12) + bottomBase + over.bottom;
@@ -569,6 +574,8 @@ class _MessageListState<T> extends State<MessageList<T>> {
           child: CustomScrollView(
             controller: _scroll,
             reverse: true,
+            // A short conversation still answers the finger (and so does the keyboard).
+            physics: const AlwaysScrollableScrollPhysics(),
             center: _olderKey,
             semanticChildCount: _rows.length,
             slivers: [

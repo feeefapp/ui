@@ -65,3 +65,23 @@ A bounded scrolling surface is a `ScrollArea` filling the nearest closed or bord
 float in its `top`/`bottom` slots, which reserve their measured height plus twice the edge gap: never a
 fixed spacer. A menu with a search field or an action dock uses the same contract. Never nest scroll
 containers for one task, and never restore a separate header row above the scroll area.
+
+## The on-screen keyboard (Flutter)
+
+`KeyboardScope` (`flutter/lib/platform/keyboard_scope.dart`) sits once in the app's `builder` and owns
+the keyboard for everything below. Surfaces only respect `MediaQuery.viewInsets`; none hides the
+keyboard on scroll or sets `keyboardDismissBehavior` itself, or it fights the finger.
+
+- iOS: `FeeefUiPlugin` lends the pan of an unseen `UIScrollView` (`keyboardDismissMode = .interactive`)
+  to the Flutter view, so UIKit moves the real keyboard. It follows only once a vertical scroll view
+  really scrolled under the finger: a sheet pulled down by its content leaves the keyboard alone.
+- The engine only knows where the keyboard will rest, and guesses the way there. The scope reads the
+  layout guide at the start of each frame (a direct call, not a message) and overrides `viewInsets`
+  with it for every movement: opening, closing and under the finger.
+- The field typed into is kept clear of the rising keyboard and of the floats of its scroll view.
+- A tap outside a field hides the keyboard; the end of a drag does not.
+- A `Sheet` takes its new room in the same frame, so its top edge stays put while its content grows.
+- A list hanging from its bottom edge (a chat) moves with its room. The scope takes that part out of its
+  scroll offset, or it would move twice.
+- `TabView` reads `KeyboardScope.of`: its bar keeps its place on the screen, and floats above it glide
+  to the keyboard through `ScrollExtraBottom.presence`.

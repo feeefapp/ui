@@ -53,11 +53,25 @@ double floatingBarBottom(double gap, double safeBottom) {
 const double floatingIndicatorMaxInset = 40;
 
 /// What a bottom float sits above, beyond its edge [gap]: a host's reservation over the safe area
-/// ([extra], a tab bar), or on its own the lowered inset of [floatingBarBottom].
-double floatingBottomBase(double gap, double safeBottom, double extra) =>
-    extra > 0
-    ? extra + safeBottom
-    : floatingBarBottom(gap, safeBottom) - _nonnegative(gap);
+/// ([extra], a tab bar), or on its own the lowered inset of [floatingBarBottom]. [presence] is how
+/// much of the host's bar is there: the float glides between the two while the bar comes or goes.
+double floatingBottomBase(
+  double gap,
+  double safeBottom,
+  double extra, [
+  double presence = 1,
+]) {
+  final own = floatingBarBottom(gap, safeBottom) - _nonnegative(gap);
+  if (extra <= 0 && presence == 1) return own;
+  return own * (1 - presence) + safeBottom * presence + extra;
+}
+
+/// How much of a tab bar shows when the keyboard covers [covered] px of what is above the home
+/// indicator: it is gone once the keyboard has risen twice the room it takes ([reserve]), so a
+/// float above the bar rises from the first frame and never dips.
+double tabBarPresence(double covered, double reserve) => reserve <= 0
+    ? (covered > 0 ? 0 : 1)
+    : (1 - covered / (2 * reserve)).clamp(0.0, 1.0);
 
 /// Float height plus the edge gap on both sides. A missing float leaves normal content padding.
 double scrollContentReserve(double height, double gap, double padding) =>

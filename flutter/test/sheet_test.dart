@@ -2378,6 +2378,25 @@ void main() {
         expect(detent, SheetDetent.medium);
       },
     );
+
+    testWidgets(
+      'its top edge stays while the keyboard takes its room and gives it back',
+      (tester) async {
+        _phone(tester);
+        final sheet = _Harness();
+        await tester.pumpWidget(sheet.app());
+        sheet.show(true);
+        await tester.pumpAndSettle();
+        final top = _sheetTop(tester);
+        for (final inset in [40.0, 180.0, 300.0, 120.0, 0.0]) {
+          tester.view.viewInsets = FakeViewPadding(bottom: inset);
+          await tester.pump();
+          expect(_sheetTop(tester), closeTo(top, 0.01), reason: 'at $inset');
+        }
+        await tester.pumpAndSettle();
+        expect(_sheetTop(tester), closeTo(top, 0.01));
+      },
+    );
   });
 }
 
