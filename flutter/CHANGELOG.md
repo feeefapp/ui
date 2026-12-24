@@ -1,5 +1,7 @@
 ## Unreleased
 
+* `DESIGN.md`, "Open over, never away": a record another page mentions opens over that page, and Cancel
+  gives the page back as it was.
 * Flutter: `ThemeConfig.fontFamily` sets the app's text font. Glass, docks and tab bars reset an
   app's own font to the kit's; now they keep it.
 * `BarChart`: when every value is whole (orders, people), the axis only has whole steps: no more

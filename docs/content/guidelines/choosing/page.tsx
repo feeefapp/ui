@@ -623,6 +623,7 @@ function Overview() {
             ['Moving between the pages of an app', <C>NavigationList</C>, 'The sidebar: icons in the rail, a drawer on phones.'],
             ['Going deeper and coming back', <C>NavigationStack</C>, 'Push and pop, swipe back, pages stay mounted.'],
             ['Many items from one list', <C>SplitView</C>, 'Two columns when wide, a navigation stack on phones; deeper pages stay in the detail column.'],
+            ['A record this page mentions', <C>Sheet regular="pane"</C>, 'Opens over the page, never a route change: cancel gives back the same page, scroll and drafts.'],
             ['Related records opening more records', <Link to="/components/panel-host">PanelHost + Panel</Link>, 'A coordinated chain of desktop columns and stacked sheets on phones; content stays independent.'],
             ['Top-level places on a phone', <C>TabView</C>, 'Each tab keeps its stack; the bar shrinks while reading.'],
             ['Browsing a few items sideways', <C>Carousel</C>, 'Snap paging, a peek of the next item, never auto-advancing.'],

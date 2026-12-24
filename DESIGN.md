@@ -195,6 +195,21 @@ Scaffold endSide                    (an assistant at the end edge, resizable)
 `PresentationBody` and `PresentationDock`. Flutter opens them with `showAlert`, `showModal` and
 `showSheet`.
 
+### Open over, never away
+
+Tapping a record another page mentions (the order of a conversation, the customer of an order, the
+payment of a receivable) opens it **over** that page. The page stays mounted underneath, with its
+scroll, its selection and what was typed in it.
+
+- Wide screens: a pane at the end (`Sheet regular="pane"`, or a `Panel` in a `PanelHost`). Phones: a sheet.
+- From inside a pane, the next record opens on top of it. Don't close the first one.
+- Cancel, Save, close, Escape and a swipe down go back exactly one level. The page underneath then
+  reads again what may have changed.
+- Changing the route is for places: the sidebar, "See all", a link the person shares. A record tapped
+  in passing is not a place. A route change from inside a pane closes the panes first.
+
+The test: open it, cancel, and you are where you were. Landing on a list you did not come from is a bug.
+
 ## Choosing components
 
 | Need | Use | Not |
@@ -219,6 +234,7 @@ Scaffold endSide                    (an assistant at the end edge, resizable)
 | Results or tools that live over the page (a map's search and places) | `Sheet` with `peek`/`medium`/`large`, `dismissible={false}`, `backgroundInteraction`, `regular="card"` | a pane or a page that hides the map |
 | Going deeper and coming back | `NavigationStack` + `NavigationPage` | swapping content with no back or swipe |
 | Many items from one list, deeper pages inside its detail | `SplitView` (navigation stack on phones) | a modal per item |
+| A record another page mentions (an order in a conversation) | the app's opener for that record, or a `Sheet` with `regular: 'pane'`, over the page | a route change to the record's own page |
 | A chain of related records sharing space | `PanelHost` + independent `Panel` surfaces (stacked sheets on phones) | nested split views or independently managed floating panes |
 | Rows that open, choose or show values | `ListSection` + `ListRow` | hand-made `<div>` rows |
 | Sidebar pages | `NavigationItem` in a `NavigationList` | list rows, hand-made links, a copy per router (use `asChild`) |
