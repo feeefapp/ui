@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:feeef_ui/feeef_ui.dart';
+import 'package:feeef_ui/glass/surface_glass.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -69,163 +70,8 @@ void main() {
     File('test/fixtures/menu.json').readAsStringSync(),
   ) as Map<String, dynamic>;
   double n(Object? v) => (v as num).toDouble();
-  Rect box(Object? v) {
-    final m = v! as Map<String, dynamic>;
-    return Rect.fromLTWH(n(m['x']), n(m['y']), n(m['width']), n(m['height']));
-  }
 
-  void expectFrame(MenuMorphFrame a, Object? expected, String at) {
-    final e = expected! as Map<String, dynamic>;
-    final platter = e['platter'] as Map<String, dynamic>?;
-    if (platter == null) {
-      expect(a.platter, isNull, reason: at);
-    } else {
-      final p = a.platter!;
-      expect(p.rect.left, closeTo(n(platter['x']), 1e-9), reason: at);
-      expect(p.rect.top, closeTo(n(platter['y']), 1e-9), reason: at);
-      expect(p.rect.width, closeTo(n(platter['width']), 1e-9), reason: at);
-      expect(p.rect.height, closeTo(n(platter['height']), 1e-9), reason: at);
-      expect(p.radius, closeTo(n(platter['radius']), 1e-9), reason: at);
-    }
-    expect(a.contentScale, closeTo(n(e['contentScale']), 1e-9), reason: at);
-    expect(a.contentOpacity, closeTo(n(e['contentOpacity']), 1e-9), reason: at);
-    expect(a.contentBlur, closeTo(n(e['contentBlur']), 1e-9), reason: at);
-    final t = e['trigger'] as Map<String, dynamic>;
-    expect(a.trigger.opacity, closeTo(n(t['opacity']), 1e-9), reason: at);
-    expect(a.trigger.offset.dx, closeTo(n(t['x']), 1e-9), reason: at);
-    expect(a.trigger.offset.dy, closeTo(n(t['y']), 1e-9), reason: at);
-    expect(a.trigger.scaleX, closeTo(n(t['scaleX']), 1e-9), reason: at);
-    expect(a.trigger.scaleY, closeTo(n(t['scaleY']), 1e-9), reason: at);
-    expect(a.value, closeTo(n(e['value']), 1e-9), reason: at);
-    expect(a.settled, e['settled'], reason: at);
-  }
-
-  MorphCarry? carryOf(Object? v) {
-    if (v == null) return null;
-    final m = v as Map<String, dynamic>;
-    return MorphCarry(
-      dx: n(m['dx']),
-      dy: n(m['dy']),
-      dw: n(m['dw']),
-      dh: n(m['dh']),
-      dr: n(m['dr']),
-      opacity: n(m['opacity']),
-      blur: n(m['blur']),
-    );
-  }
-
-  group('menu morph matches the web kit', () {
-    test('spring step responses', () {
-      for (final s in fixture['step'] as List) {
-        for (final sample in s['samples'] as List) {
-          expect(
-            stepResponse(n(sample[0]), n(s['omega']), n(s['zeta'])),
-            closeTo(n(sample[1]), 1e-9),
-          );
-        }
-      }
-    });
-
-    test('opening, closing and turning around, frame by frame', () {
-      for (final c in fixture['frames'] as List) {
-        final name = c['name'] as String;
-        final s = c['setup'] as Map<String, dynamic>;
-        final setup = MenuMorphSetup(
-          trigger: box(s['trigger']),
-          resting: box(s['resting']),
-          radius: n(s['radius']),
-        );
-        final glassTrigger = c['glassTrigger'] as bool;
-        final origin = menuMorphOrigin(setup);
-        expect(origin.dx, n(c['origin']['x']));
-        expect(origin.dy, n(c['origin']['y']));
-        for (final f in c['open'] as List) {
-          expectFrame(
-            menuOpenFrame(setup, n(f['t']), glassTrigger: glassTrigger),
-            f['frame'],
-            '$name open ${f['t']}',
-          );
-        }
-        for (final f in c['close'] as List) {
-          expectFrame(
-            menuCloseFrame(setup, n(f['t'])),
-            f['frame'],
-            '$name close ${f['t']}',
-          );
-        }
-        final r = c['reversed'] as Map<String, dynamic>;
-        final shown = menuOpenFrame(setup, 0.1, glassTrigger: glassTrigger);
-        expect(shown.value, closeTo(n(r['closeStart']), 1e-12));
-        expect(
-          triggerWidthOf(shown, setup.trigger),
-          closeTo(n(r['widthFrom']), 1e-12),
-        );
-        final closeCarry = carryOf(r['carry']);
-        for (final f in r['frames'] as List) {
-          expectFrame(
-            menuCloseFrame(
-              setup,
-              n(f['t']),
-              closeStart: n(r['closeStart']),
-              triggerWidthFrom: n(r['widthFrom']),
-              carry: closeCarry,
-            ),
-            f['frame'],
-            '$name reversed ${f['t']}',
-          );
-        }
-        final o = c['reopened'] as Map<String, dynamic>;
-        final openCarry = carryOf(o['carry']);
-        final computed = morphCarry(
-          menuCloseFrame(setup, 0.12),
-          menuOpenFrame(
-            setup,
-            0,
-            openStart: n(o['openStart']),
-            glassTrigger: glassTrigger,
-            triggerWidthFrom: n(o['widthFrom']),
-          ),
-        );
-        expect(computed?.dw, closeTo(openCarry!.dw, 1e-9));
-        for (final f in o['frames'] as List) {
-          expectFrame(
-            menuOpenFrame(
-              setup,
-              n(f['t']),
-              openStart: n(o['openStart']),
-              glassTrigger: glassTrigger,
-              triggerWidthFrom: n(o['widthFrom']),
-              carry: openCarry,
-            ),
-            f['frame'],
-            '$name reopened ${f['t']}',
-          );
-        }
-      }
-    });
-
-    test('reduced motion crossfades the rows, in every motion setting', () {
-      for (final c in fixture['fade'] as List) {
-        final motion = Motion.values.byName(c['motion'] as String);
-        for (final f in c['in'] as List) {
-          final a = menuFadeIn(n(f['t']), motion);
-          expect(a.opacity, closeTo(n(f['opacity']), 1e-9));
-          expect(a.settled, f['settled']);
-        }
-        for (final f in c['out'] as List) {
-          final a = menuFadeOut(n(f['t']), 0.8, motion);
-          expect(a.opacity, closeTo(n(f['opacity']), 1e-9));
-          expect(a.settled, f['settled']);
-        }
-      }
-      expect(menuCloseDuration(Motion.none), 0);
-      expect(
-        menuCloseDuration(Motion.reduced),
-        closeTo(MenuMorph.fadeOut, 1e-9),
-      );
-      expect(menuCloseDuration(), MenuMorph.closeEnd);
-    });
-
+  group('menu glass and placement match the web kit', () {
     test('menu material', () {
       final m = fixture['material'] as Map<String, dynamic>;
       expect(glassMenuVeil, n(m['menu']['veil']));
@@ -267,12 +113,6 @@ void main() {
   });
 
   group('menu glass', () {
-    double triggerOpacity(WidgetTester tester, Finder trigger) => tester
-        .widget<Opacity>(
-          find.ancestor(of: trigger, matching: find.byType(Opacity)).first,
-        )
-        .opacity;
-
     Finder menuGlass() => find.byWidgetPredicate(
       (w) => w is GlassContainer && w.material == GlassKind.menu,
     );
@@ -385,112 +225,57 @@ void main() {
       },
     );
 
-    testWidgets(
-      'grows out of the trigger as a droplet and collapses back into it',
-      (tester) async {
-        await tester.pumpWidget(toolbarMenu());
-        await _settle(tester);
-        final button = tester.getRect(find.byType(IconButton));
-        await tester.tap(find.bySemanticsLabel('Order actions'));
-        await tester.pump();
-        // The first frame after the menu is measured: the platter is the trigger's core.
-        await tester.pump(Duration.zero);
-        final born = glassRect(tester);
-        final side = math.min(button.width, button.height);
-        expect(
-          (born.center - button.center).distance,
-          lessThan(1),
-          reason: 'born $born, button $button',
-        );
-        expect(born.width, closeTo(side, 1));
-        expect(born.height, closeTo(side, 1));
-        // A glass trigger gives way at once: the platter replaces its glass.
-        expect(triggerOpacity(tester, find.byType(IconButton)), 0);
-        await _settle(tester);
-        final menu = tester.getRect(find.byType(MenuSurface));
-        final open = glassRect(tester);
-        expect(
-          open.left,
-          closeTo(menu.left, 0.5),
-          reason: 'open $open menu $menu',
-        );
-        expect(open.width, closeTo(menu.width, 0.5));
-        expect(open.height, closeTo(menu.height, 0.5));
-        expect(find.text('Action number 0'), findsOneWidget);
-        // Closing: the platter shrinks toward the button and the button comes back.
-        await tester.tapAt(_bounds(tester).bottomLeft + const Offset(4, -4));
-        await tester.pump();
-        for (var i = 0; i < 10; i++) {
-          await tester.pump(const Duration(milliseconds: 16));
-        }
-        final back = glassRect(tester);
-        expect(back.width, lessThan(open.width * 0.6));
-        expect(back.height, lessThan(open.height * 0.6));
-        await _settle(tester);
-        expect(menuGlass(), findsNothing);
-        expect(triggerOpacity(tester, find.byType(IconButton)), 1);
-        expect(tester.getRect(find.byType(IconButton)), button);
-      },
-    );
+    double fadeOf(WidgetTester tester) =>
+        PanelFade.of(tester.element(menuGlass())).value;
 
-    testWidgets(
-      'a plain trigger fades out as the droplet leaves it and recoils as it lands',
-      (tester) async {
-        await tester.pumpWidget(
-          _frame(
-            _at(
-              Alignment.topCenter,
-              ActionsMenuAnchor(
-                label: 'Sort',
-                actions: _actions(3),
-                builder: (open) => Button(
-                  variant: ButtonVariant.tonal,
-                  onClick: open ?? () {},
-                  children: const [Text('Sort')],
-                ),
-              ),
-            ),
-          ),
-        );
-        final button = tester.getRect(find.byType(Button));
-        await tester.tap(find.byType(Button));
-        await tester.pump();
-        await tester.pump(Duration.zero);
-        final born = glassRect(tester);
-        expect((born.center - button.center).distance, lessThan(1));
-        expect(born.width, closeTo(button.height, 1));
-        expect(triggerOpacity(tester, find.byType(Button)), 1);
-        await tester.pump(const Duration(milliseconds: 60));
-        expect(triggerOpacity(tester, find.byType(Button)), 0);
-        await _settle(tester);
-        await tester.tapAt(_bounds(tester).bottomLeft + const Offset(4, -4));
-        await tester.pump();
-        // ~183 ms in: the button is pushed away from the menu (it grew downward) at its peak.
-        for (var i = 0; i < 11; i++) {
-          await tester.pump(const Duration(milliseconds: 16));
-        }
-        final recoil = tester.getRect(find.byType(Button));
-        expect(recoil.center.dy - button.center.dy, lessThan(-8));
-        expect(recoil.center.dx, closeTo(button.center.dx, 0.5));
-        await _settle(tester);
-        expect(tester.getRect(find.byType(Button)), button);
-        expect(triggerOpacity(tester, find.byType(Button)), 1);
-      },
-    );
-
-    testWidgets('reduced motion shows the glass in place', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: toolbarMenu(),
-        ),
-      );
-      await tester.tap(find.bySemanticsLabel('Order actions'));
+    testWidgets('fades in and out in place, glass and rows together', (
+      tester,
+    ) async {
+      await tester.pumpWidget(toolbarMenu());
+      final trigger = find.byType(IconButton);
+      final rest = tester.getRect(trigger);
+      await tester.tap(trigger);
       await tester.pump();
-      // The first frame after the menu is measured: no spring time has passed yet.
-      await tester.pump(Duration.zero);
+      expect(fadeOf(tester), 0);
+      await _settle(tester, 4);
       final menu = tester.getRect(find.byType(MenuSurface));
-      expect(glassRect(tester).width, closeTo(menu.width, 0.5));
+      final glass = glassRect(tester).size;
+      expect(fadeOf(tester), 1);
+      expect(tester.getRect(trigger), rest);
+
+      await tester.tap(find.text('Action number 1'));
+      await tester.pump();
+      var last = 1.0;
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        // Never anywhere else, never another shape, and each frame fainter.
+        final now = tester.getRect(find.byType(MenuSurface));
+        expect((now.center - menu.center).distance, lessThan(0.5));
+        expect(now.width / menu.width, inInclusiveRange(0.98, 1));
+        expect(glassRect(tester).width, closeTo(glass.width, 0.01));
+        expect(glassRect(tester).height, closeTo(glass.height, 0.01));
+        expect(fadeOf(tester), lessThan(last));
+        last = fadeOf(tester);
+        expect(tester.getRect(trigger), rest);
+      }
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(find.byType(MenuSurface), findsNothing);
+    });
+
+    testWidgets('reopened while it leaves, it turns around', (tester) async {
+      await tester.pumpWidget(toolbarMenu());
+      await tester.tap(find.byType(IconButton));
+      await _settle(tester, 4);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final before = fadeOf(tester);
+      expect(before, inExclusiveRange(0, 1));
+      await tester.tap(find.byType(IconButton), warnIfMissed: false);
+      await tester.pump();
+      expect(fadeOf(tester), closeTo(before, 0.001));
+      await _settle(tester, 4);
+      expect(fadeOf(tester), 1);
       await tester.pumpWidget(const SizedBox());
       await _settle(tester);
     });
@@ -522,25 +307,29 @@ void main() {
       expect(above.rect.right, lessThanOrEqualTo(bounds.right));
     });
 
-    test('a covering panel lines up with the trigger edge it grows from', () {
-      final down = placeAnchoredPanel(
-        bounds: bounds,
-        anchor: const Rect.fromLTWH(200, 20, 44, 44),
-        size: const Size(150, 120),
-        cover: true,
-        align: PanelAlign.end,
-      );
-      expect(down.rect.top, 20);
-      expect(down.rect.right, 244);
-      final up = placeAnchoredPanel(
-        bounds: bounds,
-        anchor: const Rect.fromLTWH(100, 190, 44, 44),
-        size: const Size(150, 120),
-        cover: true,
-      );
-      expect(up.side, PanelSide.top);
-      expect(up.rect.bottom, 234);
-    });
+    test(
+      'a covering panel starts at its trigger edge and slides, never flips',
+      () {
+        final down = placeAnchoredPanel(
+          bounds: bounds,
+          anchor: const Rect.fromLTWH(200, 20, 44, 44),
+          size: const Size(150, 120),
+          cover: true,
+          align: PanelAlign.end,
+        );
+        expect(down.rect.top, 20);
+        expect(down.rect.right, 244);
+        final up = placeAnchoredPanel(
+          bounds: bounds,
+          anchor: const Rect.fromLTWH(100, 190, 44, 44),
+          size: const Size(150, 120),
+          cover: true,
+        );
+        // It slides up just enough to fit, still over its trigger.
+        expect(up.side, PanelSide.bottom);
+        expect(up.rect.bottom, bounds.bottom);
+      },
+    );
 
     test('logical sides and alignment mirror in RTL', () {
       final ltr = placeAnchoredPanel(
@@ -621,7 +410,16 @@ void main() {
           const Rect.fromLTWH(20, 30, 40, 40),
           PanelSide.bottom,
         ),
-        248 - 70,
+        // Too little on either side: it may slide over its trigger.
+        bounds.height,
+      );
+      expect(
+        panelMaxExtent(
+          const Rect.fromLTWH(0, 0, 400, 900),
+          const Rect.fromLTWH(20, 30, 40, 40),
+          PanelSide.bottom,
+        ),
+        900 - 70,
       );
       final huge = placeAnchoredPanel(
         bounds: bounds,
@@ -630,6 +428,79 @@ void main() {
       );
       expect(huge.rect.topLeft, const Offset(12, 12));
     });
+  });
+
+  group('the on-screen keyboard', () {
+    for (final alignment in [Alignment.bottomRight, Alignment.center]) {
+      testWidgets('a menu opened at $alignment stays above it', (tester) async {
+        final keyboard = ValueNotifier(0.0);
+        addTearDown(keyboard.dispose);
+        await tester.pumpWidget(
+          host(
+            SizedBox.fromSize(
+              size: _app,
+              child: ValueListenableBuilder(
+                valueListenable: keyboard,
+                builder: (context, height, child) => MediaQuery(
+                  data: MediaQueryData(
+                    size: _app,
+                    viewInsets: EdgeInsets.only(bottom: height),
+                  ),
+                  child: child!,
+                ),
+                child: FloatingBoundary(
+                  // A page that already made room for the keyboard hides it from its menus.
+                  child: Builder(
+                    builder: (context) => MediaQuery.removeViewInsets(
+                      context: context,
+                      removeBottom: true,
+                      child: _at(
+                        alignment,
+                        ActionsMenuAnchor(
+                          label: 'Order actions',
+                          actions: _actions(3),
+                          builder: (open) => IconButton(
+                            key: const Key('trigger'),
+                            ariaLabel: 'Order actions',
+                            onClick: open ?? () {},
+                            icon: const F7Icon(F7Icons.ellipsis),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const Key('trigger')));
+        await _settle(tester);
+        final menu = find.byType(MenuSurface);
+        final rest = tester.getRect(menu);
+        // It rises under the open menu, frame by frame, and pushes it up without a jump.
+        var last = rest.top;
+        for (var height = 0.0; height <= _app.height * .55; height += 10) {
+          keyboard.value = height;
+          await tester.pump(const Duration(milliseconds: 16));
+          final rect = tester.getRect(menu);
+          expect(
+            rect.bottom,
+            lessThanOrEqualTo(_bounds(tester).bottom - height - 12 + .01),
+          );
+          expect(
+            rect.top,
+            greaterThanOrEqualTo(_bounds(tester).top + 12 - .01),
+          );
+          expect(last - rect.top, inInclusiveRange(-.01, 10.01));
+          last = rect.top;
+        }
+        keyboard.value = 0;
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tester.getRect(menu), rest);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   });
 
   group('every kit popup stays inside its app', () {
@@ -744,9 +615,7 @@ void main() {
     }
   });
 
-  testWidgets('the menu covers its trigger, hides it, and flies back into it', (
-    tester,
-  ) async {
+  testWidgets('the menu covers its trigger and fades out', (tester) async {
     await tester.pumpWidget(
       _frame(
         _at(
@@ -768,17 +637,6 @@ void main() {
       ),
     );
     final trigger = tester.getRect(find.byType(IconButton));
-    double triggerOpacity() => tester
-        .widget<Opacity>(
-          find
-              .ancestor(
-                of: find.byType(IconButton),
-                matching: find.byType(Opacity),
-              )
-              .first,
-        )
-        .opacity;
-
     await tester.tap(find.byType(IconButton));
     await _settle(tester);
     final menu = tester.getRect(find.byType(MenuSurface));
@@ -786,15 +644,14 @@ void main() {
     expect(menu.top, closeTo(trigger.top, 0.5));
     expect(menu.center.dx, closeTo(trigger.center.dx, 0.5));
     expect(menu.width, greaterThanOrEqualTo(250));
-    expect(triggerOpacity(), 0);
 
     await tester.tap(find.text('Action number 1'));
-    await tester.pump(const Duration(milliseconds: 100));
-    // Mid-flight: still mounted while it flies back.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // Still mounted while it fades out.
     expect(find.byType(MenuSurface), findsOneWidget);
     await _settle(tester);
     expect(find.byType(MenuSurface), findsNothing);
-    expect(triggerOpacity(), 1);
   });
 
   testWidgets(
@@ -891,7 +748,7 @@ void main() {
     );
   });
 
-  testWidgets('reduced motion: the menu crossfades in place', (tester) async {
+  testWidgets('reduced motion: the menu only fades', (tester) async {
     await tester.pumpWidget(
       _frame(
         Builder(
@@ -1085,21 +942,8 @@ void main() {
         } else {
           expect(menu.left, closeTo(trigger.right + 4, 0.5));
         }
-        // Lined up with the item's top; the item stays visible.
+        // Lined up with the item's top.
         expect(menu.top, closeTo(trigger.top, 0.5));
-        expect(
-          tester
-              .widget<Opacity>(
-                find
-                    .ancestor(
-                      of: find.byKey(const Key('trigger')),
-                      matching: find.byType(Opacity),
-                    )
-                    .first,
-              )
-              .opacity,
-          1,
-        );
         _expectInside(tester, find.byType(MenuSurface));
       });
     }
@@ -1285,20 +1129,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
       final sub = find.byType(MenuSurface).last;
-      expect(tester.widget<MenuSurface>(sub).instant, isTrue);
-      expect(
-        find.descendant(of: sub, matching: find.byType(GlassInstant)),
-        findsOneWidget,
-      );
-      // Its rows are sharp and opaque from the first frame: no fade, no blur.
-      expect(
-        find.descendant(of: sub, matching: find.byType(ImageFiltered)),
-        findsNothing,
-      );
-      final rows = tester.widget<Opacity>(
-        find.descendant(of: sub, matching: find.byType(Opacity)).first,
-      );
-      expect(rows.opacity, 1);
+      // Opaque from its first frame.
+      expect(PanelFade.of(tester.element(sub)).value, 1);
       expect(find.byType(MenuSearch), findsOneWidget);
 
       // Closing the submenu removes it on the next frame.
@@ -1308,59 +1140,67 @@ void main() {
       expect(find.byType(MenuSurface), findsOneWidget);
     });
 
-    testWidgets('a mouse opens a submenu on hover and keeps it on the way in', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _frame(
-          trigger(
-            actions: [
-              GroupAction(
-                id: 'courier',
-                label: 'Send with',
-                actions: [
-                  for (final name in ['Yalidine', 'ZR Express'])
-                    CommandAction(id: name, label: name, onAction: () {}),
-                ],
-              ),
-              CommandAction(
-                id: 'cancel',
-                label: 'Cancel order',
-                onAction: () {},
-              ),
-            ],
+    testWidgets(
+      'a mouse resting on a row opens its submenu, kept on the way in',
+      (tester) async {
+        await tester.pumpWidget(
+          _frame(
+            trigger(
+              actions: [
+                GroupAction(
+                  id: 'courier',
+                  label: 'Send with',
+                  actions: [
+                    for (final name in ['Yalidine', 'ZR Express'])
+                      CommandAction(id: name, label: name, onAction: () {}),
+                  ],
+                ),
+                CommandAction(
+                  id: 'cancel',
+                  label: 'Cancel order',
+                  onAction: () {},
+                ),
+              ],
+            ),
           ),
-        ),
-      );
-      await tester.tap(find.byKey(const Key('trigger')));
-      await _settle(tester);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset.zero);
-      await mouse.moveTo(tester.getCenter(find.text('Send with')));
-      await tester.pump(const Duration(milliseconds: 120));
-      expect(find.text('Yalidine'), findsOneWidget);
+        );
+        await tester.tap(find.byKey(const Key('trigger')));
+        await _settle(tester);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        addTearDown(mouse.removePointer);
+        await mouse.addPointer(location: Offset.zero);
+        await mouse.moveTo(tester.getCenter(find.text('Send with')));
+        await tester.pump(const Duration(milliseconds: 150));
+        expect(find.text('Yalidine'), findsNothing);
+        // Still moving over the row: it waits for the pointer to rest.
+        await mouse.moveBy(const Offset(12, 0));
+        await tester.pump(const Duration(milliseconds: 150));
+        expect(find.text('Yalidine'), findsNothing);
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pump();
+        expect(find.text('Yalidine'), findsOneWidget);
 
-      // Clicking the hovered row keeps it open, like macOS.
-      await mouse.down(tester.getCenter(find.text('Send with')));
-      await mouse.up();
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(find.text('Yalidine'), findsOneWidget);
+        // Clicking the hovered row keeps it open, like macOS.
+        await mouse.down(tester.getCenter(find.text('Send with')));
+        await mouse.up();
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.text('Yalidine'), findsOneWidget);
 
-      // Crossing another row on the way into the submenu keeps it.
-      await mouse.moveTo(tester.getCenter(find.text('Cancel order')));
-      await tester.pump(const Duration(milliseconds: 100));
-      await mouse.moveTo(tester.getCenter(find.text('ZR Express')));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Yalidine'), findsOneWidget);
+        // Crossing another row on the way into the submenu keeps it.
+        await mouse.moveTo(tester.getCenter(find.text('Cancel order')));
+        await tester.pump(const Duration(milliseconds: 100));
+        await mouse.moveTo(tester.getCenter(find.text('ZR Express')));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('Yalidine'), findsOneWidget);
 
-      // Leaving both the row and the submenu closes it after a moment.
-      await mouse.moveTo(const Offset(4, 4));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Yalidine'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(find.text('Yalidine'), findsNothing);
-    });
+        // Leaving both the row and the submenu closes it after a moment.
+        await mouse.moveTo(const Offset(4, 4));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('Yalidine'), findsOneWidget);
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.text('Yalidine'), findsNothing);
+      },
+    );
   });
 }

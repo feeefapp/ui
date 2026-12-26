@@ -4,8 +4,6 @@
   --lab-ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
 }
 
-
-/* Select menus grow from their trigger as a glass bubble: menu/menu.css + menu-surface.tsx. */
 @keyframes lab-menu-in {
   from {
     opacity: 0;

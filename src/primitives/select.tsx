@@ -2,7 +2,7 @@
 
 import { MenuSurface } from '../menu/menu-surface'
 import { useFloatingBoundary } from '../menu/boundary'
-import { menuCloseDuration } from '../menu/morph-model'
+import { floatExitMs } from '../glass/float-motion'
 import * as React from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { F7Checkmark, F7ChevronDown } from '../icons'
@@ -50,8 +50,8 @@ const EMPTY = '__lab_natural__'
 
 /**
  * A single-choice dropdown in the same field frame as `TextField`: floating hint, icons,
- * supporting text and validation. The options (`Option`) open in a glass menu that grows out of
- * the field and covers it (`MenuSurface`).
+ * supporting text and validation. The options (`Option`) open in a glass menu that covers the
+ * field (`MenuSurface`).
  */
 export function Select({
   children,
@@ -148,7 +148,7 @@ export function Select({
   }, [dir])
   const [container, setContainer] = React.useState<HTMLElement>()
   const boundary = useFloatingBoundary()
-  // Radix unmounts Select content immediately, so hold it open while the menu flies back.
+  // Radix unmounts Select content immediately, so hold it open while the menu fades out.
   const [open, setOpen] = React.useState(false),
     [closing, setClosing] = React.useState(false)
   const closeTimer = React.useRef(0)
@@ -188,7 +188,7 @@ export function Select({
             setOpen(false)
             setClosing(false)
           },
-          menuCloseDuration(motionOf()) * 1000 + 20
+          floatExitMs(motionOf())
         )
       }}
       disabled={props.disabled}

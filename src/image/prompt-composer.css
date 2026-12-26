@@ -19,7 +19,6 @@ html[data-lab-theme] .lab-pc-chip.lab-control[data-variant] {
 .lab-pc-popover {
   z-index: 60;
   outline: none;
-  animation: lab-pc-pop 200ms var(--lab-ease);
 }
 .lab-pc-panel {
   display: flex;
@@ -27,7 +26,7 @@ html[data-lab-theme] .lab-pc-chip.lab-control[data-variant] {
   height: min(
     var(--lab-pc-settings-height, 420px),
     70dvh,
-    var(--radix-popover-content-available-height, 420px)
+    var(--lab-float-height, 420px)
   );
   min-height: 0;
   padding: 0;
@@ -60,7 +59,7 @@ html[data-lab-theme] .lab-pc-chip.lab-control[data-variant] {
   gap: 14px;
   min-width: 0;
 }
-/* The + menu is a MenuSurface (menu/menu.css): glass, row metrics and the morph live there. */
+/* The + menu is a MenuSurface (menu/menu.css): glass and row metrics live there. */
 .lab-pc-menu-label {
   padding: 6px 10px 4px;
   font-size: 11px;
@@ -108,7 +107,7 @@ html[data-lab-theme] .lab-pc-chip.lab-control[data-variant] {
   display: block;
 }
 .lab-menu.lab-pc-idea-menu {
-  inline-size: min(300px, var(--radix-popper-available-width, 100vw));
+  inline-size: min(300px, var(--lab-float-width, 100vw));
 }
 .lab-pc-idea {
   height: auto !important;
@@ -160,7 +159,6 @@ html[data-lab-theme] .lab-pc-chip.lab-control[data-variant] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lab-pc-popover,
   .lab-pc .lab-img-proposal {
     animation: none;
   }

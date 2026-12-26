@@ -1,8 +1,10 @@
 import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { cn } from '../utils'
-import { GlassContainer, GlassLayer } from '../glass/container'
-import { useGlassMember } from '../glass/member'
+import { GlassLayer } from '../glass/container'
+import { SurfaceGlass } from '../glass/surface-glass'
+import { useFloatingBoundary } from '../menu/boundary'
+import { useKeepInView } from '../menu/keep-in-view'
 import './popover-surface.css'
 
 export type PopoverSurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
@@ -10,56 +12,47 @@ export type PopoverSurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
   asChild?: boolean
 }
 
-/** The popover's one glass shape: it fills the surface, behind its content. */
-function PopoverGlassShape() {
-  const element = React.useRef<HTMLDivElement | null>(null)
-  const member = useGlassMember(element)
-  return <div ref={element} className="lab-popover-glass__shape" data-glass-member={member ? '' : undefined} />
-}
-
 /**
  * The shared material for popovers (pickers, editors, settings panels, the model ladder): one glass
- * shape in the thick menu material (GlassContainer `material="menu"`: hairline, rim light and lens,
- * veiled enough to carry text over anything), drawn behind the content. Paint only; the owner
- * (usually Radix) keeps positioning and interaction. Menus (a trigger that opens a list of choices)
- * use `MenuSurface`.
+ * shape in the thick menu material (`SurfaceGlass`), veiled enough to carry text over anything, drawn
+ * behind the content. With `asChild` it also fades in and out in place and stays on the visible screen,
+ * above the on-screen keyboard (`--lab-float-height` is the room it has); the owner (usually Radix)
+ * keeps positioning and interaction. Menus (a trigger that opens a list of choices) use `MenuSurface`.
  */
 export const PopoverSurface = React.forwardRef<HTMLDivElement, PopoverSurfaceProps>(
   ({ asChild = false, className, children, ...props }, ref) => {
-    const glass = (
-      <GlassContainer className="lab-popover-glass" material="menu" interactive={false} adaptive={false} aria-hidden="true">
-        <PopoverGlassShape />
-      </GlassContainer>
+    const boundary = useFloatingBoundary()
+    const [element, setElement] = React.useState<HTMLElement | null>(null)
+    const setNode = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        setElement(node)
+        if (typeof ref === 'function') ref(node)
+        else if (ref) ref.current = node
+      },
+      [ref]
     )
+    const child = asChild
+      ? (React.Children.only(children) as React.ReactElement<{
+          children?: React.ReactNode
+          collisionBoundary?: unknown
+        }>)
+      : null
+    const own = child?.props.collisionBoundary
+    useKeepInView(element, own instanceof Element ? own : boundary)
     const shared = {
       ...props,
-      ref,
-      'className': cn('lab-popover-surface', className),
+      'ref': setNode,
+      'className': cn('lab-popover-surface', asChild && 'lab-float', className),
       'data-lab-corners': true,
     }
-    if (asChild) {
-      const child = React.Children.only(children) as React.ReactElement<{
-        children?: React.ReactNode
-      }>
-      return (
-        <Slot {...shared}>
-          {React.cloneElement(
-            child,
-            undefined,
-            <>
-              {glass}
-              <GlassLayer>{child.props.children}</GlassLayer>
-            </>
-          )}
-        </Slot>
-      )
-    }
-    return (
-      <div {...shared}>
-        {glass}
-        <GlassLayer>{children}</GlassLayer>
-      </div>
+    const content = (inner: React.ReactNode) => (
+      <>
+        <SurfaceGlass />
+        <GlassLayer>{inner}</GlassLayer>
+      </>
     )
+    if (!child) return <div {...shared}>{content(children)}</div>
+    return <Slot {...shared}>{React.cloneElement(child, undefined, content(child.props.children))}</Slot>
   }
 )
 PopoverSurface.displayName = 'PopoverSurface'

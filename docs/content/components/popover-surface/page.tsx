@@ -24,8 +24,7 @@ function Overview() {
           rest of the app: one glass shape in the thick menu material (the menus’ glass: hairline,
           rim light and lens, veiled enough to carry text over anything), group corners and a soft
           shadow. A list of commands or choices is a menu: use{' '}
-          <Link to="/components/menu">MenuSurface</Link>, the glass bubble that grows out of its
-          button.
+          <Link to="/components/menu">MenuSurface</Link>, which opens over its button.
         </p>
         <p>
           It is paint only. It does not open, position, trap focus or dismiss. Pair it with a
@@ -67,8 +66,10 @@ import { PopoverSurface } from '@feeef.dev/ui/primitives/popover-surface'
           ]}
         />
         <p>
-          The surface sets no width or padding: size the content yourself. Radix keeps the popover
-          inside the window, and inside the nearest <C>FloatingBoundary</C> when you pass it as{' '}
+          The surface sets no width or padding: size the content yourself, no taller than{' '}
+          <C>var(--lab-float-height)</C>, the room it has. The popover stays on the visible screen,
+          above the on-screen keyboard: with less than 320 px on both sides of its trigger, it
+          slides over the trigger instead of shrinking further. It also stays inside the nearest <C>FloatingBoundary</C> when you pass it as{' '}
           <C>collisionBoundary</C> (<C>useFloatingBoundary()</C>); the kit’s own popovers do. In
           Flutter, <C>Popover</C> lays out in an <C>AnchoredPanel</C>: inside the overlay that hosts
           it, flipped and shifted to fit, following its trigger when the page scrolls.

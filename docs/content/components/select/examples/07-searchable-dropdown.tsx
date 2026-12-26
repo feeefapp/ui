@@ -44,8 +44,8 @@ export default function SearchableDropdown() {
             collisionPadding={12}
             collisionBoundary={boundary ?? undefined}
             style={{
-              width: 'min(320px, var(--radix-popover-content-available-width))',
-              height: 'min(320px, var(--radix-popover-content-available-height))',
+              width: 'min(320px, var(--lab-float-width, 100vw))',
+              height: 'min(320px, var(--lab-float-height, 320px))',
             }}
           >
             <ScrollArea

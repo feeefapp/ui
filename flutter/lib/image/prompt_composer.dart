@@ -9,11 +9,11 @@ import '../i18n/i18n.dart';
 import '../icons/f7.dart';
 import '../brand/geometry.dart' show SuperellipseBorder;
 import '../menu/anchored_panel.dart';
+import '../menu/hover_intent.dart';
 import '../menu/menu_surface.dart';
 import '../primitives/button.dart';
 import '../theme.dart';
 import '../theme/color_mix.dart';
-import '../theme/tokens.dart' show MotionTokens;
 import 'freeform_board.dart' show imageProviderFor;
 import 'prompt_settings_panel.dart';
 
@@ -618,7 +618,10 @@ class _ImagePromptComposerState extends State<ImagePromptComposer> {
                   label: ref.name,
                   badge: ref.video
                       ? t('lab.imgcomposer.video')
-                      : identical(ref, widget.references.where((r) => !r.video).firstOrNull)
+                      : identical(
+                          ref,
+                          widget.references.where((r) => !r.video).firstOrNull,
+                        )
                       ? t('lab.imgcomposer.main')
                       : null,
                   onRemove: () => widget.onRemoveReference(ref.id),
@@ -701,8 +704,7 @@ class _ImagePromptComposerState extends State<ImagePromptComposer> {
 
 /// A Radix-style popover in an [AnchoredPanel]: [content] floats [offset] above [trigger] (start
 /// or end aligned), flips and shifts to stay inside its bounds, closes on Escape or a tap outside.
-/// A [menu] covers its trigger and grows out of it ([MenuSurface] does the motion); other
-/// popovers fade up in.
+/// A [menu] covers its trigger.
 class _Anchored extends StatefulWidget {
   const _Anchored({
     required this.open,
@@ -725,7 +727,7 @@ class _Anchored extends StatefulWidget {
   /// Opens beside the trigger, toward the inline end (a submenu), instead of above it.
   final bool inlineSide;
 
-  /// The content is a [MenuSurface] that covers the trigger and morphs out of it.
+  /// The content is a [MenuSurface]: it covers the trigger, or as a submenu comes and goes at once.
   final bool menu;
   final double offset;
   final String? label;
@@ -764,38 +766,8 @@ class _Anchored extends StatefulWidget {
   State<_Anchored> createState() => _AnchoredState();
 }
 
-class _AnchoredState extends State<_Anchored>
-    with SingleTickerProviderStateMixin {
-  late final _pop = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 200),
-  );
-
+class _AnchoredState extends State<_Anchored> {
   Object get _group => widget.group ?? this;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.open) _pop.value = 1;
-  }
-
-  @override
-  void didUpdateWidget(_Anchored old) {
-    super.didUpdateWidget(old);
-    if (widget.open && !old.open) {
-      if (reducedMotionOf(context)) {
-        _pop.value = 1;
-      } else {
-        _pop.forward(from: 0);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _pop.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) => AnchoredPanel(
@@ -804,36 +776,16 @@ class _AnchoredState extends State<_Anchored>
     align: PanelAlign.start,
     sideOffset: widget.offset,
     cover: widget.menu && !widget.inlineSide,
+    instant: widget.inlineSide,
     panel: _overlay,
     child: TapRegion(groupId: _group, child: widget.trigger),
   );
 
   Widget _overlay(BuildContext context) {
-    final reduced = reducedMotionOf(context);
-    Widget content = LayoutBuilder(
+    final content = LayoutBuilder(
       builder: (context, constraints) =>
           widget.content(context, constraints.maxHeight),
     );
-    if (!widget.menu) {
-      content = AnimatedBuilder(
-        animation: _pop,
-        builder: (context, child) {
-          final t = reduced ? 1.0 : MotionTokens.easeOut.transform(_pop.value);
-          return Opacity(
-            opacity: t,
-            child: Transform(
-              alignment: widget.inlineSide
-                  ? Alignment.topCenter
-                  : Alignment.bottomCenter,
-              transform: Matrix4.translationValues(0, 4 * (1 - t), 0)
-                ..scaleByDouble(0.97 + 0.03 * t, 0.97 + 0.03 * t, 1, 1),
-              child: child,
-            ),
-          );
-        },
-        child: content,
-      );
-    }
     return TapRegion(
       groupId: _group,
       onTapOutside: (_) => widget.onClose(),
@@ -869,7 +821,6 @@ class _MenuItem extends StatefulWidget {
     this.disabled = false,
     this.submenu = false,
     this.open = false,
-    this.onHover,
     this.padding,
     this.autoHeight = false,
     this.label,
@@ -879,7 +830,6 @@ class _MenuItem extends StatefulWidget {
   final Widget child;
   final F7IconData? icon;
   final bool disabled, submenu, open, autoHeight;
-  final VoidCallback? onHover;
 
   /// Null uses the menu's row padding.
   final EdgeInsets? padding;
@@ -919,7 +869,6 @@ class _MenuItem extends StatefulWidget {
           defaultValue: false,
         ),
       )
-      ..add(ObjectFlagProperty<VoidCallback>.has('onHover', onHover))
       ..add(
         DiagnosticsProperty<EdgeInsets>('padding', padding, defaultValue: null),
       )
@@ -959,7 +908,6 @@ class _MenuItemState extends State<_MenuItem> {
           setState(() => _hover = value);
           if (value && !widget.disabled) {
             widget.focusNode.requestFocus();
-            widget.onHover?.call();
           }
         },
         onFocusChange: (_) => setState(() {}),
@@ -1410,21 +1358,24 @@ class _AddMenuState extends State<_AddMenu> {
       offset: 4,
       group: _group,
       onClose: () => _setOpen(false),
-      trigger: _MenuItem(
-        focusNode: node,
-        icon: icon,
-        disabled: disabled,
-        submenu: true,
-        open: open,
-        onHover: () {
-          if (_sub != sub) setState(() => _sub = sub);
-        },
-        onSelect: () => _openSub(sub),
-        child: Row(
-          children: [
-            Expanded(child: Text(label)),
-            F7Icon(rtl ? F7Icons.chevronLeft : F7Icons.chevronRight, size: 15),
-          ],
+      trigger: HoverIntent(
+        onIntent: disabled || open ? null : () => setState(() => _sub = sub),
+        child: _MenuItem(
+          focusNode: node,
+          icon: icon,
+          disabled: disabled,
+          submenu: true,
+          open: open,
+          onSelect: () => _openSub(sub),
+          child: Row(
+            children: [
+              Expanded(child: Text(label)),
+              F7Icon(
+                rtl ? F7Icons.chevronLeft : F7Icons.chevronRight,
+                size: 15,
+              ),
+            ],
+          ),
         ),
       ),
       content: (context, maxHeight) {

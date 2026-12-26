@@ -24,29 +24,32 @@ only); the alert layout rule is pure (`alert-model.ts`, tested on both sides). F
 
 Menus are glass container shapes (`GlassContainer material="menu"` / `GlassKind.menu`): thicker
 than toolbar glass so their text reads over anything, with the container's hairline, moving light
-and lens. A menu grows out of its button as a droplet and collapses back into it as a teardrop, the
-button giving way and catching it. Never paint your own menu glass or morph: use `MenuSurface`.
+and lens. Never paint your own menu glass: use `MenuSurface`.
 
 Menus and floating panels (`src/menu`, `flutter/lib/menu`): a list of commands or choices behind a
 button is a `MenuSurface` (asChild on the Radix content): a `GlassContainer` with `material="menu"`
 (Flutter `GlassKind.menu`; `GLASS_MENU` in material.ts: the full regular material veiled ≥ 88 %,
 blurred ≥ 20 px, deeper shadow; hairline, pointer light and lens as all container glass) holding one
-`motion: 'follow'` platter bubble the surface moves every frame. The morph (platter droplet ↔
-teardrop, rows scaled/faded/blurred and clipped to it, trigger fade, recoil and squash) is a port of
-liquid_glass_widgets' `LiquidMorphPhysics`, pure in `morph-model.ts` and its Dart twin (vectors in
-`flutter/test/fixtures/menu.json` via `flutter/tool/generate_menu_fixture.ts`); a closing menu stays
-mounted `MENU_MORPH.closeEnd` (`--lab-menu-exit`) while the trigger catches the glass. Film it with
-`research/liquid-glass/tools/menu_morph.mjs`. No menu paints its own glass. A menu covering a field
-(Select) morphs out of the field's whole frame instead (`fieldRadius` on the setup; web: the
-`.lab-text-field-shell`, Flutter: `FieldShell.frameKey` → `FieldFrame` as the panel's anchor): edges
-on edges, the whole frame (outline, hint, icons) hides under it, no bubble, droplet, recoil or
-narrowing. Never mark a closing menu `inert` (its glass would die; `.lab-menu[data-closing]` already
+`motion: 'follow'` shape that fills it (`SurfaceGlass`, shared with `PopoverSurface`).
+
+Menus and popovers come and go in place, glass and content together: in 140 ms from scale .97, out
+100 ms to .985, about their centre; submenus at once; reduced motion only fades. Scale and opacity
+only, so nothing is laid out or measured per frame. Never fly, grow or reshape the glass. Opacity goes
+on each painted part, never on an ancestor of the glass: that stops the backdrop blur, which then snaps
+in as the fade ends. Web: `lab-float` in `glass/surface-glass.css`; a surface Radix unmounts at once
+(Select) is held for `floatExitMs`. Flutter: `AnchoredPanel` runs it and `SurfaceGlass` paints it
+through `PanelFade`. Never mark a closing menu `inert` (its glass would die; a closing surface already
 takes no pointer), and menu rows show focus with their highlight fill, never a ring.
 It supplies the Radix placement (cover offset, align, collision padding and boundary); don't set those
 on the content. Forms and pickers stay on `PopoverSurface`. Every floating panel respects the app's
 bounds: pass `useFloatingBoundary()` as portal container and `collisionBoundary`; apps in a frame wrap
 themselves in `FloatingBoundary`. In Flutter every popup lays out in `AnchoredPanel` (inside the
-hosting overlay, flip, shift, max extent, follows scrolling); never position a popup with
+hosting overlay above the keyboard, flip, shift, max extent, follows scrolling); on the web
+`useKeepInView` (`src/menu/keep-in-view.ts`, inside `MenuSurface` and `PopoverSurface`) finishes what
+Radix leaves off screen, as it only flips and slides along the trigger. A panel over its trigger slides
+and never flips; one beside it slides over it below 320 px of room. Size content with
+`--lab-float-height`/`--lab-float-width`, never Radix's `available` variables. Submenus open on a mouse
+at rest (`Submenu`/`SubmenuTrigger`, Flutter `HoverIntent`), never on a passing one. Never position a popup with
 `CompositedTransformFollower` or screen maths. A bubble in an overlay opened from inside another bubble
 (a menu from a toolbar button) belongs to its own container, not the opener's (`_InsideBubble.registry`).
 

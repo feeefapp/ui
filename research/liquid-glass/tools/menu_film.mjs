@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 /**
  * Films a menu opening and closing in slow motion: headless Chrome with the page clock and every
- * CSS/Web animation slowed `SLOW` times, a still roughly every few ms of morph time, each named
- * with its morph time:
- *   node tools/menu_morph.mjs <out dir> [page url] [trigger selector] [light|dark]
+ * CSS/Web animation slowed `SLOW` times, a still roughly every few ms of motion time, each named
+ * with its motion time:
+ *   node tools/menu_film.mjs <out dir> [page url] [trigger selector] [light|dark]
  * Defaults to the docs' version menu (launch config `ui-docs`, port 4180). Tile the stills with
- * ffmpeg or PIL to judge the motion against liquid_glass_widgets (SELECTION-LENS.md's sibling:
- * the menu morph section of CONTROLS-MEASURED.md §8).
+ * ffmpeg or PIL to judge the motion.
  */
 import { mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'

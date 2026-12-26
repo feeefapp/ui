@@ -85,5 +85,5 @@ export default function MenusAtBothEnds() {
 export const meta = {
   title: 'Menus at both ends of a toolbar',
   description:
-    'Each menu grows out of its button as one glass bubble and covers it, lined up with the button’s outer edge: the start menu grows toward the end, the end menu toward the start.',
+    'Each menu covers its button, lined up with the button’s outer edge: the start menu reaches toward the end, the end menu toward the start.',
 }

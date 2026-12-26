@@ -9,6 +9,7 @@ import {
 } from '../composer/composer'
 import { PopoverSurface, Button, IconButton } from '../ui'
 import { MenuSurface } from '../menu/menu-surface'
+import { Submenu, SubmenuTrigger } from '../menu/submenu'
 import { useFloatingBoundary } from '../menu/boundary'
 import { useI18n } from '../i18n'
 import { useServices } from '../services'
@@ -314,10 +315,10 @@ export function ImagePromptComposer({
             )}
             <Menu.Separator className="lab-pc-menu-sep" />
             {recent.length > 0 && (
-              <Menu.Sub>
-                <Menu.SubTrigger className="lab-pc-menu-item" disabled={!canReference || full}>
+              <Submenu>
+                <SubmenuTrigger className="lab-pc-menu-item" disabled={!canReference || full}>
                   <F7Clock size={15} /> {t('lab.imgcomposer.fromYourImages')}
-                </Menu.SubTrigger>
+                </SubmenuTrigger>
                 <Menu.Portal container={portalContainer}>
                   <MenuSurface asChild cover={false}>
                     <Menu.SubContent
@@ -337,7 +338,7 @@ export function ImagePromptComposer({
                     </Menu.SubContent>
                   </MenuSurface>
                 </Menu.Portal>
-              </Menu.Sub>
+              </Submenu>
             )}
             {onBrowseTemplates ? (
               <Menu.Item className="lab-pc-menu-item" onSelect={onBrowseTemplates}>
@@ -345,10 +346,10 @@ export function ImagePromptComposer({
               </Menu.Item>
             ) : (
               templates.length > 0 && (
-                <Menu.Sub>
-                  <Menu.SubTrigger className="lab-pc-menu-item">
+                <Submenu>
+                  <SubmenuTrigger className="lab-pc-menu-item">
                     <F7Sparkles size={15} /> {ideasLabel}
-                  </Menu.SubTrigger>
+                  </SubmenuTrigger>
                   <Menu.Portal container={portalContainer}>
                     <MenuSurface asChild cover={false}>
                       <Menu.SubContent
@@ -368,7 +369,7 @@ export function ImagePromptComposer({
                       </Menu.SubContent>
                     </MenuSurface>
                   </Menu.Portal>
-                </Menu.Sub>
+                </Submenu>
               )
             )}
             <Menu.Separator className="lab-pc-menu-sep" />

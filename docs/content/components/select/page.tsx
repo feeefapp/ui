@@ -93,11 +93,10 @@ function Overview() {
 
       <Section title="The options menu">
         <p>
-          The options open in the kit’s <Link to="/components/menu">menu</Link>: a glass bubble that
-          grows out of the field and covers it, centred on it and at least as wide, then flies back
-          into it when you choose. It is at most 320 px tall and scrolls, flips above the field when
-          there is no room below, and stays inside the window or the nearest{' '}
-          <C>FloatingBoundary</C>.
+          The options open in the kit’s <Link to="/components/menu">menu</Link>, over the
+          field, centred on it and at least as wide. It is at most 320 px tall and scrolls, slides up when
+          there is no room below, and stays on the visible screen (above the on-screen keyboard) and
+          inside the nearest <C>FloatingBoundary</C>.
         </p>
       </Section>
 

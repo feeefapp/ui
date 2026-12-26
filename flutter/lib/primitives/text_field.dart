@@ -93,7 +93,7 @@ class FieldShell extends StatefulWidget {
   final Widget Function(BuildContext context, Widget frame)? frameBuilder;
 
   /// Key of the field's frame (its edge, hint and adornments, without the supporting text): a
-  /// select's menu covers and morphs out of it (`AnchoredPanel.anchor`).
+  /// select's menu covers it (`AnchoredPanel.anchor`).
   final GlobalKey? frameKey;
 
   /// The control, laid out inside the frame's padding.
@@ -488,30 +488,12 @@ class _FieldShellState extends State<FieldShell> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FieldFrame(key: widget.frameKey, radius: radius, child: frame),
+            KeyedSubtree(key: widget.frameKey, child: frame),
             ?details,
           ],
         ),
       ),
     );
-  }
-}
-
-/// A field's frame (edge, hint and adornments) and its corner [radius]: what a menu covering the
-/// field grows out of and lands back on.
-class FieldFrame extends StatelessWidget {
-  const FieldFrame({super.key, required this.radius, required this.child});
-
-  final double radius;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => child;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('radius', radius));
   }
 }
 

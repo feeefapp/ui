@@ -161,7 +161,7 @@ void main() {
 
     // The row took focus from the search, so Escape closes the popover.
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await frames(tester, 5);
+    await frames(tester, 8);
     expect(find.text('Status'), findsNothing);
     // An on/off chip shows just its name; clearing and unpinning live in its editor.
     expect(button('Edit Paid filter'), findsOneWidget);

@@ -13,6 +13,7 @@ import '../physics/spring.dart';
 import '../primitives/button.dart';
 import '../menu/anchored_panel.dart';
 import '../scaffold.dart' show GlassGroup;
+import '../menu/hover_intent.dart';
 import '../menu/menu_search.dart';
 import '../menu/menu_surface.dart';
 import '../theme.dart';
@@ -682,7 +683,7 @@ class _ActionControl extends StatelessWidget {
   }
 }
 
-/// A trigger that opens a menu of [actions] as a glass bubble that grows out of it and covers it
+/// A trigger that opens a menu of [actions] as a sheet of glass that covers it
 /// ([MenuSurface]; in a glass group or toolbar it lines up with the trigger's edge on its side of
 /// the app, elsewhere it is centred on the trigger), or opens beside it on [side] when [cover] is
 /// false (a sidebar rail item): rows with icons, checkable toggles, nested submenus, destructive
@@ -724,7 +725,7 @@ class ActionsMenuAnchor extends StatefulWidget {
   final Widget Function(VoidCallback? open) builder;
   final bool enabled;
 
-  /// The menu covers its trigger and grows out of it (default). False opens it beside the
+  /// The menu covers its trigger (default). False opens it beside the
   /// trigger on [side], [gap] away, lined up with the trigger's start edge (`MenuSurface`
   /// `cover={false}` on the web).
   final bool cover;
@@ -829,7 +830,7 @@ class _ActionsMenuAnchorState extends State<ActionsMenuAnchor> {
   );
 }
 
-/// A trigger that opens a menu of actions: a glass bubble growing out of it and covering it (in a
+/// A trigger that opens a menu of actions: a sheet of glass covering it (in a
 /// toolbar lined up with the trigger's edge on its side of the bounds, else centred), or beside
 /// it on [side] (a submenu: beside its row, toward the inline end).
 class _MenuAnchor extends StatefulWidget {
@@ -932,11 +933,10 @@ class _MenuAnchorState extends State<_MenuAnchor> {
     skipTraversal: true,
   );
 
-  /// A submenu under a mouse: opens while its row is hovered and closes a moment after the
-  /// pointer leaves both the row and the submenu, so a diagonal move toward it keeps it (macOS).
+  /// A submenu under a mouse: opens once the pointer rests on its row ([HoverIntent]) and closes a
+  /// moment after it leaves both the row and the submenu, so a diagonal move toward it keeps it (macOS).
   Timer? _hover;
   bool _overRow = false, _overPanel = false;
-  static const _openDelay = Duration(milliseconds: 90);
   static const _closeGrace = Duration(milliseconds: 260);
 
   @override
@@ -963,9 +963,7 @@ class _MenuAnchorState extends State<_MenuAnchor> {
     _overRow = row ?? _overRow;
     _overPanel = panel ?? _overPanel;
     _hover?.cancel();
-    if (_overRow || _overPanel) {
-      if (!_open) _hover = Timer(_openDelay, _show);
-    } else if (_open) {
+    if (_open && !_overRow && !_overPanel) {
       _hover = Timer(_closeGrace, () {
         if (_overRow || _overPanel) return;
         setState(() => _open = false);
@@ -992,6 +990,7 @@ class _MenuAnchorState extends State<_MenuAnchor> {
     // A click on a hovered submenu's own row is not a press outside it.
     onDismiss: () => widget.submenu && _overRow ? null : _close(),
     cover: widget.cover,
+    instant: widget.submenu,
     side: widget.cover ? PanelSide.bottom : widget.side,
     align: !widget.cover
         ? PanelAlign.start
@@ -1005,7 +1004,6 @@ class _MenuAnchorState extends State<_MenuAnchor> {
       child: _ActionsMenu(
         label: widget.label,
         actions: widget.actions,
-        instant: widget.submenu,
         search: widget.search,
         heading: widget.heading,
         pending: widget.pending,
@@ -1020,7 +1018,12 @@ class _MenuAnchorState extends State<_MenuAnchor> {
       panel: false,
       child: Focus(
         focusNode: _anchor,
-        child: widget.builder(widget.enabled ? _toggle : null),
+        child: widget.submenu
+            ? HoverIntent(
+                onIntent: _show,
+                child: widget.builder(widget.enabled ? _toggle : null),
+              )
+            : widget.builder(widget.enabled ? _toggle : null),
       ),
     ),
   );
@@ -1043,7 +1046,6 @@ class _ActionsMenu extends StatefulWidget {
     required this.pending,
     required this.execute,
     required this.close,
-    this.instant = false,
     this.search,
     this.heading,
   });
@@ -1052,9 +1054,6 @@ class _ActionsMenu extends StatefulWidget {
   final Set<String> pending;
   final void Function(Action action, [bool? checked]) execute;
   final VoidCallback close;
-
-  /// A submenu: [MenuSurface.instant].
-  final bool instant;
 
   /// The search field's label; null for none.
   final String? search;
@@ -1074,7 +1073,6 @@ class _ActionsMenu extends StatefulWidget {
         ),
       )
       ..add(ObjectFlagProperty<VoidCallback>.has('close', close))
-      ..add(FlagProperty('instant', value: instant, ifTrue: 'instant'))
       ..add(StringProperty('search', search, defaultValue: null));
   }
 
@@ -1165,7 +1163,6 @@ class _ActionsMenuState extends State<_ActionsMenu> {
       },
       child: MenuSurface(
         label: widget.label,
-        instant: widget.instant,
         top: search == null
             ? null
             : MenuSearch(

@@ -6,6 +6,7 @@ import { useI18n } from '../i18n'
 import { F7Checkmark, F7ChevronRight } from '../icons'
 import { MenuEmpty, MenuSearch } from '../menu/menu-search'
 import { MenuSurface } from '../menu/menu-surface'
+import { Submenu, SubmenuTrigger } from '../menu/submenu'
 import { PixelLoader } from '../pixel-art'
 import { menuHasLeading } from './layout'
 import type { Action, GroupAction } from './types'
@@ -152,14 +153,14 @@ function SubmenuAction({
   const [open, setOpen] = React.useState(false)
   const search = useGroupSearch(action, open)
   return (
-    <DropdownMenu.Sub
+    <Submenu
       open={open}
       onOpenChange={(next) => {
         if (next && action.onOpen?.() === false) return
         setOpen(next)
       }}
     >
-      <DropdownMenu.SubTrigger
+      <SubmenuTrigger
         className="lab-actions-menu__item"
         data-lab-corners
         disabled={action.disabled || action.loading || !action.actions.length}
@@ -178,7 +179,7 @@ function SubmenuAction({
           size={16}
           aria-hidden="true"
         />
-      </DropdownMenu.SubTrigger>
+      </SubmenuTrigger>
       <DropdownMenu.Portal container={menu.container}>
         <MenuSurface asChild cover={false} top={search.top}>
           <DropdownMenu.SubContent
@@ -192,6 +193,6 @@ function SubmenuAction({
           </DropdownMenu.SubContent>
         </MenuSurface>
       </DropdownMenu.Portal>
-    </DropdownMenu.Sub>
+    </Submenu>
   )
 }

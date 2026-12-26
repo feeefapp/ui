@@ -79,7 +79,6 @@ export 'media/media_viewer.dart';
 export 'menu/anchored_panel.dart';
 export 'menu/menu_search.dart';
 export 'menu/menu_surface.dart';
-export 'menu/morph_model.dart';
 export 'model_ladder.dart' hide clamp;
 export 'motion.dart';
 export 'navigation/account_row.dart';

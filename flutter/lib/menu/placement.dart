@@ -21,14 +21,16 @@ PanelSide _opposite(PanelSide side) => switch (side) {
   PanelSide.end => PanelSide.start,
 };
 
-/// Room for a panel on [side] of [anchor] inside [bounds], along that side's axis. A panel that
-/// [cover]s its trigger starts at the trigger's far edge instead of beside it.
+/// A panel beside its trigger with less room than this on both sides (a phone with its keyboard up)
+/// takes this much and slides over the trigger instead (`FLOAT_MIN_ROOM` on the web).
+const double panelMinRoom = 320;
+
+/// Room for a panel on [side] of [anchor] inside [bounds], along that side's axis.
 double panelSpace(
   Rect bounds,
   Rect anchor,
   PanelSide side, {
   double sideOffset = 0,
-  bool cover = false,
   TextDirection direction = TextDirection.ltr,
 }) {
   final rtl = direction == TextDirection.rtl;
@@ -38,26 +40,19 @@ double panelSpace(
     PanelSide.top => 'top',
     PanelSide.bottom => 'bottom',
   };
-  final gap = cover ? 0.0 : sideOffset;
   // A start outside the bounds (a trigger in the collision padding) counts from the bounds.
   return math.max(0, switch (physical) {
     'bottom' =>
-      bounds.bottom -
-          math.max(bounds.top, cover ? anchor.top : anchor.bottom + gap),
-    'top' =>
-      math.min(bounds.bottom, cover ? anchor.bottom : anchor.top - gap) -
-          bounds.top,
-    'right' =>
-      bounds.right -
-          math.max(bounds.left, cover ? anchor.left : anchor.right + gap),
-    _ =>
-      math.min(bounds.right, cover ? anchor.right : anchor.left - gap) -
-          bounds.left,
+      bounds.bottom - math.max(bounds.top, anchor.bottom + sideOffset),
+    'top' => math.min(bounds.bottom, anchor.top - sideOffset) - bounds.top,
+    'right' => bounds.right - math.max(bounds.left, anchor.right + sideOffset),
+    _ => math.min(bounds.right, anchor.left - sideOffset) - bounds.left,
   });
 }
 
-/// The largest extent a panel can take along [side]'s axis: the room on that side or the
-/// opposite one, whichever is bigger (it flips there when it doesn't fit).
+/// The largest extent a panel can take along [side]'s axis: all of [bounds] when it [cover]s its
+/// trigger (it slides), else the room on that side or the opposite one, whichever is bigger (it
+/// flips there when it doesn't fit), and never less than [panelMinRoom] while [bounds] has that.
 double panelMaxExtent(
   Rect bounds,
   Rect anchor,
@@ -66,21 +61,25 @@ double panelMaxExtent(
   bool cover = false,
   TextDirection direction = TextDirection.ltr,
 }) {
+  final full = math.max(0.0, _vertical(side) ? bounds.height : bounds.width);
+  if (cover) return full;
   double room(PanelSide s) => panelSpace(
     bounds,
     anchor,
     s,
     sideOffset: sideOffset,
-    cover: cover,
     direction: direction,
   );
-  return math.max(room(side), room(_opposite(side)));
+  return math.max(
+    math.min(full, panelMinRoom),
+    math.max(room(side), room(_opposite(side))),
+  );
 }
 
 /// Places a [size]d panel next to [anchor] inside [bounds] like Radix/floating-ui: on [side]
-/// ([sideOffset] away, or over the trigger when it [cover]s it: aligned to the trigger's edge on
-/// the side it grows from), flipped to the opposite side when it doesn't fit and that side has more
-/// room, lined up per [align] (logical, so `start` is the trigger's right edge in RTL), then
+/// ([sideOffset] away), flipped to the opposite side when it doesn't fit and that side has more
+/// room. One that [cover]s its trigger starts at the trigger's edge it grows from and slides
+/// instead of flipping, so a rising keyboard pushes it up without a jump. Then it is lined up per [align] (logical, so `start` is the trigger's right edge in RTL), then
 /// shifted along both axes to stay inside [bounds]. A panel bigger than [bounds] keeps its start.
 ///
 /// A panel beside its trigger (`start`/`end`) that fits neither side is never squeezed: it drops
@@ -103,22 +102,21 @@ PanelPlacement placeAnchoredPanel({
     anchor,
     s,
     sideOffset: sideOffset,
-    cover: cover,
     direction: direction,
   );
   double fit(double v, double min, double extent, double max) =>
       v.clamp(min, math.max(min, max - extent));
   final gap = cover ? 0.0 : sideOffset;
-  if (!_vertical(side) &&
+  if (!cover &&
+      !_vertical(side) &&
       size.width > room(side) &&
       size.width > room(_opposite(side))) {
     final x = rtl ? anchor.right - size.width : anchor.left;
-    final y = cover ? anchor.top : anchor.bottom;
     return (
       rect:
           Offset(
             fit(x, bounds.left, size.width, bounds.right),
-            fit(y, bounds.top, size.height, bounds.bottom),
+            fit(anchor.bottom, bounds.top, size.height, bounds.bottom),
           ) &
           size,
       side: PanelSide.bottom,
@@ -126,7 +124,7 @@ PanelPlacement placeAnchoredPanel({
   }
   final extent = _vertical(side) ? size.height : size.width;
   var placed = side;
-  if (extent > room(side) && room(_opposite(side)) > room(side)) {
+  if (!cover && extent > room(side) && room(_opposite(side)) > room(side)) {
     placed = _opposite(side);
   }
   double x, y;
@@ -155,4 +153,19 @@ PanelPlacement placeAnchoredPanel({
   x = fit(x, bounds.left, size.width, bounds.right);
   y = fit(y, bounds.top, size.height, bounds.bottom);
   return (rect: Offset(x, y) & size, side: placed);
+}
+
+/// Which edge of its trigger a menu lines up with (`menuAlign`): a toolbar trigger lines up with
+/// the edge on the side of its bounds it sits on, so the menu grows into the page; an in-content
+/// trigger is centred on. Positions are physical x.
+PanelAlign menuAlign(
+  bool toolbar,
+  double triggerCenter,
+  double boundsLeft,
+  double boundsRight, {
+  bool rtl = false,
+}) {
+  if (!toolbar) return PanelAlign.center;
+  final left = triggerCenter <= (boundsLeft + boundsRight) / 2;
+  return left != rtl ? PanelAlign.start : PanelAlign.end;
 }

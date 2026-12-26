@@ -151,8 +151,8 @@ function Overview() {
           end until the row fits, so two controls never fight over the same space and nothing flips
           back and forth. A squeezed title in that row counts at its full width, so the controls fold
           before the title truncates. The menu keeps radio semantics (each row is a{' '}
-          <C>menuitemradio</C> with <C>aria-checked</C>), opens on the chosen option and grows out of
-          the capsule like every kit menu. In Flutter the control folds by the width its parent gives
+          <C>menuitemradio</C> with <C>aria-checked</C>), opens on the chosen option over the
+          capsule like every kit menu. In Flutter the control folds by the width its parent gives
           it: in a <C>Row</C> wrap it in <C>Flexible</C>.
         </p>
         <p>

@@ -63,7 +63,7 @@ enum PerformanceTier {
   /// frame of the spring.
   bool get glassMotion => this != light;
 
-  /// Content blurs while it morphs (icon swaps, menu rows). Below that it only fades: a blur draws
+  /// Content blurs while it morphs (icon swaps). Below that it only fades: a blur draws
   /// the content offscreen again on every frame.
   bool get motionBlur => this != light;
 

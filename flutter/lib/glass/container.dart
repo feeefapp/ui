@@ -48,6 +48,7 @@ class GlassContainer extends StatefulWidget {
     this.adaptive = true,
     this.material = GlassKind.regular,
     this.frosted = false,
+    this.fade = kAlwaysCompleteAnimation,
     required this.child,
   });
 
@@ -61,6 +62,9 @@ class GlassContainer extends StatefulWidget {
   final bool frosted;
 
   final GlassKind material;
+
+  /// How visible [GlassKind.menu] glass is while its panel comes and goes (its child fades itself).
+  final Animation<double> fade;
 
   /// Small glass (at most [glassAdaptMaxHeight] tall) over a [GlassBackdrop] of the opposite
   /// tone switches to that tone's glass and ink, like the web kit's adaptive tint.
@@ -323,8 +327,8 @@ class GlassMemberRegistry {
   }
 
   /// Re-measures every bubble against this frame's layout: call it on each frame a host moves its
-  /// bubbles itself (a minimizing tab bar, a menu's platter), so `follow` bubbles track them
-  /// exactly, on the same frame. The twin of the web kit's `requestMeasure()`.
+  /// bubbles itself (a minimizing tab bar), so `follow` bubbles track them exactly, on the same
+  /// frame. The twin of the web kit's `requestMeasure()`.
   void requestMeasure() => _scene._measureThisFrame();
 
   /// For [duration], every bubble's glass follows its layout exactly instead of springing after
@@ -374,8 +378,7 @@ class GlassOwnPress extends StatelessWidget {
 /// sheets, menus, tooltips) wrap their content in one, because an overlay inherits from the widget
 /// that opened it but paints in the browser's top layer, apart from that widget's glass. A menu's
 /// rows and a popover's content sit in one too, so a glass row in them never joins the surface's
-/// own glass (it would keep its full size while the menu is still a droplet). The twin of the web
-/// kit's `GlassLayer`.
+/// own glass. The twin of the web kit's `GlassLayer`.
 class GlassLayer extends StatelessWidget {
   const GlassLayer({super.key, required this.child});
   final Widget child;
@@ -583,7 +586,11 @@ class _GlassContainerState extends State<GlassContainer> {
           children: [
             Positioned.fill(
               child: IgnorePointer(
-                child: _GlassLayers(scene: _scene, material: material),
+                child: _GlassLayers(
+                  scene: _scene,
+                  material: material,
+                  fade: widget.fade,
+                ),
               ),
             ),
             // A scroll view between a bubble and the container moves and clips its glass.
@@ -676,8 +683,8 @@ class _GlassMaterial {
 
   /// The backdrop filter for a cluster whose smallest bubble's shorter side is [side] px:
   /// saturation and the clear lift, after the blur (clear glass always softens a little).
-  ui.ImageFilter backdropFor(double side) {
-    final colour = ColorFilter.matrix(glassBackdropMatrix(materialFor(side)));
+  ui.ImageFilter backdropFor(double side, double fade) {
+    final colour = ColorFilter.matrix(colourFor(side, fade));
     final sigma = blurFor(side);
     if (sigma <= 0) return colour;
     return ui.ImageFilter.compose(
@@ -685,6 +692,11 @@ class _GlassMaterial {
       inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
     );
   }
+
+  /// The backdrop's colour matrix. It carries the [fade] in its alpha, so the filtered backdrop
+  /// crossfades over the plain one.
+  List<double> colourFor(double side, double fade) =>
+      glassBackdropMatrix(materialFor(side))..[18] *= fade;
 
   GlassMaterial materialFor(double side) => kind == GlassKind.menu
       ? glassMenuMaterial(dark: dark)
@@ -695,7 +707,7 @@ class _GlassMaterial {
       glassKindBlur(kind, side, tint, blurOn: blur, frosted: frosted);
 
   /// The edge terms (veil thinning, dark clear light) for that cluster.
-  ({double k1, double k3}) edgeFor(double side) {
+  ({double k1, double k3}) edgeFor(double side, double fade) {
     final s = fillFor(side);
     final terms = glassEdgeTerms(
       tint,
@@ -703,7 +715,8 @@ class _GlassMaterial {
       material: materialFor(side),
       surface: 0.2126 * s.r + 0.7152 * s.g + 0.0722 * s.b,
     );
-    return (k1: terms.k1 * highlight, k3: terms.k3 * highlight);
+    final strength = highlight * fade;
+    return (k1: terms.k1 * strength, k3: terms.k3 * strength);
   }
 
   /// The hairline's strengths at this tint and brightness.
@@ -726,9 +739,14 @@ double _materialSide(_GlassScene scene, GlassPath path) {
 
 /// Shadow, backdrop, edge, light and glow, behind the bubbles.
 class _GlassLayers extends StatelessWidget {
-  const _GlassLayers({required this.scene, required this.material});
+  const _GlassLayers({
+    required this.scene,
+    required this.material,
+    required this.fade,
+  });
   final _GlassScene scene;
   final _GlassMaterial material;
+  final Animation<double> fade;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -776,21 +794,24 @@ class _GlassLayers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filtered = material.translucent && glassFiltersBackdropOf(context);
-    final paint = CustomPaint(
-      painter: _GlassPainter(
-        scene,
-        material,
-        MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-        hairline: filtered,
+    final paint = FadeTransition(
+      opacity: fade,
+      child: CustomPaint(
+        painter: _GlassPainter(
+          scene,
+          material,
+          MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+          hairline: filtered,
+        ),
+        size: Size.infinite,
       ),
-      size: Size.infinite,
     );
     if (!filtered) return paint;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
-          child: _GlassBackdrops(scene: scene, material: material),
+          child: _GlassBackdrops(scene: scene, material: material, fade: fade),
         ),
         Positioned.fill(child: paint),
       ],
@@ -803,9 +824,14 @@ class _GlassLayers extends StatelessWidget {
 /// clips follow the scene on their own; the widgets are rebuilt only when the clusters change
 /// (or, with the lens, when its light turns), not on every light or glow step.
 class _GlassBackdrops extends StatefulWidget {
-  const _GlassBackdrops({required this.scene, required this.material});
+  const _GlassBackdrops({
+    required this.scene,
+    required this.material,
+    required this.fade,
+  });
   final _GlassScene scene;
   final _GlassMaterial material;
+  final Animation<double> fade;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -863,6 +889,7 @@ class _GlassBackdropsState extends State<_GlassBackdrops> {
   @override
   void initState() {
     super.initState();
+    widget.fade.addListener(_changed);
     widget.scene.addListener(_changed);
     widget.scene.light.addListener(_lightChanged);
   }
@@ -870,6 +897,10 @@ class _GlassBackdropsState extends State<_GlassBackdrops> {
   @override
   void didUpdateWidget(_GlassBackdrops old) {
     super.didUpdateWidget(old);
+    if (old.fade != widget.fade) {
+      old.fade.removeListener(_changed);
+      widget.fade.addListener(_changed);
+    }
     if (old.scene != widget.scene) {
       old.scene.removeListener(_changed);
       old.scene.light.removeListener(_lightChanged);
@@ -880,6 +911,7 @@ class _GlassBackdropsState extends State<_GlassBackdrops> {
 
   @override
   void dispose() {
+    widget.fade.removeListener(_changed);
     widget.scene.removeListener(_changed);
     widget.scene.light.removeListener(_lightChanged);
     super.dispose();
@@ -902,12 +934,13 @@ class _GlassBackdropsState extends State<_GlassBackdrops> {
         ? liquidFace(material.tint, dark: material.dark)
         : null;
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+    final fade = widget.fade.value;
 
     Widget backdrop(GlassPath path) {
       final side = _materialSide(scene, path);
       if (!_refract) {
         return BackdropFilter(
-          filter: material.backdropFor(side),
+          filter: material.backdropFor(side, fade),
           backdropGroupKey: scene.backdropKey,
           child: const SizedBox.expand(),
         );
@@ -926,14 +959,15 @@ class _GlassBackdropsState extends State<_GlassBackdrops> {
         spacing: scene.spacing,
         backdropKey: scene.backdropKey,
         blur: blur,
-        strength: material.refractionStrength,
+        // The bend eases in with the fade.
+        strength: material.refractionStrength * fade,
         colour: face == null
-            ? glassBackdropMatrix(material.materialFor(side))
+            ? material.colourFor(side, fade)
             : GlassRefraction.identityColour,
         face: face,
         glintStrength: material.highlight,
         glintWidth: material.highlightWidth,
-        edge: face == null ? material.edgeFor(side) : (k1: 0, k3: 0),
+        edge: face == null ? material.edgeFor(side, fade) : (k1: 0, k3: 0),
         light: scene.lightFor(path.bounds),
       );
     }

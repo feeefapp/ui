@@ -158,8 +158,8 @@ html[data-lab-theme] .lab-navigation-panel {
   gap: 2px;
   width: max-content;
   min-width: 200px;
-  max-width: min(320px, var(--radix-popover-content-available-width));
-  max-height: var(--radix-popover-content-available-height);
+  max-width: min(320px, var(--lab-float-width, 100vw));
+  max-height: var(--lab-float-height, none);
   overflow-y: auto;
   padding: 8px;
   outline: none;

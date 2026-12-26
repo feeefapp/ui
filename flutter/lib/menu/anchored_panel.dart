@@ -6,11 +6,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../glass/container.dart';
-import '../glass/member.dart';
-import 'morph_model.dart' show MenuTriggerFrame, menuAlign;
-import 'placement.dart';
+import '../glass/surface_glass.dart';
 import '../platform/pointer_shield.dart';
-import '../primitives/text_field.dart' show FieldFrame;
+import '../theme.dart';
+import '../theme/tokens.dart' show MotionTokens;
+import '../theme_config.dart';
+import 'placement.dart';
 
 export 'placement.dart';
 
@@ -29,124 +30,17 @@ class FloatingBoundary extends StatelessWidget {
   Widget build(BuildContext context) => Overlay.wrap(child: child);
 }
 
-/// Where an [AnchoredPanel] put its panel, written during layout and read while painting (so a
-/// morph always paints against the current layout): the trigger relative to the panel, the
-/// panel's size and the side it ended up on.
-class AnchoredGeometry {
-  /// The trigger's rect in the panel's coordinates.
-  Rect anchor = Rect.zero;
-
-  /// The panel's size.
-  Size panel = Size.zero;
-
-  /// The side the panel opened on, after flipping.
-  PanelSide side = PanelSide.bottom;
-
-  /// False until the first layout.
-  bool placed = false;
-}
-
-/// What an [AnchoredPanel] shares with the panel it shows ([MenuSurface] uses it to morph out of
-/// the trigger and to keep the panel mounted while it flies back).
-class AnchoredPanelScope extends InheritedWidget {
-  const AnchoredPanelScope._({required this._state, required super.child});
-  final _AnchoredPanelState _state;
-
-  /// The nearest panel scope, or null outside an [AnchoredPanel].
-  static AnchoredPanelScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AnchoredPanelScope>();
-
-  /// Whether the panel is open; false while it leaves.
-  ValueListenable<bool> get open => _state._openNotifier;
-
-  /// Where the panel was placed.
-  AnchoredGeometry get geometry => _state._geometry;
-
-  /// Whether the panel [cover]s its trigger.
-  bool get cover => _state.widget.cover;
-
-  /// The trigger's render box at rest (its [paintTrigger] transform is inside it).
-  RenderBox? get trigger =>
-      (_state.widget.anchor ?? _state._anchor).currentContext
-              ?.findRenderObject()
-          as RenderBox?;
-
-  /// The corner radius of the field frame the panel covers, when its anchor is one ([FieldFrame]):
-  /// a menu then grows out of the whole frame instead of a bubble at its centre.
-  double? get fieldRadius {
-    if (!cover) return null;
-    final widget = (_state.widget.anchor ?? _state._anchor).currentContext?.widget;
-    return widget is FieldFrame ? widget.radius : null;
-  }
-
-  /// Whether the trigger sits in a glass bubble (a toolbar button): a menu's platter replaces
-  /// that glass at once instead of fading the button out.
-  bool get glassTrigger {
-    final context = (_state.widget.anchor ?? _state._anchor).currentContext;
-    return context != null && GlassMemberBox.glassOf(context) != null;
-  }
-
-  /// Keeps the panel mounted after it closes until [exited] is called.
-  void holdExit() => _state._holds++;
-
-  /// Undoes [holdExit] (the holder is gone).
-  void releaseExit() {
-    _state._holds--;
-    if (_state._holds <= 0) _state._exited();
-  }
-
-  /// The panel finished leaving; remove it.
-  void exited() => _state._exited();
-
-  /// Paints the trigger in one frame of a morph (its opacity, recoil and squash); it returns to
-  /// rest when the panel leaves.
-  void paintTrigger(MenuTriggerFrame frame) =>
-      _state._triggerFrame.value = frame;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(
-        FlagProperty(
-          'open',
-          value: open.value,
-          ifTrue: 'open',
-          ifFalse: 'closed',
-        ),
-      )
-      ..add(FlagProperty('cover', value: cover, ifTrue: 'covers trigger'))
-      ..add(DoubleProperty('fieldRadius', fieldRadius, defaultValue: null))
-      ..add(
-        FlagProperty(
-          'placed',
-          value: geometry.placed,
-          ifFalse: 'not placed yet',
-        ),
-      )
-      ..add(EnumProperty<PanelSide>('placedSide', geometry.side))
-      ..add(DiagnosticsProperty<RenderBox?>('trigger', trigger))
-      ..add(
-        FlagProperty(
-          'glassTrigger',
-          value: glassTrigger,
-          ifTrue: 'glass trigger',
-        ),
-      );
-  }
-
-  @override
-  bool updateShouldNotify(AnchoredPanelScope old) => false;
-}
-
 /// A panel anchored to its trigger ([child]) in the nearest [Overlay]: the kit's one floating-panel
 /// primitive (menus, selects, popovers, tooltips), the Flutter side of Radix Popper. It lays out
-/// inside the overlay that hosts it (minus its safe area and [collisionPadding]), not the screen;
-/// opens on [side] ([sideOffset] away, or over the trigger when it [cover]s it), flips to the
-/// other side when there is no room, shifts along both axes to stay inside, caps its height to the
+/// inside the overlay that hosts it (minus its safe area, the on-screen keyboard and
+/// [collisionPadding]), not the screen; opens on [side] ([sideOffset] away, or over the trigger
+/// when it [cover]s it), flips to the other side when there is no room, shifts along both axes to stay inside, caps its height to the
 /// room it has (the panel scrolls), follows the trigger when it scrolls and mirrors in RTL. A
 /// panel beside its trigger keeps its natural width and drops below the trigger when neither side
 /// fits it ([placeAnchoredPanel]).
+///
+/// The panel comes and goes in place: a short fade with a slight scale about its centre, a fade alone
+/// under reduced motion. Its surface ([MenuSurface], [PopoverSurface]) paints the fade.
 /// [onDismiss] runs on a press outside. Focus and keys belong to the panel's owner.
 class AnchoredPanel extends StatefulWidget {
   const AnchoredPanel({
@@ -160,11 +54,11 @@ class AnchoredPanel extends StatefulWidget {
     this.align = PanelAlign.center,
     this.sideOffset = 0,
     this.cover = false,
+    this.instant = false,
     this.collisionPadding = menuCollisionPadding,
   });
 
-  /// Shows the panel. When it turns false the panel leaves (after its exit, see
-  /// [AnchoredPanelScope.holdExit]).
+  /// Shows the panel. When it turns false the panel fades out as it last looked.
   final bool open;
 
   /// Builds the panel. It gets loose constraints no bigger than the room it has.
@@ -191,6 +85,9 @@ class AnchoredPanel extends StatefulWidget {
   /// The panel covers its trigger, aligned to the trigger's edge on the side it grows from
   /// (menus).
   final bool cover;
+
+  /// The panel appears and goes at once (a submenu, like macOS ones).
+  final bool instant;
 
   /// Minimum distance between the panel and the edges of its bounds.
   final double collisionPadding;
@@ -226,6 +123,7 @@ class AnchoredPanel extends StatefulWidget {
           defaultValue: false,
         ),
       )
+      ..add(FlagProperty('instant', value: instant, ifTrue: 'instant'))
       ..add(
         DoubleProperty(
           'collisionPadding',
@@ -240,15 +138,20 @@ class AnchoredPanel extends StatefulWidget {
 }
 
 class _AnchoredPanelState extends State<AnchoredPanel>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _portal = OverlayPortalController();
   final _anchor = GlobalKey(debugLabel: 'AnchoredPanel trigger');
   final _openNotifier = ValueNotifier<bool>(false);
-  final _triggerFrame = ValueNotifier(MenuTriggerFrame.rest);
-  final _geometry = AnchoredGeometry();
   final _relayout = _Relayout();
   final _positions = <ScrollPosition>[];
-  int _holds = 0;
+  late final AnimationController _motion;
+  late final CurvedAnimation _fade;
+
+  /// The scale the panel fades from, or to.
+  double _scaleFrom = 1;
+
+  /// The panel as last built open: it leaves looking the same, whatever closing it changed.
+  Widget? _panel;
 
   /// Whether the overlay child shows the panel (open, or leaving). The portal itself stays
   /// attached for the widget's whole life: an [OverlayPortalController] can't be shown or hidden
@@ -268,8 +171,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
           ifFalse: 'closed',
         ),
       )
-      ..add(DoubleProperty('triggerOpacity', _triggerFrame.value.opacity))
-      ..add(IntProperty('exitHolds', _holds, defaultValue: 0))
+      ..add(DoubleProperty('opacity', _fade.value))
       ..add(IntProperty('scrollPositions', _positions.length, defaultValue: 0));
   }
 
@@ -278,7 +180,16 @@ class _AnchoredPanelState extends State<AnchoredPanel>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (Overlay.maybeOf(context) != null) _portal.show();
-    if (widget.open) _show();
+    _motion = AnimationController(
+      vsync: this,
+      // The kit's own [motionOf] already answers the platform's setting.
+      animationBehavior: AnimationBehavior.preserve,
+    )..addStatusListener(_faded);
+    _fade = CurvedAnimation(
+      parent: _motion,
+      curve: MotionTokens.ease,
+      reverseCurve: Curves.linear,
+    );
   }
 
   @override
@@ -297,6 +208,11 @@ class _AnchoredPanelState extends State<AnchoredPanel>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (widget.open && !_visible) _show();
+    // Its page went out of sight while it was leaving: nothing would tick to the end.
+    if (_visible && !widget.open && !TickerMode.valuesOf(context).enabled) {
+      _remove();
+    }
     if (_visible) _follow();
   }
 
@@ -308,16 +224,22 @@ class _AnchoredPanelState extends State<AnchoredPanel>
     WidgetsBinding.instance.removeObserver(this);
     _unfollow();
     _openNotifier.dispose();
-    _triggerFrame.dispose();
+    _fade.dispose();
+    _motion.dispose();
     _relayout.dispose();
     super.dispose();
   }
 
   void _show() {
     _openNotifier.value = true;
-    _geometry.placed = false;
     _visible = true;
     _follow();
+    final motion = widget.instant ? Motion.none : motionOf(context);
+    // Reopened while it leaves, it turns around from the frame on screen.
+    if (_motion.isDismissed) _scaleFrom = motion == Motion.full ? 0.97 : 1;
+    _motion
+      ..duration = motionFade(motion, const Duration(milliseconds: 140))
+      ..forward();
     // Raise it above panels opened before it, once the frame is built.
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (mounted && _visible && Overlay.maybeOf(context) != null) {
@@ -326,32 +248,27 @@ class _AnchoredPanelState extends State<AnchoredPanel>
     });
   }
 
-  /// Called from [didUpdateWidget]: the build that follows drops the panel unless something
-  /// holds its exit.
   void _hide() {
     _openNotifier.value = false;
-    if (_holds > 0) return;
-    _visible = false;
-    _triggerFrame.value = MenuTriggerFrame.rest;
-    _unfollow();
+    final motion = widget.instant ? Motion.none : motionOf(context);
+    if (motion == Motion.none) return _remove();
+    if (_motion.isCompleted) _scaleFrom = motion == Motion.full ? 0.985 : 1;
+    _motion
+      ..reverseDuration = motionFade(motion, const Duration(milliseconds: 100))
+      ..reverse();
   }
 
-  void _exited() {
-    if (_openNotifier.value || !mounted || !_visible) return;
-    void clear() {
-      if (!mounted || _openNotifier.value || !_visible) return;
-      _triggerFrame.value = MenuTriggerFrame.rest;
-      _unfollow();
-      setState(() => _visible = false);
+  void _faded(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed && _visible && !widget.open) {
+      setState(_remove);
     }
+  }
 
-    // Mid-frame (a holder disposed while the tree is locked): clear once the frame is done.
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => clear());
-    } else {
-      clear();
-    }
+  void _remove() {
+    _visible = false;
+    _panel = null;
+    _motion.value = 0;
+    _unfollow();
   }
 
   /// Follows every scrollable the trigger sits in.
@@ -385,7 +302,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
         final overlay = Overlay.maybeOf(overlayContext, rootOverlay: true);
         final safe = overlay == null
             ? EdgeInsets.zero
-            : MediaQuery.maybePaddingOf(overlay.context) ?? EdgeInsets.zero;
+            : _unusable(overlayContext, overlay);
         return GlassLayer(
           child: ValueListenableBuilder<bool>(
             valueListenable: _openNotifier,
@@ -412,6 +329,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
               ],
             ),
             child: _AnchoredLayout(
+              open: widget.open,
               anchor: widget.anchor ?? _anchor,
               side: widget.side,
               align: widget.align,
@@ -419,41 +337,52 @@ class _AnchoredPanelState extends State<AnchoredPanel>
               cover: widget.cover,
               padding: safe + EdgeInsets.all(widget.collisionPadding),
               direction: direction,
-              geometry: _geometry,
               relayout: _relayout,
-              child: AnchoredPanelScope._(
-                state: this,
-                child: Directionality(
-                  textDirection: direction,
-                  child: PointerShield(child: Builder(builder: widget.panel)),
+              child: AnimatedBuilder(
+                animation: _motion,
+                builder: (context, child) => Transform.scale(
+                  scale: _scaleFrom + (1 - _scaleFrom) * _fade.value,
+                  // It paints once and only its layer moves: glass inside rides it as is.
+                  child: GlassInstant(
+                    instant: _motion.isAnimating,
+                    child: RepaintBoundary(child: child),
+                  ),
+                ),
+                child: PanelFade(
+                  opacity: _fade,
+                  child: Directionality(
+                    textDirection: direction,
+                    child: PointerShield(
+                      child: Builder(
+                        builder: (context) =>
+                            _openNotifier.value || _panel == null
+                            ? _panel = widget.panel(context)
+                            : _panel!,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         );
       },
-      // The trigger's box stays at rest (the panel lines up with it); its morph frame is inside.
-      child: KeyedSubtree(
-        key: _anchor,
-        child: ValueListenableBuilder<MenuTriggerFrame>(
-          valueListenable: _triggerFrame,
-          builder: (context, frame, child) => Opacity(
-            opacity: frame.opacity.clamp(0.0, 1.0),
-            child: Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.translationValues(
-                frame.offset.dx,
-                frame.offset.dy,
-                0,
-              )..scaleByDouble(frame.scaleX, frame.scaleY, 1, 1),
-              child: child,
-            ),
-          ),
-          child: widget.child,
-        ),
-      ),
+      child: KeyedSubtree(key: _anchor, child: widget.child),
     );
   }
+}
+
+/// What the system covers of [overlay]: the notch, the home indicator, the on-screen keyboard. Read
+/// where the overlay stands, as the page may have used its insets up, and followed by [context]:
+/// the keyboard moves while a panel is open.
+EdgeInsets _unusable(BuildContext context, OverlayState overlay) {
+  final element = overlay.context
+      .getElementForInheritedWidgetOfExactType<MediaQuery>();
+  if (element == null) return EdgeInsets.zero;
+  final media = (context.dependOnInheritedElement(element) as MediaQuery).data;
+  return media.padding.copyWith(
+    bottom: math.max(media.padding.bottom, media.viewInsets.bottom),
+  );
 }
 
 class _Relayout extends ChangeNotifier {
@@ -462,6 +391,7 @@ class _Relayout extends ChangeNotifier {
 
 class _AnchoredLayout extends SingleChildRenderObjectWidget {
   const _AnchoredLayout({
+    required this.open,
     required this.anchor,
     required this.side,
     required this.align,
@@ -469,10 +399,10 @@ class _AnchoredLayout extends SingleChildRenderObjectWidget {
     required this.cover,
     required this.padding,
     required this.direction,
-    required this.geometry,
     required this.relayout,
     super.child,
   });
+  final bool open;
   final GlobalKey anchor;
   final PanelSide side;
   final PanelAlign? align;
@@ -480,13 +410,13 @@ class _AnchoredLayout extends SingleChildRenderObjectWidget {
   final bool cover;
   final EdgeInsets padding;
   final TextDirection direction;
-  final AnchoredGeometry geometry;
   final Listenable relayout;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(FlagProperty('open', value: open, ifFalse: 'leaving'))
       ..add(DiagnosticsProperty<GlobalKey>('anchor', anchor))
       ..add(EnumProperty<PanelSide>('side', side))
       ..add(EnumProperty<PanelAlign?>('align', align, defaultValue: null))
@@ -494,20 +424,13 @@ class _AnchoredLayout extends SingleChildRenderObjectWidget {
       ..add(FlagProperty('cover', value: cover, ifTrue: 'covers trigger'))
       ..add(DiagnosticsProperty<EdgeInsets>('padding', padding))
       ..add(EnumProperty<TextDirection>('direction', direction))
-      ..add(
-        FlagProperty(
-          'geometry',
-          value: geometry.placed,
-          ifTrue: 'placed',
-          ifFalse: 'not placed',
-        ),
-      )
       ..add(DiagnosticsProperty<Listenable>('relayout', relayout));
   }
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _RenderAnchoredLayout(
+        open: open,
         anchor: anchor,
         side: side,
         align: align,
@@ -515,7 +438,6 @@ class _AnchoredLayout extends SingleChildRenderObjectWidget {
         cover: cover,
         padding: padding,
         direction: direction,
-        geometry: geometry,
         relayout: relayout,
       );
 
@@ -525,6 +447,7 @@ class _AnchoredLayout extends SingleChildRenderObjectWidget {
     _RenderAnchoredLayout renderObject,
   ) {
     renderObject
+      ..open = open
       ..anchor = anchor
       ..side = side
       ..align = align
@@ -532,13 +455,13 @@ class _AnchoredLayout extends SingleChildRenderObjectWidget {
       ..cover = cover
       ..padding = padding
       ..direction = direction
-      ..geometry = geometry
       ..relayout = relayout;
   }
 }
 
 class _RenderAnchoredLayout extends RenderShiftedBox {
   _RenderAnchoredLayout({
+    required this._open,
     required this._anchor,
     required this._side,
     required this._align,
@@ -546,11 +469,19 @@ class _RenderAnchoredLayout extends RenderShiftedBox {
     required this._cover,
     required this._padding,
     required this._direction,
-    required this.geometry,
     required this._relayout,
   }) : super(null);
 
-  AnchoredGeometry geometry;
+  /// False until the first layout.
+  bool _placed = false;
+
+  /// While the panel leaves it keeps its place: closing it may have moved its trigger, or removed it.
+  bool _open;
+  set open(bool v) {
+    if (v == _open) return;
+    _open = v;
+    markNeedsLayout();
+  }
 
   GlobalKey _anchor;
   set anchor(GlobalKey v) {
@@ -616,6 +547,7 @@ class _RenderAnchoredLayout extends RenderShiftedBox {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(FlagProperty('open', value: _open, ifFalse: 'leaving'))
       ..add(DiagnosticsProperty<GlobalKey>('anchor', _anchor))
       ..add(EnumProperty<PanelSide>('side', _side))
       ..add(EnumProperty<PanelAlign?>('align', _align, defaultValue: null))
@@ -623,16 +555,7 @@ class _RenderAnchoredLayout extends RenderShiftedBox {
       ..add(FlagProperty('cover', value: _cover, ifTrue: 'covers trigger'))
       ..add(DiagnosticsProperty<EdgeInsets>('padding', _padding))
       ..add(EnumProperty<TextDirection>('direction', _direction))
-      ..add(
-        FlagProperty(
-          'placed',
-          value: geometry.placed,
-          ifFalse: 'not placed yet',
-        ),
-      )
-      ..add(DiagnosticsProperty<Rect>('anchorRect', geometry.anchor))
-      ..add(DiagnosticsProperty<Size>('panelSize', geometry.panel))
-      ..add(EnumProperty<PanelSide>('placedSide', geometry.side));
+      ..add(FlagProperty('placed', value: _placed, ifFalse: 'not placed yet'));
   }
 
   @override
@@ -664,7 +587,7 @@ class _RenderAnchoredLayout extends RenderShiftedBox {
   /// `Cannot hit test a render box with no size` and cascade into mouse_tracker.
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (!geometry.placed) return false;
+    if (!_placed) return false;
     final child = this.child;
     if (child == null || !child.hasSize) return false;
     return super.hitTest(result, position: position);
@@ -675,6 +598,10 @@ class _RenderAnchoredLayout extends RenderShiftedBox {
     size = constraints.biggest;
     final child = this.child;
     if (child == null) return;
+    if (!_open && _placed) {
+      child.layout(child.constraints, parentUsesSize: true);
+      return;
+    }
     final bounds = _padding.deflateRect(Offset.zero & size);
     // The trigger is laid out before its overlay child (OverlayPortal defers this layout), but
     // it isn't our child: read it inside a layout callback, where that is permitted.
@@ -722,10 +649,6 @@ class _RenderAnchoredLayout extends RenderShiftedBox {
       direction: _direction,
     );
     (child.parentData! as BoxParentData).offset = placement.rect.topLeft;
-    geometry
-      ..anchor = anchor.shift(-placement.rect.topLeft)
-      ..panel = child.size
-      ..side = placement.side
-      ..placed = true;
+    _placed = true;
   }
 }

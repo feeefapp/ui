@@ -2,7 +2,7 @@ import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { F7ChevronRight, F7Ellipsis, F7Printer, F7Shippingbox, F7Trash } from '@feeef.dev/ui/icons'
 import { IconButton } from '@feeef.dev/ui/primitives/button'
-import { MenuEmpty, MenuSearch, MenuSurface } from '@feeef.dev/ui/menu'
+import { MenuEmpty, MenuSearch, MenuSurface, Submenu, SubmenuTrigger } from '@feeef.dev/ui/menu'
 import '@feeef.dev/ui/actions/actions.css'
 
 const item = 'lab-actions-menu__item'
@@ -34,12 +34,12 @@ export default function SearchableSubmenu() {
                 <F7Printer size={18} aria-hidden="true" />
                 Print shipping label
               </DropdownMenu.Item>
-              <DropdownMenu.Sub onOpenChange={(open) => open && setQuery('')}>
-                <DropdownMenu.SubTrigger className={item}>
+              <Submenu onOpenChange={(open) => open && setQuery('')}>
+                <SubmenuTrigger className={item}>
                   <F7Shippingbox size={18} aria-hidden="true" />
                   <span style={{ flex: 1 }}>Send with</span>
                   <F7ChevronRight size={16} aria-hidden="true" className="lab-dir-flip" />
-                </DropdownMenu.SubTrigger>
+                </SubmenuTrigger>
                 <DropdownMenu.Portal>
                   <MenuSurface
                     asChild
@@ -64,7 +64,7 @@ export default function SearchableSubmenu() {
                     </DropdownMenu.SubContent>
                   </MenuSurface>
                 </DropdownMenu.Portal>
-              </DropdownMenu.Sub>
+              </Submenu>
               <DropdownMenu.Item className={item} data-destructive onSelect={() => setStatus('Order #10482 · Cancelled')}>
                 <F7Trash size={18} aria-hidden="true" />
                 Cancel order

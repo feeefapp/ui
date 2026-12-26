@@ -1001,7 +1001,7 @@ export function SelectionTrack<const T extends string>({
             </div>
           </div>
           <DropdownMenu.Root modal={false} open={folded && menuOpen} onOpenChange={setMenuOpen} dir={menuDir}>
-            {/* The menu grows out of the whole capsule. */}
+            {/* The menu opens over the whole capsule. */}
             <DropdownMenu.Trigger asChild>
               <span className="lab-segmented-menu-anchor" aria-hidden="true" tabIndex={-1} />
             </DropdownMenu.Trigger>

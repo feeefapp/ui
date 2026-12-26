@@ -3,9 +3,8 @@ import 'dart:math' as math;
 import 'package:feeef_ui/feeef_ui.dart';
 import 'package:flutter/widgets.dart' hide Action;
 
-/// Over a busy backdrop: the toolbar button's glass gives way at once to its menu's droplet; the
-/// plain button in content fades out as the droplet leaves it. Both menus collapse back into their
-/// button, which recoils as it catches the glass.
+/// Over a busy backdrop: a menu from a toolbar button and one from a plain button in content. Both
+/// open over their button, readable on any background.
 class GlassAndPlainTriggersExample extends StatelessWidget {
   const GlassAndPlainTriggersExample({super.key});
 

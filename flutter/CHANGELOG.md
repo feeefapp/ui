@@ -1,5 +1,17 @@
 ## Unreleased
 
+* Menus, selects and popovers come and go in place, both kits: a short fade with a slight scale, glass and
+  content together. The glass no longer flies out of the button and back, which was slow and flashed.
+  Popovers and tooltips fade out too. Removed: the menu morph exports (`MENU_MORPH`, `menuOpenFrame`, …),
+  `--lab-menu-exit`, `data-lab-menu-phase`, `.lab-menu__platter/bubble/sheet/glass` and
+  `.lab-popover-glass`; Flutter `morph_model.dart`, `AnchoredPanelScope`, `AnchoredGeometry`, `FieldFrame`
+  and `MenuSurface.instant` (now `AnchoredPanel.instant`).
+* A submenu opens once the mouse rests on its row, not when it passes over it, both kits. Web: use the new
+  `Submenu` and `SubmenuTrigger` (`@feeef.dev/ui/menu`) in place of Radix's `Sub` and `SubTrigger`.
+* Menus, selects and popovers stay on the visible screen, above the on-screen keyboard, both kits. A menu
+  slides instead of flipping, so a rising keyboard pushes it up smoothly. Web content sizes itself with
+  `--lab-float-height` and `--lab-float-width` instead of Radix's `available` variables.
+* React: on touch, the tap that opens a menu no longer presses the row that appears under the finger.
 * One sidebar for every app. `NavigationItem`, `NavigationGroup` and `NavigationSection` now carry the
   look Feeef's apps used to paint over them: quiet text, a dot that grows into a bar on the current
   page, soft corners, 38px rows, and a line down the pages of a group. Remove your own row styles.
@@ -15,7 +27,6 @@
 * React: `ActionsBar` menus open the right way in Arabic.
 * `AccountRow` and `NavigationTile`: a long name is cut at its own end, so a Latin name in an Arabic page
   keeps its beginning. Both kits.
-
 * `Sheet`: moving up over the content (finger, wheel, trackpad) grows the sheet to its highest detent
   first, and only then scrolls. A flick up grows it too, and one wheel notch carries it to its next
   detent. Moving down is unchanged: back to the top, then the sheet shrinks. Both kits.

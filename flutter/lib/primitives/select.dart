@@ -242,7 +242,6 @@ class _SelectState extends State<Select> with FieldFormMember<Select> {
     if (!_menuOpen) return;
     _touched = true;
     if (widget.validationMode != ValidationMode.submit) _validate(_value);
-    // The menu flies back into the field (MenuSurface) before it unmounts.
     setState(() => _menuOpen = false);
     _focus.requestFocus();
   }
@@ -399,7 +398,7 @@ class _SelectState extends State<Select> with FieldFormMember<Select> {
       );
     }
 
-    // The options grow out of the field's frame as a glass menu that covers it.
+    // The options open in a glass menu that covers the field's frame.
     return AnchoredPanel(
       anchor: _decorated ? _frame : null,
       open: _menuOpen,

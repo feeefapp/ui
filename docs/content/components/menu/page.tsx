@@ -44,12 +44,11 @@ function Overview() {
         <p>
           <C>MenuSurface</C> is the kit’s menu: a list of choices or commands that a button opens.
           It is one glass shape of the kit’s <Link to="/components/glass-container">glass
-          container</Link>, in the thick menu material, that grows out of the button as a droplet
-          and covers it, like menus on iOS 26. The <Link to="/components/actions-bar">Actions bar</Link> overflow and group menus,{' '}
+          container</Link>, in the thick menu material, that covers the button, like menus on iOS 26. The <Link to="/components/actions-bar">Actions bar</Link> overflow and group menus,{' '}
           <Link to="/components/select">Select</Link>, the language switcher and the prompt
           composer’s add menu all use it. For a panel that holds a form or a picker (a delivery note,
           a date), use <Link to="/components/popover-surface">PopoverSurface</Link> instead: popovers
-          sit beside their trigger in the same thick glass and don’t morph.
+          sit beside their trigger in the same thick glass.
         </p>
       </Section>
 
@@ -104,37 +103,19 @@ import { MenuSurface } from '@feeef.dev/ui/menu'
 
       <Section title="How it moves">
         <p>
-          The motion is a port of{' '}
-          <a href="https://github.com/sdegenaar/liquid_glass_widgets">liquid_glass_widgets</a>’
-          menu morph (MIT), fitted to frame traces of iOS menus, in <C>morph-model.ts</C> and its
-          Dart twin. Opening, the glass platter starts as a circle the size of the button’s core and
-          grows into the menu on one underdamped spring, a bubble first that relaxes into the menu’s
-          corners, settled by 0.42 s. A plain button fades out as the droplet leaves it; a glass
-          button (a toolbar’s) gives way at once. The rows are laid out at full size and scaled with
-          the platter, clipped to it: they ghost in at about 90 ms and are sharp by 190 ms.
+          A menu comes and goes in place, its glass and rows together: in 140 ms it fades in and
+          scales up from 97 % about its centre, and it fades out in 100 ms. Only scale and opacity
+          move, so the compositor runs it and no layout or glass is worked out per frame. Popovers
+          move the same way. Closed while it opens, or reopened while it closes, it turns around.
+          Nothing behind it dims, and reduced motion only fades.
         </p>
         <p>
-          Closing, the platter collapses back into the button as one teardrop: it scales about the
-          button’s centre, rounds into a circle, narrows into a tail and lands at about 280 ms. The
-          rows blur at once and fade with it, so no empty glass flies home. The button fades back in
-          under the landing glass, is pushed away from the menu (up to 17.5 px) and springs back,
-          settled by 0.55 s (<C>--lab-menu-exit</C>). A menu closed while it opens, or reopened
-          while it closes, turns around from the frame on screen. Nothing behind the menu dims.
-          Reduced motion and the light effects tier show the glass in place and crossfade the rows.
-        </p>
-        <p>
-          A menu that covers a field (a <Link to="/components/select">Select</Link>) grows out of
-          the field’s whole frame instead: the glass starts on the field’s edges and corners and
-          springs open into the menu, and closing folds back onto them. The whole frame (outline,
-          hint and icons) hides under the glass and fades back in as it lands; it never recoils or
-          narrows, so nothing parts from it.
-        </p>
-        <p>
-          A submenu has no flight, like macOS ones: it appears beside its row at once, sharp, and
-          goes on the frame its row loses the pointer. Its row keeps the highlight while it is open.
-          The surface tells a submenu by its trigger (a menu row) and marks it{' '}
-          <C>data-lab-submenu</C> and <C>data-glass-instant</C>; in Flutter, <C>GroupAction</C> rows
-          open theirs with <C>MenuSurface(instant: true)</C>.
+          A submenu opens on a click, the arrow key, or once a mouse has rested on its row for a
+          quarter of a second: a mouse only passing over the row opens nothing. It then appears
+          beside its row at once, and the row keeps its highlight while it is open. On the web, use{' '}
+          <C>Submenu</C> and <C>SubmenuTrigger</C> in place of Radix’s <C>Sub</C> and{' '}
+          <C>SubTrigger</C>, which open under any passing pointer; in Flutter, <C>GroupAction</C>{' '}
+          rows do it for you.
         </p>
       </Section>
 
@@ -170,7 +151,9 @@ ActionsMenuAnchor(label: 'State', search: 'Search states', actions: states, buil
           grows with its content up to 360 px, and scrolls when it is taller than the room it has.
         </p>
         <p>
-          Every floating panel stays 12 px inside the window. When your app does not fill the window
+          Every floating panel stays 12 px inside the visible screen, which ends where the on-screen
+          keyboard starts. A menu slides up as the keyboard rises, and scrolls when even the whole
+          height is too small. When your app does not fill the window
           (a phone frame, an embedded preview), wrap it in <C>FloatingBoundary</C>: menus, selects,
           popovers and tooltips opened inside then render inside it and never cross its edges. In
           Flutter, <C>FloatingBoundary</C> hosts their overlay, and every popup lays out inside the
@@ -240,7 +223,6 @@ ActionsMenuAnchor(
             [<C>--lab-menu-tint</C>, '1: the full regular material', 'same', 'same'],
             [<C>--lab-menu-veil</C>, 'the large glass veil, at least 88%', 'same', 'same'],
             [<C>--lab-menu-blur</C>, 'the large glass blur, at least 20px', 'same', 'same'],
-            [<C>--lab-menu-exit</C>, '570ms: mounted until the button has caught the glass', '120ms with reduced motion', 'same; 0 for a submenu'],
           ]}
         />
         <p>
@@ -264,7 +246,7 @@ ActionsMenuAnchor(
             'Wrap an app that lives in a frame in FloatingBoundary.',
           ]}
           dontItems={[
-            'Set sideOffset or align on the content unless you mean to override the morph’s placement.',
+            'Set sideOffset or align on the content unless you mean to override the menu’s placement.',
             'Paint your own background, border or shadow on the content; the surface owns them.',
             'Put a form in a menu; use a popover or a sheet.',
           ]}
@@ -274,8 +256,7 @@ ActionsMenuAnchor(
       <Section title="Accessibility">
         <p>
           The glass is the container’s <C>aria-hidden</C> material and ignores the pointer; roles, focus and keys come
-          from Radix. The button is hidden while the menu covers it and keeps its focus state, and
-          focus returns to it when the menu closes.
+          from Radix. Focus returns to the button when the menu closes.
         </p>
         <Keys
           rows={[
@@ -288,7 +269,7 @@ ActionsMenuAnchor(
         />
         <Callout title="Reduced motion and transparency">
           <p>
-            Reduced motion shows the glass in place and crossfades the rows instead of springing. Reduced transparency, more contrast and{' '}
+            Reduced motion fades the menu without the scale. Reduced transparency, more contrast and{' '}
             <C>glass: 'solid'</C> paint the menu on the opaque surface; forced colors use system
             colors.
           </p>
@@ -304,11 +285,11 @@ export default definePage({
   title: 'Menu',
   group: 'Containment',
   order: 3,
-  summary: 'A glass menu that grows out of the button that opens it and collapses back into it, inside the app.',
-  importLine: "import { MenuSurface, MenuSearch, FloatingBoundary } from '@feeef.dev/ui/menu'",
+  summary: 'A glass menu that opens over its button and stays inside the app.',
+  importLine: "import { MenuSurface, MenuSearch, Submenu, SubmenuTrigger, FloatingBoundary } from '@feeef.dev/ui/menu'",
   source: 'src/menu/menu-surface.tsx',
-  api: ['MenuSurface', 'MenuSearch', 'MenuEmpty', 'FloatingBoundary'],
-  keywords: ['menu', 'dropdown', 'context menu', 'glass', 'morph', 'popup', 'boundary', 'radix', 'search', 'searchable menu', 'submenu', 'dense'],
+  api: ['MenuSurface', 'MenuSearch', 'MenuEmpty', 'Submenu', 'SubmenuTrigger', 'FloatingBoundary'],
+  keywords: ['menu', 'dropdown', 'context menu', 'glass', 'popup', 'boundary', 'radix', 'search', 'searchable menu', 'submenu', 'dense'],
   Overview,
   examples: examplesFrom(
     import.meta.glob('./examples/*.tsx', { eager: true }),

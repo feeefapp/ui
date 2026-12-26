@@ -189,55 +189,21 @@ class ModelLadder extends StatefulWidget {
   State<ModelLadder> createState() => _ModelLadderState();
 }
 
-class _ModelLadderState extends State<ModelLadder>
-    with SingleTickerProviderStateMixin {
+class _ModelLadderState extends State<ModelLadder> {
   final _trigger = GlobalKey();
   final _focus = FocusNode(debugLabel: 'ladder trigger');
-  late final _pop = AnimationController(vsync: this);
-  bool _shown = false;
-  bool _closing = false;
-
-  bool get _open => _shown && !_closing;
+  bool _open = false;
 
   @override
   void dispose() {
-    _pop.dispose();
     _focus.dispose();
     super.dispose();
   }
 
   void _setOpen(bool next) {
     if (next == _open) return;
-    if (next) {
-      setState(() {
-        _closing = false;
-        _shown = true;
-      });
-      _pop.duration = const Duration(milliseconds: 220);
-      if (_reduced(context)) {
-        _pop.value = 1;
-      } else {
-        _pop.forward(from: 0);
-      }
-    } else {
-      setState(() => _closing = true);
-      _pop.duration = const Duration(milliseconds: 140);
-      void hide() {
-        if (!mounted || !_closing) return;
-        setState(() {
-          _closing = false;
-          _shown = false;
-        });
-      }
-
-      if (_reduced(context)) {
-        _pop.value = 0;
-        hide();
-      } else {
-        _pop.reverse().whenComplete(hide);
-      }
-      _focus.requestFocus();
-    }
+    setState(() => _open = next);
+    if (!next) _focus.requestFocus();
     widget.onOpenChange?.call(next);
   }
 
@@ -255,7 +221,7 @@ class _ModelLadderState extends State<ModelLadder>
     final top = safe == stops.length - 1 && stops.length > 1;
     // Radix: flips to the other side when it doesn't fit, shifts to stay 12px inside its bounds.
     return AnchoredPanel(
-      open: _shown,
+      open: _open,
       side: widget.side,
       align: widget.align,
       sideOffset: 8,
@@ -281,13 +247,6 @@ class _ModelLadderState extends State<ModelLadder>
   }
 
   Widget _popover(BuildContext context, LadderCopy copy, int safe) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final onTop = widget.side == PanelSide.top;
-    final originX = switch ((widget.align, rtl)) {
-      (PanelAlign.start, false) || (PanelAlign.end, true) => -1.0,
-      (PanelAlign.end, false) || (PanelAlign.start, true) => 1.0,
-      (PanelAlign.center, _) => 0.0,
-    };
     final card = ModelLadderCard(
       stops: widget.stops,
       index: safe,
@@ -319,37 +278,15 @@ class _ModelLadderState extends State<ModelLadder>
             }
             return KeyEventResult.ignored;
           },
-          child: AnimatedBuilder(
-            animation: _pop,
-            builder: (context, child) {
-              // lab-ladder-pop: from opacity 0, translateY(4px) scale(.97); out with ease-in.
-              final t = _closing
-                  ? 1 - Curves.easeIn.transform(1 - _pop.value)
-                  : MotionTokens.easeOut.transform(_pop.value);
-              final s = 0.97 + 0.03 * t;
-              return IgnorePointer(
-                ignoring: _closing,
-                child: Opacity(
-                  opacity: t.clamp(0.0, 1.0),
-                  child: Transform(
-                    alignment: Alignment(originX, onTop ? 1 : -1),
-                    transform: Matrix4.translationValues(0, 4 * (1 - t), 0)
-                      ..scaleByDouble(s, s, 1, 1),
-                    child: child,
-                  ),
-                ),
-              );
-            },
-            child: SizedBox(
-              width: math.min(350.0, constraints.maxWidth),
-              child: _PopoverScope(
-                autofocus: true,
-                listHeight: math.max(
-                  120.0,
-                  math.min(440.0, constraints.maxHeight),
-                ),
-                child: PopoverSurface(child: card),
+          child: SizedBox(
+            width: math.min(350.0, constraints.maxWidth),
+            child: _PopoverScope(
+              autofocus: true,
+              listHeight: math.max(
+                120.0,
+                math.min(440.0, constraints.maxHeight),
               ),
+              child: PopoverSurface(child: card),
             ),
           ),
         ),

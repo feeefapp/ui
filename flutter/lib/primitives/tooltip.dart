@@ -9,6 +9,7 @@ import '../theme/css_text.dart';
 import '../theme/raster.dart';
 import '../theme/surfaces.dart';
 import '../menu/anchored_panel.dart';
+import '../glass/surface_glass.dart';
 
 /// Which side of its target a [Tooltip] opens on.
 enum TooltipSide { top, right, bottom, left }
@@ -140,26 +141,29 @@ class _TooltipSurface extends StatelessWidget {
     final theme = ThemeProvider.of(context);
     final c = theme.colors;
     final radius = theme.sizes.radiusSmall;
-    return CustomPaint(
-      painter: _TooltipPainter(
-        dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-        fill: c.surface,
-        line: c.line,
-        shadow: glassShadowColor(theme.brightness),
-        radius: radius,
-      ),
-      child: Padding(
-        // 8px 12px inside the 1px border.
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-        child: DefaultTextStyle(
-          style: DefaultTextStyle.of(context).style.copyWith(
-            fontSize: 13,
-            height: 20 / 13,
-            leadingDistribution: TextLeadingDistribution.even,
-            color: c.ink,
-            fontWeight: FontWeight.w400,
+    return FadeTransition(
+      opacity: PanelFade.of(context),
+      child: CustomPaint(
+        painter: _TooltipPainter(
+          dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+          fill: c.surface,
+          line: c.line,
+          shadow: glassShadowColor(theme.brightness),
+          radius: radius,
+        ),
+        child: Padding(
+          // 8px 12px inside the 1px border.
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          child: DefaultTextStyle(
+            style: DefaultTextStyle.of(context).style.copyWith(
+              fontSize: 13,
+              height: 20 / 13,
+              leadingDistribution: TextLeadingDistribution.even,
+              color: c.ink,
+              fontWeight: FontWeight.w400,
+            ),
+            child: CssBaseline(lineHeight: 20, child: Text(label)),
           ),
-          child: CssBaseline(lineHeight: 20, child: Text(label)),
         ),
       ),
     );

@@ -135,11 +135,11 @@ const actions: Action[] = [
       <Section title="Menus">
         <p>
           The overflow button and every group open a <Link to="/components/menu">menu</Link>: one
-          Liquid Glass bubble that grows out of the button and covers it, then flies back into it
-          when it closes. In a bar, the menu lines up with the button’s outer edge, so a menu at the
-          end of the bar grows toward the start and one at the start grows toward the end; it never
+          sheet of Liquid Glass over the button. In a bar, the menu lines up with the button’s outer
+          edge, so a menu at the end of the bar reaches toward the start and one at the start reaches
+          toward the end; it never
           leaves the window, or the nearest <C>FloatingBoundary</C>. Submenus open beside their row.
-          Nothing behind the menu dims, and reduced motion swaps the morph for a short crossfade.
+          Nothing behind the menu dims.
         </p>
       </Section>
 
