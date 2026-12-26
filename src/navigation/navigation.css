@@ -1,31 +1,89 @@
-/* Sidebar rows are ghost toolbar Buttons (their height, capsule, hover, press and focus ring) with
-SquareSlot icon and trailing slots; only the sidebar layout lives here. Selection is the Button's
-own selected state, flat like an iOS sidebar row (no edge). */
+/* Sidebar rows are ghost toolbar Buttons with SquareSlot icon and trailing slots, in the look every
+Feeef sidebar shares: quiet text, a soft corner instead of a capsule, and a marker at the start that
+grows from a dot to a bar on the current page. */
+html[data-lab-theme] {
+  /* Two pixels over a regular button; four over a small one for the pages inside a group. */
+  --lab-navigation-row: calc(var(--lab-control-height) + 2px);
+  --lab-navigation-row-nested: calc(var(--lab-control-small) + 4px);
+  --lab-navigation-radius: calc(15px * var(--lab-corner-scale, 1));
+}
 html[data-lab-theme] .lab-control.lab-navigation-item[data-variant] {
+  --lab-control-size: var(--lab-navigation-row);
   width: 100%;
   justify-content: flex-start;
+  border-radius: var(--lab-navigation-radius);
+  corner-shape: superellipse(1.5);
+  font-weight: 400;
+  color: var(--lab-muted);
+}
+html[data-lab-theme] .lab-control.lab-navigation-item[data-control-size='small'] {
+  --lab-control-size: var(--lab-navigation-row-nested);
+  --lab-control-label: calc(var(--lab-control-font-small) - 2px);
+  /* Without an icon the label needs room for the marker. */
+  --lab-control-inline: calc(var(--lab-control-padding) + 2px);
+}
+/* A group that holds the current page keeps its ink while open; the fill is on the page's own row. */
+html[data-lab-theme] .lab-control.lab-navigation-item[data-variant]:is([aria-current='page'], [data-holds-current], [data-state='on']) {
+  color: var(--lab-ink);
 }
 html[data-lab-theme] .lab-control.lab-navigation-item[data-variant]:is([aria-current='page'], [data-state='on']) {
+  --lab-navigation-fill: 6%;
+  --lab-control-fill: color-mix(in srgb, var(--lab-ink) var(--lab-navigation-fill), transparent);
+  --lab-control-fill-hover: color-mix(in srgb, var(--lab-ink) calc(var(--lab-navigation-fill) + 3%), transparent);
+  --lab-control-fill-pressed: color-mix(in srgb, var(--lab-ink) calc(var(--lab-navigation-fill) + 6%), transparent);
   --lab-control-edge: transparent;
   --lab-control-elevation: none;
+}
+.lab-navigation-marker {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 3px;
+  inline-size: 4px;
+  block-size: 4px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--lab-muted);
+  pointer-events: none;
+  transition:
+    inline-size var(--lab-duration-normal) var(--lab-ease),
+    block-size var(--lab-duration-normal) var(--lab-ease);
+}
+.lab-navigation-item:is([aria-current='page'], [data-state='on']) > .lab-navigation-marker {
+  inline-size: 2px;
+  block-size: 25px;
+  background: var(--lab-ink);
 }
 .lab-navigation-item > .lab-control-label {
   flex: 1;
   text-align: start;
 }
-.lab-navigation-item > .lab-control-label + .lab-square-slot {
-  color: var(--lab-muted);
+.lab-navigation-item > .lab-control-label ~ .lab-square-slot {
   font-variant-numeric: tabular-nums;
+}
+.lab-navigation-shortcut {
+  padding: 1px 6px;
+  border: 1px solid var(--lab-line);
+  border-radius: calc(6px * var(--lab-corner-scale, 1));
+  font: 500 11px/16px var(--lab-font);
+}
+@media (pointer: coarse) {
+  .lab-navigation-shortcut {
+    display: none;
+  }
 }
 /* The rail: just the icon's square, centred in the rail. */
 html[data-lab-theme] .lab-control.lab-navigation-item[data-variant][data-compact='true'] {
   width: auto;
   margin-inline: auto;
 }
+/* Without a marker the fill alone says which page this is. */
+html[data-lab-theme] .lab-control.lab-navigation-item[data-variant][data-compact='true']:is([aria-current='page'], [data-state='on']) {
+  --lab-navigation-fill: 10%;
+}
 /* Fingers get full-height rows inside a group; the small size is for pointers. */
 @media (pointer: coarse) {
   html[data-lab-theme] .lab-control.lab-navigation-item[data-control-size='small'] {
-    --lab-control-size: var(--lab-control-height);
+    --lab-control-size: var(--lab-navigation-row);
   }
 }
 
@@ -35,31 +93,34 @@ html[data-lab-theme] .lab-control.lab-navigation-item[data-variant][data-compact
 .lab-navigation-group-items {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.lab-navigation-group-items {
   gap: 2px;
 }
 .lab-navigation-heading {
-  padding: 4px var(--lab-control-padding);
-  font: 500 12px/16px var(--lab-font);
+  padding: 2px var(--lab-control-padding);
+  font: 600 12px/16px var(--lab-font);
   color: var(--lab-muted);
 }
 .lab-navigation-list > * + .lab-navigation-section,
 .lab-navigation-list > .lab-navigation-section + * {
-  margin-block-start: 14px;
+  margin-block-start: 8px;
 }
 .lab-navigation-list[data-rail] > * + .lab-navigation-section {
-  margin-block-start: 6px;
+  margin-block-start: 4px;
   padding-block-start: 8px;
   border-block-start: 1px solid var(--lab-line);
 }
 
-/* A group's pages line their labels up under its label: past the icon's square and the row's 6px
-gap, or one padding in when it has no icon. */
+/* A group's pages hang from a line under the middle of its icon, or one padding in without one. */
 .lab-navigation-group-items {
-  --lab-navigation-indent: var(--lab-control-padding);
-  padding-inline-start: var(--lab-navigation-indent);
+  margin-inline-start: var(--lab-control-padding);
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--lab-line);
 }
 .lab-navigation-group[data-icon] > .lab-navigation-group-items {
-  --lab-navigation-indent: calc(var(--lab-control-height) + 6px - var(--lab-control-padding-small));
+  margin-inline-start: calc(var(--lab-navigation-row) / 2 - 1px);
 }
 .lab-navigation-group-items[hidden] {
   display: none;
@@ -75,11 +136,12 @@ html[data-lab-theme] .lab-navigation-item .lab-navigation-chevron {
 .lab-navigation-item[aria-expanded='false']:dir(rtl) .lab-navigation-chevron {
   rotate: 90deg;
 }
-html:is([data-lab-motion='reduced'], [data-lab-motion='none']) .lab-navigation-chevron {
+html:is([data-lab-motion='reduced'], [data-lab-motion='none']) :is(.lab-navigation-chevron, .lab-navigation-marker) {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .lab-navigation-chevron {
+  .lab-navigation-chevron,
+  .lab-navigation-marker {
     transition: none;
   }
 }

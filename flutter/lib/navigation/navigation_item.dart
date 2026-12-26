@@ -6,8 +6,7 @@ import '../workspace/scaffold.dart';
 import 'navigation_row.dart';
 
 /// One sidebar destination, the twin of `NavigationItem` in
-/// `@feeef.dev/ui/navigation/navigation-item`: a row as tall as every regular button with an icon,
-/// a label and an optional count. It follows its [Scaffold] by itself: icon only in the rail, and
+/// `@feeef.dev/ui/navigation/navigation-item`: a row with an icon, a label and an optional count. It follows its [Scaffold] by itself: icon only in the rail, and
 /// choosing it closes the drawer. Smaller inside a `NavigationGroup` (not on touch).
 class NavigationItem extends StatefulWidget {
   const NavigationItem({
@@ -15,6 +14,7 @@ class NavigationItem extends StatefulWidget {
     required this.label,
     this.icon,
     this.trailing,
+    this.shortcut,
     this.href,
     this.onSelect,
     this.active = false,
@@ -30,6 +30,9 @@ class NavigationItem extends StatefulWidget {
   /// A badge, count or chevron at the end, centred in a square like the icon. Hidden in the rail,
   /// where it stays in the accessible name.
   final Widget? trailing;
+
+  /// Keys that do the same, shown at the end and in the rail's tooltip, e.g. `⌘K`. Hidden on touch.
+  final String? shortcut;
 
   /// The item's destination. With it the item is announced as a link to [href] (the web kit
   /// renders an `<a href>`); route on [onSelect], since Flutter has no browser navigation.
@@ -49,6 +52,7 @@ class NavigationItem extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('label', label))
+      ..add(StringProperty('shortcut', shortcut, defaultValue: null))
       ..add(StringProperty('href', href, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onSelect', onSelect))
       ..add(
@@ -113,6 +117,7 @@ class _NavigationItemState extends State<NavigationItem> {
         label: widget.label,
         icon: widget.icon,
         trailing: widget.trailing,
+        shortcut: widget.shortcut,
         rail: rail,
         current: widget.active,
         onClick: _select,

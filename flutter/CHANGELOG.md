@@ -1,5 +1,17 @@
 ## Unreleased
 
+* One sidebar for every app. `NavigationItem`, `NavigationGroup` and `NavigationSection` now carry the
+  look Feeef's apps used to paint over them: quiet text, a dot that grows into a bar on the current
+  page, soft corners, 38px rows, and a line down the pages of a group. Remove your own row styles.
+  Both kits.
+* `NavigationItem.shortcut`: the keys that do the same, at the row's end and in the rail's tooltip.
+  Both kits.
+* New `AccountRow` (who is signed in, with the account's menu) and `NavigationTile` (which store or
+  project this is) for the foot of a sidebar. They replace `account/profile-menu.css`, which is
+  removed. Both kits.
+* Flutter: `ActionsMenuAnchor.heading` shows something above the rows of a menu.
+* React: `ActionsBar` menus open the right way in Arabic.
+
 * `Sheet`: moving up over the content (finger, wheel, trackpad) grows the sheet to its highest detent
   first, and only then scrolls. A flick up grows it too, and one wheel notch carries it to its next
   detent. Moving down is unchanged: back to the top, then the sheet shrinks. Both kits.

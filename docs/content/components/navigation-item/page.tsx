@@ -55,7 +55,7 @@ function Overview() {
 
       <Section title="The parts">
         <p>
-          A sidebar is four parts inside a <C>ScaffoldSide</C>. They follow the scaffold on their own: icons
+          A sidebar is these parts inside a <C>ScaffoldSide</C>. They follow the scaffold on their own: icons
           with tooltips in the rail, full rows in the drawer, and choosing a page closes the drawer.
         </p>
         <Table
@@ -66,12 +66,22 @@ function Overview() {
             [<C>NavigationSection</C>, 'A small heading over related rows. A thin line in the rail.'],
             [<C>NavigationGroup</C>, 'A row that opens to show its own pages. In the rail they open in a panel beside the icon.'],
             [<C>NavigationItem</C>, 'One page: icon, label and an optional count. The current one is selected and kept in view.'],
+            [<C>AccountRow</C>, 'Who is signed in, at the foot. The avatar and name open the account menu; language and theme sit beside them.'],
+            [<C>NavigationTile</C>, 'The store, project or workspace this is, under the account. Opens a menu of the others.'],
           ]}
         />
         <Code
           code={`<ScaffoldSide
   leading={<ScaffoldSideHeader><Brand /></ScaffoldSideHeader>}
-  trailing={<NavigationItem label={user.name} icon={<Avatar />} />}
+  trailing={
+    <>
+      <AccountRow name={user.name} detail={user.email} actions={accountActions}>
+        <LanguageSwitcher iconOnly />
+        <ThemeSwitch />
+      </AccountRow>
+      <StoreMenu />
+    </>
+  }
 >
   <NavigationList label="Store">
     <NavigationItem label="Home" icon={<F7House />} active={path === '/'} asChild>
@@ -167,11 +177,11 @@ export default definePage({
   title: 'Sidebar navigation',
   group: 'Navigation and layout',
   order: 6,
-  summary: 'Rows, sections and groups for a sidebar. They turn into icons in a rail and close the drawer by themselves.',
+  summary: 'Rows, sections, groups, the account and the store tile of a sidebar. They turn into icons in a rail and close the drawer by themselves.',
   importLine: "import { NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'",
   source: 'src/navigation/navigation-item.tsx',
-  api: ['NavigationItem', 'NavigationGroup', 'NavigationSection', 'NavigationList', 'SquareSlot'],
-  keywords: ['navigation item', 'navigation group', 'navigation section', 'navigation list', 'sidebar', 'nav', 'menu item', 'rail', 'link', 'aria-current', 'badge', 'count', 'square slot'],
+  api: ['NavigationItem', 'NavigationGroup', 'NavigationSection', 'NavigationList', 'AccountRow', 'NavigationTile', 'SquareSlot'],
+  keywords: ['navigation item', 'navigation group', 'navigation section', 'navigation list', 'sidebar', 'nav', 'menu item', 'rail', 'link', 'aria-current', 'badge', 'count', 'shortcut', 'account', 'store switcher', 'project switcher', 'tile', 'square slot'],
   Overview,
   examples: examplesFrom(
     import.meta.glob('./examples/*.tsx', { eager: true }),

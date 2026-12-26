@@ -1,10 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createElement as h } from 'react'
 import { render } from './render'
 import { revealDelta } from '../src/navigation/reveal'
 
-const { NavigationGroup, NavigationItem, NavigationList, NavigationSection } = await import('../src/navigation')
+const { AccountRow, NavigationGroup, NavigationItem, NavigationList, NavigationSection, NavigationTile } = await import('../src/navigation')
 const { ScaffoldStateContext } = await import('../src/workspace/scaffold-state')
 const { ScaffoldSideHeader } = await import('../src/workspace/scaffold-side')
 const { TooltipProvider } = await import('../src/primitives/tooltip')
@@ -84,10 +85,46 @@ test('the side header drops the brand in the rail and the toggle in the drawer',
   assert.doesNotMatch(inScaffold({ compact: true }, header), /<button/)
 })
 
+test('a row shows its keys and spells them for screen readers, and has its marker only with room for it', () => {
+  const row = h(NavigationItem, { label: 'Search', shortcut: '⌘K' })
+  assert.match(inScaffold({}, row), /aria-keyshortcuts="Meta\+K".*lab-navigation-marker.*<kbd[^>]*>⌘K<\/kbd>/)
+  assert.match(render(h(NavigationItem, { label: 'Search', shortcut: 'Ctrl K' })), /aria-keyshortcuts="Control\+K"/)
+  assert.doesNotMatch(inScaffold({ rail: true }, row), /<kbd|lab-navigation-marker/)
+})
+
+test('an open group with the current page inside keeps its ink', () => {
+  assert.match(render(orders(true)), /data-holds-current="true"/)
+  assert.doesNotMatch(render(orders(false)), /data-holds-current/)
+})
+
+test('the account row opens a named menu, and the rail keeps only the picture', () => {
+  const row = h(AccountRow, { name: 'Amina Benali', detail: 'amina@atlas.dz', actions: [] }, h('i', { id: 'tools' }))
+  assert.match(inScaffold({}, row), /aria-label="lab.nav.accountMenu".*amina@atlas\.dz.*id="tools"/)
+  const rail = inScaffold({ rail: true }, row)
+  assert.match(rail, /aria-label="lab.nav.accountMenu"/)
+  assert.doesNotMatch(rail, /amina@atlas\.dz/)
+  assert.match(rail, /id="tools"/)
+})
+
+test('a tile shows what is chosen, and is named by it in the rail', () => {
+  const tile = h(NavigationTile, { label: 'Atlas', detail: 'prj_1', icon: h('i') })
+  assert.match(inScaffold({}, tile), /<button type="button" class="lab-navigation-tile".*Atlas.*prj_1/)
+  const rail = inScaffold({ rail: true }, tile)
+  assert.match(rail, /aria-label="Atlas"/)
+  assert.doesNotMatch(rail, /prj_1/)
+})
+
 test('the current row scrolls into view by the smallest distance', () => {
   const view = { top: 100, bottom: 300 }
   assert.equal(revealDelta(view, { top: 120, bottom: 160 }), 0)
   assert.equal(revealDelta(view, { top: 60, bottom: 100 }), -40)
   assert.equal(revealDelta(view, { top: 290, bottom: 330 }), 30)
   assert.equal(revealDelta(view, { top: 150, bottom: 500 }), 50)
+})
+
+test('the marker leaves the icon square flush with the row, under the dot', () => {
+  const css = readFileSync(new URL('../src/primitives/square-slot.css', import.meta.url), 'utf8')
+  const ends = css.match(/:nth-(?:last-)?child\(1 of :not\([^)]*\)\)/g) ?? []
+  assert.equal(ends.length, 2)
+  for (const end of ends) assert.match(end, /\.lab-navigation-marker/)
 })

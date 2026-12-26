@@ -9,6 +9,7 @@ import '../primitives/button.dart';
 import '../primitives/square_slot.dart';
 import '../primitives/tooltip.dart';
 import '../theme.dart';
+import '../theme/tokens.dart';
 import '../workspace/scaffold.dart';
 
 /// Overrides for the rows below: a rail group's floating panel shows full rows.
@@ -77,22 +78,38 @@ class SidebarScroll extends InheritedWidget {
   bool updateShouldNotify(SidebarScroll old) => old.controller != controller;
 }
 
-/// A ghost toolbar [Button] holding an icon square, the label and a trailing square. In the rail
-/// only the icon stays (the label's first letter without one), and the label moves to a tooltip.
+/// `--lab-navigation-row`: two pixels over a regular button.
+double navigationRowHeight(SizeTokens sizes) => sizes.controlHeight + 2;
+
+/// `⌘K` and `Ctrl K` in words a screen reader says.
+String _spokenShortcut(String keys) => keys.replaceFirst('⌘', 'Command ');
+
+/// A ghost toolbar [Button] in the look every Feeef sidebar shares: quiet text, a soft corner
+/// instead of a capsule, and a marker at the start that grows from a dot to a bar on the current
+/// page. It holds an icon square, the label and a trailing square. In the rail only the icon stays
+/// (the label's first letter without one), and the label moves to a tooltip.
 class NavigationRow extends StatelessWidget {
   const NavigationRow({
     super.key,
     required this.label,
     this.icon,
     this.trailing,
+    this.shortcut,
     required this.rail,
     this.current = false,
+    this.holdsCurrent = false,
     this.onClick,
   });
 
   final String label;
   final Widget? icon, trailing;
+
+  /// Keys that run the row, at its end and in the rail's tooltip.
+  final String? shortcut;
   final bool rail, current;
+
+  /// An open group with the current page inside: it keeps its ink, the page's row has the fill.
+  final bool holdsCurrent;
   final VoidCallback? onClick;
 
   @override
@@ -101,14 +118,23 @@ class NavigationRow extends StatelessWidget {
     properties
       ..add(StringProperty('label', label))
       ..add(FlagProperty('rail', value: rail, ifTrue: 'rail'))
+      ..add(StringProperty('shortcut', shortcut, defaultValue: null))
       ..add(FlagProperty('current', value: current, ifTrue: 'current'))
+      ..add(
+        FlagProperty(
+          'holdsCurrent',
+          value: holdsCurrent,
+          ifTrue: 'holds current',
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onClick', onClick));
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context);
-    final muted = theme.colors.muted;
+    final colors = theme.colors, sizes = theme.sizes;
+    final keys = theme.coarsePointer(context) ? null : shortcut;
     final nested = NavigationScope.maybeOf(context)?.nested ?? false;
     Widget? mark = icon ?? (rail ? Text(label.characters.first) : null);
     if (mark != null) mark = ExcludeSemantics(child: mark);
@@ -139,6 +165,12 @@ class NavigationRow extends StatelessWidget {
       ariaLabel: rail ? label : null,
       onClick: onClick,
       alignment: rail ? null : AlignmentDirectional.centerStart,
+      // Without an icon the label needs room for the marker.
+      padding: nested
+          ? EdgeInsetsDirectional.symmetric(
+              horizontal: sizes.controlPadding + 2,
+            )
+          : null,
       children: [
         if (mark != null) SquareSlot(child: mark),
         if (!rail) ...[
@@ -148,38 +180,120 @@ class NavigationRow extends StatelessWidget {
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
+              style: nested
+                  ? TextStyle(fontSize: sizes.controlFontSmall - 2)
+                  : null,
             ),
           ),
+          if (keys != null) _Keys(keys),
           if (trailing != null)
             SquareSlot(
-              child: IconTheme.merge(
-                data: IconThemeData(color: muted),
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(
-                    color: muted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                  child: trailing!,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  fontSize: nested ? sizes.controlFontSmall - 2 : null,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
+                child: trailing!,
               ),
             ),
         ],
       ],
     );
-    // Selection is the Button's current-page state, flat like an iOS sidebar row (no edge).
     // Fingers get full-height rows inside a group; the small size is for pointers.
+    final height = navigationRowHeight(sizes);
     final row = ControlOverrides.merge(
       context,
+      height: height,
+      smallHeight: theme.coarsePointer(context)
+          ? height
+          : sizes.controlSmall + 4,
+      radius: 15 * sizes.radiusScale,
+      ink: holdsCurrent ? colors.ink : colors.muted,
+      // In the rail the fill alone says which page this is.
+      pressedFill: colors.ink.withValues(alpha: rail ? .10 : .06),
       pressedEdge: const Color(0x00000000),
-      smallHeight: nested && theme.coarsePointer(context)
-          ? theme.sizes.controlHeight
-          : null,
       child: button,
     );
-    if (!rail) return row;
+    if (!rail) {
+      return Stack(
+        alignment: AlignmentDirectional.centerStart,
+        children: [
+          row,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 3),
+            child: _Marker(current: current),
+          ),
+        ],
+      );
+    }
     // The rail row is just its square, centred in the rail, with the label in a tooltip.
     return Center(
-      child: Tooltip(label: label, child: row),
+      child: Tooltip(label: keys == null ? label : '$label  $keys', child: row),
+    );
+  }
+}
+
+/// `.lab-navigation-marker`: a 4px dot, a 2 × 25 bar on the current page.
+class _Marker extends StatelessWidget {
+  const _Marker({required this.current});
+  final bool current;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('current', value: current, ifTrue: 'current'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ThemeProvider.of(context).colors;
+    return IgnorePointer(
+      child: AnimatedContainer(
+        duration: reducedMotionOf(context)
+            ? Duration.zero
+            : MotionTokens.durationNormal,
+        curve: MotionTokens.ease,
+        width: current ? 2 : 4,
+        height: current ? 25 : 4,
+        decoration: BoxDecoration(
+          color: current ? colors.ink : colors.muted,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+}
+
+/// `.lab-navigation-shortcut`: the keys in a small outlined cap, always left to right.
+class _Keys extends StatelessWidget {
+  const _Keys(this.keys);
+  final String keys;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(StringProperty('keys', keys));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ThemeProvider.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.colors.line),
+        borderRadius: BorderRadius.circular(6 * theme.sizes.radiusScale),
+      ),
+      child: Text(
+        keys,
+        semanticsLabel: _spokenShortcut(keys),
+        textDirection: TextDirection.ltr,
+        style: const TextStyle(
+          fontSize: 11,
+          height: 16 / 11,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 }

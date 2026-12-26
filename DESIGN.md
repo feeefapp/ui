@@ -136,7 +136,7 @@ The sidebar answers two questions: where am I, and where can I go. Nothing else 
 ```tsx
 <ScaffoldSide
   leading={<ScaffoldSideHeader><Brand /></ScaffoldSideHeader>}
-  trailing={<NavigationItem label={user.name} icon={<Avatar />} />}
+  trailing={<><AccountRow name={user.name} detail={user.email} actions={…}>…</AccountRow><StoreMenu /></>}
 >
   <NavigationList label="Store">
     <NavigationItem label="Home" icon={<F7House />} active asChild><Link to="/" /></NavigationItem>
@@ -159,7 +159,10 @@ The sidebar answers two questions: where am I, and where can I go. Nothing else 
 - **Actions don't live here.** "New order" goes in the dock. Views of the same records are a
   `SegmentedControl` or `FilterBar` on the page.
 - **Header, list, footer.** Brand and toggle on top, a filter (`ToolbarSearch collapsible={false}`)
-  only when the list is longer than the screen, the account at the bottom.
+  only when the list is longer than the screen. At the bottom `AccountRow` (its menu holds settings and
+  "Sign out"; language and theme beside it), then a `NavigationTile` that switches store or project.
+- **One look in every app.** Rows, marker, corners and colours come from the kit. Never restyle
+  `.lab-navigation-*` in an app.
 
 ## Layout recipe
 
@@ -239,6 +242,8 @@ The test: open it, cancel, and you are where you were. Landing on a list you did
 | Rows that open, choose or show values | `ListSection` + `ListRow` | hand-made `<div>` rows |
 | Sidebar pages | `NavigationItem` in a `NavigationList` | list rows, hand-made links, a copy per router (use `asChild`) |
 | A sidebar destination with pages of its own | `NavigationGroup` | an accordion, or icons on every nested row |
+| Who is signed in, and their menu | `AccountRow` | a `NavigationItem` with an avatar, or a hand-made dropdown |
+| The store, project or workspace switcher | `NavigationTile` in a `DropdownMenu.Trigger` | a `Select` in the header |
 | A run of related sidebar rows | `NavigationSection` | a hand-styled heading |
 | The field that filters a sidebar | `ToolbarSearch collapsible={false}` | a bare input, or a search button that has to be opened |
 | An icon, count or chevron at the start or end of your own row or button | `SquareSlot` | a hand-sized icon box |

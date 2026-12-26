@@ -21,6 +21,8 @@ export type NavigationItemProps = {
   icon?: React.ReactNode
   /** A badge, count or chevron at the end, centred in a square like the icon. Hidden in the rail, where it stays in the accessible name. */
   trailing?: React.ReactNode
+  /** Keys that do the same, shown at the end and in the rail's tooltip, e.g. `⌘K`. Hidden on touch. */
+  shortcut?: string
   /** Renders a plain link. With a client-side router use `asChild`; without either the item is a button. */
   href?: string
   /** Turns the single child, your router's link, into the row. The kit fills in its content. */
@@ -39,14 +41,14 @@ export type NavigationItemProps = {
 const opensElsewhere = (event: React.MouseEvent) => event.metaKey || event.ctrlKey || event.shiftKey
 
 /**
- * One sidebar destination: a row as tall as every regular button with an icon, a label and an
- * optional count. It follows its `Scaffold` by itself: icon only in the rail, and choosing it closes
+ * One sidebar destination: a row with an icon, a label and an optional count. It follows its `Scaffold` by itself: icon only in the rail, and choosing it closes
  * the drawer. Smaller inside a `NavigationGroup`.
  */
 export function NavigationItem({
   label,
   icon,
   trailing,
+  shortcut,
   href,
   asChild,
   children,
@@ -69,6 +71,7 @@ export function NavigationItem({
       label={label}
       icon={icon}
       trailing={trailing}
+      shortcut={shortcut}
       rail={rail}
       link={asChild ? React.Children.only(children) : href ? <a href={href} /> : undefined}
       aria-current={active ? 'page' : undefined}

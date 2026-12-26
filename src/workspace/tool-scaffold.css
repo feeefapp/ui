@@ -85,9 +85,6 @@ html[data-lab-theme] .lab-app[data-tool-scaffold] .lab-tool-scaffold .lab-voice-
   background: transparent;
   box-shadow: none;
 }
-.lab-tool-side-host .lab-account-profile-row {
-  background: var(--lab-surface);
-}
 @media (max-width: 720px) {
   .lab-tool-title > small {
     display: none;
@@ -104,13 +101,6 @@ html[data-lab-theme] .lab-app[data-tool-scaffold] .lab-tool-scaffold .lab-voice-
   .lab-tool-scaffold > .lab-workspace-scaffold-row > .lab-workspace-main {
     margin-block-end: max(var(--lab-shell-gap), env(safe-area-inset-bottom));
   }
-}
-.lab-tool-side-host .lab-account-profile-row {
-  border: 1px solid var(--lab-line);
-  border-radius: var(--lab-radius-control);
-  corner-shape: superellipse(1.5);
-  padding: 4px;
-  box-sizing: border-box;
 }
 /* The provider tracks the visual viewport, keeping editor actions above phone keyboards. The host
    is pinned to the visible area: iOS pans the page up under a keyboard (`--lab-viewport-top`), and

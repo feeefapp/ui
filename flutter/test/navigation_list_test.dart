@@ -89,13 +89,13 @@ void main() {
       isSemantics(hasExpandedState: true, isExpanded: true),
     );
     final sizes = ThemeProvider.of(tester.element(_row('Orders'))).sizes;
-    expect(tester.getSize(_row('Orders')).height, sizes.controlHeight);
-    expect(tester.getSize(_row('Returns')).height, sizes.controlSmall);
-    // Past the icon square and gap, less the small padding.
+    expect(tester.getSize(_row('Orders')).height, sizes.controlHeight + 2);
+    expect(tester.getSize(_row('Returns')).height, sizes.controlSmall + 4);
+    // Past the line under the middle of the icon.
     expect(
       tester.getRect(_row('Returns')).left -
           tester.getRect(_row('Orders')).left,
-      sizes.controlHeight + 6 - sizes.controlPaddingSmall,
+      (sizes.controlHeight + 2) / 2 + 8,
     );
     handle.dispose();
   }, variant: _desktop);
@@ -103,7 +103,7 @@ void main() {
   testWidgets('rows in a group are full height on touch', (tester) async {
     await tester.pumpWidget(_shell(child: _list(active: true)));
     await tester.pumpAndSettle();
-    expect(tester.getSize(_row('Returns')).height, 36);
+    expect(tester.getSize(_row('Returns')).height, 38);
   });
 
   testWidgets('a group opens when it becomes active and is marked closed', (

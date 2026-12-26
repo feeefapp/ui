@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { F7Bag, F7CubeBox, F7Person2, F7PersonCropCircle, F7Plus, F7Search, F7Shippingbox } from '@feeef.dev/ui/icons'
+import { F7Bag, F7CubeBox, F7Gear, F7Person2, F7Plus, F7Search, F7Shippingbox, F7SquareArrowRight } from '@feeef.dev/ui/icons'
 import {
   Scaffold,
   ScaffoldAppBar,
@@ -7,7 +7,8 @@ import {
   ScaffoldSideHeader,
   ScaffoldToggleButton,
 } from '@feeef.dev/ui/workspace/scaffold'
-import { NavigationGroup, NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
+import { AccountRow, NavigationGroup, NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
+import { ThemeSwitch } from '@feeef.dev/ui/theme'
 import { ToolbarGroup } from '@feeef.dev/ui/toolbar'
 import { Dock } from '@feeef.dev/ui/dock'
 import { Button, IconButton } from '@feeef.dev/ui/primitives/button'
@@ -52,7 +53,18 @@ export default function Workspace() {
   const side = (
     <ScaffoldSide
       leading={<ScaffoldSideHeader>Atlas Store</ScaffoldSideHeader>}
-      trailing={<NavigationItem label="Amina Benali" icon={<F7PersonCropCircle />} />}
+      trailing={
+        <AccountRow
+          name="Amina Benali"
+          detail="amina@atlas.dz"
+          actions={[
+            { type: 'action', id: 'settings', label: 'Settings', icon: <F7Gear />, onAction: () => select('Settings') },
+            { type: 'action', id: 'out', label: 'Sign out', icon: <F7SquareArrowRight />, destructive: true, onAction: () => {} },
+          ]}
+        >
+          <ThemeSwitch />
+        </AccountRow>
+      }
     >
       <NavigationList label="Store pages">
         <NavigationGroup label="Orders" icon={<F7Bag />} active={page === 'Orders'}>

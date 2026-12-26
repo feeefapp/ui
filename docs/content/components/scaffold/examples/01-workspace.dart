@@ -94,10 +94,25 @@ class _WorkspaceState extends State<Workspace> {
         // The rows follow the scaffold by themselves: icons in the rail, and a choice closes the drawer.
         side: ScaffoldSide(
           leading: const ScaffoldSideHeader(child: Text('Atlas Store')),
-          trailing: NavigationItem(
-            label: 'Amina Benali',
-            icon: const F7Icon(F7Icons.personCropCircle),
-            onSelect: () {},
+          trailing: AccountRow(
+            name: 'Amina Benali',
+            detail: 'amina@atlas.dz',
+            actions: [
+              CommandAction(
+                id: 'settings',
+                label: 'Settings',
+                icon: const F7Icon(F7Icons.gear),
+                onAction: () => _select('Settings'),
+              ),
+              CommandAction(
+                id: 'out',
+                label: 'Sign out',
+                icon: const F7Icon(F7Icons.squareArrowRight),
+                destructive: true,
+                onAction: () {},
+              ),
+            ],
+            children: const [ThemeSwitch()],
           ),
           child: NavigationList(
             label: 'Store pages',

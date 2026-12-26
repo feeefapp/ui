@@ -23,12 +23,11 @@ test('in a button the slot is the button height and replaces the padding at its 
   assert.match(slot, /:nth-last-child\(1 of [^)]+\)\) \{\s*margin-inline-end: calc\(-1px - var\(--lab-control-inline\)\);/)
 })
 
-test('a navigation item is a regular button: no height, radius or icon box of its own', () => {
-  assert.doesNotMatch(nav, /--lab-row-height/)
+test('a navigation item sizes its button through the control size, so its slots stay square', () => {
+  assert.match(nav, /--lab-control-size: var\(--lab-navigation-row\);/)
   const rows = nav.replace(/[^{}]*chevron[^{}]*\{[^}]*\}/g, '')
   assert.doesNotMatch(rows, /(^|[^-])height:/m)
   assert.doesNotMatch(nav, /lab-navigation-(icon|label)/)
-  assert.doesNotMatch(nav, /border-radius:/)
 })
 
 test('the current page is the button selected state, also in forced colors', () => {

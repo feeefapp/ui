@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { F7Bag, F7ChartBar, F7CubeBox, F7Gear, F7Person2, F7Shippingbox } from '@feeef.dev/ui/icons'
+import { F7Bag, F7ChartBar, F7CubeBox, F7Gear, F7Person2, F7Search, F7Shippingbox } from '@feeef.dev/ui/icons'
 import { NavigationItem, NavigationList, NavigationSection } from '@feeef.dev/ui/navigation'
 import '../nav-demo.css'
 
@@ -22,6 +22,7 @@ export default function Sidebar() {
   return (
     <div className="nav-demo-side">
       <NavigationList label="Main">
+        <NavigationItem label="Search" icon={<F7Search />} shortcut="⌘K" onSelect={() => setPage('Orders')} />
         {MAIN.map(item)}
         <NavigationSection label="Store">{STORE.map(item)}</NavigationSection>
       </NavigationList>
@@ -32,5 +33,5 @@ export default function Sidebar() {
 export const meta = {
   title: 'Sidebar navigation',
   description:
-    'NavigationList is the nav landmark and spaces the rows; NavigationSection puts a heading over a run of them. active marks the current page.',
+    'NavigationList is the nav landmark and spaces the rows; NavigationSection puts a heading over a run of them. active marks the current page, and shortcut shows the keys that do the same.',
 }

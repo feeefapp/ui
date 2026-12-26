@@ -101,6 +101,7 @@ function InlineGroup({
         aria-expanded={open}
         aria-controls={id}
         data-state={active && !open ? 'on' : undefined}
+        data-holds-current={active || undefined}
         onClick={() => {
           setLocal(!open)
           onOpenChange?.(!open)

@@ -8,8 +8,8 @@ import '../theme.dart';
 import '../theme/tokens.dart';
 import 'navigation_row.dart';
 
-/// `gap` between sidebar rows.
-const double _gap = 2;
+/// `gap` between sidebar rows, and between the pages inside a group.
+const double _gap = 4, _nestedGap = 2;
 
 /// The sidebar's navigation: stacks its items, groups and sections with the kit's spacing. The
 /// twin of `NavigationList` in `@feeef.dev/ui/navigation/navigation-list`.
@@ -49,7 +49,7 @@ class NavigationList extends StatelessWidget {
               // In the rail a section's heading becomes this hairline.
               Container(
                 key: child.key,
-                margin: const EdgeInsets.only(top: 6),
+                margin: const EdgeInsets.only(top: 4),
                 padding: const EdgeInsets.only(top: 8),
                 decoration: BoxDecoration(
                   border: Border(top: BorderSide(color: line)),
@@ -61,7 +61,7 @@ class NavigationList extends StatelessWidget {
                     children[i - 1] is NavigationSection))
               Padding(
                 key: child.key,
-                padding: const EdgeInsets.only(top: 14),
+                padding: const EdgeInsets.only(top: 8),
                 child: child,
               )
             else
@@ -108,7 +108,7 @@ class NavigationSection extends StatelessWidget {
   );
 }
 
-/// `.lab-navigation-heading`: 12/16 medium, muted. Its group carries the name.
+/// `.lab-navigation-heading`: 12/16 semibold, muted. Its group carries the name.
 class _Heading extends StatelessWidget {
   const _Heading(this.label);
   final String label;
@@ -126,7 +126,7 @@ class _Heading extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: theme.sizes.controlPadding,
-          vertical: 4,
+          vertical: 2,
         ),
         child: Text(
           label,
@@ -134,7 +134,7 @@ class _Heading extends StatelessWidget {
             fontSize: 12,
             height: 16 / 12,
             leadingDistribution: TextLeadingDistribution.even,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
             color: theme.colors.muted,
           ),
         ),
@@ -227,7 +227,7 @@ class _InlineGroupState extends State<_InlineGroup> {
   @override
   Widget build(BuildContext context) {
     final group = widget.group;
-    final sizes = ThemeProvider.of(context).sizes;
+    final theme = ThemeProvider.of(context);
     final open = group.open ?? _local;
     final scope = NavigationScope.maybeOf(context);
     // Closed it points to the reading end.
@@ -248,6 +248,7 @@ class _InlineGroupState extends State<_InlineGroup> {
               icon: group.icon,
               rail: false,
               current: group.active && !open,
+              holdsCurrent: group.active,
               trailing: AnimatedRotation(
                 turns: turns,
                 duration: reducedMotionOf(context)
@@ -269,13 +270,20 @@ class _InlineGroupState extends State<_InlineGroup> {
           maintainState: true,
           child: ExcludeFocus(
             excluding: !open,
-            child: Padding(
-              // Labels line up under the group's: past its icon square and the row's gap.
-              padding: EdgeInsetsDirectional.only(
+            // The pages hang from a line under the middle of the group's icon, or one padding in
+            // without one.
+            child: Container(
+              margin: EdgeInsetsDirectional.only(
                 top: _gap,
                 start: group.icon == null
-                    ? sizes.controlPadding
-                    : sizes.controlHeight + 6 - sizes.controlPaddingSmall,
+                    ? theme.sizes.controlPadding
+                    : navigationRowHeight(theme.sizes) / 2 - 1,
+              ),
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              decoration: BoxDecoration(
+                border: BorderDirectional(
+                  start: BorderSide(color: theme.colors.line),
+                ),
               ),
               child: NavigationScope(
                 rail: scope?.rail,
@@ -288,7 +296,7 @@ class _InlineGroupState extends State<_InlineGroup> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: _gap,
+                    spacing: _nestedGap,
                     children: group.children,
                   ),
                 ),
@@ -348,7 +356,7 @@ class _RailGroup extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: _gap,
+                spacing: _nestedGap,
                 children: group.children,
               ),
             ),

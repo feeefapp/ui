@@ -11,13 +11,13 @@ void main() {
   Size slotSize(WidgetTester tester, int index) =>
       tester.getSize(find.byType(SquareSlot).at(index));
 
-  testWidgets('an item is exactly a regular button tall, at every density', (
+  testWidgets('an item is two pixels over a regular button, at every density', (
     tester,
   ) async {
     for (final (density, height) in [
-      (Density.comfortable, 36.0),
-      (Density.compact, 30.0),
-      (Density.thin, 26.0),
+      (Density.comfortable, 38.0),
+      (Density.compact, 32.0),
+      (Density.thin, 28.0),
     ]) {
       await tester.pumpWidget(
         host(
@@ -54,8 +54,8 @@ void main() {
     final item = tester.getRect(find.byType(Button));
     final leading = tester.getRect(find.byType(SquareSlot).first);
     final trailing = tester.getRect(find.byType(SquareSlot).last);
-    expect(leading.size, const Size(36, 36));
-    expect(trailing.size, const Size(36, 36));
+    expect(leading.size, const Size(38, 38));
+    expect(trailing.size, const Size(38, 38));
     expect(leading.left, item.left);
     expect(trailing.right, item.right);
     // Icons are centred in their square at an icon button's size.
@@ -102,7 +102,7 @@ void main() {
       ),
     );
     final item = tester.getRect(find.byType(Button));
-    expect(item.size, const Size(36, 36));
+    expect(item.size, const Size(38, 38));
     // The same box (the label's CSS baseline nudge moves the content by a fraction of a pixel).
     final slot = tester.getRect(find.byType(SquareSlot));
     expect(slot.size, item.size);
@@ -138,9 +138,9 @@ void main() {
       ),
     );
     final item = tester.getRect(find.byType(Button));
-    expect(item.size, const Size(36, 36));
-    // 3px outside the 36px square, inside the 44px reach (tests run as a touch platform).
-    await tester.tapAt(item.centerRight + const Offset(3, 0));
+    expect(item.size, const Size(38, 38));
+    // 2px outside the 38px square, inside the 44px reach (tests run as a touch platform).
+    await tester.tapAt(item.centerRight + const Offset(2, 0));
     expect(taps, 1);
   });
 

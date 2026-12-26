@@ -161,9 +161,12 @@ behaviour here, never by copying or overriding kit files inside an app; keep pla
 ## Sidebar
 
 ```tsx
-import { NavigationGroup, NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
+import { AccountRow, NavigationGroup, NavigationItem, NavigationList } from '@feeef.dev/ui/navigation'
 
-<ScaffoldSide leading={<ScaffoldSideHeader>Atlas Store</ScaffoldSideHeader>}>
+<ScaffoldSide
+  leading={<ScaffoldSideHeader>Atlas Store</ScaffoldSideHeader>}
+  trailing={<AccountRow name="Amina Benali" detail="amina@atlas.dz" actions={accountActions} />}
+>
   <NavigationList label="Store">
     <NavigationItem label="Products" icon={<F7CubeBox />} active asChild>
       <Link to="/products" />

@@ -34,6 +34,12 @@ class _SidebarState extends State<Sidebar> {
     child: NavigationList(
       label: 'Main',
       children: [
+        NavigationItem(
+          label: 'Search',
+          icon: const F7Icon(F7Icons.search),
+          shortcut: '⌘K',
+          onSelect: () => setState(() => _page = 'Orders'),
+        ),
         ..._main.map(_item),
         NavigationSection(label: 'Store', children: [..._store.map(_item)]),
       ],

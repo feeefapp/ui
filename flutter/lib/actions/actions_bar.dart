@@ -702,6 +702,7 @@ class ActionsMenuAnchor extends StatefulWidget {
     this.gap = 4,
     this.onActionError,
     this.search,
+    this.heading,
   });
 
   /// Accessible name of the menu.
@@ -711,6 +712,9 @@ class ActionsMenuAnchor extends StatefulWidget {
   /// Shows a search field on top of the menu (this is its label, "Search wilayas") that filters
   /// the rows by label. For long menus.
   final String? search;
+
+  /// Shown above the rows, with a line under it: who the account menu belongs to.
+  final Widget? heading;
 
   /// Builds the trigger; `open` toggles the menu (null when disabled).
   final Widget Function(VoidCallback? open) builder;
@@ -814,6 +818,7 @@ class _ActionsMenuAnchorState extends State<ActionsMenuAnchor> {
     side: widget.side,
     gap: widget.gap,
     search: widget.search,
+    heading: widget.heading,
     builder: widget.builder,
   );
 }
@@ -836,6 +841,7 @@ class _MenuAnchor extends StatefulWidget {
     this.toolbar = true,
     this.submenu = false,
     this.search,
+    this.heading,
   });
   final String label;
 
@@ -844,6 +850,7 @@ class _MenuAnchor extends StatefulWidget {
 
   /// The menu's search field label; null for none.
   final String? search;
+  final Widget? heading;
 
   /// Covers the trigger; false opens beside it on [side], [gap] away, start-aligned (a submenu
   /// is `side: end`, like Radix `SubContent`).
@@ -994,6 +1001,7 @@ class _MenuAnchorState extends State<_MenuAnchor> {
         actions: widget.actions,
         instant: widget.submenu,
         search: widget.search,
+        heading: widget.heading,
         pending: widget.pending,
         execute: (action, [checked]) {
           _close();
@@ -1031,6 +1039,7 @@ class _ActionsMenu extends StatefulWidget {
     required this.close,
     this.instant = false,
     this.search,
+    this.heading,
   });
   final String label;
   final List<Action> actions;
@@ -1043,6 +1052,7 @@ class _ActionsMenu extends StatefulWidget {
 
   /// The search field's label; null for none.
   final String? search;
+  final Widget? heading;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1165,6 +1175,7 @@ class _ActionsMenuState extends State<_ActionsMenu> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ?widget.heading,
             for (var i = 0; i < actions.length; i++)
               _MenuRow(
                 action: actions[i],

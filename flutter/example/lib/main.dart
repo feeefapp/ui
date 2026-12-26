@@ -25,10 +25,10 @@ class Gallery extends StatelessWidget {
       // ?dir=rtl renders the Arabic, right-to-left page, like the React harness.
       builder: (context, _) => I18nProvider(
         locale: query['dir'] == 'rtl' ? 'ar' : 'en',
-        child: ThemeProvider(
-          brightness: query['theme'] == 'dark'
-              ? Brightness.dark
-              : Brightness.light,
+        child: ThemeModeProvider(
+          initialMode: query['theme'] == 'dark'
+              ? ThemeMode.dark
+              : ThemeMode.light,
           config: ThemeConfig(
             palette: Palette.values.byName(query['palette'] ?? 'lab'),
             density: Density.values.byName(query['density'] ?? 'comfortable'),
