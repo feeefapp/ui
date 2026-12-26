@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { computeActionsLayout, computeFitRow, menuHasLeading } from '../src/actions/layout.ts'
+import { computeActionsLayout, computeFitRow, menuHasLeading, paintScale } from '../src/actions/layout.ts'
 
 const actions = [
   { id: 'back', width: 70, priority: 2 },
@@ -191,4 +191,13 @@ test('fit row: priority decides which folds first; no room folds everything', ()
   assert.deepEqual([...computeFitRow(items, 150)], ['b'])
   assert.deepEqual([...computeFitRow(items, -20)], [])
   assert.deepEqual([...computeFitRow([], 100)], [])
+})
+
+test('a zoomed bar still fits what it fits at rest', () => {
+  // Two 38px controls in an 80px bar, painted 6% larger while the glass is pressed.
+  const scale = paintScale(80 * 1.06, 80)
+  const measure = () => (38 * 1.06) / scale
+  const result = computeActionsLayout({ actions: [{ id: 'a' }, { id: 'b' }], maxWidth: 80, gap: 4, measure })
+  assert.deepEqual(ids(result.overflow), [])
+  assert.equal(paintScale(0, 0), 1)
 })

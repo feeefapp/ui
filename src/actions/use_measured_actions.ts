@@ -1,6 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { paintScale } from './layout'
 
 interface Measurements {
   availableWidth: number
@@ -36,13 +37,14 @@ export function useMeasuredActions(
           Number.parseFloat(style.paddingLeft || '0') -
           Number.parseFloat(style.paddingRight || '0')
       )
+      // Glass zooms while it is pressed: a rect is painted pixels, `clientWidth` layout pixels.
+      const scale = paintScale(element.getBoundingClientRect().width, element.offsetWidth)
       const widths = new Map<string, number>()
       for (const item of row.querySelectorAll<HTMLElement>('[data-lab-action-id]')) {
-        widths.set(item.dataset.labActionId!, item.getBoundingClientRect().width)
+        widths.set(item.dataset.labActionId!, item.getBoundingClientRect().width / scale)
       }
-      const overflowWidth =
-        row.querySelector<HTMLElement>('[data-lab-overflow-measure]')?.getBoundingClientRect()
-          .width ?? 40
+      const overflow = row.querySelector<HTMLElement>('[data-lab-overflow-measure]')
+      const overflowWidth = overflow ? overflow.getBoundingClientRect().width / scale : 40
       setMeasurements((previous) => {
         if (
           previous &&

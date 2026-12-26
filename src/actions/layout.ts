@@ -12,6 +12,11 @@ export interface ActionsLayout<T> {
   requiredWidth: number
 }
 
+/** How much an ancestor's transform zooms an element: its painted width over its layout width. */
+export function paintScale(paintedWidth: number, layoutWidth: number): number {
+  return paintedWidth > 0 && layoutWidth > 0 ? paintedWidth / layoutWidth : 1
+}
+
 /**
  * Fit complete top-level entries; nested groups remain intact. Both result
  * lists preserve source order. A host narrower than the overflow trigger still
