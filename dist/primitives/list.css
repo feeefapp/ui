@@ -181,6 +181,9 @@ html:not([data-lab-theme='dark']) .lab-list-card {
 .lab-list-item[data-swipe] > .lab-list-row {
   position: relative;
   z-index: 1;
+}
+/* Opaque over its actions; a selected row brings its own fill. */
+.lab-list-item[data-swipe] > .lab-list-row:not([data-selected]) {
   background-color: var(--lab-list-card-bg);
 }
 @media (hover: hover) {

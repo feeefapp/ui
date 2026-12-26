@@ -10,6 +10,8 @@ export interface ActionsLayout<T> {
     /** The space the result needs, including the menu trigger when present. */
     requiredWidth: number;
 }
+/** How much an ancestor's transform zooms an element: its painted width over its layout width. */
+export declare function paintScale(paintedWidth: number, layoutWidth: number): number;
 /**
  * Fit complete top-level entries; nested groups remain intact. Both result
  * lists preserve source order. A host narrower than the overflow trigger still
