@@ -2493,6 +2493,34 @@ void main() {
         expect(_sheetTop(tester), closeTo(top, 0.01));
       },
     );
+
+    testWidgets('gives its first focus to the field it is told', (tester) async {
+      _phone(tester);
+      final field = FocusNode();
+      addTearDown(field.dispose);
+      await tester.pumpWidget(
+        host(
+          Overlay(
+            initialEntries: [
+              OverlayEntry(
+                builder: (_) => Sheet(
+                  open: true,
+                  onOpenChange: (_) {},
+                  label: 'New',
+                  initialFocus: field,
+                  child: Focus(
+                    focusNode: field,
+                    child: const SizedBox(height: 80),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(field.hasPrimaryFocus, isTrue);
+    });
   });
 }
 

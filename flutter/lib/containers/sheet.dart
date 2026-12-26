@@ -1939,6 +1939,8 @@ class _SheetState extends State<_BottomSheet> {
           maintainState: true,
           maintainAnimation: true,
           maintainSize: true,
+          // [Sheet.initialFocus] is asked for on the first frame, before it is measured.
+          maintainFocusability: true,
           child: dialog ? panel : Stack(children: [panel]),
         ),
       ],
