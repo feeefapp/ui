@@ -1,4 +1,5 @@
 import 'package:feeef_ui/feeef_ui.dart';
+import 'package:feeef_ui/navigation/navigation_tile.dart' show NavigationCopy;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' hide Action;
 import 'package:flutter_test/flutter_test.dart';
@@ -121,6 +122,32 @@ void main() {
     expect(opened, 2);
     handle.dispose();
   }, variant: _desktop);
+
+  testWidgets('a Latin name in an Arabic page is cut at its own end', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        const Directionality(
+          textDirection: TextDirection.rtl,
+          child: SizedBox(
+            width: 120,
+            child: NavigationCopy(
+              label: 'Mohamed Amine Benabderrahmane',
+              detail: 'متجر أطلس',
+            ),
+          ),
+        ),
+      ),
+    );
+    final name = tester.widget<Text>(find.textContaining('Mohamed'));
+    expect(name.textDirection, TextDirection.ltr);
+    expect(name.textAlign, TextAlign.right);
+    expect(
+      tester.widget<Text>(find.text('متجر أطلس')).textDirection,
+      TextDirection.rtl,
+    );
+  });
 
   testWidgets('a shortcut shows beside a pointer and hides on touch', (
     tester,

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../icons/f7.dart';
 import '../primitives/button.dart';
+import '../primitives/raw_input.dart' show autoTextDirection;
 import '../primitives/tooltip.dart';
 import '../theme.dart';
 import 'navigation_row.dart';
@@ -122,8 +123,13 @@ class NavigationCopy extends StatelessWidget {
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'));
   }
 
-  Widget _line(String text, TextStyle style) => Text(
+  /// Cut in the text's own direction, so a Latin name in an Arabic page keeps its beginning.
+  Widget _line(BuildContext context, String text, TextStyle style) => Text(
     text,
+    textDirection: autoTextDirection(text, Directionality.of(context)),
+    textAlign: Directionality.of(context) == TextDirection.rtl
+        ? TextAlign.right
+        : TextAlign.left,
     maxLines: wrap ? null : 1,
     softWrap: wrap,
     overflow: wrap ? TextOverflow.visible : TextOverflow.ellipsis,
@@ -136,6 +142,7 @@ class NavigationCopy extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _line(
+        context,
         label,
         const TextStyle(
           fontSize: 14,
@@ -145,6 +152,7 @@ class NavigationCopy extends StatelessWidget {
       ),
       if (detail != null)
         _line(
+          context,
           detail!,
           TextStyle(
             fontSize: 12,

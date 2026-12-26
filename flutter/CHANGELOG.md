@@ -13,6 +13,8 @@
   when one is chosen.
 * Flutter: `ScrollArea.fadeContent`: rows fade out under the sidebar's header and foot, as on the web.
 * React: `ActionsBar` menus open the right way in Arabic.
+* `AccountRow` and `NavigationTile`: a long name is cut at its own end, so a Latin name in an Arabic page
+  keeps its beginning. Both kits.
 
 * `Sheet`: moving up over the content (finger, wheel, trackpad) grows the sheet to its highest detent
   first, and only then scrolls. A flick up grows it too, and one wheel notch carries it to its next

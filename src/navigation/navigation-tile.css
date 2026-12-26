@@ -2,12 +2,19 @@
 the sidebar itself is glass. */
 .lab-navigation-copy {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   min-inline-size: 0;
   text-align: start;
 }
+/* The text's own box cuts it, in the text's own direction: a Latin name in an Arabic page keeps its
+beginning. The box itself sits at the page's start. */
 .lab-navigation-copy > :is(strong, small) {
+  display: flex;
+}
+.lab-navigation-copy bdi {
   overflow: hidden;
+  min-inline-size: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -55,7 +62,7 @@ html[data-lab-theme] .lab-account-row:not([data-rail]) > .lab-control.lab-accoun
   padding: 6px var(--lab-menu-row-inline);
 }
 /* The menu has the room the row did not: the whole address shows. */
-.lab-account-heading > .lab-navigation-copy > :is(strong, small) {
+.lab-account-heading > .lab-navigation-copy bdi {
   overflow-wrap: anywhere;
   white-space: normal;
 }
