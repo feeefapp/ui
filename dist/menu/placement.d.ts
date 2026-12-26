@@ -10,6 +10,18 @@ export type PlacementRect = {
     right: number;
     bottom: number;
 };
+/** Minimum distance between a floating panel and the edges of its bounds, in px. */
+export declare const FLOAT_PADDING = 12;
+/**
+ * A panel beside its trigger with less room than this on both sides (a phone with its keyboard up)
+ * takes this much and slides over the trigger instead (`panelMinRoom` in Flutter).
+ */
+export declare const FLOAT_MIN_ROOM = 320;
+/** How far `rect` moves to be inside `bounds`. One bigger than `bounds` keeps its start. */
+export declare function slideInside(rect: PlacementRect, bounds: PlacementRect): {
+    x: number;
+    y: number;
+};
 /** The Radix (physical) side for a logical menu side. */
 export declare function physicalMenuSide(side: MenuSide, rtl: boolean): 'top' | 'bottom' | 'left' | 'right';
 /**
@@ -32,4 +44,10 @@ export declare function sidePanelFallback({ trigger, bounds, width, gap, side, r
     sideOffset: number;
     alignOffset: number;
 } | null;
+/**
+ * Which edge of its trigger a menu lines up with (Radix `align`): a toolbar trigger lines up with
+ * the edge on the side of its bounds it sits on, so the menu grows into the page; an in-content
+ * trigger is centred on. `triggerCenter`, `boundsLeft` and `boundsRight` are physical x positions.
+ */
+export declare function menuAlign(toolbar: boolean, triggerCenter: number, boundsLeft: number, boundsRight: number, rtl?: boolean): 'start' | 'center' | 'end';
 //# sourceMappingURL=placement.d.ts.map

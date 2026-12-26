@@ -104,11 +104,6 @@ html[data-lab-theme] .lab-control.lab-ladder-trigger--icon[data-variant] {
   z-index: 60;
   width: min(350px, calc(100vw - 24px));
   outline: none;
-  transform-origin: var(--radix-popover-content-transform-origin);
-  animation: lab-ladder-pop 220ms var(--ladder-ease);
-}
-.lab-ladder-popover[data-state='closed'] {
-  animation: lab-ladder-pop-out 140ms ease-in forwards;
 }
 .lab-ladder-card {
   display: flex;
@@ -296,7 +291,7 @@ html[data-lab-theme] .lab-control.lab-ladder-reset[data-variant] {
 .lab-ladder-list {
   --lab-scroll-surface: var(--ladder-surface);
   padding: 0;
-  height: min(440px, calc(100dvh - 24px), var(--radix-popover-content-available-height, 440px));
+  height: min(440px, calc(100dvh - 24px), var(--lab-float-height, 440px));
   min-height: 0;
 }
 .lab-ladder-list-scroll {
@@ -425,21 +420,7 @@ html[data-lab-theme] .lab-control.lab-ladder-option[aria-selected='true'] {
     transform: translateY(25%);
   }
 }
-@keyframes lab-ladder-pop {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.97);
-  }
-}
-@keyframes lab-ladder-pop-out {
-  to {
-    opacity: 0;
-    transform: translateY(4px) scale(0.97);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .lab-ladder-popover,
-  .lab-ladder-popover[data-state='closed'],
   .lab-ladder-tier,
   .lab-ladder-swap {
     animation: none;

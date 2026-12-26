@@ -1,0 +1,74 @@
+/* The glass layer of a menu or popover: it fills the surface, behind its content. */
+.lab-surface-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: superellipse(1.5);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .lab-surface-glass {
+    display: none;
+  }
+}
+
+/* How menus and popovers come and go: in place, glass and content together. Only scale and opacity
+move, so the compositor runs it and no layout or glass is worked out per frame. Opacity sits on each
+painted part, never on the surface: on an ancestor it stops the backdrop blur, which would then snap
+in as the fade ends. */
+html[data-lab-theme] {
+  --lab-float-in: 140ms;
+  --lab-float-out: 100ms;
+}
+.lab-float {
+  animation: lab-float-in var(--lab-float-in) var(--lab-ease);
+}
+.lab-float > :not(.lab-surface-glass),
+.lab-float > .lab-surface-glass > .lab-glass-material > :not(.lab-glass-backdrops),
+.lab-float > .lab-surface-glass > .lab-glass-material > .lab-glass-backdrops > .lab-glass-backdrop {
+  animation: lab-float-fade-in var(--lab-float-in) var(--lab-ease);
+}
+/* Radix keeps a closing surface mounted until the surface's own animation ends. */
+.lab-float:is([data-state='closed'], [data-closing]) {
+  animation: lab-float-out var(--lab-float-out) linear both;
+  pointer-events: none;
+}
+.lab-float:is([data-state='closed'], [data-closing]) > :not(.lab-surface-glass),
+.lab-float:is([data-state='closed'], [data-closing]) > .lab-surface-glass > .lab-glass-material > :not(.lab-glass-backdrops),
+.lab-float:is([data-state='closed'], [data-closing]) > .lab-surface-glass > .lab-glass-material > .lab-glass-backdrops > .lab-glass-backdrop {
+  animation: lab-float-fade-out var(--lab-float-out) linear both;
+}
+@keyframes lab-float-in {
+  from {
+    scale: 0.97;
+  }
+}
+@keyframes lab-float-out {
+  to {
+    scale: 0.985;
+  }
+}
+@keyframes lab-float-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lab-float-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Reduced motion only fades. The closing keyframe stays: Radix waits for it. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes lab-float-in {
+    from {
+      scale: 1;
+    }
+  }
+  @keyframes lab-float-out {
+    to {
+      scale: 1;
+    }
+  }
+}

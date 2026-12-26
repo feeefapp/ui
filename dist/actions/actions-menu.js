@@ -6,6 +6,7 @@ import { useI18n } from '../i18n.js';
 import { F7Checkmark, F7ChevronRight } from '../icons/index.js';
 import { MenuEmpty, MenuSearch } from '../menu/menu-search.js';
 import { MenuSurface } from '../menu/menu-surface.js';
+import { Submenu, SubmenuTrigger } from '../menu/submenu.js';
 import { PixelLoader } from '../pixel-art.js';
 import { menuHasLeading } from './layout.js';
 import './actions.css';
@@ -49,10 +50,10 @@ function MenuAction({ action, menu, leading, }) {
 function SubmenuAction({ action, menu, leading, }) {
     const [open, setOpen] = React.useState(false);
     const search = useGroupSearch(action, open);
-    return (_jsxs(DropdownMenu.Sub, { open: open, onOpenChange: (next) => {
+    return (_jsxs(Submenu, { open: open, onOpenChange: (next) => {
             if (next && action.onOpen?.() === false)
                 return;
             setOpen(next);
-        }, children: [_jsxs(DropdownMenu.SubTrigger, { className: "lab-actions-menu__item", "data-lab-corners": true, disabled: action.disabled || action.loading || !action.actions.length, "aria-busy": action.loading || undefined, "data-destructive": action.destructive || action.variant === 'destructive' || undefined, textValue: action.label, children: [leading && (_jsx("span", { className: "lab-actions-menu__leading", "aria-hidden": "true", children: action.loading ? _jsx(PixelLoader, { size: 17, decorative: true }) : action.icon })), _jsx("span", { className: "lab-actions-menu__label", children: action.label }), _jsx(F7ChevronRight, { className: "lab-actions-menu__chevron lab-dir-flip", size: 16, "aria-hidden": "true" })] }), _jsx(DropdownMenu.Portal, { container: menu.container, children: _jsx(MenuSurface, { asChild: true, cover: false, top: search.top, children: _jsxs(DropdownMenu.SubContent, { className: "lab-actions-menu", "data-lab-actions-owner": menu.ownerId, ...(menu.container ? { collisionBoundary: menu.container } : {}), "aria-label": action.label, children: [_jsx(MenuActions, { actions: search.actions, menu: menu }), search.empty] }) }) })] }));
+        }, children: [_jsxs(SubmenuTrigger, { className: "lab-actions-menu__item", "data-lab-corners": true, disabled: action.disabled || action.loading || !action.actions.length, "aria-busy": action.loading || undefined, "data-destructive": action.destructive || action.variant === 'destructive' || undefined, textValue: action.label, children: [leading && (_jsx("span", { className: "lab-actions-menu__leading", "aria-hidden": "true", children: action.loading ? _jsx(PixelLoader, { size: 17, decorative: true }) : action.icon })), _jsx("span", { className: "lab-actions-menu__label", children: action.label }), _jsx(F7ChevronRight, { className: "lab-actions-menu__chevron lab-dir-flip", size: 16, "aria-hidden": "true" })] }), _jsx(DropdownMenu.Portal, { container: menu.container, children: _jsx(MenuSurface, { asChild: true, cover: false, top: search.top, children: _jsxs(DropdownMenu.SubContent, { className: "lab-actions-menu", "data-lab-actions-owner": menu.ownerId, ...(menu.container ? { collisionBoundary: menu.container } : {}), "aria-label": action.label, children: [_jsx(MenuActions, { actions: search.actions, menu: menu }), search.empty] }) }) })] }));
 }
 //# sourceMappingURL=actions-menu.js.map

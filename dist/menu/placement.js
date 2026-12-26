@@ -2,6 +2,21 @@
  * Pure placement rules shared with the Flutter twin (`flutter/lib/menu/placement.dart`). All
  * rects are physical, in one coordinate space (the viewport on the web).
  */
+/** Minimum distance between a floating panel and the edges of its bounds, in px. */
+export const FLOAT_PADDING = 12;
+/**
+ * A panel beside its trigger with less room than this on both sides (a phone with its keyboard up)
+ * takes this much and slides over the trigger instead (`panelMinRoom` in Flutter).
+ */
+export const FLOAT_MIN_ROOM = 320;
+/** How far `rect` moves to be inside `bounds`. One bigger than `bounds` keeps its start. */
+export function slideInside(rect, bounds) {
+    const slide = (start, end, min, max) => Math.max(min - start, Math.min(0, max - end));
+    return {
+        x: slide(rect.left, rect.right, bounds.left, bounds.right),
+        y: slide(rect.top, rect.bottom, bounds.top, bounds.bottom),
+    };
+}
 /** The Radix (physical) side for a logical menu side. */
 export function physicalMenuSide(side, rtl) {
     if (side === 'start')
@@ -31,5 +46,16 @@ export function sidePanelFallback({ trigger, bounds, width, gap, side, rtl, }) {
         // Right under the row: Radix's sticky shift never moves a side panel past its trigger's edge.
         alignOffset: trigger.bottom - trigger.top,
     };
+}
+/**
+ * Which edge of its trigger a menu lines up with (Radix `align`): a toolbar trigger lines up with
+ * the edge on the side of its bounds it sits on, so the menu grows into the page; an in-content
+ * trigger is centred on. `triggerCenter`, `boundsLeft` and `boundsRight` are physical x positions.
+ */
+export function menuAlign(toolbar, triggerCenter, boundsLeft, boundsRight, rtl = false) {
+    if (!toolbar)
+        return 'center';
+    const left = triggerCenter <= (boundsLeft + boundsRight) / 2;
+    return left !== rtl ? 'start' : 'end';
 }
 //# sourceMappingURL=placement.js.map

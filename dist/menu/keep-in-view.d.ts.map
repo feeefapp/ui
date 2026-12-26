@@ -1,0 +1,1 @@
+{"version":3,"file":"keep-in-view.d.ts","sourceRoot":"","sources":["../../src/menu/keep-in-view.ts"],"names":[],"mappings":"AACA,OAAO,EAA8C,KAAK,aAAa,EAAE,MAAM,aAAa,CAAA;AAI5F;;;GAGG;AACH,wBAAgB,aAAa,CAAC,QAAQ,CAAC,EAAE,OAAO,GAAG,IAAI,GAAG,aAAa,CAoBtE;AAED;;;;;;GAMG;AACH,wBAAgB,aAAa,CAAC,OAAO,EAAE,WAAW,GAAG,IAAI,EAAE,QAAQ,EAAE,OAAO,GAAG,IAAI,GAAG,SAAS,EAAE,KAAK,UAAQ,QAqC7G"}

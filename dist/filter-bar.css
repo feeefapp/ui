@@ -30,14 +30,14 @@
 }
 html[data-lab-theme] .lab-filter-catalog {
   width: min(360px, calc(100vw - 24px));
-  height: min(450px, var(--radix-popover-content-available-height, 450px));
+  height: min(450px, var(--lab-float-height, 450px));
 }
 .lab-filter-value-menu {
-  height: min(280px, var(--radix-popover-content-available-height, 280px));
+  height: min(280px, var(--lab-float-height, 280px));
 }
 .lab-filter-natural {
   width: min(360px, calc(100vw - 24px));
-  height: min(280px, var(--radix-popover-content-available-height, 280px));
+  height: min(280px, var(--lab-float-height, 280px));
 }
 .lab-filter-natural form {
   display: grid;

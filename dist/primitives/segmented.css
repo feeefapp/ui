@@ -368,7 +368,7 @@ html[data-lab-theme] .lab-segmented[data-menu-folded] > .lab-segmented-scroller 
 .lab-segmented-measure > .lab-segmented-track {
   width: max-content;
 }
-/* The menu grows out of the whole capsule. */
+/* The menu opens over the whole capsule. */
 .lab-segmented-menu-anchor {
   position: absolute;
   inset: 0;

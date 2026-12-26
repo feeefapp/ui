@@ -186,8 +186,7 @@ export declare const GlassScope: React.ForwardRefExoticComponent<React.HTMLAttri
  * Starts a new glass layer: bubbles below it never join a container above it. Floating surfaces
  * (dialogs, sheets, menus, popovers, the scaffold's floating layer) wrap their content in one: a
  * portal inherits React context from the element that opened it but paints elsewhere, and content
- * inside a menu or popover must not join that surface's own glass (it would keep its full size
- * while the menu is still a droplet, and melt into the platter). Glass rows inside start their own
+ * inside a menu or popover must not join that surface's own glass. Glass rows inside start their own
  * container. The twin of Flutter's `GlassLayer`.
  */
 export declare function GlassLayer({ children }: {

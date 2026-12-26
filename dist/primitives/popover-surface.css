@@ -15,20 +15,6 @@ html[data-lab-theme] .lab-popover-surface {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-/* The glass layer: one container with one shape filling the surface, behind its content. */
-.lab-popover-glass {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.lab-popover-glass__shape {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  corner-shape: superellipse(1.5);
-}
 /* Remove competing paint on the existing content layouts, not their geometry. */
 html[data-lab-theme] .lab-popover-surface > :is(.lab-ladder-card, .lab-pc-panel) {
   background: transparent;
@@ -45,9 +31,6 @@ html[data-lab-theme] .lab-popover-surface .lab-pc-panel-content {
   background: transparent;
 }
 @media (forced-colors: active) {
-  .lab-popover-glass {
-    display: none;
-  }
   html[data-lab-theme] .lab-popover-surface {
     background: Canvas;
     color: CanvasText;

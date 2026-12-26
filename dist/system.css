@@ -630,7 +630,6 @@ transition, ambient ones included; loaders keep their static busy state. Only ki
 html[data-lab-theme]:is([data-lab-motion='reduced'], [data-lab-motion='none']) {
   --lab-duration-fast: 0ms;
   --lab-duration-normal: 0ms;
-  --lab-menu-exit: 120ms;
 }
 html[data-lab-theme]:is([data-lab-motion='reduced'], [data-lab-motion='none']) .lab-control[data-press]:active {
   scale: none !important;
@@ -870,13 +869,13 @@ html[data-lab-theme] .lab-select:not(:disabled):hover {
 html[data-lab-theme] .lab-select[data-state='open'] {
   background: var(--lab-control-pressed);
 }
-/* The options menu is a MenuSurface (menu/menu.css): glass, row metrics and the morph live there. */
+/* The options menu is a MenuSurface (menu/menu.css): glass and row metrics live there. */
 html[data-lab-theme] .lab-select-menu {
   min-inline-size: min(
     max(var(--lab-menu-min-width), var(--radix-select-trigger-width)),
-    var(--radix-popper-available-width, 100vw)
+    var(--lab-float-width, 100vw)
   );
-  max-block-size: min(320px, var(--radix-select-content-available-height));
+  max-block-size: min(320px, var(--lab-float-height, 320px));
 }
 .lab-select-option {
   display: flex;

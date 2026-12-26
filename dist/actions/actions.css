@@ -82,7 +82,7 @@ html[data-lab-theme]
   color: var(--lab-danger);
   font-size: 13px;
 }
-/* The menu itself is a MenuSurface (menu/menu.css): glass, metrics and the morph live there. */
+/* The menu itself is a MenuSurface (menu/menu.css): glass and metrics live there. */
 .lab-actions-menu__item {
   display: flex;
   position: relative;

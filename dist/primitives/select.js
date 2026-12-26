@@ -2,7 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { MenuSurface } from '../menu/menu-surface.js';
 import { useFloatingBoundary } from '../menu/boundary.js';
-import { menuCloseDuration } from '../menu/morph-model.js';
+import { floatExitMs } from '../glass/float-motion.js';
 import * as React from 'react';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { F7Checkmark, F7ChevronDown } from '../icons/index.js';
@@ -13,8 +13,8 @@ import { motionOf } from '../physics/motion-value.js';
 const EMPTY = '__lab_natural__';
 /**
  * A single-choice dropdown in the same field frame as `TextField`: floating hint, icons,
- * supporting text and validation. The options (`Option`) open in a glass menu that grows out of
- * the field and covers it (`MenuSurface`).
+ * supporting text and validation. The options (`Option`) open in a glass menu that covers the
+ * field (`MenuSurface`).
  */
 export function Select({ children, value: suppliedValue, onValueChange, className, variant = 'elevated', controlSize = 'regular', label, hint, dir, placeholder, labelStyle = 'outlined', leadingIcon, leading, trailing, supportingText, error, containerClassName, name, required, requiredMessage = 'Choose an option.', validator, validationMode = 'blur', onValidationChange, onBlur, ...props }) {
     const value = suppliedValue ?? '';
@@ -71,7 +71,7 @@ export function Select({ children, value: suppliedValue, onValueChange, classNam
     }, [dir]);
     const [container, setContainer] = React.useState();
     const boundary = useFloatingBoundary();
-    // Radix unmounts Select content immediately, so hold it open while the menu flies back.
+    // Radix unmounts Select content immediately, so hold it open while the menu fades out.
     const [open, setOpen] = React.useState(false), [closing, setClosing] = React.useState(false);
     const closeTimer = React.useRef(0);
     React.useEffect(() => () => clearTimeout(closeTimer.current), []);
@@ -104,7 +104,7 @@ export function Select({ children, value: suppliedValue, onValueChange, classNam
             closeTimer.current = window.setTimeout(() => {
                 setOpen(false);
                 setClosing(false);
-            }, menuCloseDuration(motionOf()) * 1000 + 20);
+            }, floatExitMs(motionOf()));
         }, disabled: props.disabled, children: [decorated ? (_jsx(FieldShell, { id: props.id, label: label, hint: hint, dir: dir, labelStyle: labelStyle, variant: variant, controlSize: controlSize, leadingIcon: leadingIcon, leading: leading, trailing: trailing, supportingText: supportingText, error: message, containerClassName: containerClassName, disabled: props.disabled, required: required, describedBy: props['aria-describedby'], invalid: props['aria-invalid'] === true || props['aria-invalid'] === 'true', populated: Boolean(value), children: ({ id, describedBy, invalid }) => (_jsxs(SelectPrimitive.Trigger, { ref: trigger, id: id, className: cn('lab-field-select-control', className), "aria-label": props['aria-label'], "aria-labelledby": props['aria-labelledby'], "aria-describedby": describedBy, "aria-invalid": invalid || props['aria-invalid'], "aria-required": required || undefined, onBlur: (event) => {
                         if (!open) {
                             touched.current = true;
