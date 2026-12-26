@@ -36,7 +36,7 @@ function InlineGroup({ label, icon, active = false, open: controlled, defaultOpe
             setLocal(true);
     }
     const open = controlled ?? local;
-    return (_jsxs("div", { className: "lab-navigation-group", "data-icon": icon != null || undefined, children: [_jsx(NavigationRow, { label: label, icon: icon, trailing: _jsx(F7ChevronDown, { className: "lab-navigation-chevron" }), rail: false, "aria-expanded": open, "aria-controls": id, "data-state": active && !open ? 'on' : undefined, onClick: () => {
+    return (_jsxs("div", { className: "lab-navigation-group", "data-icon": icon != null || undefined, children: [_jsx(NavigationRow, { label: label, icon: icon, trailing: _jsx(F7ChevronDown, { className: "lab-navigation-chevron" }), rail: false, "aria-expanded": open, "aria-controls": id, "data-state": active && !open ? 'on' : undefined, "data-holds-current": active || undefined, onClick: () => {
                     setLocal(!open);
                     onOpenChange?.(!open);
                 } }), _jsx("div", { id: id, role: "group", "aria-label": label, hidden: !open, className: "lab-navigation-group-items", children: _jsx(NavigationScopeProvider, { value: { nested: true }, children: children }) })] }));

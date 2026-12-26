@@ -132,8 +132,9 @@
   width: 100%;
   min-width: 0;
 }
-/* The header, a search field and whatever else is pinned at the top stack on the shell gap. */
-.lab-workspace-side-leading {
+/* What is pinned at the top (header, search) and at the bottom (account, store) stacks on the shell gap. */
+.lab-workspace-side-leading,
+.lab-workspace-side-trailing {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--lab-shell-gap);

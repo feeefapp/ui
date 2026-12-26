@@ -68,6 +68,7 @@ class AccountRow extends StatelessWidget {
       actions: actions,
       cover: false,
       side: PanelSide.top,
+      onSelect: () => NavigationScope.leave(context),
       heading: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         margin: const EdgeInsets.only(bottom: 6),

@@ -40,6 +40,7 @@ class ScrollArea extends StatefulWidget {
     this.topFadeHeight,
     this.bottomFadeHeight,
     this.surface,
+    this.fadeContent = false,
     this.radius,
     this.controller,
     this.onRefresh,
@@ -61,6 +62,7 @@ class ScrollArea extends StatefulWidget {
     this.topFadeHeight,
     this.bottomFadeHeight,
     this.surface,
+    this.fadeContent = false,
     this.radius,
     this.controller,
     this.onRefresh,
@@ -92,6 +94,10 @@ class ScrollArea extends StatefulWidget {
   /// Paints the dithered edge washes that fade content under the floats.
   final bool gradient;
   final double? topFadeHeight, bottomFadeHeight;
+
+  /// The content itself fades out on its way under [top] and [bottom]: for an area on glass, which
+  /// has no surface colour to wash it into (`ScaffoldSide`).
+  final bool fadeContent;
 
   /// Wash colour: the surface the area sits on (default: the theme surface).
   final Color? surface;
@@ -160,6 +166,13 @@ class ScrollArea extends StatefulWidget {
         ),
       )
       ..add(ColorProperty('surface', surface, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'fadeContent',
+          value: fadeContent,
+          ifTrue: 'content fades out',
+        ),
+      )
       ..add(
         DoubleProperty(
           'radius',
@@ -542,6 +555,28 @@ class _ScrollAreaState extends State<ScrollArea> {
             ),
       ),
     );
+    if (widget.fadeContent) {
+      viewport = ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) {
+          double at(double y) =>
+              bounds.height <= 0 ? 0 : (y / bounds.height).clamp(0.0, 1.0);
+          const opaque = Color(0xFF000000), clear = Color(0x00000000);
+          return LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: const [clear, opaque, opaque, clear],
+            stops: [
+              at(inset.top - 2 * shellGap),
+              at(inset.top),
+              at(bounds.height - inset.bottom),
+              at(bounds.height - inset.bottom + 2 * shellGap),
+            ],
+          ).createShader(bounds);
+        },
+        child: viewport,
+      );
+    }
     if (refreshable) {
       // The pull moves the whole viewport down (transform only); the loader waits in the gap.
       viewport = Listener(

@@ -9,7 +9,9 @@
 * New `AccountRow` (who is signed in, with the account's menu) and `NavigationTile` (which store or
   project this is) for the foot of a sidebar. They replace `account/profile-menu.css`, which is
   removed. Both kits.
-* Flutter: `ActionsMenuAnchor.heading` shows something above the rows of a menu.
+* Flutter: `ActionsMenuAnchor.heading` shows something above the rows of a menu, and `onSelect` runs
+  when one is chosen.
+* Flutter: `ScrollArea.fadeContent`: rows fade out under the sidebar's header and foot, as on the web.
 * React: `ActionsBar` menus open the right way in Arabic.
 
 * `Sheet`: moving up over the content (finger, wheel, trackpad) grows the sheet to its highest detent

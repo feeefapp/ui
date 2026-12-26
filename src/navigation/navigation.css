@@ -38,8 +38,8 @@ html[data-lab-theme] .lab-control.lab-navigation-item[data-variant]:is([aria-cur
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: 3px;
-  inline-size: 4px;
-  block-size: 4px;
+  inline-size: var(--dot, 4px);
+  block-size: var(--dot, 4px);
   translate: 0 -50%;
   border-radius: 2px;
   background: var(--lab-muted);
@@ -50,8 +50,13 @@ html[data-lab-theme] .lab-control.lab-navigation-item[data-variant]:is([aria-cur
 }
 .lab-navigation-item:is([aria-current='page'], [data-state='on']) > .lab-navigation-marker {
   inline-size: 2px;
-  block-size: 25px;
+  block-size: min(25px, 64%);
   background: var(--lab-ink);
+}
+/* Denser rows have less room before the icon. */
+html:is([data-lab-density='compact'], [data-lab-density='thin']) .lab-navigation-marker {
+  --dot: 3px;
+  inset-inline-start: 0;
 }
 .lab-navigation-item > .lab-control-label {
   flex: 1;

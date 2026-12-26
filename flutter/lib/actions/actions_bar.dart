@@ -703,6 +703,7 @@ class ActionsMenuAnchor extends StatefulWidget {
     this.onActionError,
     this.search,
     this.heading,
+    this.onSelect,
   });
 
   /// Accessible name of the menu.
@@ -715,6 +716,9 @@ class ActionsMenuAnchor extends StatefulWidget {
 
   /// Shown above the rows, with a line under it: who the account menu belongs to.
   final Widget? heading;
+
+  /// Runs when a row is chosen, before its action: closes what the menu was opened from.
+  final VoidCallback? onSelect;
 
   /// Builds the trigger; `open` toggles the menu (null when disabled).
   final Widget Function(VoidCallback? open) builder;
@@ -767,6 +771,7 @@ class ActionsMenuAnchor extends StatefulWidget {
       )
       ..add(DoubleProperty('gap', gap, defaultValue: 4))
       ..add(StringProperty('search', search, defaultValue: null))
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onSelect', onSelect))
       ..add(
         ObjectFlagProperty<void Function(Object error, Action action)?>.has(
           'onActionError',
@@ -787,6 +792,7 @@ class _ActionsMenuAnchorState extends State<ActionsMenuAnchor> {
     if (action.disabled || action.loading || _pending.contains(action.id)) {
       return;
     }
+    widget.onSelect?.call();
     setState(() => _pending.add(action.id));
     () async {
       try {

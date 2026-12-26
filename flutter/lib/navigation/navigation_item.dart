@@ -93,13 +93,9 @@ class _NavigationItemState extends State<NavigationItem> {
     });
   }
 
-  /// A destination was chosen: close whatever covers the page.
   void _select() {
-    final scope = NavigationScope.maybeOf(context);
-    final scaffold = Scaffold.maybeOf(context);
     widget.onSelect?.call();
-    scope?.onNavigate?.call();
-    scaffold?.setDrawerOpen(false);
+    if (mounted) NavigationScope.leave(context);
   }
 
   @override

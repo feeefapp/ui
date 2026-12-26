@@ -2,6 +2,8 @@
 /// `navigation-row`, `navigation-context` and `reveal`). Internal: not exported.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -37,6 +39,15 @@ class NavigationScope extends InheritedWidget {
   /// Whether rows here show icons only.
   static bool railOf(BuildContext context) =>
       maybeOf(context)?.rail ?? Scaffold.maybeOf(context)?.rail ?? false;
+
+  /// A choice was made: closes whatever covers the page, the drawer or a floating panel.
+  static void leave(BuildContext context) {
+    context
+        .getInheritedWidgetOfExactType<NavigationScope>()
+        ?.onNavigate
+        ?.call();
+    Scaffold.maybeOf(context)?.setDrawerOpen(false);
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -220,8 +231,9 @@ class NavigationRow extends StatelessWidget {
         children: [
           row,
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 3),
-            child: _Marker(current: current),
+            // Denser rows have less room before the icon.
+            padding: EdgeInsetsDirectional.only(start: height < 40 ? 1 : 3),
+            child: _Marker(current: current, rowHeight: height),
           ),
         ],
       );
@@ -233,28 +245,32 @@ class NavigationRow extends StatelessWidget {
   }
 }
 
-/// `.lab-navigation-marker`: a 4px dot, a 2 × 25 bar on the current page.
+/// `.lab-navigation-marker`: a 4px dot, a 2 × 25 bar on the current page; smaller in denser rows.
 class _Marker extends StatelessWidget {
-  const _Marker({required this.current});
+  const _Marker({required this.current, required this.rowHeight});
   final bool current;
+  final double rowHeight;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(FlagProperty('current', value: current, ifTrue: 'current'));
+    properties
+      ..add(FlagProperty('current', value: current, ifTrue: 'current'))
+      ..add(DoubleProperty('rowHeight', rowHeight));
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = ThemeProvider.of(context).colors;
+    final dot = rowHeight < 40 ? 3.0 : 4.0;
     return IgnorePointer(
       child: AnimatedContainer(
         duration: reducedMotionOf(context)
             ? Duration.zero
             : MotionTokens.durationNormal,
         curve: MotionTokens.ease,
-        width: current ? 2 : 4,
-        height: current ? 25 : 4,
+        width: current ? 2 : dot,
+        height: current ? math.min(25, rowHeight * .64) : dot,
         decoration: BoxDecoration(
           color: current ? colors.ink : colors.muted,
           borderRadius: BorderRadius.circular(2),

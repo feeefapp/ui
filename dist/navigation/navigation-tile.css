@@ -1,0 +1,110 @@
+/* The foot of a sidebar: who is signed in, and the store or project they are in. Flat fills, since
+the sidebar itself is glass. */
+.lab-navigation-copy {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  text-align: start;
+}
+.lab-navigation-copy > :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-account-row .lab-navigation-copy > strong {
+  color: var(--lab-ink);
+}
+.lab-navigation-copy > strong {
+  font: 600 14px/18px var(--lab-font);
+}
+.lab-navigation-copy > small {
+  font: 400 12px/16px var(--lab-font);
+  color: var(--lab-muted);
+}
+
+.lab-account-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.lab-account-row[data-rail] {
+  flex-direction: column;
+}
+html[data-lab-theme] .lab-control.lab-account-trigger[data-variant] {
+  --lab-control-size: var(--lab-toolbar-item);
+  --lab-control-inline: 4px;
+  gap: 10px;
+}
+html[data-lab-theme] .lab-account-row:not([data-rail]) > .lab-control.lab-account-trigger[data-variant] {
+  flex: 1;
+  justify-content: flex-start;
+  padding-inline-end: 10px;
+}
+.lab-account-tools {
+  display: flex;
+  flex: none;
+}
+.lab-account-row[data-rail] > .lab-account-tools {
+  flex-direction: column;
+}
+.lab-account-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px var(--lab-menu-row-inline);
+}
+/* The menu has the room the row did not: the whole address shows. */
+.lab-account-heading > .lab-navigation-copy > :is(strong, small) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.lab-navigation-tile {
+  --lab-navigation-tile-fill: 7%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: calc(var(--lab-toolbar-item) + 8px);
+  margin: 0;
+  padding-block: 8px;
+  padding-inline: 10px 12px;
+  border: 0;
+  border-radius: calc(18px * var(--lab-corner-scale, 1));
+  corner-shape: superellipse(1.5);
+  background: color-mix(in srgb, var(--lab-ink) var(--lab-navigation-tile-fill), transparent);
+  color: var(--lab-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.lab-navigation-tile[data-size='small'] {
+  min-block-size: calc(var(--lab-control-height) + 4px);
+  padding-block: 4px;
+  border-radius: calc(14px * var(--lab-corner-scale, 1));
+}
+.lab-navigation-tile:is(:hover, [data-state='open']) {
+  --lab-navigation-tile-fill: 10%;
+}
+.lab-navigation-tile:active {
+  --lab-navigation-tile-fill: 13%;
+}
+.lab-navigation-tile:focus-visible {
+  outline: var(--lab-focus-ring-width) solid var(--lab-focus-ring-color);
+  outline-offset: var(--lab-focus-ring-offset);
+}
+.lab-navigation-tile[data-rail] {
+  justify-content: center;
+  padding-inline: 0;
+}
+.lab-navigation-tile[data-active] {
+  color: var(--lab-primary);
+}
+.lab-navigation-tile > svg {
+  flex: none;
+}
+.lab-navigation-tile-chevron {
+  color: var(--lab-muted);
+}

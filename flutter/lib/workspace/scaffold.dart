@@ -41,6 +41,7 @@ class ScaffoldState {
     required this.cycleSide,
     required this.drawerOpen,
     required this.setDrawerOpen,
+    required this.glassSidebar,
   });
 
   /// True below the compact breakpoint: the sidebar is replaced by a modal drawer.
@@ -64,15 +65,19 @@ class ScaffoldState {
   /// Opens or closes the compact drawer.
   final ValueChanged<bool> setDrawerOpen;
 
+  /// Whether the sidebar is glass over the page's ground.
+  final bool glassSidebar;
+
   @override
   bool operator ==(Object other) =>
       other is ScaffoldState &&
       other.compact == compact &&
       other.sideMode == sideMode &&
-      other.drawerOpen == drawerOpen;
+      other.drawerOpen == drawerOpen &&
+      other.glassSidebar == glassSidebar;
 
   @override
-  int get hashCode => Object.hash(compact, sideMode, drawerOpen);
+  int get hashCode => Object.hash(compact, sideMode, drawerOpen, glassSidebar);
 }
 
 /// Builds the content panel in place of the default scroll area. Receives the [appBar] and
@@ -496,6 +501,7 @@ class _ScaffoldWidgetState extends State<Scaffold> {
           // Leaving compact mode closes the drawer.
           if (!compact) _drawerOpen = false;
           final state = ScaffoldState(
+            glassSidebar: widget.glassSidebar,
             compact: compact,
             sideMode: _sideMode,
             setSideMode: _setSideMode,
@@ -1614,6 +1620,7 @@ class _ScaffoldSideState extends State<ScaffoldSide> {
         // the items, and (the content panel has no start margin beside it) between the items and
         // the panel.
         surface: theme.colors.ground,
+        fadeContent: scaffold?.glassSidebar ?? false,
         top: leading == null
             ? null
             : Padding(

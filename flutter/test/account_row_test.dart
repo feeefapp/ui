@@ -7,14 +7,22 @@ import 'widgets_test.dart' show host;
 
 final _desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 
-Widget _shell(Widget child, {ScaffoldSideMode mode = .expanded}) => host(
+Widget _shell(
+  Widget child, {
+  ScaffoldSideMode mode = .expanded,
+  bool compact = false,
+}) => host(
   SizedBox(
     width: 900,
     height: 500,
     child: FloatingBoundary(
       child: Scaffold(
         sideMode: mode,
+        compact: compact,
         side: ScaffoldSide(trailing: child),
+        appBar: const ScaffoldAppBar(
+          leading: ScaffoldToggleButton(action: ScaffoldToggleAction.drawer),
+        ),
       ),
     ),
   ),
@@ -45,7 +53,7 @@ void main() {
       await tester.pumpAndSettle();
       final rail = mode == ScaffoldSideMode.rail;
       expect(find.text('amina@atlas.dz'), rail ? findsNothing : findsOneWidget);
-      expect(find.byType(IconButton), findsOneWidget);
+      expect(find.bySemanticsLabel('Theme'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Account menu of Amina Benali'));
       await tester.pumpAndSettle();
       // The menu starts with whose account it is.
@@ -61,6 +69,35 @@ void main() {
     expect(out, 2);
     handle.dispose();
   }, variant: _desktop);
+
+  testWidgets('a choice in the drawer closes it', (tester) async {
+    final handle = tester.ensureSemantics();
+    var settings = 0;
+    await tester.pumpWidget(
+      _shell(
+        AccountRow(
+          name: 'Amina Benali',
+          actions: [
+            CommandAction(
+              id: 'settings',
+              label: 'Settings',
+              onAction: () => settings++,
+            ),
+          ],
+        ),
+        compact: true,
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel('Open navigation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Account menu of Amina Benali'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(settings, 1);
+    expect(find.text('Amina Benali'), findsNothing);
+    handle.dispose();
+  });
 
   testWidgets('the tile shows its choice, only its picture in the rail', (
     tester,
