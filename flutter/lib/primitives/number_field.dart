@@ -18,6 +18,7 @@ import '../theme/tokens.dart';
 import 'button.dart';
 import 'number_field_core.dart';
 import 'text_field.dart' show FieldFormMember, ValidationMode;
+import 'text_selection.dart';
 
 /// A synchronous check on a number: an actionable error, or null when it is valid.
 typedef NumberValidator = String? Function(double value);
@@ -227,7 +228,7 @@ String formatNumber(double value, int decimals) {
 }
 
 class _NumberFieldState extends State<NumberField>
-    with FieldFormMember<NumberField> {
+    with FieldFormMember<NumberField>, TextSelectionHost<NumberField> {
   late double _local;
   String? _editing;
   bool _dragging = false, _hovered = false, _focusVisible = false;
@@ -327,6 +328,9 @@ class _NumberFieldState extends State<NumberField>
       _reveal(_latest ?? _value);
     }
   }
+
+  @override
+  bool get selectionEnabled => !widget.disabled;
 
   @override
   String? get formName => widget.name;
@@ -535,25 +539,47 @@ class _NumberFieldState extends State<NumberField>
             padding: EdgeInsets.symmetric(horizontal: pad),
             child: CssBaseline(
               lineHeight: 20,
-              child: EditableText(
-                controller: _controller,
-                focusNode: _inputFocus,
-                style: DefaultTextStyle.of(context).style
-                    .merge(textStyle)
-                    .copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+              child: selectionGestures.buildGestureDetector(
+                behavior: HitTestBehavior.translucent,
+                child: selectionTapRegion(
+                  child: EditableText(
+                    key: editableTextKey,
+                    controller: _controller,
+                    focusNode: _inputFocus,
+                    style: DefaultTextStyle.of(context).style
+                        .merge(textStyle)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                    textAlign: TextAlign.end,
+                    cursorColor: c.focus,
+                    backgroundCursorColor: c.muted,
+                    cursorWidth: 1,
+                    selectionColor: mixSrgb(
+                      c.focus,
+                      0.28,
+                      const Color(0x00000000),
                     ),
-                textAlign: TextAlign.end,
-                cursorColor: c.focus,
-                backgroundCursorColor: c.muted,
-                cursorWidth: 1,
-                selectionColor: mixSrgb(c.focus, 0.28, const Color(0x00000000)),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
+                    // The editor must select the value itself: a selection it did not make has no menu
+                    // until it changes.
+                    selectAllOnFocus: _controller.selection.isCollapsed
+                        ? null
+                        : true,
+                    selectionControls: selectionHandles,
+                    showSelectionHandles: showSelectionHandles,
+                    contextMenuBuilder: selectionMenuBuilder,
+                    magnifierConfiguration: selectionMagnifier,
+                    onSelectionChanged: selectionChanged,
+                    onSelectionHandleTapped: selectionHandleTapped,
+                    rendererIgnoresPointer: true,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    onSubmitted: (_) => _finish(true),
+                    onChanged: (text) => _editing = text,
+                  ),
                 ),
-                onSubmitted: (_) => _finish(true),
-                onChanged: (text) => _editing = text,
               ),
             ),
           )

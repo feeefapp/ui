@@ -192,6 +192,12 @@ function Overview() {
           <C>autofillHints</C> of <C>autoComplete</C>. Keep a <C>validator</C> for the rule itself:
           a formatter shapes the text, the message tells people what is expected.
         </p>
+        <p>
+          Selecting text in a Flutter field opens the edit menu (cut, copy, paste, select all) with
+          draggable handles on touch screens. iOS shows its own menu; elsewhere the kit draws it in the
+          app’s language. A password can be pasted but never copied, and a read-only field can only be
+          copied.
+        </p>
       </Section>
 
       <Section title="Multiline">

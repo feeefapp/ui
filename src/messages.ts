@@ -1,6 +1,15 @@
 /** Built-in strings for the kit widgets. Host translations override them. */
 export const UI_MESSAGES: Record<string, Record<string, string>> = {
   "en": {
+    "lab.edit.cut": "Cut",
+    "lab.edit.copy": "Copy",
+    "lab.edit.paste": "Paste",
+    "lab.edit.selectAll": "Select all",
+    "lab.edit.delete": "Delete",
+    "lab.edit.lookUp": "Look up",
+    "lab.edit.searchWeb": "Search the web",
+    "lab.edit.share": "Share",
+    "lab.edit.liveTextInput": "Scan text",
     "lab.common.close": "Close",
     "lab.search.collapse": "Close search",
     "lab.search.clear": "Clear search",
@@ -290,6 +299,15 @@ export const UI_MESSAGES: Record<string, Record<string, string>> = {
     "lab.chat.dateYear": "{day} {month} {year}"
   },
   "ar": {
+    "lab.edit.cut": "قص",
+    "lab.edit.copy": "نسخ",
+    "lab.edit.paste": "لصق",
+    "lab.edit.selectAll": "تحديد الكل",
+    "lab.edit.delete": "حذف",
+    "lab.edit.lookUp": "بحث عن المعنى",
+    "lab.edit.searchWeb": "البحث في الويب",
+    "lab.edit.share": "مشاركة",
+    "lab.edit.liveTextInput": "مسح النص ضوئيًا",
     "lab.common.close": "إغلاق",
     "lab.search.collapse": "إغلاق البحث",
     "lab.search.clear": "مسح البحث",
@@ -579,6 +597,15 @@ export const UI_MESSAGES: Record<string, Record<string, string>> = {
     "lab.chat.dateYear": "{day} {month} {year}"
   },
   "fr": {
+    "lab.edit.cut": "Couper",
+    "lab.edit.copy": "Copier",
+    "lab.edit.paste": "Coller",
+    "lab.edit.selectAll": "Tout sélectionner",
+    "lab.edit.delete": "Supprimer",
+    "lab.edit.lookUp": "Définition",
+    "lab.edit.searchWeb": "Rechercher sur le Web",
+    "lab.edit.share": "Partager",
+    "lab.edit.liveTextInput": "Scanner du texte",
     "lab.common.close": "Fermer",
     "lab.search.collapse": "Fermer la recherche",
     "lab.search.clear": "Effacer la recherche",

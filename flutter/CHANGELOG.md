@@ -1,5 +1,10 @@
 ## Unreleased
 
+* Flutter: every text input (`TextField`, `RawInput`, `Input`, `Textarea`, `NumberField`, `ToolbarSearch`)
+  has the edit menu (cut, copy, paste, select all), selection handles and a magnifier. They had none:
+  selecting text on a phone showed nothing. iOS shows its own menu, so pasting asks no permission; elsewhere
+  the menu is the kit's, in the app's language and theme. A right click opens it on a desktop. No Material
+  or Cupertino ancestor is needed. New message keys: `lab.edit.*`.
 * Menus, selects and popovers come and go in place, both kits: a short fade with a slight scale, glass and
   content together. The glass no longer flies out of the button and back, which was slow and flashed.
   Popovers and tooltips fade out too. Removed: the menu morph exports (`MENU_MORPH`, `menuOpenFrame`, …),
