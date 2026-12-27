@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Flutter: Paste is in the edit menu at the first press after a Cut or Copy in the iOS menu or in another input.
 * Flutter, iOS: Select All in the edit menu now shows the handles and the menu again, with Cut and Copy.
 * Flutter: every text input (`TextField`, `RawInput`, `Input`, `Textarea`, `NumberField`, `ToolbarSearch`)
   has the edit menu (cut, copy, paste, select all), selection handles and a magnifier. They had none:

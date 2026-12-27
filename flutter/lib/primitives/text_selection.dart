@@ -132,9 +132,12 @@ mixin TextSelectionHost<T extends StatefulWidget> on State<T>
     }
   }
 
-  /// Wraps the [EditableText]: a press outside the input closes its menu. On a phone such a press
-  /// does not take the focus away, so nothing else would.
+  /// Wraps the [EditableText]: a press inside checks the clipboard, one outside closes the menu. On a
+  /// phone a press outside does not take the focus away, so nothing else would.
   Widget selectionTapRegion({required Widget child}) => TextFieldTapRegion(
+    // Cut and Copy in the iOS menu, or in another input, never tell this one: asked at the press,
+    // the menu that opens knows whether there is something to paste.
+    onTapInside: (_) => _editor?.clipboardStatus.update(),
     onTapOutside: (event) {
       // A press on the input's own frame belongs to [selectionGestures].
       final box = context.findRenderObject()! as RenderBox;
