@@ -1262,6 +1262,7 @@ class _TextFieldState extends State<TextField>
             selectionControls: selectionHandles,
             showSelectionHandles: showSelectionHandles,
             contextMenuBuilder: selectionMenuBuilder,
+            keyboardAppearance: theme.brightness,
             magnifierConfiguration: selectionMagnifier,
             onSelectionChanged: selectionChanged,
             onSelectionHandleTapped: selectionHandleTapped,

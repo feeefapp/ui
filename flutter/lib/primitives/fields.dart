@@ -511,6 +511,7 @@ class _RawFieldState extends State<_RawField>
       selectionControls: selectionHandles,
       showSelectionHandles: showSelectionHandles,
       contextMenuBuilder: selectionMenuBuilder,
+      keyboardAppearance: theme.brightness,
       magnifierConfiguration: selectionMagnifier,
       onSelectionChanged: selectionChanged,
       onSelectionHandleTapped: selectionHandleTapped,

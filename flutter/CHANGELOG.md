@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Flutter: the iOS keyboard is dark in a dark app. It was always light.
 * Flutter: every text input (`TextField`, `RawInput`, `Input`, `Textarea`, `NumberField`, `ToolbarSearch`)
   has the edit menu (cut, copy, paste, select all), selection handles and a magnifier. They had none:
   selecting text on a phone showed nothing. iOS shows its own menu, so pasting asks no permission; elsewhere

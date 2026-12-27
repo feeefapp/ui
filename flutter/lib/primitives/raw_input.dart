@@ -504,6 +504,7 @@ class RawInputState extends State<RawInput> with TextSelectionHost<RawInput> {
       selectionControls: selectionHandles,
       showSelectionHandles: showSelectionHandles,
       contextMenuBuilder: selectionMenuBuilder,
+      keyboardAppearance: ThemeProvider.of(context).brightness,
       magnifierConfiguration: selectionMagnifier,
       onSelectionChanged: selectionChanged,
       onSelectionHandleTapped: selectionHandleTapped,

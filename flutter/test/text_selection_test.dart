@@ -208,6 +208,18 @@ void main() {
     expect(find.text('Paste'), findsNothing);
   }, variant: _phones);
 
+  testWidgets('the keyboard is as dark as the app', (tester) async {
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        _app(const TextField(hint: 'Name'), brightness: brightness),
+      );
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).keyboardAppearance,
+        brightness,
+      );
+    }
+  });
+
   testWidgets('a password can be pasted, never copied or cut', (tester) async {
     await tester.pumpWidget(
       _app(const RawInput(defaultValue: 'secret', obscureText: true)),

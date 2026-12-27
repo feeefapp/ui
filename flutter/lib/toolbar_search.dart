@@ -723,6 +723,7 @@ class _SearchInputState extends State<_SearchInput>
       selectionControls: selectionHandles,
       showSelectionHandles: showSelectionHandles,
       contextMenuBuilder: selectionMenuBuilder,
+      keyboardAppearance: ThemeProvider.of(context).brightness,
       magnifierConfiguration: selectionMagnifier,
       onSelectionChanged: selectionChanged,
       onSelectionHandleTapped: selectionHandleTapped,

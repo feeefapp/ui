@@ -568,6 +568,7 @@ class _NumberFieldState extends State<NumberField>
                     selectionControls: selectionHandles,
                     showSelectionHandles: showSelectionHandles,
                     contextMenuBuilder: selectionMenuBuilder,
+                    keyboardAppearance: theme.brightness,
                     magnifierConfiguration: selectionMagnifier,
                     onSelectionChanged: selectionChanged,
                     onSelectionHandleTapped: selectionHandleTapped,
