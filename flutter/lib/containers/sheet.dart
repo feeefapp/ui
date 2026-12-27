@@ -645,7 +645,7 @@ class _SheetState extends State<_BottomSheet> {
     // Peek: the grabber, the floating header at its offset, the same gap again below it.
     final header = _headerHeight > 0 ? _headerHeight : 64.0;
     final edge = _inset;
-    final peek = grab + edge + safe.top + header + edge + gap;
+    final peek = grab + edge + header + edge + gap;
     return SheetMetrics(
       hostHeight: host.height,
       topInset: 10 + safe.top,
@@ -1551,55 +1551,61 @@ class _SheetState extends State<_BottomSheet> {
         final i = _detents.indexOf(d);
         if (i >= 0) _setDetentIndex(i);
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_showGrabber)
-            KeyedSubtree(
-              key: _grabberKey,
-              child: SheetGrabber(
-                onNext: () => _cycle(1),
-                onPrevious: () => _cycle(-1),
-              ),
-            ),
-          if (widget.sheet.builder != null)
-            ..._builtContent(context, header, dock)
-          else
-            Expanded(
-              child: PresentationBody(
-                label: widget.sheet.label,
-                controller: _scroll,
-                fill: true,
-                contentPadding:
-                    widget.sheet.contentPadding ??
-                    (widget.sheet.regular == SheetRegular.pane ? 16 : null),
-                // Glass under the floats' washes until the surface turns opaque.
-                surface: c.surface,
-                radius: r,
-                // Keyed so a drag that starts on the chrome is told from one on the content.
-                top: KeyedSubtree(
-                  key: _topKey,
-                  child: SizeReporter(
-                    onSize: (size) {
-                      if (mounted && size.height != _headerHeight) {
-                        setState(() => _headerHeight = size.height);
-                      }
-                    },
-                    child: header,
-                  ),
+      // The sheet stops under the status bar ([SheetMetrics.topInset]), so nothing inside it
+      // leaves room for it again.
+      child: MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_showGrabber)
+              KeyedSubtree(
+                key: _grabberKey,
+                child: SheetGrabber(
+                  onNext: () => _cycle(1),
+                  onPrevious: () => _cycle(-1),
                 ),
-                bottom: dock == null
-                    ? null
-                    : KeyedSubtree(key: _bottomKey, child: dock),
-                onNaturalHeight: (height) {
-                  if (height != _bodyNatural) {
-                    setState(() => _bodyNatural = height);
-                  }
-                },
-                child: widget.sheet.child,
               ),
-            ),
-        ],
+            if (widget.sheet.builder != null)
+              ..._builtContent(context, header, dock)
+            else
+              Expanded(
+                child: PresentationBody(
+                  label: widget.sheet.label,
+                  controller: _scroll,
+                  fill: true,
+                  contentPadding:
+                      widget.sheet.contentPadding ??
+                      (widget.sheet.regular == SheetRegular.pane ? 16 : null),
+                  // Glass under the floats' washes until the surface turns opaque.
+                  surface: c.surface,
+                  radius: r,
+                  // Keyed so a drag that starts on the chrome is told from one on the content.
+                  top: KeyedSubtree(
+                    key: _topKey,
+                    child: SizeReporter(
+                      onSize: (size) {
+                        if (mounted && size.height != _headerHeight) {
+                          setState(() => _headerHeight = size.height);
+                        }
+                      },
+                      child: header,
+                    ),
+                  ),
+                  bottom: dock == null
+                      ? null
+                      : KeyedSubtree(key: _bottomKey, child: dock),
+                  onNaturalHeight: (height) {
+                    if (height != _bodyNatural) {
+                      setState(() => _bodyNatural = height);
+                    }
+                  },
+                  child: widget.sheet.child,
+                ),
+              ),
+          ],
+        ),
       ),
     );
     return RawGestureDetector(

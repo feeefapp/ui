@@ -355,6 +355,41 @@ void main() {
     });
   });
 
+  testWidgets('a sheet leaves no room for the status bar inside it', (
+    tester,
+  ) async {
+    double? top, bottom;
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(padding: const EdgeInsets.only(top: 59, bottom: 34)),
+            child: Overlay(
+              initialEntries: [
+                OverlayEntry(
+                  builder: (context) => Sheet(
+                    label: 'Filters',
+                    detents: const [SheetDetent.fit],
+                    child: Builder(
+                      builder: (context) {
+                        top = MediaQuery.paddingOf(context).top;
+                        bottom = MediaQuery.paddingOf(context).bottom;
+                        return const SizedBox(height: 120);
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect((top, bottom), (0, 34));
+  });
+
   testWidgets('opens to its detent, Escape and the scrim close it', (
     tester,
   ) async {

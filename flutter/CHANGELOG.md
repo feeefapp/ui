@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Flutter: a sheet no longer leaves room for the status bar, which it never reaches.
 * Flutter, iOS: Select All in the edit menu now shows the handles and the menu again, with Cut and Copy.
 Performance, with no change to the look:
 
