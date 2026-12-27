@@ -288,6 +288,45 @@ void main() {
     expect(items.map((item) => item['title']), contains('Partager'));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  for (final hidesFirst in [true, false]) {
+    testWidgets(
+      'Select All in the iOS menu brings the handles and the menu back '
+      '(menu closes ${hidesFirst ? 'before' : 'after'} the selection)',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(const RawInput(defaultValue: 'hello you'), systemMenu: true),
+        );
+        await tester.longPressAt(_at(tester, 2));
+        await tester.pumpAndSettle();
+        expect(find.byType(SystemContextMenu), findsOneWidget);
+        final hide = _editor(tester).hideToolbar;
+        if (hidesFirst) {
+          hide(false);
+          await tester.pump();
+        }
+        tester.testTextInput.updateEditingValue(
+          const TextEditingValue(
+            text: 'hello you',
+            selection: TextSelection(baseOffset: 0, extentOffset: 9),
+          ),
+        );
+        if (!hidesFirst) {
+          await tester.pump();
+          hide(false);
+        }
+        await tester.pumpAndSettle();
+        expect(find.byType(SystemContextMenu), findsOneWidget);
+        expect(_visibleHandles(tester), 2);
+
+        // A press outside closes it for good.
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(SystemContextMenu), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
+
   testWidgets('a read-only input on iOS falls back to the kit menu', (
     tester,
   ) async {

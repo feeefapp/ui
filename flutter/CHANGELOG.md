@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Flutter, iOS: Select All in the edit menu now shows the handles and the menu again, with Cut and Copy.
 Performance, with no change to the look:
 
 * Glass: a container rebuilds its outlines at most once per frame (springs, presses and measures

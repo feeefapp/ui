@@ -65,13 +65,47 @@ mixin TextSelectionHost<T extends StatefulWidget> on State<T>
 
   /// [EditableText.onSelectionChanged]: the rules of Flutter's own text field.
   void selectionChanged(TextSelection selection, SelectionChangedCause? cause) {
-    final show = _handlesFor(selection, cause);
+    final all = _systemSelectAll(selection, cause);
+    _reopenMenu = all;
+    final show = all || _handlesFor(selection, cause);
     if (show != _showHandles) setState(() => _showHandles = show);
     if (cause == SelectionChangedCause.longPress) {
       _editor?.bringIntoView(selection.extent);
     } else if (cause == SelectionChangedCause.drag && !_touch) {
       _editor?.hideToolbar();
     }
+    if (all && !_systemMenuOpen) _systemMenuClosed();
+  }
+
+  bool _systemMenuOpen = false;
+  bool _reopenMenu = false;
+  DateTime? _systemMenuClosedAt;
+
+  /// Select All in the iOS menu reaches Flutter as a keyboard selection, right before or after the
+  /// menu closes. A native field then shows its handles and the menu again, with Copy in it.
+  bool _systemSelectAll(TextSelection selection, SelectionChangedCause? cause) {
+    final editor = _editor;
+    final closed = _systemMenuClosedAt;
+    return cause == SelectionChangedCause.keyboard &&
+        editor != null &&
+        !selection.isCollapsed &&
+        selection.start == 0 &&
+        selection.end == editor.textEditingValue.text.length &&
+        (_systemMenuOpen ||
+            closed != null &&
+                DateTime.now().difference(closed) <
+                    const Duration(milliseconds: 500));
+  }
+
+  void _systemMenuClosed() {
+    _systemMenuOpen = false;
+    _systemMenuClosedAt = DateTime.now();
+    if (!_reopenMenu) return;
+    _reopenMenu = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _editor?.showToolbar();
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   bool _handlesFor(TextSelection selection, SelectionChangedCause? cause) {
@@ -105,6 +139,7 @@ mixin TextSelectionHost<T extends StatefulWidget> on State<T>
       // A press on the input's own frame belongs to [selectionGestures].
       final box = context.findRenderObject()! as RenderBox;
       if (!box.size.contains(box.globalToLocal(event.position))) {
+        _reopenMenu = false;
         _editor?.hideToolbar(false);
       }
     },
@@ -116,24 +151,27 @@ mixin TextSelectionHost<T extends StatefulWidget> on State<T>
     // direction and font.
     final t = I18n.of(context).t;
     if (SystemContextMenu.isSupportedByField(editor)) {
-      return SystemContextMenu.editableText(
-        editableTextState: editor,
-        items: [
-          // iOS names the other items itself.
-          for (final item in SystemContextMenu.getDefaultItems(editor))
-            switch (item) {
-              IOSSystemContextMenuItemLookUp() =>
-                IOSSystemContextMenuItemLookUp(title: t('lab.edit.lookUp')),
-              IOSSystemContextMenuItemSearchWeb() =>
-                IOSSystemContextMenuItemSearchWeb(
-                  title: t('lab.edit.searchWeb'),
-                ),
-              IOSSystemContextMenuItemShare() => IOSSystemContextMenuItemShare(
-                title: t('lab.edit.share'),
-              ),
-              _ => item,
-            },
-        ],
+      return _Lifetime(
+        onOpen: () => _systemMenuOpen = true,
+        onClose: _systemMenuClosed,
+        child: SystemContextMenu.editableText(
+          editableTextState: editor,
+          items: [
+            // iOS names the other items itself.
+            for (final item in SystemContextMenu.getDefaultItems(editor))
+              switch (item) {
+                IOSSystemContextMenuItemLookUp() =>
+                  IOSSystemContextMenuItemLookUp(title: t('lab.edit.lookUp')),
+                IOSSystemContextMenuItemSearchWeb() =>
+                  IOSSystemContextMenuItemSearchWeb(
+                    title: t('lab.edit.searchWeb'),
+                  ),
+                IOSSystemContextMenuItemShare() =>
+                  IOSSystemContextMenuItemShare(title: t('lab.edit.share')),
+                _ => item,
+              },
+          ],
+        ),
       );
     }
     final items = editor.contextMenuButtonItems;
@@ -483,4 +521,36 @@ class _Magnifier extends StatelessWidget {
       },
     );
   }
+}
+
+/// Tells when [child] comes and goes.
+class _Lifetime extends StatefulWidget {
+  const _Lifetime({
+    required this.onOpen,
+    required this.onClose,
+    required this.child,
+  });
+
+  final VoidCallback onOpen, onClose;
+  final Widget child;
+
+  @override
+  State<_Lifetime> createState() => _LifetimeState();
+}
+
+class _LifetimeState extends State<_Lifetime> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onOpen();
+  }
+
+  @override
+  void dispose() {
+    widget.onClose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
