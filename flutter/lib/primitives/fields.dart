@@ -12,6 +12,7 @@ import '../glass/container.dart' show GlassOwnPress;
 import '../brand/geometry.dart';
 import '../theme.dart';
 import '../theme/css_text.dart';
+import 'text_selection.dart';
 
 /// A bare single-line text box (`<input class="lab-input">`): field height, 5px 10px padding, a
 /// 1px line border with superellipse corners, the surface fill, 13px/20px text, a focus-coloured
@@ -425,7 +426,8 @@ class _RawField extends StatefulWidget {
   State<_RawField> createState() => _RawFieldState();
 }
 
-class _RawFieldState extends State<_RawField> {
+class _RawFieldState extends State<_RawField>
+    with TextSelectionHost<_RawField> {
   late final _ownController = TextEditingController(
     text: widget.defaultValue ?? '',
   );
@@ -433,6 +435,9 @@ class _RawFieldState extends State<_RawField> {
   TextEditingController get _controller => widget.controller ?? _ownController;
   FocusNode get _focus => widget.focusNode ?? _ownFocus;
   bool _focusVisible = false;
+
+  @override
+  bool get selectionEnabled => !widget.disabled;
 
   @override
   void initState() {
@@ -493,6 +498,7 @@ class _RawFieldState extends State<_RawField> {
         ? c.focus
         : c.line;
     final editable = EditableText(
+      key: editableTextKey,
       controller: _controller,
       focusNode: _focus,
       readOnly: widget.readOnly || widget.disabled,
@@ -502,6 +508,14 @@ class _RawFieldState extends State<_RawField> {
       cursorColor: c.ink,
       backgroundCursorColor: c.muted,
       selectionColor: c.focus.withValues(alpha: 0.25),
+      selectionControls: selectionHandles,
+      showSelectionHandles: showSelectionHandles,
+      contextMenuBuilder: selectionMenuBuilder,
+      magnifierConfiguration: selectionMagnifier,
+      onSelectionChanged: selectionChanged,
+      onSelectionHandleTapped: selectionHandleTapped,
+      enableInteractiveSelection: !widget.disabled,
+      rendererIgnoresPointer: true,
       keyboardType:
           widget.keyboardType ??
           (widget.multiline ? TextInputType.multiline : TextInputType.text),
@@ -536,7 +550,7 @@ class _RawFieldState extends State<_RawField> {
               ),
             ),
           ),
-        editable,
+        selectionTapRegion(child: editable),
       ],
     );
     final box = ConstrainedBox(
@@ -575,9 +589,8 @@ class _RawFieldState extends State<_RawField> {
           ignoring: widget.disabled,
           child: Opacity(
             opacity: widget.disabled ? 0.5 : 1,
-            child: GestureDetector(
+            child: selectionGestures.buildGestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: widget.disabled ? null : _focus.requestFocus,
               child: MouseRegion(
                 cursor: widget.disabled
                     ? SystemMouseCursors.forbidden

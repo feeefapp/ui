@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../theme/color_mix.dart';
 import '../theme/css_text.dart';
 import 'text_field.dart' show InputValidator, ValidationMode;
+import 'text_selection.dart';
 
 /// The direction HTML gives a `dir="auto"` text control: right to left when the first strong
 /// character is Arabic or Hebrew, left to right for any other non-empty value, and [parent] when
@@ -306,14 +307,11 @@ class RawInput extends StatefulWidget {
 }
 
 /// The state of a [RawInput]: [focus], [validate] and the current [validationMessage].
-class RawInputState extends State<RawInput>
-    implements TextSelectionGestureDetectorBuilderDelegate {
+class RawInputState extends State<RawInput> with TextSelectionHost<RawInput> {
   late final TextEditingController _ownController = TextEditingController(
     text: widget.value ?? widget.defaultValue ?? '',
   );
   late final FocusNode _ownFocus = FocusNode(debugLabel: 'RawInput');
-  late final _gestures = TextSelectionGestureDetectorBuilder(delegate: this);
-  final _editableKey = GlobalKey<EditableTextState>();
   bool _touched = false;
   String? _message;
   String _last = '';
@@ -324,10 +322,6 @@ class RawInputState extends State<RawInput>
   /// The error a submit would report now (custom validity), whether or not it is visible.
   String? get validationMessage => _currentError();
 
-  @override
-  GlobalKey<EditableTextState> get editableTextKey => _editableKey;
-  @override
-  bool get forcePressEnabled => false;
   @override
   bool get selectionEnabled => !widget.disabled;
 
@@ -418,7 +412,7 @@ class RawInputState extends State<RawInput>
     }
     if (event is KeyDownEvent) {
       final next = value.replaced(value.selection, '\n');
-      _editableKey.currentState?.userUpdateTextEditingValue(
+      editableTextKey.currentState?.userUpdateTextEditingValue(
         next.copyWith(
           selection: TextSelection.collapsed(offset: value.selection.start + 1),
         ),
@@ -493,7 +487,7 @@ class RawInputState extends State<RawInput>
     final multiline = widget.multiline;
     final lines = widget.minLines < 1 ? 1 : widget.minLines;
     final editable = EditableText(
-      key: _editableKey,
+      key: editableTextKey,
       controller: _controller,
       focusNode: _focus,
       readOnly: widget.readOnly || widget.disabled,
@@ -507,6 +501,12 @@ class RawInputState extends State<RawInput>
       cursorWidth: 1,
       selectionColor: mixSrgb(c.focus, 0.28, transparent),
       selectionHeightStyle: ui.BoxHeightStyle.max,
+      selectionControls: selectionHandles,
+      showSelectionHandles: showSelectionHandles,
+      contextMenuBuilder: selectionMenuBuilder,
+      magnifierConfiguration: selectionMagnifier,
+      onSelectionChanged: selectionChanged,
+      onSelectionHandleTapped: selectionHandleTapped,
       enableInteractiveSelection: !widget.disabled,
       rendererIgnoresPointer: true,
       minLines: multiline && widget.autoResize ? lines : null,
@@ -562,7 +562,7 @@ class RawInputState extends State<RawInput>
           cursor: widget.disabled
               ? SystemMouseCursors.forbidden
               : SystemMouseCursors.text,
-          child: _gestures.buildGestureDetector(
+          child: selectionGestures.buildGestureDetector(
             behavior: HitTestBehavior.translucent,
             // Sees keys before the app's text shortcuts and the IME (the focused input is below).
             child: Focus(
@@ -572,7 +572,10 @@ class RawInputState extends State<RawInput>
               // CssBaseline measures the ambient text style: give it the input's own.
               child: DefaultTextStyle.merge(
                 style: style,
-                child: CssBaseline(lineHeight: lineHeight, child: placed),
+                child: CssBaseline(
+                  lineHeight: lineHeight,
+                  child: selectionTapRegion(child: placed),
+                ),
               ),
             ),
           ),
