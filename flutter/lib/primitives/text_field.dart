@@ -11,6 +11,7 @@ import '../theme/color_mix.dart';
 import '../theme/css_text.dart';
 import '../theme/raster.dart';
 import 'button.dart' show ControlOverrides, ControlSize;
+import 'text_selection.dart';
 
 /// Where the floated hint rests: on the border (`outlined`) or inside the field above the value.
 enum FieldLabelStyle { inside, outlined }
@@ -715,24 +716,17 @@ class TextField extends StatefulWidget {
 }
 
 class _TextFieldState extends State<TextField>
-    with FieldFormMember<TextField>
-    implements TextSelectionGestureDetectorBuilderDelegate {
+    with FieldFormMember<TextField>, TextSelectionHost<TextField> {
   late final TextEditingController _ownController = TextEditingController(
     text: widget.value ?? widget.defaultValue ?? '',
   );
   late final FocusNode _ownFocus = FocusNode();
-  late final _gestures = TextSelectionGestureDetectorBuilder(delegate: this);
-  final _editableKey = GlobalKey<EditableTextState>();
   bool _touched = false;
   String? _validationError;
 
   TextEditingController get _controller => widget.controller ?? _ownController;
   FocusNode get _focus => widget.focusNode ?? _ownFocus;
 
-  @override
-  GlobalKey<EditableTextState> get editableTextKey => _editableKey;
-  @override
-  bool get forcePressEnabled => false;
   @override
   bool get selectionEnabled => !widget.disabled;
 
@@ -882,7 +876,7 @@ class _TextFieldState extends State<TextField>
         cursor: widget.disabled
             ? SystemMouseCursors.forbidden
             : SystemMouseCursors.text,
-        child: _gestures.buildGestureDetector(
+        child: selectionGestures.buildGestureDetector(
           behavior: HitTestBehavior.translucent,
           child: frame,
         ),
@@ -901,7 +895,7 @@ class _TextFieldState extends State<TextField>
           final lineHeight =
               (fieldStyle.height ?? 1) * (fieldStyle.fontSize ?? 16);
           final editable = EditableText(
-            key: _editableKey,
+            key: editableTextKey,
             controller: _controller,
             focusNode: _focus,
             readOnly: widget.readOnly || widget.disabled,
@@ -914,7 +908,12 @@ class _TextFieldState extends State<TextField>
             cursorWidth: 1,
             selectionColor: mixSrgb(c.focus, 0.28, transparent),
             selectionHeightStyle: ui.BoxHeightStyle.max,
-            selectionControls: null,
+            selectionControls: selectionHandles,
+            showSelectionHandles: showSelectionHandles,
+            contextMenuBuilder: selectionMenuBuilder,
+            magnifierConfiguration: selectionMagnifier,
+            onSelectionChanged: selectionChanged,
+            onSelectionHandleTapped: selectionHandleTapped,
             enableInteractiveSelection: !widget.disabled,
             rendererIgnoresPointer: true,
             minLines: widget.multiline ? lines : null,
@@ -933,7 +932,10 @@ class _TextFieldState extends State<TextField>
             onSubmitted: _submitted,
             mouseCursor: SystemMouseCursors.text,
           );
-          Widget field = CssBaseline(lineHeight: lineHeight, child: editable);
+          Widget field = CssBaseline(
+            lineHeight: lineHeight,
+            child: selectionTapRegion(child: editable),
+          );
           if (hint == null && widget.placeholder != null && text.isEmpty) {
             field = Stack(
               children: [

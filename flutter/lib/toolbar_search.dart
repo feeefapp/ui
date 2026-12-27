@@ -11,6 +11,7 @@ import 'i18n/i18n.dart';
 import 'icons/lucide.dart';
 import 'primitives/button.dart';
 import 'primitives/spring_core.dart';
+import 'primitives/text_selection.dart';
 import 'scaffold.dart';
 import 'theme.dart';
 import 'theme/color_mix.dart';
@@ -527,15 +528,9 @@ class _SearchInput extends StatefulWidget {
 }
 
 class _SearchInputState extends State<_SearchInput>
-    implements TextSelectionGestureDetectorBuilderDelegate {
+    with TextSelectionHost<_SearchInput> {
   late final _controller = TextEditingController(text: widget.props.value);
-  late final _gestures = TextSelectionGestureDetectorBuilder(delegate: this);
-  final _editableKey = GlobalKey<EditableTextState>();
 
-  @override
-  GlobalKey<EditableTextState> get editableTextKey => _editableKey;
-  @override
-  bool get forcePressEnabled => false;
   @override
   bool get selectionEnabled => !widget.props.disabled;
 
@@ -580,7 +575,7 @@ class _SearchInputState extends State<_SearchInput>
     final lineHeight = (style.height ?? 20 / 14) * fontSize;
     final empty = _controller.text.isEmpty;
     final editable = EditableText(
-      key: _editableKey,
+      key: editableTextKey,
       controller: _controller,
       focusNode: props.focusNode,
       readOnly: props.disabled,
@@ -594,6 +589,12 @@ class _SearchInputState extends State<_SearchInput>
       cursorWidth: 1,
       selectionColor: mixSrgb(c.focus, 0.28, transparent),
       selectionHeightStyle: ui.BoxHeightStyle.max,
+      selectionControls: selectionHandles,
+      showSelectionHandles: showSelectionHandles,
+      contextMenuBuilder: selectionMenuBuilder,
+      magnifierConfiguration: selectionMagnifier,
+      onSelectionChanged: selectionChanged,
+      onSelectionHandleTapped: selectionHandleTapped,
       enableInteractiveSelection: !props.disabled,
       rendererIgnoresPointer: true,
       maxLines: 1,
@@ -619,7 +620,7 @@ class _SearchInputState extends State<_SearchInput>
           cursor: props.disabled
               ? SystemMouseCursors.forbidden
               : SystemMouseCursors.text,
-          child: _gestures.buildGestureDetector(
+          child: selectionGestures.buildGestureDetector(
             behavior: HitTestBehavior.translucent,
             child: SizedBox(
               height: widget.height,
@@ -648,7 +649,10 @@ class _SearchInputState extends State<_SearchInput>
                             ),
                           ),
                         ),
-                      CssBaseline(lineHeight: lineHeight, child: editable),
+                      CssBaseline(
+                        lineHeight: lineHeight,
+                        child: selectionTapRegion(child: editable),
+                      ),
                     ],
                   ),
                 ),
