@@ -300,6 +300,45 @@ void main() {
     expect(items.map((item) => item['title']), contains('Partager'));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  for (final hidesFirst in [true, false]) {
+    testWidgets(
+      'Select All in the iOS menu brings the handles and the menu back '
+      '(menu closes ${hidesFirst ? 'before' : 'after'} the selection)',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(const RawInput(defaultValue: 'hello you'), systemMenu: true),
+        );
+        await tester.longPressAt(_at(tester, 2));
+        await tester.pumpAndSettle();
+        expect(find.byType(SystemContextMenu), findsOneWidget);
+        final hide = _editor(tester).hideToolbar;
+        if (hidesFirst) {
+          hide(false);
+          await tester.pump();
+        }
+        tester.testTextInput.updateEditingValue(
+          const TextEditingValue(
+            text: 'hello you',
+            selection: TextSelection(baseOffset: 0, extentOffset: 9),
+          ),
+        );
+        if (!hidesFirst) {
+          await tester.pump();
+          hide(false);
+        }
+        await tester.pumpAndSettle();
+        expect(find.byType(SystemContextMenu), findsOneWidget);
+        expect(_visibleHandles(tester), 2);
+
+        // A press outside closes it for good.
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(SystemContextMenu), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
+
   testWidgets('a read-only input on iOS falls back to the kit menu', (
     tester,
   ) async {
@@ -500,6 +539,46 @@ void main() {
     expect(clipboard, 'ell');
     expect(find.text('Copy'), findsNothing);
   }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('text cut in the iOS menu can be pasted at the first press', (
+    tester,
+  ) async {
+    var full = false;
+    final shown = <Map>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'ContextMenu.showSystemContextMenu') {
+          shown.add(call.arguments as Map);
+        }
+        if (call.method != 'Clipboard.hasStrings') return null;
+        // A phone answers after the menu's first frame.
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        return {'value': full};
+      },
+    );
+    // The first one counts: iOS ignores new items while its menu opens.
+    Iterable<Object?> items() =>
+        (shown.first['items'] as List).cast<Map>().map((item) => item['type']);
+    await tester.pumpWidget(
+      _app(const RawInput(defaultValue: 'hello'), systemMenu: true),
+    );
+    await tester.longPressAt(_at(tester, 2));
+    await tester.pumpAndSettle();
+    expect(items(), isNot(contains('paste')));
+
+    // iOS cuts by itself: the input only gets the new text.
+    full = true;
+    _editor(tester).hideToolbar(false);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(selection: TextSelection.collapsed(offset: 0)),
+    );
+    await tester.pumpAndSettle();
+    shown.clear();
+    await tester.longPressAt(_at(tester, 0));
+    await tester.pumpAndSettle();
+    expect(items(), contains('paste'));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('without an overlay the input still takes text', (tester) async {
     await tester.pumpWidget(
