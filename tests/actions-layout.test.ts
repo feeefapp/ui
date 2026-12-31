@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { computeActionsLayout, computeFitRow, menuHasLeading, paintScale } from '../src/actions/layout.ts'
+import { computeActionsLayout, computeFitRow, menuHasLeading } from '../src/actions/layout.ts'
+import { layoutWidth } from '../src/actions/use_measured_actions.ts'
 
 const actions = [
   { id: 'back', width: 70, priority: 2 },
@@ -193,11 +194,17 @@ test('fit row: priority decides which folds first; no room folds everything', ()
   assert.deepEqual([...computeFitRow([], 100)], [])
 })
 
-test('a zoomed bar still fits what it fits at rest', () => {
-  // Two 38px controls in an 80px bar, painted 6% larger while the glass is pressed.
-  const scale = paintScale(80 * 1.06, 80)
-  const measure = () => (38 * 1.06) / scale
-  const result = computeActionsLayout({ actions: [{ id: 'a' }, { id: 'b' }], maxWidth: 80, gap: 4, measure })
+test('a control is measured by its own layout width, not its painted one', (t) => {
+  // Two 38.3px controls painted 6% larger while the glass is pressed.
+  const control = { getBoundingClientRect: () => ({ width: 38.3 * 1.06 }) } as Element
+  const original = globalThis.getComputedStyle
+  t.after(() => { globalThis.getComputedStyle = original })
+  globalThis.getComputedStyle = (() => ({ width: '38.3px' })) as unknown as typeof getComputedStyle
+  const measure = () => layoutWidth(control)
+  const result = computeActionsLayout({ actions: [{ id: 'a' }, { id: 'b' }], maxWidth: 81, gap: 4, measure })
   assert.deepEqual(ids(result.overflow), [])
-  assert.equal(paintScale(0, 0), 1)
+  // The bar takes this width, so it must keep the fraction: a rounded one resizes the bar every frame.
+  assert.equal(result.requiredWidth, 80.6)
+  globalThis.getComputedStyle = (() => ({ width: 'auto' })) as unknown as typeof getComputedStyle
+  assert.equal(layoutWidth(control), 0)
 })

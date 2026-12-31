@@ -1,5 +1,7 @@
 ## Unreleased
 
+* React: an `ActionsBar` in a `Dock` keeps a steady width. It resized by a fraction of a pixel on every
+  frame, forever, which wasted CPU and kept browser tests from clicking its buttons.
 * Flutter: the iOS keyboard is dark in a dark app. It was always light.
 * Flutter: Paste is in the edit menu at the first press after a Cut or Copy in the iOS menu or in another input.
 * Flutter, iOS: Select All in the edit menu now shows the handles and the menu again, with Cut and Copy.
