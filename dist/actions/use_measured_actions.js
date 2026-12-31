@@ -1,6 +1,12 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { paintScale } from './layout.js';
+/**
+ * A control's width in layout pixels, fractions included. A rect is painted pixels (glass zooms while
+ * it is pressed), and scaling it by the bar's own rounded width would make every measure resize the bar.
+ */
+export function layoutWidth(element) {
+    return Number.parseFloat(getComputedStyle(element).width) || 0;
+}
 /** Measure the same controls the user sees, including fonts, zoom and loading. */
 export function useMeasuredActions(host, measuringRow, revision) {
     const [measurements, setMeasurements] = useState(null);
@@ -23,14 +29,12 @@ export function useMeasuredActions(host, measuringRow, revision) {
             const availableWidth = Math.max(0, element.clientWidth -
                 Number.parseFloat(style.paddingLeft || '0') -
                 Number.parseFloat(style.paddingRight || '0'));
-            // Glass zooms while it is pressed: a rect is painted pixels, `clientWidth` layout pixels.
-            const scale = paintScale(element.getBoundingClientRect().width, element.offsetWidth);
             const widths = new Map();
             for (const item of row.querySelectorAll('[data-lab-action-id]')) {
-                widths.set(item.dataset.labActionId, item.getBoundingClientRect().width / scale);
+                widths.set(item.dataset.labActionId, layoutWidth(item));
             }
             const overflow = row.querySelector('[data-lab-overflow-measure]');
-            const overflowWidth = overflow ? overflow.getBoundingClientRect().width / scale : 40;
+            const overflowWidth = overflow ? layoutWidth(overflow) : 40;
             setMeasurements((previous) => {
                 if (previous &&
                     previous.availableWidth === availableWidth &&
