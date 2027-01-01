@@ -46,6 +46,38 @@ void main() {
   ) as Map<String, dynamic>;
   double n(Object? v) => (v as num).toDouble();
 
+  testWidgets('edge leaves room before the first slide and after the last', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 400,
+          child: Carousel(
+            label: 'Featured',
+            slideWidth: const SlideWidth.px(300),
+            align: CarouselAlign.start,
+            edge: 16,
+            effect: CarouselEffect.none,
+            children: [
+              for (var i = 0; i < 3; i++)
+                SizedBox(height: 120, child: Text('Slide $i')),
+            ],
+          ),
+        ),
+      ),
+    );
+    final left = tester.getTopLeft(find.byType(Carousel)).dx;
+    expect(tester.getTopLeft(find.text('Slide 0')).dx - left, 16);
+    expect(position(tester).maxScrollExtent, 16 + 3 * 300 + 2 * 12 + 16 - 400);
+    position(tester).jumpTo(position(tester).maxScrollExtent);
+    await tester.pump();
+    final last = find
+        .ancestor(of: find.text('Slide 2'), matching: find.byType(SizedBox))
+        .first;
+    expect(tester.getTopRight(last).dx - left, 400 - 16);
+  });
+
   test('carousel math matches the web kit', () {
     for (final r in fixture['progress'] as List) {
       expect(slideProgressFor(r), closeTo(n(r['value']), 1e-12), reason: '$r');

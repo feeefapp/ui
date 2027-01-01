@@ -1389,6 +1389,7 @@ class NavigationPage extends StatefulWidget {
     this.contentPadding,
     this.contentLabel,
     this.background,
+    this.surface,
     this.child,
   });
 
@@ -1432,6 +1433,10 @@ class NavigationPage extends StatefulWidget {
   /// follows an overscroll too), takes the full width and its own height, and is never read by
   /// assistive technology or hit by a tap. The glass bar and dock bend it like any backdrop.
   final Widget? background;
+
+  /// The page's own ground, which content also fades into under the bars: the grey behind white
+  /// cards (the web kit's `--lab-nav-page-surface`). Default: the theme surface.
+  final Color? surface;
   final Widget? child;
 
   @override
@@ -1468,7 +1473,8 @@ class NavigationPage extends StatefulWidget {
           ifTrue: 'has background',
           defaultValue: false,
         ),
-      );
+      )
+      ..add(ColorProperty('surface', surface, defaultValue: null));
   }
 
   @override
@@ -1703,6 +1709,7 @@ class _NavigationPageState extends State<NavigationPage> {
           ? null
           : SizedBox(key: _bar, width: double.infinity, child: header),
       bottom: widget.bottom,
+      surface: widget.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -1710,17 +1717,21 @@ class _NavigationPageState extends State<NavigationPage> {
       ),
     );
     final background = widget.background;
+    final content = background == null
+        ? area
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              _PageBackground(controller: _controller, child: background),
+              area,
+            ],
+          );
+    final surface = widget.surface;
     return KeyedSubtree(
       key: _area,
-      child: background == null
-          ? area
-          : Stack(
-              fit: StackFit.expand,
-              children: [
-                _PageBackground(controller: _controller, child: background),
-                area,
-              ],
-            ),
+      child: surface == null
+          ? content
+          : ColoredBox(color: surface, child: content),
     );
   }
 }

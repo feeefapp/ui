@@ -1,6 +1,7 @@
 import 'package:feeef_ui/containers/navigation_stack.dart';
 import 'package:feeef_ui/toolbar.dart';
 import 'package:feeef_ui/primitives/button.dart';
+import 'package:feeef_ui/scroll/scroll_area.dart';
 import 'package:feeef_ui/theme.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +76,36 @@ double left(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text, skipOffstage: false)).dx;
 
 void main() {
+  testWidgets('surface is the ground of one page, washes included', (
+    tester,
+  ) async {
+    const grey = Color(0xFF123456);
+    await tester.pumpWidget(
+      app(
+        const NavigationStack(
+          label: 'Shops',
+          children: [
+            NavigationPage(title: 'Shop', surface: grey, child: Text('body')),
+          ],
+        ),
+      ),
+    );
+    final page = find.byType(NavigationPage);
+    expect(
+      find.descendant(
+        of: page,
+        matching: find.byWidgetPredicate(
+          (w) => w is ColoredBox && w.color == grey,
+        ),
+      ),
+      findsOneWidget,
+    );
+    final area = tester.widget<ScrollArea>(
+      find.descendant(of: page, matching: find.byType(ScrollArea)),
+    );
+    expect(area.surface, grey);
+  });
+
   testWidgets('push slides the page in over a parallax; pop slides it out', (
     tester,
   ) async {

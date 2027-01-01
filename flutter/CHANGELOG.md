@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Flutter: `NavigationPage.surface`, a page's own ground (the web kit's `--lab-nav-page-surface`), and
+  `Carousel.edge`, room before the first slide and after the last one.
 * React: an `ActionsBar` in a `Dock` keeps a steady width. It resized by a fraction of a pixel on every
   frame, forever, which wasted CPU and kept browser tests from clicking its buttons.
 * Flutter: the iOS keyboard is dark in a dark app. It was always light.

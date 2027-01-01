@@ -132,6 +132,7 @@ class Carousel extends StatefulWidget {
     this.slideWidth = const SlideWidth.fraction(0.82),
     this.gap = 12,
     this.align = CarouselAlign.center,
+    this.edge = 0,
     this.effect = CarouselEffect.scale,
     this.index,
     this.onIndexChange,
@@ -153,6 +154,10 @@ class Carousel extends StatefulWidget {
 
   /// Where a resting slide aligns. Default `center`.
   final CarouselAlign align;
+
+  /// Room in px before the first slide and after the last one under [CarouselAlign.start], so a
+  /// full-width track starts where the page's content does (the web track's `padding-inline`).
+  final double edge;
 
   /// Scroll transition applied to each slide as it moves away from the center. Default `scale`.
   final CarouselEffect effect;
@@ -193,6 +198,7 @@ class Carousel extends StatefulWidget {
           defaultValue: CarouselAlign.center,
         ),
       )
+      ..add(DoubleProperty('edge', edge, defaultValue: 0.0))
       ..add(
         EnumProperty<CarouselEffect>(
           'effect',
@@ -398,7 +404,7 @@ class _CarouselState extends State<Carousel> {
         final step = slide + widget.gap;
         final pad = widget.align == CarouselAlign.center
             ? math.max(0.0, (width - slide) / 2)
-            : 0.0;
+            : widget.edge;
         if (step != _step) {
           _step = step;
           WidgetsBinding.instance.addPostFrameCallback((_) {
