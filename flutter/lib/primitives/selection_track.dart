@@ -1295,7 +1295,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
     // the tertiary system fill ([segmentedTrack]); the pill is the surface with the switch thumb's rest
     // shadow in light and, in dark, a flat [segmentedDarkPill] over the track. Labels are the ink
     // on both, and inside the drop (its fill gone, the glass clear).
-    final dark = ThemeProvider.of(context).brightness == Brightness.dark;
+    final dark = theme.brightness == Brightness.dark;
     final pill = widget.pill;
     final pillFill = pill?.fill ?? (dark ? segmentedDarkPill : c.surface);
     final pillInk = pill?.ink ?? c.ink;
@@ -1379,7 +1379,7 @@ class _SelectionTrackState<T> extends State<SelectionTrack<T>>
           dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
           state: this,
           fill: pillFill,
-          shadow: pill?.shadow ?? !dark,
+          shadow: !theme.config.flat && (pill?.shadow ?? !dark),
           radiusScale: s.radiusScale,
           solid: solid,
           disabled: widget.disabled,

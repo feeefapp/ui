@@ -166,13 +166,14 @@ class _DesktopPaneState extends State<_DesktopPane>
                 side: BorderSide(color: c.line),
               ),
               shadows: [
-                // 0 20px 60px -24px rgb(0 0 0 / 35%).
-                BoxShadow(
-                  color: black(0.35),
-                  offset: const Offset(0, 20),
-                  blurRadius: 60,
-                  spreadRadius: -24,
-                ),
+                if (!theme.config.flat)
+                  // 0 20px 60px -24px rgb(0 0 0 / 35%).
+                  BoxShadow(
+                    color: black(0.35),
+                    offset: const Offset(0, 20),
+                    blurRadius: 60,
+                    spreadRadius: -24,
+                  ),
               ],
             ),
             child: Padding(

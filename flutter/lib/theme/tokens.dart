@@ -176,7 +176,7 @@ class ColorTokens with Diagnosticable {
       onBadge: onBadge,
       glassEdgeLight: white(dark ? 0.13 : 0.62),
       glassEdgeLow: white(dark ? 0.14 : 0.27),
-      glassShadowAlpha: dark ? 0.04 : 0.02,
+      glassShadowAlpha: _shadow == 0 ? 0 : (dark ? 0.04 : 0.02),
       glassGlow: white(dark ? 0.18 : 0.45),
       controlHighlight: white(dark ? 0.20 : 0.76),
       glassVeil: dark ? 0.05 : 0.52,
@@ -232,32 +232,34 @@ class ColorTokens with Diagnosticable {
     Brightness brightness, {
     double glassTint = glassTintDefault,
     Color? primary,
+    bool flat = false,
   }) {
     final tint = clampGlassTint(glassTint);
     // Every ThemeProvider build resolves its tokens (glass bars and adaptive glass put one around
     // each bubble): the same inputs always give the same tokens, so they are kept.
-    final key = (palette, brightness, tint, primary);
+    final key = (palette, brightness, tint, primary, flat);
     final cached = _resolved[key];
     if (cached != null) return cached;
     if (_resolved.length >= 64) _resolved.clear();
-    return _resolved[key] = _resolve(palette, brightness, tint, primary);
+    return _resolved[key] = _resolve(palette, brightness, tint, primary, flat);
   }
 
   static final _resolved =
-      <(Palette, Brightness, double, Color?), ColorTokens>{};
+      <(Palette, Brightness, double, Color?, bool), ColorTokens>{};
 
   static ColorTokens _resolve(
     Palette palette,
     Brightness brightness,
     double tint,
     Color? primary,
+    bool flat,
   ) {
     final dark = brightness == Brightness.dark;
     final shared = (
       // Glass material fitted to iOS 27 (glass/material.dart).
       edgeLight: white(dark ? 0.13 : 0.62),
       edgeLow: white(dark ? 0.14 : 0.27),
-      shadow: dark ? 0.04 : 0.02,
+      shadow: flat ? 0.0 : (dark ? 0.04 : 0.02),
       veil: dark ? 0.05 : 0.52,
       veilLarge: dark ? 0.05 : 0.52,
       glow: white(dark ? 0.16 : 0.45),

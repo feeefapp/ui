@@ -51,6 +51,7 @@ class ThemeConfig with Diagnosticable {
     this.glassHighlight = 1,
     this.glassHighlightWidth = 1,
     this.glassBarBoost = true,
+    this.flat = false,
     this.motion = Motion.full,
     this.performance = Performance.auto,
     this.metrics = const Metrics(),
@@ -115,6 +116,10 @@ class ThemeConfig with Diagnosticable {
   /// like any other glass.
   final bool glassBarBoost;
 
+  /// Nothing casts a shadow and controls have no gloss or texture: one fill, and colour and space
+  /// keep things apart. Default false.
+  final bool flat;
+
   /// Motion: `full` (default) animates; `reduced` behaves as if the platform asked to disable
   /// animations (springs jump, transitions become instant or short fades, glass light stays
   /// still); `none` also stops every ambient loop (pixel textures, shaders, loaders). The
@@ -161,6 +166,7 @@ class ThemeConfig with Diagnosticable {
     double? glassHighlight,
     double? glassHighlightWidth,
     bool? glassBarBoost,
+    bool? flat,
     Motion? motion,
     Performance? performance,
     Metrics? metrics,
@@ -180,6 +186,7 @@ class ThemeConfig with Diagnosticable {
     glassHighlight: glassHighlight ?? this.glassHighlight,
     glassHighlightWidth: glassHighlightWidth ?? this.glassHighlightWidth,
     glassBarBoost: glassBarBoost ?? this.glassBarBoost,
+    flat: flat ?? this.flat,
     motion: motion ?? this.motion,
     performance: performance ?? this.performance,
     metrics: metrics ?? this.metrics,
@@ -235,6 +242,7 @@ class ThemeConfig with Diagnosticable {
           ifFalse: 'no glass bar boost',
         ),
       )
+      ..add(FlagProperty('flat', value: flat, ifTrue: 'flat'))
       ..add(EnumProperty<Motion>('motion', motion, defaultValue: d.motion))
       ..add(
         EnumProperty<Performance>(

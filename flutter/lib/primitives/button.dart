@@ -553,9 +553,11 @@ class _ButtonState extends State<Button> {
       fill: fill,
       edge: paint.edge,
       radius: radius,
-      raised: raised && !(interactive && _down),
-      texture: widget.variant == ButtonVariant.filled ? ink : null,
-      prominent: prominent && !selected,
+      raised: raised && !theme.config.flat && !(interactive && _down),
+      texture: widget.variant == ButtonVariant.filled && !theme.config.flat
+          ? ink
+          : null,
+      prominent: prominent && !theme.config.flat && !selected,
       shadow: c.glassShadowColor,
       pressedInset: interactive && _down,
       highlight: c.controlHighlight,

@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Flutter: `ThemeConfig.flat`, for apps where nothing casts a shadow: no shadows under glass, menus, sheets,
+  dialogs and tooltips, and no gloss or pixel texture on controls. Off by default.
 * Flutter: `NavigationPage.surface`, a page's own ground (the web kit's `--lab-nav-page-surface`), and
   `Carousel.edge`, room before the first slide and after the last one.
 * React: an `ActionsBar` in a `Dock` keeps a steady width. It resized by a fraction of a pixel on every

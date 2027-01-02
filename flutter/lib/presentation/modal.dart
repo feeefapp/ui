@@ -294,13 +294,14 @@ class _ModalState extends State<Modal> with PresentationStateMixin<Modal> {
               side: BorderSide(color: c.line),
             ),
             shadows: [
-              // 0 30px 80px -24px rgb(0 0 0 / 40%).
-              BoxShadow(
-                color: black(0.4),
-                offset: const Offset(0, 30),
-                blurRadius: 80,
-                spreadRadius: -24,
-              ),
+              if (!theme.config.flat)
+                // 0 30px 80px -24px rgb(0 0 0 / 40%).
+                BoxShadow(
+                  color: black(0.4),
+                  offset: const Offset(0, 30),
+                  blurRadius: 80,
+                  spreadRadius: -24,
+                ),
             ],
           ),
           child: Padding(

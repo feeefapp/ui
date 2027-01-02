@@ -21,6 +21,22 @@ void main() {
     expect(wild.highlightWidth, 1);
   });
 
+  test('a flat theme has no shadow, over any backdrop', () {
+    for (final brightness in Brightness.values) {
+      final flat = ThemeData(
+        config: const ThemeConfig(flat: true),
+        brightness: brightness,
+      ).colors;
+      expect(flat.glassShadowColor.a, 0);
+      expect(flat.backdrop(brightness).glassShadowColor.a, 0);
+      final usual = ThemeData(
+        config: const ThemeConfig(),
+        brightness: brightness,
+      ).colors;
+      expect(usual.glassShadowColor.a, greaterThan(0));
+    }
+  });
+
   Future<ThemeConfig> barConfig(WidgetTester tester, ThemeConfig config) async {
     late ThemeConfig seen;
     await tester.pumpWidget(

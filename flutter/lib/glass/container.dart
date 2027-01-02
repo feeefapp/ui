@@ -1046,6 +1046,8 @@ class _GlassPainter extends CustomPainter {
   /// Each cluster's faint shadow (iOS 27: y 8, std dev 7.5), cut at its clip.
   void _shadows(Canvas canvas, List<GlassPath> paths) {
     final c = material.colors;
+    // A flat theme.
+    if (c.glassShadowColor.a == 0) return;
     final menu = material.kind == GlassKind.menu;
     for (final p in paths) {
       canvas.save();

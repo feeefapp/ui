@@ -998,7 +998,7 @@ class _NavigationStackState extends State<NavigationStack>
                 blue: 0,
               ),
               shadow: Color.from(
-                alpha: dark ? 0.8 : 0.5,
+                alpha: theme.config.flat ? 0 : (dark ? 0.8 : 0.5),
                 red: 0,
                 green: 0,
                 blue: 0,

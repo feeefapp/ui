@@ -148,7 +148,9 @@ class _TooltipSurface extends StatelessWidget {
           dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
           fill: c.surface,
           line: c.line,
-          shadow: glassShadowColor(theme.brightness),
+          shadow: theme.config.flat
+              ? const Color(0x00000000)
+              : glassShadowColor(theme.brightness),
           radius: radius,
         ),
         child: Padding(

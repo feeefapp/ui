@@ -37,6 +37,7 @@ class ThemeData with Diagnosticable {
              brightness,
              glassTint: config.tint,
              primary: config.primary,
+             flat: config.flat,
            ),
        sizes = SizeTokens.of(config);
 
@@ -73,6 +74,7 @@ class ThemeData with Diagnosticable {
       other.config.highlight == config.highlight &&
       other.config.highlightWidth == config.highlightWidth &&
       other.config.glassBarBoost == config.glassBarBoost &&
+      other.config.flat == config.flat &&
       other.config.motion == config.motion &&
       other.performance == performance &&
       other.config.metrics == config.metrics;

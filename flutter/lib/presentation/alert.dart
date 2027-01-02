@@ -421,7 +421,8 @@ class _AlertMaterial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ThemeProvider.of(context).colors;
+    final theme = ThemeProvider.of(context);
+    final c = theme.colors;
     final glass = MenuMaterial.of(context);
     final radii = [radius, radius, radius, radius];
     final clipper = _RadiiClipper(radii);
@@ -429,7 +430,7 @@ class _AlertMaterial extends StatelessWidget {
     return CustomPaint(
       painter: _ShadowPainter(
         radii,
-        glass.contrast ? null : menuShadowColor,
+        glass.contrast || theme.config.flat ? null : menuShadowColor,
         MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
       ),
       foregroundPainter: _RimPainter(

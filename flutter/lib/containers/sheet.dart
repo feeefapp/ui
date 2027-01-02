@@ -2518,7 +2518,9 @@ class SheetSurface extends StatelessWidget {
         painter: _ShadowPainter(
           dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
           radii: radii,
-          color: glass.contrast ? null : black(dark ? 0.7 : 0.26),
+          color: glass.contrast || ThemeProvider.of(context).config.flat
+              ? null
+              : black(dark ? 0.7 : 0.26),
           offsetY: -6,
           blur: 36,
           spread: -14,
@@ -2570,7 +2572,7 @@ class _DialogSurface extends StatelessWidget {
       painter: _ShadowPainter(
         dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
         radii: radii,
-        color: black(0.4),
+        color: theme.config.flat ? null : black(0.4),
         offsetY: 30,
         blur: 80,
         spread: -24,
