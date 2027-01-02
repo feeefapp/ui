@@ -15,7 +15,7 @@ import { useSliderMotion } from './slider-motion.js';
  */
 export const Slider = React.forwardRef((props, ref) => (_jsx(SliderControl, { ...props, forwardedRef: ref })));
 Slider.displayName = 'Slider';
-function SliderControl({ label, controlSize = 'regular', trackStyle = 'thick', value, defaultValue, min = 0, max = 100, step = 1, disabled = false, onValueChange, onValueCommit, getValueText, showStops = false, marks, renderTrack, renderFill, renderThumb, name, form, forwardedRef, switchMode = false, checkedText, className, style, onKeyDown, onClick, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, ...hostProps }) {
+function SliderControl({ label, controlSize = 'regular', trackStyle = 'thick', value, defaultValue, min = 0, max = 100, step = 1, origin, disabled = false, onValueChange, onValueCommit, getValueText, showStops = false, marks, renderTrack, renderFill, renderThumb, name, form, forwardedRef, switchMode = false, checkedText, className, style, onKeyDown, onClick, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, ...hostProps }) {
     const range = sliderRange(min, max, step);
     const normalize = (next) => sliderValue(next, range.min, range.max, range.step);
     const [internal, setInternal] = React.useState(() => normalize(defaultValue ?? range.min));
@@ -130,7 +130,11 @@ function SliderControl({ label, controlSize = 'regular', trackStyle = 'thick', v
                         forwardedRef(el);
                     else if (forwardedRef)
                         forwardedRef.current = el;
-                }, className: cn('lab-slider', className), style: { ...style, '--lab-slider-fraction': fraction }, role: switchMode ? 'switch' : 'slider', tabIndex: inert ? -1 : (hostProps.tabIndex ?? 0), "aria-label": label, "aria-disabled": inert || undefined, "aria-valuemin": switchMode ? undefined : range.min, "aria-valuemax": switchMode ? undefined : range.max, "aria-valuenow": switchMode ? undefined : current, "aria-valuetext": switchMode ? undefined : description, "aria-checked": switchMode ? current === 1 : undefined, "data-dragging": position !== null, "data-pressed": pressed && !inert, "data-tracking": tracking && !inert, "data-disabled": inert || undefined, "data-switch": switchMode || undefined, "data-control-size": controlSize, "data-track-style": trackStyle, onPointerDown: (event) => {
+                }, className: cn('lab-slider', className), style: {
+                    ...style,
+                    '--lab-slider-fraction': fraction,
+                    ...(origin != null && { '--lab-slider-origin': sliderFraction(normalize(origin), range.min, range.max) }),
+                }, role: switchMode ? 'switch' : 'slider', tabIndex: inert ? -1 : (hostProps.tabIndex ?? 0), "aria-label": label, "aria-disabled": inert || undefined, "aria-valuemin": switchMode ? undefined : range.min, "aria-valuemax": switchMode ? undefined : range.max, "aria-valuenow": switchMode ? undefined : current, "aria-valuetext": switchMode ? undefined : description, "aria-checked": switchMode ? current === 1 : undefined, "data-dragging": position !== null, "data-pressed": pressed && !inert, "data-tracking": tracking && !inert, "data-disabled": inert || undefined, "data-switch": switchMode || undefined, "data-control-size": controlSize, "data-track-style": trackStyle, "data-origin": origin != null || undefined, onPointerDown: (event) => {
                     onPointerDown?.(event);
                     if (event.defaultPrevented ||
                         inert ||

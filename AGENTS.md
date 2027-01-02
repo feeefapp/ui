@@ -81,5 +81,6 @@ component hard-codes an accessible name. Flutter reads the same keys (`flutter/t
 | Glass, corners, rim light, the selection lens | [docs/engineering/glass.md](docs/engineering/glass.md) |
 | Dialogs, sheets, menus, gestures, scrolling | [docs/engineering/surfaces.md](docs/engineering/surfaces.md) |
 | Fields, checkboxes, sliders, dates, filters, toolbars | [docs/engineering/controls.md](docs/engineering/controls.md) |
+| The image editor and its saved document | [docs/engineering/image-editor.md](docs/engineering/image-editor.md) |
 | The scaffold and sidebar | `src/workspace/scaffold*.tsx`, `src/navigation/`, DESIGN.md "Sidebar" |
 | The docs site | [docs/README.md](docs/README.md) |

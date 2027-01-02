@@ -1,5 +1,11 @@
 ## Unreleased
 
+* `ImageEditor`, both kits: crop, colours and filters, words, drawing, arrows, badges, emoji, pictures on top and
+  AI, over the whole screen. It returns the picture and a JSON document that opens again with every layer, the
+  same in React and Flutter. Web: `@feeef.dev/ui/image-editor`; Flutter: `showImageEditor`.
+* React: a second Escape in a row no longer makes a dialog, sheet or full-screen surface vanish while the app
+  still has it open, with everything in it lost. Chrome closed the dialog by itself.
+* `Slider.origin`, both kits: the fill starts from this value instead of the minimum.
 * Flutter: `ThemeConfig.flat`, for apps where nothing casts a shadow: no shadows under glass, menus, sheets,
   dialogs and tooltips, and no gloss or pixel texture on controls. Off by default.
 * Flutter: `NavigationPage.surface`, a page's own ground (the web kit's `--lab-nav-page-surface`), and

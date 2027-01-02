@@ -5,6 +5,7 @@ import { FloatingPortalScope } from '../menu/boundary.js';
 import { GlassLayer } from '../glass/container.js';
 import { createPortal } from 'react-dom';
 import { cn } from '../utils.js';
+import { dialogEscape } from './escape.js';
 import { InPlaceHost } from './in-place-host.js';
 /**
  * Enters the top layer from the dialog's first child, so the dialog is shown before any of its
@@ -118,10 +119,7 @@ const PortalPresentationHost = React.forwardRef(function PortalPresentationHost(
                 escape.current?.();
             }, children: _jsx(FloatingPortalScope, { element: layer, children: _jsx(GlassLayer, { children: children }) }) }), container);
     }
-    return createPortal(_jsxs("dialog", { ...shared, ref: setHost, role: role === 'alertdialog' ? 'alertdialog' : undefined, onCancel: (event) => {
-            event.preventDefault();
-            escape.current?.();
-        }, children: [_jsx(TopLayerEntry, { modal: modal, opener: opener }), _jsx(FloatingPortalScope, { element: layer, children: _jsx(GlassLayer, { children: children }) })] }), document.body);
+    return createPortal(_jsxs("dialog", { ...shared, ref: setHost, role: role === 'alertdialog' ? 'alertdialog' : undefined, ...dialogEscape({ modal, onEscape: () => escape.current?.() }), children: [_jsx(TopLayerEntry, { modal: modal, opener: opener }), _jsx(FloatingPortalScope, { element: layer, children: _jsx(GlassLayer, { children: children }) })] }), document.body);
 });
 /**
  * Keeps a surface mounted while it leaves: `mounted` turns true as soon as `open` does, and false

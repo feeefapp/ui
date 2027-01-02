@@ -51,6 +51,8 @@ export type SliderProps = Omit<
   max?: number
   /** Distance between allowed values. Page Up / Page Down move ten steps. */
   step?: number
+  /** Where the fill starts. Default `min`; 0 on a -100 to 100 slider fills from the middle, toward the thumb. */
+  origin?: number
   /** Ignores pointer and keyboard input and removes the slider from the tab order. */
   disabled?: boolean
   /** Called on every value change while dragging or pressing keys. */
@@ -99,6 +101,7 @@ function SliderControl({
   min = 0,
   max = 100,
   step = 1,
+  origin,
   disabled = false,
   onValueChange,
   onValueCommit,
@@ -259,7 +262,13 @@ function SliderControl({
           else if (forwardedRef) forwardedRef.current = el
         }}
         className={cn('lab-slider', className)}
-        style={{ ...style, '--lab-slider-fraction': fraction } as React.CSSProperties}
+        style={
+          {
+            ...style,
+            '--lab-slider-fraction': fraction,
+            ...(origin != null && { '--lab-slider-origin': sliderFraction(normalize(origin), range.min, range.max) }),
+          } as React.CSSProperties
+        }
         role={switchMode ? 'switch' : 'slider'}
         tabIndex={inert ? -1 : (hostProps.tabIndex ?? 0)}
         aria-label={label}
@@ -276,6 +285,7 @@ function SliderControl({
         data-switch={switchMode || undefined}
         data-control-size={controlSize}
         data-track-style={trackStyle}
+        data-origin={origin != null || undefined}
         onPointerDown={(event) => {
           onPointerDown?.(event)
           if (

@@ -75,6 +75,14 @@ export 'image/prompt_settings_panel.dart';
 export 'image/types.dart';
 export 'image/workspace.dart';
 export 'layout/size_reporter.dart';
+export 'image_editor/context.dart' show AiAction, AiRequest, EditorRatio;
+export 'image_editor/controller.dart' show EditorTool;
+export 'image_editor/document.dart';
+export 'image_editor/image_editor.dart';
+export 'image_editor/pictures.dart'
+    show EditFile, EditImageFormat, EditResult, EditorImage, renderDocument;
+export 'image_editor/presets.dart';
+export 'image_editor/text_layout.dart' show EditorFont, kitFonts;
 export 'media/media_viewer.dart';
 export 'menu/anchored_panel.dart';
 export 'menu/menu_search.dart';

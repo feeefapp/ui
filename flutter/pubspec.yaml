@@ -11,6 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Writes the image editor's JPEGs (image_editor/pictures.dart); Flutter itself only writes PNG.
+  image: ^4.5.2
   path_parsing: ^1.1.0
 
 dev_dependencies:
@@ -30,12 +32,13 @@ flutter:
         pluginClass: FeeefUiPlugin
 
   # Glass refraction on Impeller (glass/refraction_filter.dart), the selection lens's content warp
-  # (primitives/selection_track.dart) and the ambient pixel field
-  # (brand/pixel_shader.dart).
+  # (primitives/selection_track.dart), the ambient pixel field (brand/pixel_shader.dart) and the
+  # photo's colours (image_editor/grader.dart).
   shaders:
     - shaders/glass_refraction.frag
     - shaders/lens_content_warp.frag
     - shaders/pixel_field.frag
+    - shaders/photo_grade.frag
   # The kit's fonts: IBM Plex Sans Arabic (Arabic and Latin) and Outfit (brand), both SIL OFL 1.1.
   # Stored without hinting or glyph names (every glyph and layout feature kept): Flutter turns
   # hinting off for all text, and Flutter web downloads these before its first frame (-35% gzip,

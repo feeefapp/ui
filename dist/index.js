@@ -31,4 +31,5 @@ export { Keypad } from './primitives/keypad.js';
 export { QuantityStepper } from './primitives/quantity-stepper.js';
 export { ChatBubble, ChatMeta, ChatTicks, LinkText, MessageList } from './chat/index.js';
 export { MediaViewer, MediaViewerSource } from './media/index.js';
+export { EDITOR_PRESETS, EditResult, ImageEditor, ImageEditorController, parseDocument, renderDocument } from './image-editor/index.js';
 //# sourceMappingURL=index.js.map

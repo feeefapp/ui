@@ -36,6 +36,8 @@ export type SliderProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' 
     max?: number;
     /** Distance between allowed values. Page Up / Page Down move ten steps. */
     step?: number;
+    /** Where the fill starts. Default `min`; 0 on a -100 to 100 slider fills from the middle, toward the thumb. */
+    origin?: number;
     /** Ignores pointer and keyboard input and removes the slider from the tab order. */
     disabled?: boolean;
     /** Called on every value change while dragging or pressing keys. */
@@ -81,6 +83,8 @@ export declare const Slider: React.ForwardRefExoticComponent<Omit<React.HTMLAttr
     max?: number;
     /** Distance between allowed values. Page Up / Page Down move ten steps. */
     step?: number;
+    /** Where the fill starts. Default `min`; 0 on a -100 to 100 slider fills from the middle, toward the thumb. */
+    origin?: number;
     /** Ignores pointer and keyboard input and removes the slider from the tab order. */
     disabled?: boolean;
     /** Called on every value change while dragging or pressing keys. */

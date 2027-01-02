@@ -1,0 +1,1 @@
+{"version":3,"file":"layer-panel.d.ts","sourceRoot":"","sources":["../../src/image-editor/layer-panel.tsx"],"names":[],"mappings":"AAEA,2EAA2E;AAC3E,OAAO,KAAK,KAAK,MAAM,OAAO,CAAA;AAU9B,OAAO,KAAK,EAAE,SAAS,EAAqC,MAAM,YAAY,CAAA;AAI9E,wBAAgB,UAAU,CAAC,EAAE,KAAK,EAAE,EAAE;IAAE,KAAK,EAAE,SAAS,CAAA;CAAE,qBAkBzD;AA+ED,mEAAmE;AACnE,wBAAgB,WAAW,sBAoC1B"}

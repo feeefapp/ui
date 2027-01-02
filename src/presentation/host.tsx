@@ -5,6 +5,7 @@ import { FloatingPortalScope } from '../menu/boundary'
 import { GlassLayer } from '../glass/container'
 import { createPortal } from 'react-dom'
 import { cn } from '../utils'
+import { dialogEscape } from './escape'
 import { InPlaceHost, type InPlacePresentation } from './in-place-host'
 
 export type PresentationHostProps = {
@@ -172,10 +173,7 @@ const PortalPresentationHost = React.forwardRef<HTMLElement, PresentationHostPro
       {...shared}
       ref={setHost}
       role={role === 'alertdialog' ? 'alertdialog' : undefined}
-      onCancel={(event) => {
-        event.preventDefault()
-        escape.current?.()
-      }}
+      {...dialogEscape({ modal, onEscape: () => escape.current?.() })}
     >
       <TopLayerEntry modal={modal} opener={opener} />
       <FloatingPortalScope element={layer}>

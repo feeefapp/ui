@@ -96,6 +96,11 @@ switch is iOS's too: a --lab-switch-width × --lab-switch-height track with the 
   transition: none;
   pointer-events: none;
 }
+.lab-slider[data-origin] .lab-slider-fill {
+  --at: var(--lab-slider-visual-fraction, var(--lab-slider-fraction));
+  inset-inline-start: calc(var(--lab-slider-inset) + (100% - 2 * var(--lab-slider-inset)) * min(var(--at), var(--lab-slider-origin)));
+  width: calc((100% - 2 * var(--lab-slider-inset)) * max(var(--at) - var(--lab-slider-origin), var(--lab-slider-origin) - var(--at)));
+}
 .lab-slider-thumb {
   /* The drawn thumb: pressed it grows by --lab-slider-press (lens-model.ts LENS_THUMB_SCALE) and
   stretches by --lab-slider-stretch along its travel (px, logical, signed), narrowing a quarter of

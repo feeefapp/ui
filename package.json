@@ -58,6 +58,10 @@
       "types": "./dist/media/index.d.ts",
       "default": "./dist/media/index.js"
     },
+    "./image-editor": {
+      "types": "./dist/image-editor/index.d.ts",
+      "default": "./dist/image-editor/index.js"
+    },
     "./menu": {
       "types": "./dist/menu/index.d.ts",
       "default": "./dist/menu/index.js"

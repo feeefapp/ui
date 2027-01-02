@@ -51,4 +51,6 @@ export { ChatBubble, ChatMeta, ChatTicks, LinkText, MessageList } from './chat/i
 export { MediaViewer, MediaViewerSource } from './media/index.js';
 export type { MediaViewerItem, MediaViewerProps, MediaViewerSourceProps, MediaSize } from './media/index.js';
 export type { ChatBubbleProps, ChatDirection, ChatMediaMeta, ChatPosition, ChatQuote, ChatStatus, ChatVariant, MessageContext, MessageListHandle, MessageListProps, } from './chat/index.js';
+export { EDITOR_PRESETS, EditResult, ImageEditor, ImageEditorController, parseDocument, renderDocument } from './image-editor/index.js';
+export type { AiRequest, EditDocument, EditLayer, EditorFont, EditorPreset, EditorPresetName, EditorRatio, EditorTool, ImageEditorProps, RenderOptions } from './image-editor/index.js';
 //# sourceMappingURL=index.d.ts.map

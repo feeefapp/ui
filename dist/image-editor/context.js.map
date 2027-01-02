@@ -1,0 +1,1 @@
+{"version":3,"file":"context.js","sourceRoot":"","sources":["../../src/image-editor/context.tsx"],"names":[],"mappings":"AAAA,YAAY,CAAA;AAEZ,gDAAgD;AAChD,OAAO,KAAK,KAAK,MAAM,OAAO,CAAA;AA0C9B,MAAM,aAAa,GAAG,KAAK,CAAC,aAAa,CAAgB,IAAI,CAAC,CAAA;AAC9D,MAAM,CAAC,MAAM,cAAc,GAAG,aAAa,CAAC,QAAQ,CAAA;AACpD,MAAM,CAAC,MAAM,SAAS,GAAG,GAAG,EAAE,CAAC,KAAK,CAAC,UAAU,CAAC,aAAa,CAAE,CAAA"}

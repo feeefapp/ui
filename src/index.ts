@@ -117,3 +117,5 @@ export type {
   MessageListHandle,
   MessageListProps,
 } from './chat'
+export { EDITOR_PRESETS, EditResult, ImageEditor, ImageEditorController, parseDocument, renderDocument } from './image-editor'
+export type { AiRequest, EditDocument, EditLayer, EditorFont, EditorPreset, EditorPresetName, EditorRatio, EditorTool, ImageEditorProps, RenderOptions } from './image-editor'

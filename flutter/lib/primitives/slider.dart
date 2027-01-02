@@ -75,6 +75,7 @@ class Slider extends StatelessWidget {
     this.min = 0,
     this.max = 100,
     this.step = 1,
+    this.origin,
     this.disabled = false,
     this.onValueChange,
     this.onValueCommit,
@@ -106,6 +107,10 @@ class Slider extends StatelessWidget {
 
   /// Distance between allowed values. Page Up / Page Down move ten steps.
   final double step;
+
+  /// Where the fill starts. Default [min]; 0 on a -100 to 100 slider fills from the middle, toward
+  /// the thumb.
+  final double? origin;
   final bool disabled;
 
   /// Called on every value change while dragging or pressing keys.
@@ -215,6 +220,7 @@ class Slider extends StatelessWidget {
     min: min,
     max: max,
     step: step,
+    origin: origin,
     disabled: disabled,
     onValueChange: onValueChange,
     onValueCommit: onValueCommit,
@@ -410,6 +416,7 @@ class _SliderControl extends StatefulWidget {
     this.min = 0,
     this.max = 100,
     this.step = 1,
+    this.origin,
     this.disabled = false,
     this.busy = false,
     this.onValueChange,
@@ -431,6 +438,7 @@ class _SliderControl extends StatefulWidget {
   final TrackStyle trackStyle;
   final double? value, defaultValue;
   final double min, max, step;
+  final double? origin;
   final bool disabled, busy, showStops, switchMode, indicator;
   final ValueChanged<double>? onValueChange, onValueCommit;
   final String Function(double value)? getValueText;
@@ -834,7 +842,19 @@ class _SliderControlState extends State<_SliderControl>
                   : _motion.position.clamp(0.0, 1.0);
               final travel = width - 2 * geometry.inset;
               _motion.travel = travel;
-              final fillWidth = geometry.inset + geometry.fillCap + travel * f;
+              final from = widget.origin == null
+                  ? null
+                  : sliderFraction(
+                      widget.origin!.clamp(r.min, r.max),
+                      r.min,
+                      r.max,
+                    );
+              final fillStart = from == null
+                  ? 0.0
+                  : geometry.inset + travel * math.min(from, f);
+              final fillWidth = from == null
+                  ? geometry.inset + geometry.fillCap + travel * f
+                  : travel * (f - from).abs();
               final trackTop = (height - geometry.trackHeight) / 2;
               final fillColor = widget.switchMode && !checked
                   ? offFill
@@ -867,6 +887,7 @@ class _SliderControlState extends State<_SliderControl>
                         trackTop: trackTop,
                         trackHeight: geometry.trackHeight,
                         fillRadius: height / 2,
+                        fillStart: fillStart,
                         fillWidth: fillWidth,
                         rtl: _rtl,
                         stops: [
@@ -894,7 +915,7 @@ class _SliderControlState extends State<_SliderControl>
                   ),
                   if (widget.renderFill != null)
                     PositionedDirectional(
-                      start: 0,
+                      start: fillStart,
                       top: trackTop,
                       width: fillWidth,
                       height: geometry.trackHeight,
@@ -1148,6 +1169,7 @@ class _TrackPainter extends CustomPainter {
     required this.trackTop,
     required this.trackHeight,
     required this.fillRadius,
+    required this.fillStart,
     required this.fillWidth,
     required this.rtl,
     required this.stops,
@@ -1158,7 +1180,7 @@ class _TrackPainter extends CustomPainter {
   });
   final Color rail, fill, stop, stopActive;
   final FocusRingStyle? focus;
-  final double trackTop, trackHeight, fillRadius, fillWidth, dot;
+  final double trackTop, trackHeight, fillRadius, fillStart, fillWidth, dot;
   final bool rtl;
   final List<(double, bool)> stops;
 
@@ -1179,7 +1201,7 @@ class _TrackPainter extends CustomPainter {
       Paint()..color = rail,
     );
     final fillRect = Rect.fromLTWH(
-      _x(0, fillWidth, size),
+      _x(fillStart, fillWidth, size),
       trackTop,
       fillWidth,
       trackHeight,

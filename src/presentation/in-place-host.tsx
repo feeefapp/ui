@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { FloatingPortalScope } from '../menu/boundary'
 import { GlassLayer } from '../glass/container'
+import { dialogEscape } from './escape'
 import { cn } from '../utils'
 import type { PresentationHostProps } from './host'
 
@@ -74,7 +75,7 @@ export const InPlaceHost = React.forwardRef<HTMLElement, PresentationHostProps &
       role={inPlace.sheet ? 'dialog' : 'region'}
       aria-modal={inPlace.sheet && !inPlace.hidden || undefined}
       tabIndex={-1}
-      onCancel={event => { event.preventDefault(); event.stopPropagation(); onEscape?.() }}
+      {...dialogEscape({ modal: inPlace.sheet, hidden: inPlace.hidden, onEscape: () => onEscape?.() })}
     >
       <FloatingPortalScope element={layer}>
         <GlassLayer>{children}</GlassLayer>
